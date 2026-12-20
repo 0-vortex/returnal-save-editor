@@ -59,12 +59,13 @@ export const EXPERIMENTS: Experiment[] = [
     id: 'T09',
     title: 'Start offline: bStartOnline = 0',
     keepCycle: true,
-    proves: 'Whether the game skips its online start, which can hang under Wine/CrossOver once Epic Online Services are off.',
-    lookAt: 'The game resumes your cycle with a picture instead of a black, silent screen.',
-    basis: 'Resuming a suspended cycle hung black under notproton/CrossOver, and a finished save (Nexus mod 77) has bStartOnline = 0.',
+    proves: 'Whether the game honours the save’s Start Online switch and starts disconnected.',
+    lookAt: 'Whether the game connects when it starts, and what the settings show for Start Online.',
+    basis:
+      'Tried while chasing a black hang under notproton/CrossOver, which turned out to be the game’s VP9 videos (research/crossover). A finished save (Nexus mod 77) also has bStartOnline = 0.',
     tested: {
-      status: 'failed',
-      note: 'The game kept bStartOnline = 0 when it saved, but resuming still hung black. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover).',
+      status: 'worked',
+      note: 'The game kept bStartOnline = 0 and plays disconnected; with Epic Online Services removed it also boots fast. The settings still show Start Online as on. Going online again is not tested yet.',
     },
     apply: (ed, s) => void ed.set(s.props, OWNER, 'bStartOnline', 0),
   },
@@ -73,7 +74,8 @@ export const EXPERIMENTS: Experiment[] = [
     title: 'Suit: DLC_Prototype',
     keepCycle: true,
     proves: 'Whether the suit chosen in the save is honoured on its own, without a PSN link or the DLC.',
-    lookAt: 'The character model and the suit locker in the ship. Kept = the save alone is enough; back to default = the game checks on load.',
+    lookAt:
+      'Selene’s suit, then the suit locker in the ship: restart the cycle to get back to it. Kept = the save alone is enough; back to default = the game checks on load.',
     basis:
       'PlayerSuitType is an ESuitType enum. Nexus mod 38 sets it to DLC_Prototype, but together with a PSN link (T07, T08), so it does not show whether the field alone is enough.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'PlayerSuitType', 'DLC_Prototype'),

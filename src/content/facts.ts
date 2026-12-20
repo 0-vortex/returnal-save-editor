@@ -25,7 +25,7 @@ export const SRC = {
 export const FACTS: Fact[] = [
   {
     k: 'In game',
-    v: 'Three saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T09 (bStartOnline = 0): the game kept the field when it saved, but it did not fix the black hang when resuming a suspended cycle under CrossOver. That hang came from the game\'s VP9 videos; converting them fixed it (research/crossover).',
+    v: 'Three saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
     c: 'reported',
     s: [],
   },
