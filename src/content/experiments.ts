@@ -14,6 +14,8 @@ export interface Experiment {
   proves: string
   lookAt: string
   basis: string
+  /** What happened when it was tried in game, once it has been. */
+  tested?: string
   risk?: string
   apply: (ed: Editor, save: Save) => void
 }
@@ -34,6 +36,8 @@ export const EXPERIMENTS: Experiment[] = [
     proves: 'The game loads a save this site wrote. The file size changes, so a hidden checksum would fail here.',
     lookAt: 'Settings › Video shows FOV 25, and the game loads without a corrupt-save prompt.',
     basis: 'FOVModifier is a plain Int in TouristSaveGame; your save has 15.',
+    tested:
+      'The game loaded it without complaint, kept everything else and wrote FOV back as 15, the top of the Video settings slider. T01b and T01c are the next steps.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 25),
   },
   {
@@ -63,8 +67,9 @@ export const EXPERIMENTS: Experiment[] = [
     keepCycle: true,
     proves: 'Whether the game skips its online start, which can hang under Wine/CrossOver once Epic Online Services are off.',
     lookAt: 'The game resumes your cycle with a picture instead of a black, silent screen.',
-    basis:
-      'Tested 2026-12-20 under notproton/CrossOver: the game keeps bStartOnline = 0 when it saves, but it did not fix the black hang when resuming a suspended cycle. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover). A finished save (Nexus mod 77) also has bStartOnline = 0.',
+    basis: 'Resuming a suspended cycle hung black under notproton/CrossOver, and a finished save (Nexus mod 77) has bStartOnline = 0.',
+    tested:
+      'The game kept bStartOnline = 0 when it saved, but resuming still hung black. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover).',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'bStartOnline', 0),
   },
   {

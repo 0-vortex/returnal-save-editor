@@ -99,6 +99,11 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
         </span>
       </header>
       <h3>{x.title}</h3>
+      {x.tested && (
+        <p className="note tried">
+          <b>Already tried in game:</b> {x.tested}
+        </p>
+      )}
       <p>{x.proves}</p>
       <p className="small">
         <b>Look at:</b> {x.lookAt}

@@ -182,3 +182,4 @@ code { font: 0.92em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 .chip:hover { border-color: var(--teal); color: var(--teal); }
 .xp header .hb { display: inline-flex; gap: 8px; align-items: center; }
 .cyc { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0 8px; }
+.note.tried { margin: 6px 0 10px; font-size: 14px; }
