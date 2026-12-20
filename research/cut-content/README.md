@@ -499,6 +499,71 @@ Tools that would read them, all Windows programs (run under CrossOver, your call
 - [u4pakreturnal](https://www.beneaththewaves.net/Software/Returnal_Unpacker.html): rust-u4pak with Ooz for Oodle; unpacks whole paks, with no repacking.
 - [FModel](https://fmodel.app): a browser for single assets, with Blueprint and property views.
 
+## 6b. Exploration checklist
+
+What the paks hold that we can reach with the console, and what has been visited. ✓ visited, ✗ crashed, ☐ not yet. Map commands are `open /Game/Maps/<path>`. `viewmode unlit` stays on until you relaunch, so re-enter it after each launch.
+
+**Nightmare** (`Nightmare/`):
+- ✓ `NM_Theia_00` (boss)
+- ✓ `NM_Start` (first ending)
+- ☐ `NM_Theia_Cine`
+- ☐ `NM_Start_Cine`
+- ☐ `NM_Start_BootLayer`
+
+**Debug_Minimal** (`DebugMinimal/`):
+- ✓ `DM_Start_01`
+- ✗ `DM_Corridor_01`
+- ☐ `DM_Corridor_02`
+- ☐ `DM_Start_01_BootLayer_00`
+- ☐ `DM_Start_01_BootLayer_01_Transient`
+- ☐ `DM_Start_01_NeverLod`
+- ☐ `DM_Corridor_01_NeverLod`
+- ☐ `DM_Corridor_02_NeverLod`
+
+**Test and dev maps:**
+- ✓ `PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT`
+- ✓ `PrototypeCD/WindTest_MN`
+- ✓ `Social/Social_Empty_Sandbox`
+- ✓ `Benchmark/AF_Benchmark_Boot`
+- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_Vista_06_Benchmark`, `AF_WorldAtmosphere_Benchmark`
+- ☐ the layout-generation tool maps: `Generators/OfflineLevelGen/OfflineLevelGen_Standalone`, plus `_AF`, `_CD`, `_CI`, `_IC`, `_Nightmare`, `_SW`, `_TTp1`, `_TTp2`, `_TTp3`, `_UR`
+- ☐ `Global/AF_PostProcess_dev`
+- ☐ `Global/LightingReference/AF_LightingReference_Postprocess`, `CI_…`, `UR_…`
+- ☐ `AlienForest/SpecialLevelBlocker`, `AlienForest/AF_RunTimeLandscape`
+
+**Hospital prototypes.** The `Hospital/` maps are Tower of Sisyphus story. These have prototype or unusual names:
+- ☐ `Hospital/Hospital_Proto`
+- ☐ `Hospital_Env_Proto`
+- ☐ `Hospital_Lighting_Proto`
+- ☐ `Hospital_Props_Proto`
+- ☐ `Hospital_Empty`
+- ☐ `Hospital_Env_TheiaRoom`
+
+**Cut items and weapons through the console.** `SpawnActor <full path>_C` worked for the Nightmare Mode artefact:
+- ✗ `BP_ColArt_NightmareMode`: spawned, then crashed
+- ☐ `BP_ColArt_EasyMode`, `BP_ColArt_HardMode` (`/Game/Gameplay/Collectibles/Artefacts/Unique/`)
+- ☐ the weapon pickup `BP_ColWpn_MarksmanRifle_WithTraits`. It is a cut weapon per Ben Lincoln, and unlike the shipped weapons it has no `_Improved` or `_Shop` variants [files].
+- ☐ the melee pickups `BP_ColWpn_PlasmaBlade` and `BP_ColWpn_PlasmaKatana` (`/Game/Gameplay/Collectibles/Weapons/`)
+- ☐ the cut consumables `BP_ColCon_ClarityBuffHealing`, `_ClarityBuffDMG`, `_ClarityBuffDEF`, `_ClarityBuffLoot`, `_ClarityBomb`, `_ClaritySpawnParasite`, `_ClarityStaggerBlast`, `_DMGHeals`, `_DoubleHeal`, `_KeysToMoney`, `_RabbitHole` (`/Game/Gameplay/Collectibles/Consumables/`)
+
+**Cheat features not tried yet:**
+- ☐ `ToggleFirstPersonCharacter` (first-person mode)
+- ☐ `SetLoadout <n>` (the loadouts, including Nightmare and TimelessTower_Trailer)
+- ☐ `PlayMedia <name>` (for example `SleepClips_Theia`)
+- ☐ `StartCinematic <name>`
+- ☐ `BeginTimelessTower`
+- ☐ `ToggleDebugInputKeys`, then the F-key debug bindings
+- ☐ `ToggleDebugInfo`
+- ☐ `DumpCheats`
+
+**Config routes:**
+- ☐ demo and kiosk mode (E02/E03)
+- ☐ `Tourist.BetaBuild=1`
+- ☐ `HMQ.LevelGenOverlayVisible=1`
+
+**Save routes:**
+- ☐ C01–C04
+
 ## 7. Reproduce
 
 Scripts in `scripts/` use the editor's library read-only. Bundle each with esbuild, under Node 24:
