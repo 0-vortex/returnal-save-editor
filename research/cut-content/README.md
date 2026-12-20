@@ -8,6 +8,7 @@ This file lists what the PC build contains and the routes that might reach it, e
 - **E06e+:** in `NM_Theia_00` the cut Theia boss fight is playable and works.
 - **E06o:** `DM_Start_01`, the debug biome's start room, loads.
 - **E06q–t:** the test and dev maps `PS5_TestLevel1_HT`, `WindTest_MN`, `Social_Empty_Sandbox` and `AF_Benchmark_Boot` all load through `open`.
+- **E06u:** during a run, `SpawnActor` drops the cut Nightmare Mode artefact into the world. The game then crashed.
 
 Also on record:
 - **Crash on 20 Dec at 23:50:** `Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C`. It happened when you opened `NM_Theia_00` again after killing the boss.
@@ -447,7 +448,10 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06r | `open /Game/Maps/PrototypeCD/WindTest_MN` | **Loads, 21 Dec 2026:** fog and stars only, probably a wind or animation test. Nothing to do. |
 | E06s | `open /Game/Maps/Social/Social_Empty_Sandbox` | **Worked, 21 Dec 2026:** the online-features sandbox loads. |
 | E06t | `open /Game/Maps/Benchmark/AF_Benchmark_Boot` | **Worked, 21 Dec 2026:** the Overgrown Ruins benchmark level loads. |
-| E06u | `SpawnPlayerMetaModifier NightmareMode` (also `EasyMode`, `HardMode`); if the name is wrong, `SpawnActor /Game/Gameplay/Collectibles/Artefacts/Unique/BP_ColArt_NightmareMode.BP_ColArt_NightmareMode_C` | The cut difficulty artefacts. `BP_ColArt_EasyMode`, `BP_ColArt_HardMode` and `BP_ColArt_NightmareMode` ship [files]. Ben Lincoln lists Easy, Hard and Nightmare Mode in `MetaMods.csv` [reported]. The row names are guesses from the asset names [untested]. **21 Dec 2026, in Helios: none of the four commands did anything visible.** Possible reasons [untested]: the row names differ (`MetaMods.csv` is Oodle-compressed, so they could not be checked), or artefacts do not apply in Helios and need a run in a biome. |
+| E06u | `SpawnPlayerMetaModifier NightmareMode` (also `EasyMode`, `HardMode`); if the name is wrong, `SpawnActor /Game/Gameplay/Collectibles/Artefacts/Unique/BP_ColArt_NightmareMode.BP_ColArt_NightmareMode_C` | The cut difficulty artefacts. `BP_ColArt_EasyMode`, `BP_ColArt_HardMode` and `BP_ColArt_NightmareMode` ship [files]. Ben Lincoln lists Easy, Hard and Nightmare Mode in `MetaMods.csv` [reported]. The row names are guesses from the asset names [untested]. **21 Dec 2026, in Helios: none of the four commands did anything visible.** Possible reasons [untested]: the row names differ (`MetaMods.csv` is Oodle-compressed, so they could not be checked), or artefacts do not apply in Helios and need a run in a biome.
+- **21 Dec 2026, during a run:** the `SpawnActor …BP_ColArt_NightmareMode_C` command **spawned the cut Nightmare Mode artefact in the world**. No effect from the `SpawnPlayerMetaModifier` commands was reported.
+- **The game then crashed** [files: crash report, minidump]: `EXCEPTION_ACCESS_VIOLATION reading address 0x530`, 311 s into the session, in a non-exported function of `Returnal-Returnal-Win64-Shipping.dll` (+0x380fe3, in game code, not UE4SS).
+- A guess [untested]: the artefact expects data that the normal loot spawn supplies and `SpawnActor` does not. |
 | E06n | `Ghost` (fly, no collision), `Fly` (fly with collision), `Walk` (back to normal); or `ToggleDebugCamera` for a free camera | Exploring past invisible collision. These are engine `UCheatManager` commands [files: Engine DLL exports `Ghost`, `Fly`, `Walk`, `ToggleDebugCamera`]. Returnal's player character may override how they behave [untested]. |
 
 **Avoid:**
