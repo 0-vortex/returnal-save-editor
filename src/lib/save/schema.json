@@ -1,0 +1,3237 @@
+{
+ "classes": {
+  "SusResSaveGame": [
+   {
+    "name": "SuspendAndResumeData",
+    "struct": "SuspendAndResumeData",
+    "type": "Struct"
+   }
+  ],
+  "SusResValidSaveGame": [
+   {
+    "name": "bSuspendAndResumeDataValid",
+    "type": "Bool"
+   },
+   {
+    "name": "ResumeFailureCount",
+    "type": "Int"
+   },
+   {
+    "name": "SusResSaveVersion",
+    "type": "Int"
+   },
+   {
+    "name": "CurrentSusResSaveVersion",
+    "type": "Int"
+   }
+  ],
+  "TouristSaveGame": [
+   {
+    "name": "HasPerformedSystemValidation",
+    "type": "Bool"
+   },
+   {
+    "name": "bStartOnline",
+    "type": "Bool"
+   },
+   {
+    "name": "DamageNumbers",
+    "type": "Bool"
+   },
+   {
+    "name": "ToggleAltFire",
+    "type": "Bool"
+   },
+   {
+    "name": "bDisallowAltFireModeIfCantFire",
+    "type": "Bool"
+   },
+   {
+    "name": "AimInputXDir",
+    "type": "Float"
+   },
+   {
+    "name": "AimInputYDir",
+    "type": "Float"
+   },
+   {
+    "name": "AimInputXSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "AimInputYSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "LookInputXSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "LookInputYSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "LeftDeadzoneLimit",
+    "type": "Float"
+   },
+   {
+    "name": "LeftOuterDeadzoneLimit",
+    "type": "Float"
+   },
+   {
+    "name": "RightDeadzoneLimit",
+    "type": "Float"
+   },
+   {
+    "name": "RightOuterDeadzoneLimit",
+    "type": "Float"
+   },
+   {
+    "name": "LookAxisHelper",
+    "type": "Float"
+   },
+   {
+    "name": "AimAxisHelper",
+    "type": "Float"
+   },
+   {
+    "enum": "ESettingStrengthType",
+    "name": "AimAssistStrengthType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "enum": "ELockOnType",
+    "name": "LockOnType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "enum": "EMinimapViewType",
+    "name": "MinimapViewType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "MinimapDistance",
+    "type": "Float"
+   },
+   {
+    "name": "FOVModifier",
+    "type": "Int"
+   },
+   {
+    "name": "CameraShakeModifier",
+    "type": "Float"
+   },
+   {
+    "name": "DisplayGamma",
+    "type": "Float"
+   },
+   {
+    "name": "DisplaySDR",
+    "type": "Float"
+   },
+   {
+    "name": "bInitialDisplayGammaDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bInitialGameToPlayerConsentDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bTestAgreementDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bInitialSettingsDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bGameResumeHelpDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bGraphicSettingsDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bPrecompilationDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bGameDataDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bDualsenseDone",
+    "type": "Bool"
+   },
+   {
+    "name": "bPsnDone",
+    "type": "Bool"
+   },
+   {
+    "name": "VolumeMaster",
+    "type": "Float"
+   },
+   {
+    "name": "VolumePartyChat",
+    "type": "Float"
+   },
+   {
+    "name": "VolumeEffects",
+    "type": "Float"
+   },
+   {
+    "name": "VolumeMusic",
+    "type": "Float"
+   },
+   {
+    "name": "VolumeVO",
+    "type": "Float"
+   },
+   {
+    "name": "VolumeController",
+    "type": "Float"
+   },
+   {
+    "name": "VolumeHaptics",
+    "type": "Float"
+   },
+   {
+    "name": "MonoMix",
+    "type": "Bool"
+   },
+   {
+    "name": "BassTuning",
+    "type": "Int"
+   },
+   {
+    "name": "TrebleTuning",
+    "type": "Int"
+   },
+   {
+    "name": "DynamicRange",
+    "type": "Int"
+   },
+   {
+    "name": "PlaybackVolume",
+    "type": "Int"
+   },
+   {
+    "name": "EnvironmentVolume",
+    "type": "Int"
+   },
+   {
+    "name": "MidnightMode",
+    "type": "Bool"
+   },
+   {
+    "name": "FocusDialogue",
+    "type": "Int"
+   },
+   {
+    "name": "FocusPartyChat",
+    "type": "Int"
+   },
+   {
+    "name": "FocusSFX",
+    "type": "Int"
+   },
+   {
+    "name": "AudioOutputIndex",
+    "type": "Int"
+   },
+   {
+    "enum": "EAudioOutputValues",
+    "name": "AudioOutput",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "AudioSettingEventNames",
+    "struct": "AudioSettingsEventNames",
+    "type": "Struct"
+   },
+   {
+    "name": "AudioLanguageCode",
+    "type": "Str"
+   },
+   {
+    "name": "bRumbleEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bSticksSwapped",
+    "type": "Bool"
+   },
+   {
+    "name": "bControllerRotated",
+    "type": "Bool"
+   },
+   {
+    "name": "bTriggersSwapped",
+    "type": "Bool"
+   },
+   {
+    "name": "bInteractPress",
+    "type": "Bool"
+   },
+   {
+    "enum": "ESprintInputType",
+    "name": "SprintInputType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "enum": "EInteractType",
+    "name": "RiskyInteract",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "bTutorialsEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bSubtitlesEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bClosedCaptionsEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "SubtitlesMode",
+    "type": "Str"
+   },
+   {
+    "name": "bHearingImpairedMode",
+    "type": "Bool"
+   },
+   {
+    "name": "SubtitlesSize",
+    "type": "Int"
+   },
+   {
+    "name": "SubtitlesColour",
+    "type": "Int"
+   },
+   {
+    "name": "SpeakerColour",
+    "type": "Int"
+   },
+   {
+    "name": "SpeakerNameEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "BackgroundOpacity",
+    "type": "Int"
+   },
+   {
+    "name": "ControllerSchemaIndex",
+    "type": "Int"
+   },
+   {
+    "name": "KeyboardSchemaIndex",
+    "type": "Int"
+   },
+   {
+    "name": "KeyboardBaseIndex",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "InputActions",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "InputActions",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "InputAxes",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "InputAxes",
+    "type": "Array"
+   },
+   {
+    "name": "CustomKeyboardPreset",
+    "struct": "KeyMappingPresets",
+    "type": "Struct"
+   },
+   {
+    "name": "bAltFireInTrigger",
+    "type": "Bool"
+   },
+   {
+    "name": "bGamepadAltFireInTrigger",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "PlayerDeathLocations",
+     "struct": "PlayerDeathLocation",
+     "type": "Struct"
+    },
+    "name": "PlayerDeathLocations",
+    "type": "Array"
+   },
+   {
+    "name": "InventoryData",
+    "struct": "InventorySaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "GameState",
+    "struct": "PersistentGameState",
+    "type": "Struct"
+   },
+   {
+    "name": "InitialInventoryData",
+    "struct": "InventorySaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "InitialGameState",
+    "struct": "PersistentGameState",
+    "type": "Struct"
+   },
+   {
+    "name": "Stats",
+    "struct": "PersistentStatistics",
+    "type": "Struct"
+   },
+   {
+    "name": "SocialPlayerState",
+    "struct": "SocialPlayerState",
+    "type": "Struct"
+   },
+   {
+    "name": "ActivitiesData",
+    "struct": "ActivitiesData",
+    "type": "Struct"
+   },
+   {
+    "name": "TimeslessTowerData",
+    "struct": "TimelessTowerData",
+    "type": "Struct"
+   },
+   {
+    "name": "MultiplayerData",
+    "struct": "MultiplayerPersistentData",
+    "type": "Struct"
+   },
+   {
+    "name": "StartMachineCounterNEW",
+    "type": "Float"
+   },
+   {
+    "name": "StartMachinePreviousCounterNEW",
+    "type": "Float"
+   },
+   {
+    "name": "StartMachineIndex",
+    "type": "Int"
+   },
+   {
+    "name": "CurrentColorBlindness",
+    "type": "Int"
+   },
+   {
+    "name": "bCorrectColorDefficiency",
+    "type": "Bool"
+   },
+   {
+    "name": "CurrentColorBlindnessStrength",
+    "type": "Float"
+   },
+   {
+    "name": "CollectibleColourTone",
+    "type": "Int"
+   },
+   {
+    "name": "UIColorPreset",
+    "type": "Int"
+   },
+   {
+    "name": "UIHidableElements",
+    "struct": "SettingHideUIElements",
+    "type": "Struct"
+   },
+   {
+    "name": "ShowWindowsPerformance",
+    "struct": "SettingShowWindowsPerformance",
+    "type": "Struct"
+   },
+   {
+    "name": "WindowsPerformanceFontSize",
+    "type": "Int"
+   },
+   {
+    "name": "bDynamicHUD",
+    "type": "Bool"
+   },
+   {
+    "name": "bBloomDisabled",
+    "type": "Bool"
+   },
+   {
+    "name": "BloomOnBootCached",
+    "type": "Int"
+   },
+   {
+    "name": "bMotionBlurDisabled",
+    "type": "Bool"
+   },
+   {
+    "name": "MotionBlurOnBootCached",
+    "type": "Int"
+   },
+   {
+    "name": "bUIVFXDisabled",
+    "type": "Bool"
+   },
+   {
+    "name": "CrosshairLineThickness",
+    "type": "Int"
+   },
+   {
+    "name": "CrosshairScale",
+    "type": "Int"
+   },
+   {
+    "enum": "ESuitType",
+    "name": "PlayerSuitType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "bFirstSuitUIEnter",
+    "type": "Bool"
+   },
+   {
+    "name": "bFirstShipUIEnter",
+    "type": "Bool"
+   },
+   {
+    "name": "bFirstChallengeScreenUIEnter",
+    "type": "Bool"
+   },
+   {
+    "name": "CachedServerConfig",
+    "type": "Str"
+   },
+   {
+    "name": "EnableHDROnStart",
+    "type": "Bool"
+   },
+   {
+    "name": "RecommendQualityPreset",
+    "type": "Bool"
+   },
+   {
+    "name": "AutochangeControllerPreset",
+    "type": "Bool"
+   },
+   {
+    "name": "ShowControllerWarning",
+    "type": "Bool"
+   },
+   {
+    "name": "QualityPreset",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "DefaultQualityPreset",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "DefaultScreenOptimisation",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "DefaultResolutionScale",
+    "type": "Float"
+   },
+   {
+    "name": "CustomPreset",
+    "struct": "GraphicsPreset",
+    "type": "Struct"
+   },
+   {
+    "name": "bVSyncEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bRaytracedReflectionsEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bRaytracedAudioEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "bRaytracedShadowsEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "RayTracedShadowQuality",
+    "type": "Int"
+   },
+   {
+    "name": "RayTracedReflectionQuality",
+    "type": "Int"
+   },
+   {
+    "name": "bScreenSpaceReflectionEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "FramesPerSecLimit",
+    "type": "Float"
+   },
+   {
+    "name": "DLSS",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "DLSSSharpness",
+    "type": "Float"
+   },
+   {
+    "name": "bDLSSFrameGen",
+    "type": "Bool"
+   },
+   {
+    "name": "Reflex",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "XeSS",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "FSR",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "NIS",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "Contrast",
+    "type": "Float"
+   },
+   {
+    "name": "UIContrast",
+    "type": "Float"
+   },
+   {
+    "name": "VrsMode",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "ScreenOptimisation",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "bFirstRayTracingScreenOptimisationNudge",
+    "type": "Bool"
+   },
+   {
+    "name": "UltrawideVideoSettings",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "UltrawideCinematicVideoSettings",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "UltrawideHUDSettings",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "PerformanceHUDSettings",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "FilmGrainSettings",
+    "type": "Float"
+   },
+   {
+    "name": "AltFireIndicatorSettings",
+    "type": "Bool"
+   },
+   {
+    "name": "EmissiveIntensity",
+    "type": "Float"
+   },
+   {
+    "enum": "EMouseCursorStyle",
+    "name": "CursorStyleKBM",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "bIsControllerUsed",
+    "type": "Bool"
+   },
+   {
+    "name": "bIsPlaystationControllerUsed",
+    "type": "Bool"
+   },
+   {
+    "enum": "EControllerVendor",
+    "name": "ControllerVendor",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "MouseInputXDir",
+    "type": "Float"
+   },
+   {
+    "name": "MouseInputYDir",
+    "type": "Float"
+   },
+   {
+    "name": "MouseSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "ADSMouseSensitivity",
+    "type": "Float"
+   },
+   {
+    "name": "MouseSize",
+    "type": "Float"
+   },
+   {
+    "name": "CurrentMonitorID",
+    "type": "Str"
+   },
+   {
+    "enum": "ETouristWindowedMode",
+    "name": "CurrentWindowMode",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "CurrentAspectRatioIndex",
+    "type": "Int"
+   },
+   {
+    "name": "CurrentResolution",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "HorizontalSafeZonePadding",
+    "type": "Float"
+   },
+   {
+    "name": "VerticalSafeZonePadding",
+    "type": "Float"
+   },
+   {
+    "name": "UIAspectRatioPadding",
+    "type": "Float"
+   },
+   {
+    "name": "RenderAspectRatioPadding",
+    "type": "Float"
+   },
+   {
+    "name": "PerformanceAspectRatioPadding",
+    "type": "Float"
+   },
+   {
+    "enum": "EGameDataCategory",
+    "name": "GameDataCategory",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "bHDREnabled",
+    "type": "Bool"
+   },
+   {
+    "enum": "ESKURegion",
+    "name": "AudioRegion",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "DynResMinScaling",
+    "type": "Float"
+   },
+   {
+    "key": {
+     "name": "AchievementsCompletion_Key",
+     "type": "Name"
+    },
+    "name": "AchievementsCompletion",
+    "type": "Map",
+    "value": {
+     "name": "AchievementsCompletion",
+     "type": "Bool"
+    }
+   },
+   {
+    "key": {
+     "name": "HiddenAchievementsCompletion_Key",
+     "type": "Name"
+    },
+    "name": "HiddenAchievementsCompletion",
+    "type": "Map",
+    "value": {
+     "name": "HiddenAchievementsCompletion",
+     "type": "Bool"
+    }
+   },
+   {
+    "inner": {
+     "name": "WeaponTraitsProgress",
+     "struct": "CachedWeaponData",
+     "type": "Struct"
+    },
+    "name": "WeaponTraitsProgress",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "SeenActivities",
+     "type": "Name"
+    },
+    "name": "SeenActivities",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "SeenTrophies",
+     "type": "Name"
+    },
+    "name": "SeenTrophies",
+    "type": "Array"
+   },
+   {
+    "name": "bIsMouseMovementHandlerEnabled",
+    "type": "Bool"
+   },
+   {
+    "name": "PauseOnFocusLost",
+    "type": "Bool"
+   },
+   {
+    "name": "BenchmarkResults",
+    "type": "Bool"
+   },
+   {
+    "name": "BenchmarkGPU",
+    "type": "Float"
+   },
+   {
+    "name": "BenchmarkCPU",
+    "type": "Float"
+   },
+   {
+    "name": "BenchmarkFPS",
+    "type": "Float"
+   },
+   {
+    "name": "ResolutionQualityNormalized",
+    "type": "Float"
+   },
+   {
+    "name": "DepthOfField",
+    "type": "Int"
+   },
+   {
+    "name": "bScreenReader",
+    "type": "Bool"
+   },
+   {
+    "name": "IsCheckpointActive",
+    "type": "Bool"
+   },
+   {
+    "name": "GameLanguage",
+    "type": "Str"
+   },
+   {
+    "name": "PSNLinkData",
+    "struct": "PSNLinkData",
+    "type": "Struct"
+   },
+   {
+    "name": "PoppiesCollected",
+    "type": "Int"
+   }
+  ]
+ },
+ "enums": {
+  "EActivityStatus": [
+   "EActivityStatus::Unavailable",
+   "EActivityStatus::Available",
+   "EActivityStatus::Started",
+   "EActivityStatus::Completed",
+   "EActivityStatus::Cancelled",
+   "EActivityStatus::COUNT"
+  ],
+  "EAudioOutputValues": [
+   "EAudioOutputValues::TvSpeakers",
+   "EAudioOutputValues::AVReceiver",
+   "EAudioOutputValues::SoundBar",
+   "EAudioOutputValues::Headphones_3D_ON",
+   "EAudioOutputValues::Headphones_3D_OFF"
+  ],
+  "EBiome": [
+   "EBiome::NoBiome",
+   "EBiome::AlienForest",
+   "EBiome::Swamp",
+   "EBiome::Citadel",
+   "EBiome::CrimsonDesert",
+   "EBiome::UnderwaterRuins",
+   "EBiome::CrimsonCity",
+   "EBiome::IceComplex",
+   "EBiome::CitadelPast",
+   "EBiome::ExcavationSite",
+   "EBiome::Nightmare",
+   "EBiome::AF_AprilDemo",
+   "EBiome::Debug_Minimal",
+   "EBiome::TimelessTower",
+   "EBiome::TimelessTower_Open",
+   "EBiome::COUNT"
+  ],
+  "EChallengeFinishType": [
+   "EChallengeFinishType::Died",
+   "EChallengeFinishType::Timeout",
+   "EChallengeFinishType::GotToEnd"
+  ],
+  "ECollectibleType": [
+   "ECollectibleType::UNKNOWN",
+   "ECollectibleType::Generic",
+   "ECollectibleType::HelperDroid",
+   "ECollectibleType::Health",
+   "ECollectibleType::Weapon",
+   "ECollectibleType::Artefact",
+   "ECollectibleType::WeaponUpgrade",
+   "ECollectibleType::Currency"
+  ],
+  "EControllerVendor": [
+   "EControllerVendor::Unidentified",
+   "EControllerVendor::Sony",
+   "EControllerVendor::Sony_PS4",
+   "EControllerVendor::XBox",
+   "EControllerVendor::XBox_360",
+   "EControllerVendor::Switch",
+   "EControllerVendor::None"
+  ],
+  "ECorpseReplyType": [
+   "ECorpseReplyType::None",
+   "ECorpseReplyType::Avenge",
+   "ECorpseReplyType::Loot"
+  ],
+  "EDressingType": [
+   "EDressingType::SingleVariation",
+   "EDressingType::AlwaysLoadInAllowedBiomes",
+   "EDressingType::MultiVariation"
+  ],
+  "EGameDataCategory": [
+   "EGameDataCategory::LimitedData",
+   "EGameDataCategory::FullData"
+  ],
+  "EInteractType": [
+   "EInteractType::HoldToInteract",
+   "EInteractType::PressToInteract",
+   "EInteractType::InstantInteract"
+  ],
+  "EInventoryKeyType": [
+   "EInventoryKeyType::UNKNOWN",
+   "EInventoryKeyType::DoorKey",
+   "EInventoryKeyType::BossKey",
+   "EInventoryKeyType::Fragment",
+   "EInventoryKeyType::BiomeKey",
+   "EInventoryKeyType::Currency",
+   "EInventoryKeyType::SkillNodeCurrency",
+   "EInventoryKeyType::SkillNodeKey",
+   "EInventoryKeyType::_COUNT_"
+  ],
+  "ELevelGenLocatorSpawnBehavior": [
+   "ELevelGenLocatorSpawnBehavior::SpawnAtLevelStart",
+   "ELevelGenLocatorSpawnBehavior::SpawnWhenRoomActivated"
+  ],
+  "ELockOnType": [
+   "ELockOnType::Hold",
+   "ELockOnType::Toggle",
+   "ELockOnType::Hybrid"
+  ],
+  "EMinimapViewType": [
+   "EMinimapViewType::MVT_Isometric",
+   "EMinimapViewType::MVT_IsometricRotating",
+   "EMinimapViewType::MVT_TopDown",
+   "EMinimapViewType::MVT_TopDownRotating",
+   "EMinimapViewType::MVT_Max"
+  ],
+  "EMouseCursorStyle": [
+   "EMouseCursorStyle::Meta",
+   "EMouseCursorStyle::SuitUI",
+   "EMouseCursorStyle::Disabled"
+  ],
+  "EPSNLinkState": [
+   "EPSNLinkState::UnLinked",
+   "EPSNLinkState::Linked"
+  ],
+  "EPersistentThingType": [
+   "EPersistentThingType::Unknown",
+   "EPersistentThingType::Item",
+   "EPersistentThingType::Device",
+   "EPersistentThingType::Enemy",
+   "EPersistentThingType::EnemyBoss",
+   "EPersistentThingType::Death",
+   "EPersistentThingType::RoomExplored",
+   "EPersistentThingType::Currency",
+   "EPersistentThingType::Curse",
+   "EPersistentThingType::Parasite",
+   "EPersistentThingType::WeaponKill"
+  ],
+  "ERoomActivationEventType": [
+   "ERoomActivationEventType::PlayerActivation",
+   "ERoomActivationEventType::AdjacentActivation",
+   "ERoomActivationEventType::ArenaActivation",
+   "ERoomActivationEventType::ManualActivation",
+   "ERoomActivationEventType::Deactivation"
+  ],
+  "ESKURegion": [
+   "ESKURegion::Europe",
+   "ESKURegion::America",
+   "ESKURegion::Japan",
+   "ESKURegion::Asia",
+   "ESKURegion::All"
+  ],
+  "ESettingStrengthType": [
+   "ESettingStrengthType::Off",
+   "ESettingStrengthType::Low",
+   "ESettingStrengthType::Medium",
+   "ESettingStrengthType::High",
+   "ESettingStrengthType::MAX"
+  ],
+  "EShopCurrencyType": [
+   "EShopCurrencyType::Money",
+   "EShopCurrencyType::Fragments"
+  ],
+  "ESocialGhostCauseOfDeath": [
+   "ESocialGhostCauseOfDeath::None",
+   "ESocialGhostCauseOfDeath::Generic",
+   "ESocialGhostCauseOfDeath::Falling",
+   "ESocialGhostCauseOfDeath::SuitMalfunction",
+   "ESocialGhostCauseOfDeath::Melee",
+   "ESocialGhostCauseOfDeath::Bullet",
+   "ESocialGhostCauseOfDeath::Environment"
+  ],
+  "ESprintInputType": [
+   "ESprintInputType::PressToSprint",
+   "ESprintInputType::ToggleSprint",
+   "ESprintInputType::HoldToSprint",
+   "ESprintInputType::AlwaysSprint"
+  ],
+  "ESuitType": [
+   "ESuitType::None",
+   "ESuitType::Default",
+   "ESuitType::DLC_Prototype",
+   "ESuitType::DLC_Tactical",
+   "ESuitType::Default_Remote",
+   "ESuitType::DLC_Prototype_Remote",
+   "ESuitType::DLC_Tactical_Remote"
+  ],
+  "ETouristWindowedMode": [
+   "ETouristWindowedMode::Fullscreen",
+   "ETouristWindowedMode::WindowedFullscreen",
+   "ETouristWindowedMode::Windowed"
+  ]
+ },
+ "structs": {
+  "ActionMappingPriority": [
+   {
+    "name": "Priority",
+    "type": "Int"
+   },
+   {
+    "name": "InputAction",
+    "struct": null,
+    "type": "Struct"
+   }
+  ],
+  "ActivitiesData": [
+   {
+    "key": {
+     "name": "Activities_Key",
+     "type": "Name"
+    },
+    "name": "Activities",
+    "type": "Map",
+    "value": {
+     "name": "Activities",
+     "struct": "ActivityData",
+     "type": "Struct"
+    }
+   }
+  ],
+  "ActivityData": [
+   {
+    "enum": "EActivityStatus",
+    "name": "ActivityStatus",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "key": {
+     "name": "TaskStatus_Key",
+     "type": "Name"
+    },
+    "name": "TaskStatus",
+    "type": "Map",
+    "value": {
+     "enum": "EActivityStatus",
+     "name": "TaskStatus",
+     "type": "Enum",
+     "underlying": "Byte"
+    }
+   }
+  ],
+  "AdrenalineComponentSaveData": [
+   {
+    "name": "AdrenalineLevel",
+    "type": "Int"
+   },
+   {
+    "name": "AdrenalineProgression",
+    "type": "Int"
+   },
+   {
+    "name": "HitsTaken",
+    "type": "Int"
+   }
+  ],
+  "AngenRoomActivationManagerData": [
+   {
+    "inner": {
+     "name": "SpawnedRooms",
+     "type": "Int"
+    },
+    "name": "SpawnedRooms",
+    "type": "Set"
+   }
+  ],
+  "AudioSettingsEventNames": [
+   {
+    "inner": {
+     "name": "DynRangeEventNames",
+     "type": "Str"
+    },
+    "name": "DynRangeEventNames",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "MidnightModeEventNames",
+     "type": "Str"
+    },
+    "name": "MidnightModeEventNames",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "SpeakerChannelEventNames",
+     "type": "Str"
+    },
+    "name": "SpeakerChannelEventNames",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "MonoMixEventName",
+     "type": "Str"
+    },
+    "name": "MonoMixEventName",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "AudioOutputSystemEventNames",
+     "type": "Str"
+    },
+    "name": "AudioOutputSystemEventNames",
+    "type": "Array"
+   }
+  ],
+  "AxisMappingPriority": [
+   {
+    "name": "Priority",
+    "type": "Int"
+   },
+   {
+    "name": "InputAction",
+    "struct": null,
+    "type": "Struct"
+   }
+  ],
+  "BiomeData": [
+   {
+    "enum": "EBiome",
+    "name": "Biome",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "inner": {
+     "name": "UsedTemplateCardDeck",
+     "type": "Int"
+    },
+    "name": "UsedTemplateCardDeck",
+    "type": "Set"
+   },
+   {
+    "inner": {
+     "name": "AllowedTemplateCardDeck",
+     "type": "Int"
+    },
+    "name": "AllowedTemplateCardDeck",
+    "type": "Set"
+   },
+   {
+    "name": "BiomeDifficulty",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "RoomPersistenceDatas",
+     "struct": "RoomPersistenceData",
+     "type": "Struct"
+    },
+    "name": "RoomPersistenceDatas",
+    "type": "Array"
+   }
+  ],
+  "BiomeTransitionData": [
+   {
+    "name": "BiomeBinIndex",
+    "type": "Int"
+   },
+   {
+    "name": "StartRoomTransform",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "BiomeConfig",
+    "type": "Object"
+   },
+   {
+    "name": "LayoutPath",
+    "type": "Str"
+   },
+   {
+    "name": "LayoutSeed",
+    "type": "Int"
+   }
+  ],
+  "CachedWeaponData": [
+   {
+    "name": "WeaponName",
+    "type": "Name"
+   },
+   {
+    "inner": {
+     "name": "TraitsData",
+     "struct": "CachedWeaponTraitData",
+     "type": "Struct"
+    },
+    "name": "TraitsData",
+    "type": "Array"
+   }
+  ],
+  "CachedWeaponTraitData": [
+   {
+    "name": "Name",
+    "type": "Name"
+   },
+   {
+    "name": "UnlockedLevel",
+    "type": "Int"
+   },
+   {
+    "name": "NextLevelProgress",
+    "type": "Float"
+   }
+  ],
+  "DespawnedActorInfo": [
+   {
+    "name": "ActorClass",
+    "type": "Class"
+   },
+   {
+    "name": "ActorTransform",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "RoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "EnemyID",
+    "type": "UInt32"
+   },
+   {
+    "name": "Owner",
+    "type": "WeakObject"
+   },
+   {
+    "name": "StateVersion",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "State",
+     "type": "Byte"
+    },
+    "name": "State",
+    "type": "Array"
+   },
+   {
+    "name": "SerializationCallCount",
+    "type": "Int"
+   },
+   {
+    "name": "UniqueActorGUID",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "bConsiderForSuspendAndResume",
+    "type": "Bool"
+   },
+   {
+    "name": "bConsiderForPersistence",
+    "type": "Bool"
+   },
+   {
+    "name": "bCanBeDespawned",
+    "type": "Bool"
+   },
+   {
+    "name": "bLoadedFromAPackage",
+    "type": "Bool"
+   },
+   {
+    "name": "bActorWasInNeverLODLevel",
+    "type": "Bool"
+   },
+   {
+    "name": "AngenSpawnRoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "bMinimapIconWasVisible",
+    "type": "Bool"
+   },
+   {
+    "name": "IconGUID",
+    "struct": null,
+    "type": "Struct"
+   }
+  ],
+  "GraphicsPreset": [
+   {
+    "name": "AntiAliasQuality",
+    "type": "Int"
+   },
+   {
+    "name": "ShadowQuality",
+    "type": "Int"
+   },
+   {
+    "name": "TextureQuality",
+    "type": "Int"
+   },
+   {
+    "name": "LODQuality",
+    "type": "Int"
+   },
+   {
+    "name": "VolumetricFog",
+    "type": "Int"
+   },
+   {
+    "name": "ReflectionQuality",
+    "type": "Int"
+   },
+   {
+    "name": "LightingQuality",
+    "type": "Int"
+   },
+   {
+    "name": "AmbientOcclusion",
+    "type": "Int"
+   },
+   {
+    "name": "ParticleQuality",
+    "type": "Int"
+   }
+  ],
+  "HealthComponentSaveData": [
+   {
+    "name": "MaxHealth",
+    "type": "Float"
+   },
+   {
+    "name": "Health",
+    "type": "Float"
+   }
+  ],
+  "HouseManagerData": [
+   {
+    "name": "InHouse",
+    "type": "Bool"
+   },
+   {
+    "name": "bBeenInHouse",
+    "type": "Bool"
+   },
+   {
+    "name": "HouseLocked",
+    "type": "Bool"
+   }
+  ],
+  "InventoryGameplayAbility": [
+   {
+    "name": "AbilityName",
+    "type": "Name"
+   },
+   {
+    "name": "AbilityLevel",
+    "type": "Int"
+   }
+  ],
+  "InventorySaveData": [
+   {
+    "inner": {
+     "name": "PendingUnlockItems",
+     "type": "Name"
+    },
+    "name": "PendingUnlockItems",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "UnlockedItems",
+     "type": "Name"
+    },
+    "name": "UnlockedItems",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "NewItems",
+     "type": "Name"
+    },
+    "name": "NewItems",
+    "type": "Array"
+   },
+   {
+    "name": "MoneyBank",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "Keys",
+     "type": "Int"
+    },
+    "name": "Keys",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "KeysBank",
+     "type": "Int"
+    },
+    "name": "KeysBank",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "UnlockedMetaModifiers",
+     "type": "Name"
+    },
+    "name": "UnlockedMetaModifiers",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "NewMetaModifiers",
+     "type": "Name"
+    },
+    "name": "NewMetaModifiers",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "UsedMetaModifiers",
+     "type": "Name"
+    },
+    "name": "UsedMetaModifiers",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "FutureMetaModifiers",
+     "type": "Name"
+    },
+    "name": "FutureMetaModifiers",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "GameplayAbilities",
+     "struct": "InventoryGameplayAbility",
+     "type": "Struct"
+    },
+    "name": "GameplayAbilities",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "WeaponTraits",
+     "struct": "InventoryWeaponTraitData",
+     "type": "Struct"
+    },
+    "name": "WeaponTraits",
+    "type": "Array"
+   }
+  ],
+  "InventoryWeaponTraitData": [
+   {
+    "name": "Name",
+    "type": "Name"
+   },
+   {
+    "name": "UnlockedLevel",
+    "type": "Int"
+   },
+   {
+    "name": "NextLevelProgress",
+    "type": "Int"
+   }
+  ],
+  "KeyMappingPresets": [
+   {
+    "inner": {
+     "name": "InputActionPriority",
+     "struct": "KeyboardActionPresets",
+     "type": "Struct"
+    },
+    "name": "InputActionPriority",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "InputAxisPriority",
+     "struct": "KeyboardAxisPresets",
+     "type": "Struct"
+    },
+    "name": "InputAxisPriority",
+    "type": "Array"
+   }
+  ],
+  "KeyboardActionPresets": [
+   {
+    "name": "Action",
+    "type": "Name"
+   },
+   {
+    "inner": {
+     "name": "InputAction",
+     "struct": "ActionMappingPriority",
+     "type": "Struct"
+    },
+    "name": "InputAction",
+    "type": "Array"
+   }
+  ],
+  "KeyboardAxisPresets": [
+   {
+    "name": "Action",
+    "type": "Name"
+   },
+   {
+    "name": "bIsPositive",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "InputAction",
+     "struct": "AxisMappingPriority",
+     "type": "Struct"
+    },
+    "name": "InputAction",
+    "type": "Array"
+   }
+  ],
+  "LevelDressing": [
+   {
+    "name": "LevelName",
+    "type": "Str"
+   },
+   {
+    "enum": "EDressingType",
+    "name": "DressingType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "AllowedInBiomes",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "RequiredGameplayFlags",
+     "type": "Str"
+    },
+    "name": "RequiredGameplayFlags",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "ForbiddenGameplayFlags",
+     "type": "Str"
+    },
+    "name": "ForbiddenGameplayFlags",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "RequiredGameInstanceFlags",
+     "type": "Name"
+    },
+    "name": "RequiredGameInstanceFlags",
+    "type": "Set"
+   },
+   {
+    "inner": {
+     "name": "ForbiddenGameInstanceFlags",
+     "type": "Name"
+    },
+    "name": "ForbiddenGameInstanceFlags",
+    "type": "Set"
+   },
+   {
+    "name": "OccurrenceWeight",
+    "type": "Float"
+   }
+  ],
+  "LevelGenMapData": [
+   {
+    "inner": {
+     "name": "Locators",
+     "struct": "LevelGenMapLocatorInstance",
+     "type": "Struct"
+    },
+    "name": "Locators",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "LocatorSpawnExclusions",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "LocatorSpawnExclusions",
+    "type": "Array"
+   },
+   {
+    "key": {
+     "name": "DoorSpecialCaseSuspendSerializations_Key",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "DoorSpecialCaseSuspendSerializations",
+    "type": "Map",
+    "value": {
+     "name": "DoorSpecialCaseSuspendSerializations",
+     "struct": "DespawnedActorInfo",
+     "type": "Struct"
+    }
+   }
+  ],
+  "LevelGenMapLocatorInstance": [
+   {
+    "name": "Locator",
+    "type": "Object"
+   },
+   {
+    "name": "RoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "ReferredRoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "Transform",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "SelectedActorClass",
+    "type": "SoftClass"
+   },
+   {
+    "name": "CollisionHandlingMethod",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "enum": "ELevelGenLocatorSpawnBehavior",
+    "name": "SpawnBehavior",
+    "type": "Enum",
+    "underlying": "Byte"
+   }
+  ],
+  "MultiplayerPersistentData": [
+   {
+    "name": "Rank",
+    "type": "Int"
+   },
+   {
+    "name": "RankPoints",
+    "type": "Int"
+   },
+   {
+    "name": "ClientRewardTier",
+    "type": "Int"
+   },
+   {
+    "name": "ClientRewardProgress",
+    "type": "Int"
+   }
+  ],
+  "ObjectiveSystemComponentSaveData": [
+   {
+    "inner": {
+     "name": "Objectives",
+     "struct": "SerializedObjectiveComponent",
+     "type": "Struct"
+    },
+    "name": "Objectives",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "BlockedObjectiveNames",
+     "type": "Name"
+    },
+    "name": "BlockedObjectiveNames",
+    "type": "Set"
+   }
+  ],
+  "PSNLinkData": [
+   {
+    "enum": "EPSNLinkState",
+    "name": "LinkState",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "LinkedAccountId",
+    "type": "Str"
+   },
+   {
+    "name": "AccountId",
+    "type": "Str"
+   },
+   {
+    "name": "DisplayName",
+    "type": "Str"
+   },
+   {
+    "name": "bIsChild",
+    "type": "Bool"
+   }
+  ],
+  "PersistentGameState": [
+   {
+    "name": "bNextShopClosed",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "enum": "EBiome",
+     "name": "BiomesCompleted",
+     "type": "Enum",
+     "underlying": "Byte"
+    },
+    "name": "BiomesCompleted",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "enum": "EBiome",
+     "name": "BiomesEntered",
+     "type": "Enum",
+     "underlying": "Byte"
+    },
+    "name": "BiomesEntered",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "Tutorials",
+     "struct": "TutorialState",
+     "type": "Struct"
+    },
+    "name": "Tutorials",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "GameplayFlags",
+     "type": "Name"
+    },
+    "name": "GameplayFlags",
+    "type": "Array"
+   }
+  ],
+  "PersistentStatistics": [
+   {
+    "name": "DeathCount",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "DeathStats",
+     "struct": "PlayerDeathStatistics",
+     "type": "Struct"
+    },
+    "name": "DeathStats",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "ThingStats",
+     "struct": "PersistentThingStatistics",
+     "type": "Struct"
+    },
+    "name": "ThingStats",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "RoomsExplored",
+     "type": "Name"
+    },
+    "name": "RoomsExplored",
+    "type": "Array"
+   },
+   {
+    "name": "MoneyCollected",
+    "type": "Int64"
+   },
+   {
+    "name": "MaxAdrenalineReached",
+    "type": "Int"
+   },
+   {
+    "name": "SuccessfulReloadMinigames",
+    "type": "Int"
+   },
+   {
+    "name": "CurseCount",
+    "type": "Int"
+   },
+   {
+    "name": "ParasiteCount",
+    "type": "Int"
+   },
+   {
+    "name": "PlayTimeSeconds",
+    "type": "Int"
+   }
+  ],
+  "PersistentThingStatistics": [
+   {
+    "name": "ThingName",
+    "type": "Name"
+   },
+   {
+    "enum": "EPersistentThingType",
+    "name": "ThingType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "TimeStamp",
+    "struct": "DateTime",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "TimePlayedDataPoints",
+     "type": "Int"
+    },
+    "name": "TimePlayedDataPoints",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "CounterDataPoints",
+     "type": "Int"
+    },
+    "name": "CounterDataPoints",
+    "type": "Array"
+   },
+   {
+    "name": "Counter",
+    "type": "Int"
+   },
+   {
+    "name": "bNew",
+    "type": "Bool"
+   },
+   {
+    "name": "bUpdated",
+    "type": "Bool"
+   }
+  ],
+  "PlayerDeathLocation": [
+   {
+    "name": "RoomName",
+    "type": "Str"
+   },
+   {
+    "name": "RoomRelativeLocation",
+    "struct": "Vector",
+    "type": "Struct"
+   }
+  ],
+  "PlayerDeathStatistics": [
+   {
+    "name": "Instigator",
+    "type": "Name"
+   },
+   {
+    "name": "Counter",
+    "type": "Int"
+   }
+  ],
+  "PlayerStateSaveData": [
+   {
+    "name": "HealthComponent",
+    "struct": "HealthComponentSaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "MaxHealthUpgrade",
+    "type": "Float"
+   },
+   {
+    "name": "ReloadMinigameInSuccessionCompleted",
+    "type": "Int"
+   },
+   {
+    "name": "ProficiencyComponent",
+    "struct": "ProficiencyComponentSaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "AdrenalineComponent",
+    "struct": "AdrenalineComponentSaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "ObjectiveSystemComponent",
+    "struct": "ObjectiveSystemComponentSaveData",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "MetaModifiers",
+     "struct": "SerializedMetaModifierData",
+     "type": "Struct"
+    },
+    "name": "MetaModifiers",
+    "type": "Array"
+   },
+   {
+    "name": "PlayerWeapon",
+    "struct": "SerializedWeaponData",
+    "type": "Struct"
+   },
+   {
+    "name": "InventoryData",
+    "struct": "SerializedInventoryData",
+    "type": "Struct"
+   },
+   {
+    "name": "SafeLocationData",
+    "struct": "SafeLocationData",
+    "type": "Struct"
+   },
+   {
+    "name": "SerializedFootstepData",
+    "struct": "SerializedPlayerFootstepData",
+    "type": "Struct"
+   }
+  ],
+  "ProficiencyComponentSaveData": [
+   {
+    "name": "Level",
+    "type": "Int"
+   },
+   {
+    "name": "LevelPoints",
+    "type": "Float"
+   },
+   {
+    "name": "LevelPercent",
+    "type": "Float"
+   },
+   {
+    "name": "CurrentProficiencyDeltaMod",
+    "type": "Int"
+   }
+  ],
+  "ProgressManagerSaveData": [
+   {
+    "name": "CombatRoomActivations",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "ExploredRooms",
+     "type": "Int"
+    },
+    "name": "ExploredRooms",
+    "type": "Set"
+   },
+   {
+    "inner": {
+     "name": "ExitedRooms",
+     "type": "Int"
+    },
+    "name": "ExitedRooms",
+    "type": "Set"
+   },
+   {
+    "inner": {
+     "name": "ClearedRooms",
+     "type": "Int"
+    },
+    "name": "ClearedRooms",
+    "type": "Set"
+   },
+   {
+    "name": "GameplayStartTime",
+    "type": "Float"
+   },
+   {
+    "name": "GameplayEndTime",
+    "type": "Float"
+   },
+   {
+    "name": "bResetGameplayTimePending",
+    "type": "Bool"
+   },
+   {
+    "name": "CurrentPlayerRoomIndex",
+    "type": "Int"
+   }
+  ],
+  "RoomPersistenceData": [
+   {
+    "name": "RoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "RoomName",
+    "type": "Str"
+   },
+   {
+    "name": "StreamingActor",
+    "type": "SoftObject"
+   },
+   {
+    "name": "RoomAttributesActor",
+    "type": "SoftObject"
+   },
+   {
+    "name": "OwningOverseer",
+    "type": "Object"
+   },
+   {
+    "name": "bIsCombatRoom",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "enum": "ERoomActivationEventType",
+     "name": "SpawnHandledActivationEvents",
+     "type": "Enum",
+     "underlying": "Byte"
+    },
+    "name": "SpawnHandledActivationEvents",
+    "type": "Array"
+   },
+   {
+    "name": "bAllSpawnsBlocked",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "SubLevelSnapshots",
+     "struct": "RoomSnapshot",
+     "type": "Struct"
+    },
+    "name": "SubLevelSnapshots",
+    "type": "Array"
+   },
+   {
+    "name": "bSnapshotCapturedAtLeastOnce",
+    "type": "Bool"
+   },
+   {
+    "name": "bRoomHiddenAtLeastOnce",
+    "type": "Bool"
+   },
+   {
+    "name": "TimesRoomLoaded",
+    "type": "UInt32"
+   },
+   {
+    "inner": {
+     "name": "TrackedActors",
+     "type": "WeakObject"
+    },
+    "name": "TrackedActors",
+    "type": "Array"
+   },
+   {
+    "key": {
+     "name": "RoomSpawns_Key",
+     "type": "Class"
+    },
+    "name": "RoomSpawns",
+    "type": "Map",
+    "value": {
+     "name": "RoomSpawns",
+     "type": "Int"
+    }
+   },
+   {
+    "inner": {
+     "name": "RuntimeSpawnedTrackerlessActors",
+     "type": "WeakObject"
+    },
+    "name": "RuntimeSpawnedTrackerlessActors",
+    "type": "Array"
+   },
+   {
+    "name": "CachedEnemyCount",
+    "type": "Int"
+   },
+   {
+    "name": "bRoomActivatesAdjacentOpenAreas",
+    "type": "Bool"
+   },
+   {
+    "name": "bLoadStateIsFaulty",
+    "type": "Bool"
+   },
+   {
+    "name": "bRoomIsGameReady",
+    "type": "Bool"
+   },
+   {
+    "name": "DeactivationTimerHandle",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "EnemiesConsideredAsThreatsInRoom",
+     "type": "SoftObject"
+    },
+    "name": "EnemiesConsideredAsThreatsInRoom",
+    "type": "Array"
+   },
+   {
+    "name": "bDataRestoredFromSaveGame",
+    "type": "Bool"
+   }
+  ],
+  "RoomSnapshot": [
+   {
+    "name": "RoomIndex",
+    "type": "Int"
+   },
+   {
+    "name": "RoomName",
+    "type": "Str"
+   },
+   {
+    "name": "bOnRoomBeginHideSnapshotCapturedOnce",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "Snapshot",
+     "struct": "DespawnedActorInfo",
+     "type": "Struct"
+    },
+    "name": "Snapshot",
+    "type": "Array"
+   },
+   {
+    "name": "SnapshotFingerprint",
+    "struct": "ingerprint",
+    "type": "Struct"
+   }
+  ],
+  "SafeLocationData": [
+   {
+    "name": "SafeLocation",
+    "struct": "Vector",
+    "type": "Struct"
+   },
+   {
+    "name": "SafeRotation",
+    "struct": "Rotator",
+    "type": "Struct"
+   }
+  ],
+  "SerializedConsumableData": [
+   {
+    "name": "Item",
+    "type": "Class"
+   },
+   {
+    "name": "Collectible",
+    "type": "Class"
+   }
+  ],
+  "SerializedInventoryData": [
+   {
+    "inner": {
+     "name": "Keys",
+     "type": "Int"
+    },
+    "name": "Keys",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "PendingUnlockItems",
+     "type": "Name"
+    },
+    "name": "PendingUnlockItems",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "Consumables",
+     "struct": "SerializedConsumableData",
+     "type": "Struct"
+    },
+    "name": "Consumables",
+    "type": "Array"
+   }
+  ],
+  "SerializedMetaModifierData": [
+   {
+    "name": "CodeName",
+    "type": "Name"
+   },
+   {
+    "inner": {
+     "name": "MetaModifierBlobData",
+     "type": "Byte"
+    },
+    "name": "MetaModifierBlobData",
+    "type": "Array"
+   }
+  ],
+  "SerializedObjectiveComponent": [
+   {
+    "name": "ObjectiveClass",
+    "type": "Class"
+   },
+   {
+    "name": "ObjectiveName",
+    "type": "Name"
+   },
+   {
+    "name": "ParentIndex",
+    "type": "Int"
+   },
+   {
+    "name": "SelfState",
+    "type": "Byte"
+   },
+   {
+    "name": "bBlocked",
+    "type": "Bool"
+   },
+   {
+    "name": "CurrentCounter",
+    "type": "Int"
+   },
+   {
+    "name": "MaxCounter",
+    "type": "Int"
+   }
+  ],
+  "SerializedPlayerFootstepData": [
+   {
+    "name": "FootStepCounter_AF",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_SW",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_CI",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_CD",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_UR",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_IC",
+    "type": "Float"
+   },
+   {
+    "name": "FootStepCounter_TT",
+    "type": "Float"
+   },
+   {
+    "name": "IsReseting",
+    "type": "Bool"
+   }
+  ],
+  "SerializedWeaponData": [
+   {
+    "name": "WeaponClass",
+    "type": "Class"
+   },
+   {
+    "name": "WeaponLevel",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "Traits",
+     "struct": "SerializedWeaponTraitData",
+     "type": "Struct"
+    },
+    "name": "Traits",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "StatBlocks",
+     "struct": "SerializedWeaponStatBlockData",
+     "type": "Struct"
+    },
+    "name": "StatBlocks",
+    "type": "Array"
+   }
+  ],
+  "SerializedWeaponStatBlockData": [
+   {
+    "name": "Type",
+    "type": "Byte"
+   },
+   {
+    "name": "Level",
+    "type": "Int"
+   }
+  ],
+  "SerializedWeaponTraitData": [
+   {
+    "name": "Type",
+    "type": "Byte"
+   },
+   {
+    "name": "Slot",
+    "type": "Byte"
+   },
+   {
+    "name": "Level",
+    "type": "Int"
+   },
+   {
+    "name": "UnlockGoal",
+    "type": "Int"
+   },
+   {
+    "name": "UnlockProgress",
+    "type": "Int"
+   }
+  ],
+  "SettingHideUIElements": [
+   {
+    "name": "bHideMinimap",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideHealth",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideProficiency",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideConsumable",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideAltFire",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideAdrenalineBar",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideCollectibles",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideSessionTime",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideBossHealthBar",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideEnemyHealthBar",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideWeaponTrait",
+    "type": "Bool"
+   },
+   {
+    "name": "bHideMultiplayerName",
+    "type": "Bool"
+   }
+  ],
+  "SettingShowWindowsPerformance": [
+   {
+    "name": "bShowFPS",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowCPUPercent",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowGPUPercent",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowGPUTemp",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowGPUClock",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowVRAM",
+    "type": "Bool"
+   },
+   {
+    "name": "bShowNetworkLatency",
+    "type": "Bool"
+   }
+  ],
+  "SocialChallengeScore": [
+   {
+    "name": "AccountId",
+    "type": "Str"
+   },
+   {
+    "name": "Username",
+    "type": "Str"
+   },
+   {
+    "name": "SerialRank",
+    "type": "Int64"
+   },
+   {
+    "name": "Rank",
+    "type": "Int64"
+   },
+   {
+    "name": "Score",
+    "type": "Int64"
+   },
+   {
+    "name": "AdditionaData",
+    "struct": "SocialChallengeScoreData",
+    "type": "Struct"
+   },
+   {
+    "name": "Provisional",
+    "type": "Bool"
+   }
+  ],
+  "SocialChallengeScoreData": [
+   {
+    "name": "Version",
+    "type": "Int"
+   },
+   {
+    "name": "MoneyObtained",
+    "type": "Int64"
+   },
+   {
+    "name": "ChallengeTime",
+    "type": "Int64"
+   },
+   {
+    "name": "TimeRemaining",
+    "type": "Int64"
+   },
+   {
+    "name": "PeakAdrenaline",
+    "type": "Int"
+   },
+   {
+    "name": "MeleeKills",
+    "type": "Int"
+   },
+   {
+    "name": "HealthItemsCollected",
+    "type": "Int"
+   },
+   {
+    "name": "WeakPointKills",
+    "type": "Int"
+   },
+   {
+    "name": "MidAirMeleeKills",
+    "type": "Int"
+   },
+   {
+    "name": "AdrenalineResets",
+    "type": "Int"
+   },
+   {
+    "name": "EnemiesKilled",
+    "type": "Int"
+   },
+   {
+    "name": "SmallEnemiesKilled",
+    "type": "Int"
+   },
+   {
+    "name": "MediumEnemiesKilled",
+    "type": "Int"
+   },
+   {
+    "name": "LargeEnemiesKilled",
+    "type": "Int"
+   },
+   {
+    "name": "BossEnemiesKilled",
+    "type": "Int"
+   },
+   {
+    "name": "RoomsExplored",
+    "type": "Int"
+   },
+   {
+    "name": "RoomsUnexplored",
+    "type": "Int"
+   },
+   {
+    "name": "RoomsCleared",
+    "type": "Int"
+   },
+   {
+    "key": {
+     "name": "NoDamageRooms_Key",
+     "type": "Int"
+    },
+    "name": "NoDamageRooms",
+    "type": "Map",
+    "value": {
+     "name": "NoDamageRooms",
+     "type": "Int"
+    }
+   },
+   {
+    "name": "DamageTaken",
+    "type": "Float"
+   },
+   {
+    "name": "DamageTakenInstances",
+    "type": "Int"
+   },
+   {
+    "name": "KeysCollected",
+    "type": "Int"
+   },
+   {
+    "name": "TTNormalProficiencyCollectionCount",
+    "type": "Int"
+   },
+   {
+    "name": "TTExtraProficiencyCollectionCount",
+    "type": "Int"
+   },
+   {
+    "inner": {
+     "name": "TTBossKillsPerPhase",
+     "type": "Int"
+    },
+    "name": "TTBossKillsPerPhase",
+    "type": "Array"
+   },
+   {
+    "name": "TTPhase",
+    "type": "Int"
+   },
+   {
+    "name": "TTRoom",
+    "type": "Int"
+   },
+   {
+    "name": "CorpseLocation",
+    "struct": "Vector",
+    "type": "Struct"
+   },
+   {
+    "enum": "EChallengeFinishType",
+    "name": "FinishType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "TimeOfCompletion",
+    "type": "Double"
+   },
+   {
+    "name": "CrystalLizardsKilledTT",
+    "type": "Int"
+   }
+  ],
+  "SocialChallengeSubmission": [
+   {
+    "name": "ChallengeId",
+    "type": "Int64"
+   },
+   {
+    "name": "Score",
+    "struct": "SocialChallengeScore",
+    "type": "Struct"
+   }
+  ],
+  "SocialCorpse": [
+   {
+    "name": "Id",
+    "type": "Str"
+   },
+   {
+    "name": "AccountId",
+    "type": "Str"
+   },
+   {
+    "name": "RoomId",
+    "type": "Int64"
+   },
+   {
+    "name": "PayloadId",
+    "type": "Str"
+   },
+   {
+    "name": "RelativeLocation",
+    "struct": "Vector",
+    "type": "Struct"
+   },
+   {
+    "name": "GhostAvailable",
+    "type": "Bool"
+   },
+   {
+    "name": "GhostRetrieved",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "GhostReplay",
+     "type": "Byte"
+    },
+    "name": "GhostReplay",
+    "type": "Array"
+   },
+   {
+    "enum": "ECorpseReplyType",
+    "name": "GhostReplyType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "GhostReplyAccountId",
+    "type": "Int64"
+   },
+   {
+    "name": "GhostLastShownTimestamp",
+    "type": "Double"
+   },
+   {
+    "name": "RetrievedTimestamp",
+    "type": "Double"
+   },
+   {
+    "name": "UnsupportedReplay",
+    "type": "Bool"
+   },
+   {
+    "name": "UnsupportedReplayVersion",
+    "type": "Int"
+   }
+  ],
+  "SocialCorpseDataCache": [
+   {
+    "key": {
+     "name": "Rooms_Key",
+     "type": "Int64"
+    },
+    "name": "Rooms",
+    "type": "Map",
+    "value": {
+     "name": "Rooms",
+     "struct": "SocialRoomCorpseData",
+     "type": "Struct"
+    }
+   }
+  ],
+  "SocialCorpseReplyData": [
+   {
+    "name": "CorpseID",
+    "type": "Int"
+   },
+   {
+    "enum": "ECorpseReplyType",
+    "name": "ReplyType",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "Slot",
+    "type": "Byte"
+   },
+   {
+    "name": "LastModifiedTime",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "LastModifiedAccountId",
+    "type": "Str"
+   },
+   {
+    "name": "HasBeenActedOn",
+    "type": "Bool"
+   }
+  ],
+  "SocialDummyPlayerStateState": [
+   {
+    "inner": {
+     "name": "PedestalValues",
+     "type": "Float"
+    },
+    "name": "PedestalValues",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "PedestalCycles",
+     "type": "Float"
+    },
+    "name": "PedestalCycles",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "CapsuleValues",
+     "type": "Float"
+    },
+    "name": "CapsuleValues",
+    "type": "Array"
+   }
+  ],
+  "SocialGhostInventoryState": [
+   {
+    "name": "Money",
+    "type": "Int"
+   },
+   {
+    "name": "MainWeapon",
+    "type": "Class"
+   },
+   {
+    "name": "SubWeapon",
+    "type": "Class"
+   },
+   {
+    "inner": {
+     "name": "Curses",
+     "type": "Class"
+    },
+    "name": "Curses",
+    "type": "Array"
+   }
+  ],
+  "SocialGhostManagerData": [
+   {
+    "inner": {
+     "name": "VisitedRoomIndices",
+     "type": "Int"
+    },
+    "name": "VisitedRoomIndices",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "SpawnedGhostRoomIndices",
+     "type": "Int"
+    },
+    "name": "SpawnedGhostRoomIndices",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "GhostSpawnLocations",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "GhostSpawnLocations",
+    "type": "Array"
+   }
+  ],
+  "SocialGhostReplay": [
+   {
+    "name": "Version",
+    "type": "Int"
+   },
+   {
+    "name": "TimeOfDeath",
+    "type": "Double"
+   },
+   {
+    "enum": "ESocialGhostCauseOfDeath",
+    "name": "CauseOfDeath",
+    "type": "Enum",
+    "underlying": "Byte"
+   },
+   {
+    "name": "InventoryState",
+    "struct": "SocialGhostInventoryState",
+    "type": "Struct"
+   },
+   {
+    "name": "RoomId",
+    "type": "Int64"
+   },
+   {
+    "name": "AccountId",
+    "type": "Str"
+   },
+   {
+    "inner": {
+     "name": "Snapshots",
+     "struct": "SocialGhostReplaySnapshot",
+     "type": "Struct"
+    },
+    "name": "Snapshots",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "BoneNames",
+     "type": "Name"
+    },
+    "name": "BoneNames",
+    "type": "Array"
+   },
+   {
+    "enum": "EBiome",
+    "name": "Biome",
+    "type": "Enum",
+    "underlying": "Byte"
+   }
+  ],
+  "SocialGhostReplaySnapshot": [
+   {
+    "name": "Timestamp",
+    "type": "Double"
+   },
+   {
+    "name": "RootTransform",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "FloorOffset",
+    "type": "Float"
+   },
+   {
+    "inner": {
+     "name": "BoneTransforms",
+     "struct": null,
+     "type": "Struct"
+    },
+    "name": "BoneTransforms",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "AttachedMeshes",
+     "struct": "SocialGhostReplaySnapshotAttachedMesh",
+     "type": "Struct"
+    },
+    "name": "AttachedMeshes",
+    "type": "Array"
+   },
+   {
+    "name": "Flags",
+    "type": "UInt16"
+   }
+  ],
+  "SocialGhostReplaySnapshotAttachedMesh": [
+   {
+    "name": "SocketName",
+    "type": "Str"
+   },
+   {
+    "name": "Transform",
+    "struct": null,
+    "type": "Struct"
+   },
+   {
+    "name": "MeshName",
+    "type": "Str"
+   },
+   {
+    "name": "bSkeletalMesh",
+    "type": "Bool"
+   }
+  ],
+  "SocialPlayerState": [
+   {
+    "name": "Clarity",
+    "type": "Float"
+   },
+   {
+    "name": "LastClarityChangeTime",
+    "struct": "DateTime",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "UsedPedestals",
+     "struct": "SocialUsePedestalRecord",
+     "type": "Struct"
+    },
+    "name": "UsedPedestals",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "ChallengeSubmissions",
+     "struct": "SocialChallengeSubmission",
+     "type": "Struct"
+    },
+    "name": "ChallengeSubmissions",
+    "type": "Array"
+   },
+   {
+    "name": "TimelessTowerSubmission",
+    "struct": "SocialChallengeSubmission",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "StartedChallengeIds",
+     "type": "Int64"
+    },
+    "name": "StartedChallengeIds",
+    "type": "Array"
+   },
+   {
+    "name": "RemoteCorpseCache",
+    "struct": "SocialCorpseDataCache",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "LocalCorpseList",
+     "struct": "SocialGhostReplay",
+     "type": "Struct"
+    },
+    "name": "LocalCorpseList",
+    "type": "Array"
+   },
+   {
+    "inner": {
+     "name": "CorpseReplyList",
+     "struct": "SocialCorpseReplyData",
+     "type": "Struct"
+    },
+    "name": "CorpseReplyList",
+    "type": "Array"
+   },
+   {
+    "key": {
+     "name": "RoomStates_Key",
+     "type": "Int64"
+    },
+    "name": "RoomStates",
+    "type": "Map",
+    "value": {
+     "name": "RoomStates",
+     "struct": "SocialRoomState",
+     "type": "Struct"
+    }
+   },
+   {
+    "name": "DummyState",
+    "struct": "SocialDummyPlayerStateState",
+    "type": "Struct"
+   },
+   {
+    "name": "OrphanMatchId",
+    "type": "Str"
+   },
+   {
+    "name": "LocalCorpseListDirty",
+    "type": "Bool"
+   },
+   {
+    "name": "bHasSeenGhost",
+    "type": "Bool"
+   },
+   {
+    "name": "TimeSinceLastZombieSpawn",
+    "type": "Float"
+   }
+  ],
+  "SocialRoomCorpseData": [
+   {
+    "name": "RoomId",
+    "type": "Int64"
+   },
+   {
+    "inner": {
+     "name": "Corpses",
+     "struct": "SocialCorpse",
+     "type": "Struct"
+    },
+    "name": "Corpses",
+    "type": "Array"
+   }
+  ],
+  "SocialRoomState": [
+   {
+    "name": "LastSubmittedCorpseTimestamp",
+    "type": "Double"
+   }
+  ],
+  "SocialUsePedestalRecord": [
+   {
+    "name": "Id",
+    "type": "Int"
+   },
+   {
+    "name": "Cycle",
+    "type": "Int"
+   },
+   {
+    "name": "TookFromPedestal",
+    "type": "Bool"
+   }
+  ],
+  "SublevelSelectorSaveData": [
+   {
+    "name": "SelectedSublevelDressing",
+    "struct": "LevelDressing",
+    "type": "Struct"
+   },
+   {
+    "name": "bSublevelSelected",
+    "type": "Bool"
+   },
+   {
+    "inner": {
+     "name": "SavedSelectedLevels",
+     "type": "Str"
+    },
+    "name": "SavedSelectedLevels",
+    "type": "Set"
+   },
+   {
+    "name": "bLevelWasLoaded",
+    "type": "Bool"
+   }
+  ],
+  "SuspendAndResumeData": [
+   {
+    "name": "ResumePointCreationTime",
+    "struct": "DateTime",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "PersistenceBiomeData",
+     "struct": "BiomeData",
+     "type": "Struct"
+    },
+    "name": "PersistenceBiomeData",
+    "type": "Array"
+   },
+   {
+    "name": "ProgressManagerData",
+    "struct": "ProgressManagerSaveData",
+    "type": "Struct"
+   },
+   {
+    "key": {
+     "name": "SublevelSelectorData_Key",
+     "type": "Int"
+    },
+    "name": "SublevelSelectorData",
+    "type": "Map",
+    "value": {
+     "name": "SublevelSelectorData",
+     "struct": "SublevelSelectorSaveData",
+     "type": "Struct"
+    }
+   },
+   {
+    "name": "BiomeTransitionData",
+    "struct": "BiomeTransitionData",
+    "type": "Struct"
+   },
+   {
+    "name": "AngenRoomActivationData",
+    "struct": "AngenRoomActivationManagerData",
+    "type": "Struct"
+   },
+   {
+    "name": "LevelGenMapData",
+    "struct": "LevelGenMapData",
+    "type": "Struct"
+   },
+   {
+    "name": "PlayerStateData",
+    "struct": "PlayerStateSaveData",
+    "type": "Struct"
+   },
+   {
+    "name": "HouseData",
+    "struct": "HouseManagerData",
+    "type": "Struct"
+   },
+   {
+    "inner": {
+     "name": "CycleFlags",
+     "type": "Name"
+    },
+    "name": "CycleFlags",
+    "type": "Set"
+   },
+   {
+    "name": "SocialGhostManagerData",
+    "struct": "SocialGhostManagerData",
+    "type": "Struct"
+   }
+  ],
+  "TimelessTowerData": [
+   {
+    "name": "BestRoom",
+    "type": "Int"
+   },
+   {
+    "name": "BestPhase",
+    "type": "Int"
+   },
+   {
+    "name": "BestScore",
+    "type": "Int64"
+   },
+   {
+    "name": "UsedLeaderboardIndex",
+    "type": "Int64"
+   }
+  ],
+  "TutorialState": [
+   {
+    "name": "TutorialName",
+    "type": "Name"
+   },
+   {
+    "name": "TimeStamp",
+    "struct": "DateTime",
+    "type": "Struct"
+   },
+   {
+    "name": "bNew",
+    "type": "Bool"
+   }
+  ],
+  "ingerprint": [
+   {
+    "inner": {
+     "name": "SublevelFingerprint",
+     "type": "Str"
+    },
+    "name": "SublevelFingerprint",
+    "type": "Array"
+   }
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+// What the editor rests on, and how far each claim has been checked:
+// "files"    = checked by this site against real save files or the game's files,
+//              which says nothing yet about how the game behaves;
+// "reported" = from a source, not checked here;
+// "open"     = unknown until an experiment runs in game.
+// Only an experiment marked "Worked in game" counts as confirmed.
+
+export type Src = { t: string; u: string }
+export type Confidence = 'files' | 'reported' | 'open'
+export type Fact = { k: string; v: string; c: Confidence; s: Src[] }
+
+export const CONFIDENCE: Record<Confidence, string> = {
+  files: 'checked in files',
+  reported: 'reported',
+  open: 'untested in game',
+}
+
+export const SRC = {
+  unpacker: { t: 'Returnal Unpacker (Ben Lincoln)', u: 'https://www.beneaththewaves.net/Software/Returnal_Unpacker.html' },
+  codenames: { t: 'Returnal code names (Ben Lincoln)', u: 'https://www.beneaththewaves.net/Projects/Returnal.html' },
+  mod77: { t: 'Returnal 100 percent save file (Nexus Mods)', u: 'https://www.nexusmods.com/returnal/mods/77' },
+  mod38: { t: 'A fresh save with pre-order suits unlocked (Nexus Mods)', u: 'https://www.nexusmods.com/returnal/mods/38' },
+} satisfies Record<string, Src>
+
+export const FACTS: Fact[] = [
+  {
+    k: 'In game',
+    v: 'Two saves written by this site have been loaded in game so far. T01 (FOV 25): the game loaded it without complaint and wrote everything back except FOV, which came back as 15; either the slider tops out at 15 or FOV comes from elsewhere, and T01b and T01c tell which. T09 (bStartOnline = 0): the game kept the field when it saved, but resuming a suspended cycle still hangs black with it, so it is not the fix. On this CrossOver setup, resuming any suspended cycle hangs; a fresh cycle loads.',
+    c: 'open',
+    s: [],
+  },
+  {
+    k: 'Save format',
+    v: 'Unreal Engine 4.25 GVAS with the magic "SAVE" instead of "GVAS". Every file tried so far, yours and a finished save, parses and writes back byte for byte. The file has no checksum field; T01 shows whether the game agrees.',
+    c: 'files',
+    s: [],
+  },
+  {
+    k: 'Missing fields',
+    v: 'The game writes only fields that differ from their defaults, so a fresh save has no inventory block. New fields are created from the schema with the exact tag layout.',
+    c: 'files',
+    s: [],
+  },
+  {
+    k: 'Schema',
+    v: 'Field names and types come from the reflection data in Returnal-Returnal-Win64-Shipping.dll. The save class is TouristSaveGame; a suspended cycle is SusResSaveGame.',
+    c: 'files',
+    s: [],
+  },
+  {
+    k: 'How the game writes progress',
+    v: 'Seen in a save the game itself wrote (Nexus mod 77): unlocks are Blueprint class names in InventoryData.UnlockedItems, permanent suit items are abilities (GA_HookShot_C, GA_GravitySuit_C, GA_EyeOfTruth_C, GA_EnvResistanceSuit_C, GA_Melee_C), story progress is GameState.GameplayFlags and BiomesCompleted, and Ether sits in SocialPlayerState.Clarity. That save came from an older build, and whether the game honours these when this site writes them is untested.',
+    c: 'files',
+    s: [SRC.mod77],
+  },
+  {
+    k: 'Shared saves carry identities',
+    v: "A save from someone else holds their PSN link (PSNLinkData) and other players' account IDs in SocialPlayerState. This site hides them and never copies them.",
+    c: 'files',
+    s: [SRC.mod77],
+  },
+  {
+    k: 'Code names',
+    v: 'Ether = Clarity, Icarian Grapnel = HookShot, Delphic Visor = EyeOfTruth, Hadal Ballast = GravitySuit, Promethean Insulators = EnvResistanceSuit, Hermetic Transmitter = MistElevator, Sunface Fragment = SunOrnament, Atropian Blade = PlasmaBlade.',
+    c: 'reported',
+    s: [SRC.codenames],
+  },
+  {
+    k: 'Game files',
+    v: 'The pak index is not encrypted. Entries use zlib or Oodle Leviathan (header 0x8C0C). The item and flag catalogs in Content/RawData are Oodle, so this site cannot open them; u4pakreturnal and FModel can.',
+    c: 'files',
+    s: [SRC.unpacker],
+  },
+  {
+    k: 'Pre-order suits on PC',
+    v: "The PC build offers the pre-order suits to players who link a PSN account, and the save records the link in PSNLinkData (LinkState, LinkedAccountId, AccountId, DisplayName, bIsChild). Mod 38 unlocks the suits with LinkState = Linked, made-up IDs and PlayerSuitType = DLC_Prototype; its author reports it works offline and resets online. That file was edited by hand (one block's size is wrong and it is cut short), which the game tolerates. T07 and T08 test the link; T02 and T03 test the suit field alone.",
+    c: 'reported',
+    s: [SRC.mod38],
+  },
+  {
+    k: 'Pre-order suit on PS5',
+    v: 'PS5 has no account link to mark, since every player is on PSN; the suit there is a PSN entitlement. Whether the PS5 build honours PlayerSuitType from a save without it is unknown.',
+    c: 'open',
+    s: [],
+  },
+  {
+    k: 'Save folder',
+    v: 'Windows: %LOCALAPPDATA%\\Returnal\\Steam\\Saved\\SaveGames. Steam on macOS through CrossOver: ~/Library/Application Support/Steam/steamapps/compatdata/1649240/pfx/drive_c/users/steamuser/AppData/Local/Returnal/Steam/Saved/SaveGames.',
+    c: 'files',
+    s: [SRC.mod77],
+  },
+  {
+    k: 'Steam Cloud',
+    v: 'The folder holds steam_autocloud.vdf, the marker of a Steam Cloud folder: Steam can replace a save copied in by hand with its cloud copy, or upload it.',
+    c: 'files',
+    s: [],
+  },
+]
