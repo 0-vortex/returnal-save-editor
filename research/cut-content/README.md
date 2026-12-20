@@ -3,6 +3,7 @@
 This file lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work. Confirmed in game so far, on 20 Dec 2026:
 - **E06a:** the console works, and so does the game's cheat manager.
 - **E06e:** `open /Game/Maps/Nightmare/NM_Theia_00` loads the cut Nightmare/Theia map.
+- **E06h:** `open /Game/Maps/Nightmare/NM_Start` plays the first ending. The "Nightmare" maps at least partly host shipped ending sequences.
 
 Everything else is untested or still open.
 
@@ -419,8 +420,10 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06d | `StartGameTransitionScreen Switch BC_Nightmare` | Travel into Nightmare. **20 Dec 2026:** the full path crashed the same way. With the short name, the loading screen started but never finished. Next: E06f. |
 | E06e | `open /Game/Maps/Nightmare/NM_Theia_00` | The Theia map loaded bare, outside the biome system. **Worked, 20 Dec 2026: the map loads, but it is very dark.** A bare `open` loads no biome boot layers. Its lighting may live in `NM_Theia_Cine` or the biome's boot layers [untested]. |
 | E06f | During the endless E06d loading screen: `SetGameTransitionScreenReady 1`, then if needed `UnlockGameTransitionScreen` | Whether the transition screen only waits for its "ready" signal. Both are `TouristCheatManager` commands [files]. |
-| E06g | In the dark map: `ToggleFlashLight`, then `ToggleFog`, or raise the in-game brightness | Whether the cheat flashlight or fog toggle makes the map visible. Both are cheat-manager commands [files]. |
-| E06h | `open /Game/Maps/Nightmare/NM_Start` | The Nightmare start map, which has its own `_BootLayer` and `_Cine` maps [files] |
+| E06g | In the dark map: `ToggleFlashLight`, then `ToggleFog`, or raise the in-game brightness | Whether the cheat flashlight or fog toggle makes the map visible. **20 Dec 2026: neither did anything in the Theia room.** |
+| E06h | `open /Game/Maps/Nightmare/NM_Start` | The Nightmare start map, which has its own `_BootLayer` and `_Cine` maps [files]. **Worked, 20 Dec 2026:** it plays the game's first ending, then leaves you next to the car in an unlit map. So at least part of the "Nightmare" biome is where the shipped ending sequences play. |
+| E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. The engine allows debug view modes once a cheat manager exists [engine]. |
+| E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. The first is an engine cheat, the second one of Housemarque's [files]. |
 
 **Avoid:**
 - commands that write progress or touch online systems: `UnlockAllItems`, `UnlockItem`, `GivePlayerAbility`, `SetPersistentFlag`, `SetClarity`, `ModifyMoney`, `Social*`, `MP*`, `KickClient`, `FakeClientInvite`, `*Vivox*`, `*EchoChannel*`;
