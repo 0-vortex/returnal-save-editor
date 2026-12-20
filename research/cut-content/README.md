@@ -1,6 +1,10 @@
 # Cut, demo and debug content in Returnal (PC)
 
-This file lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work. So far one test has: E06a, the console with the game's cheat manager, confirmed in game on 20 Dec 2026. Everything else is untested.
+This file lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work. Confirmed in game so far, on 20 Dec 2026:
+- **E06a:** the console works, and so does the game's cheat manager.
+- **E06e:** `open /Game/Maps/Nightmare/NM_Theia_00` loads the cut Nightmare/Theia map.
+
+Everything else is untested or still open.
 
 Every claim carries one of these labels:
 
@@ -83,7 +87,7 @@ The commands that matter here:
 
 | Command (parameters) | Why it matters |
 |---|---|
-| `StartGameTransitionScreen(InMode: EGameTransitionMode, BiomeConfig: FString)` | Switches biome by config path. Modes: `Boot`, `Restart`, `Switch`, `Resume` |
+| `StartGameTransitionScreen(InMode: EGameTransitionMode, BiomeConfig: FString)` | Switches biome by config name. The cheat prepends `/Game/Gameplay/Biomes/`, so give e.g. `BC_Nightmare` (checked by a crash, 20 Dec 2026). Modes: `Boot`, `Restart`, `Switch`, `Resume` |
 | `OpenDebugMenu()` | Probably opens the MegaDebug menu below [untested] |
 | `BeginTimelessTower()`, `EndTimelessTower()` | Tower runs |
 | `UnlockAllItems()`, `UnlockItem(ItemClass)`, `GivePlayerAbility(ClassName, Level)`, `MaxPlayerAbilities()` | Unlocks. These write progress into the save. |
@@ -410,10 +414,13 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | Id | Console input | Shows |
 |---|---|---|
 | E06a | `ToggleHUD` | The cheat manager exists and its commands run (the HUD disappears). **Worked, 20 Dec 2026.** |
-| E06b | `OpenDebugMenu` | The MegaDebug menu (BiomeSetup, Entitlements, SwitchSuit…) |
-| E06c | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_DebugMinimal.BC_DebugMinimal` | Travel into Debug_Minimal through the biome system. If `Switch` is rejected, try `EGameTransitionMode::Switch`, then `Boot`. |
-| E06d | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare` | Travel into Nightmare |
-| E06e | `open /Game/Maps/Nightmare/NM_Theia_00` | The Theia map loaded bare, outside the biome system |
+| E06b | `OpenDebugMenu` | The MegaDebug menu (BiomeSetup, Entitlements, SwitchSuit…). **Ran 20 Dec 2026: the console printed an empty line and nothing opened.** |
+| E06c | `StartGameTransitionScreen Switch BC_DebugMinimal` | Travel into Debug_Minimal through the biome system. **20 Dec 2026:** the full path crashed, because the cheat prepends `/Game/Gameplay/Biomes/` itself (`LowLevelFatalError … package with name containing double slashes. PackageName: /Game/Gameplay/Biomes//Game/Gameplay/Biomes/BC_DebugMinimal`). With the short name: no output and nothing visible happened. |
+| E06d | `StartGameTransitionScreen Switch BC_Nightmare` | Travel into Nightmare. **20 Dec 2026:** the full path crashed the same way. With the short name, the loading screen started but never finished. Next: E06f. |
+| E06e | `open /Game/Maps/Nightmare/NM_Theia_00` | The Theia map loaded bare, outside the biome system. **Worked, 20 Dec 2026: the map loads, but it is very dark.** A bare `open` loads no biome boot layers. Its lighting may live in `NM_Theia_Cine` or the biome's boot layers [untested]. |
+| E06f | During the endless E06d loading screen: `SetGameTransitionScreenReady 1`, then if needed `UnlockGameTransitionScreen` | Whether the transition screen only waits for its "ready" signal. Both are `TouristCheatManager` commands [files]. |
+| E06g | In the dark map: `ToggleFlashLight`, then `ToggleFog`, or raise the in-game brightness | Whether the cheat flashlight or fog toggle makes the map visible. Both are cheat-manager commands [files]. |
+| E06h | `open /Game/Maps/Nightmare/NM_Start` | The Nightmare start map, which has its own `_BootLayer` and `_Cine` maps [files] |
 
 **Avoid:**
 - commands that write progress or touch online systems: `UnlockAllItems`, `UnlockItem`, `GivePlayerAbility`, `SetPersistentFlag`, `SetClarity`, `ModifyMoney`, `Social*`, `MP*`, `KickClient`, `FakeClientInvite`, `*Vivox*`, `*EchoChannel*`;
