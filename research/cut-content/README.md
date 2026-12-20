@@ -459,6 +459,12 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
   - a **Generation Pa…** (patterns) column on the right, hidden behind the Metal HUD.
 
   The game then closed. It wrote `Returnal/Content/LevelGen/Default__BP_AngenLevelGen_Nightmare_C/1592278975-2000.biolayout` (1.4 MB, 2,000 layouts) [files]. The file name's number is the first seed in the list, and the header holds the second (657,137,292), so the setting took effect. A local copy of the screenshot is `.claude/tmp/2026-12-20-cut-content/editor-level-generation.webp`. |
+| E06am | `open /Game/Maps/Generators/OfflineLevelGen/OfflineLevelGen_Standalone` | **21 Dec 2026:** the same "Editor Level Generation" screen. It starts generating every biome on its own, beginning with AlienForest. With the console open, the mouse works on the screen:
+  - The biome list offers AlienForest, Swamp, Citadel, CrimsonDesert, UnderwaterRuins, IceComplex, Nightmare, TimelessTower and TimelessTower_Open, but not Debug_Minimal, AF_AprilDemo or the trace-only biomes.
+  - Setting Nightmare with 200 maps and pressing **Add Pattern** added `Nightmare (200) - dev` under Generation Patterns.
+  - **Generate** cannot be clicked while a run is going.
+
+  Within minutes it had written 211 AlienForest layouts into `Returnal/Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/<flags>/xNN/` [files]. Normal runs may pick these up [untested]. That folder did not exist before today and holds only generated files, so **delete `Returnal/Content/LevelGen/` before playing normally**. UE4SS's mod loader also created an empty `Returnal/Content/Paks/LogicMods/`. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -510,6 +516,8 @@ Your user `Game.ini` holds `[Entitlement] bPreorderEntitlement=False` [files].
 
 ## 6. Open questions
 
+Most of these are now answered in [`fmodel-findings.md`](fmodel-findings.md), read from the unpacked assets in a separate session (21 Dec 2026). Its claims carry their own labels. Below is the original list.
+
 These sit in Oodle-compressed assets. An Oodle unpacker would answer them:
 - **`BP_CheatManager`:** its `BPCheat` event names, and what `ReceiveSetDeveloperSaveGame` does.
 - **`BC_Nightmare` and `BC_DebugMinimal`:** boot layers, start room, level generator class.
@@ -543,6 +551,16 @@ Likely causes [untested]:
 You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAdrenLevelUp` (`/Game/Gameplay/Collectibles/Consumables/`) is the likeliest match. **Confirmed in game on 21 Dec 2026:** during a run, `SpawnActor /Game/Gameplay/Collectibles/Consumables/BP_ColCon_MeleeKillAdrenLevelUp.BP_ColCon_MeleeKillAdrenLevelUp_C` spawns it. It is the same item as in the Theia room. Its text says melee kills increase the adrenaline level, in an odd format that includes "tools". What you saw it do in the Theia room, heal every second and prevent death, does not match that text [untested].
 
 **Restore confirmed, 21 Dec 2026:** after copying back the 22:55 backup, the game shows the story at biome 1 again.
+
+**Likely cause, from the asset findings** (`fmodel-findings.md`, section 3):
+- `SetLoadout`, `SetLastLoadout` and key 9 apply a loadout. That unlocks items, writes story flags and gives three random consumables [files]. The session's save shows exactly three consumables collected and flags from `BPDA_PlayerLoadout_Citadel`.
+- Alt+V (`SetDeveloperSaveGame`) writes the developer flags. `LockOnEnabled` and `CombatEnabled` are among them [files].
+- **F10 may be how the debug keys switched on** [untested]. UE4SS adds F10 as a console key, and the game's `DefaultInput.ini` binds F10 to `ToggleDebugInputKeys`. With the cheat manager present, opening the console with F10 may have turned on the game's debug keys, after which:
+  - Q is `ToggleGodMode`, which could explain the "invincible" potion;
+  - 9 is `SetLoadout -1`, which could explain the flag rewrite and the three consumables;
+  - E kills all enemies;
+  - D, Z and X change damage, sanity and proficiency.
+- Avoid F10. Open the console with `~`, or remove `F10` from `KeysToAdd` in `ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua`.
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
 
