@@ -450,6 +450,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06ag | `open /Game/Maps/Hospital/Hospital_Proto` | **Loads, 21 Dec 2026:** you fall through the map. The geometry is probably in the `Hospital_Env_Proto` layer, which loading this map does not bring in [untested]. |
 | E06ah | `open /Game/Maps/Hospital/Hospital_Env_Proto` | **Loads, 21 Dec 2026:** you spawn about 1 m below the floor, pressed against its underside. Many props are there but you could not make them out. The map has no player start, so you appear at the origin [untested]. `Teleport` did nothing either. The engine's `UCheatManager` functions `Teleport`, `Ghost`, `Fly`, `Slomo` and `ToggleDebugCamera` all have real code in this build, not empty stubs [files: Engine DLL]. So Returnal's own systems (movement, safe-location or time-dilation handling) probably undo them, while `summon` and the `TouristCheatManager` commands work [untested]. |
 | E06ai | `open /Game/Maps/Hospital/Hospital_Empty` | **Loads, 21 Dec 2026:** a very small square room. Its only working interaction is the bed. Using it plays a cutscene and sends you back, after which the bed can no longer be used. |
+| E06aj | `open /Game/Maps/Hospital/Hospital_Env_TheiaRoom` | **Loads, 21 Dec 2026:** you fall through the map. Like the other environment layers, it has no floor where you spawn. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -554,10 +555,10 @@ What the paks hold that we can reach with the console, and what has been visited
 
 - ✓ `Hospital/Hospital_Proto` (fall through the map)
 - ✓ `Hospital_Env_Proto` (you spawn just under the floor; many props)
-- ☐ `Hospital_Lighting_Proto`
-- ☐ `Hospital_Props_Proto`
+- skipped: `Hospital_Lighting_Proto` (an 8 KB lighting layer)
+- skipped: `Hospital_Props_Proto` (a 41 KB props layer; layers on their own have meant a fall every time)
 - ✓ `Hospital_Empty` (a very small square room; the bed can be used)
-- ☐ `Hospital_Env_TheiaRoom`
+- ✓ `Hospital_Env_TheiaRoom` (fall through the map)
 
 **Cut items and weapons through the console.** `SpawnActor <full path>_C` worked for the Nightmare Mode artefact:
 - ✗ `BP_ColArt_NightmareMode`: spawned, then crashed
