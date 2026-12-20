@@ -515,6 +515,23 @@ Tools that would read them, all Windows programs (run under CrossOver, your call
 - [u4pakreturnal](https://www.beneaththewaves.net/Software/Returnal_Unpacker.html): rust-u4pak with Ooz for Oodle; unpacks whole paks, with no repacking.
 - [FModel](https://fmodel.app): a browser for single assets, with Blueprint and property views.
 
+## 6a. Warning: opening maps rewrote the story progress (21 Dec 2026)
+
+After the console session, the game believed the story was past Nemesis, and you respawned with low health. Your 22:55 backup is from before any map was opened. A diff of its `SaveProfile.sav` against the live one [files] shows `GameState.GameplayFlags` went from 33 to 61 entries, with 55 added and 27 removed:
+
+- **Removed:** early Act 1 flags such as `AFLongIntroMedia`, `AFLongIntroCinematic`, `A1_AF_026_AFVista`, `A1_AF_095_FirstDeath`, `FirstDeathMedia`, `ShipStart`, `UsedShipComputer`, `Dash_Complete`, `UnlockDoor`.
+- **Added, story:** `UnlockedCitadel`, `CitadelFirstplay`, `MistGatePassed`, `CitadelGateVO`, `HouseKeyFound`, `ActComplete03`, `SwampMode`, `HospitalF2TComplete`, plus intro flags (`BladeIntro`, `GunIntro`, `LockOnEnabled`, `CombatEnabled`, `StartWithWeaponProficiency`, `AltFireUnlocked`).
+- **Added, discoveries and pickups:** `Discovery_BP_ColArt_NightmareMode_C`, `collectible_collected__BP_ColArt_NightmareMode_C`, `Discovery_ConsumableClarityBuffLoot`, `consumable_used__BP_ConsumableMeleeKillAdrenLevelUp_C`, and others.
+- `BiomesEntered` and `BiomesCompleted` did not change.
+
+Likely causes [untested]:
+- The ending and hospital maps set their own story flags when they play. `HospitalF2TComplete` fits the `Hospital_Empty` bed cutscene, and `ActComplete03` or the Citadel flags fit an ending map.
+- A map may also apply a preset state that replaces earlier flags.
+
+**Lead for the potion:** `Discovery_ConsumableClarityBuffLoot` is a cut "Clarity" consumable that the game logged as discovered during the session [files]. It may be the regenerating potion from the Theia room [untested].
+
+**Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
+
 ## 6b. Exploration checklist
 
 What the paks hold that we can reach with the console, and what has been visited. ✓ visited, ✗ crashed, ☐ not yet. Map commands are `open /Game/Maps/<path>`. `viewmode unlit` stays on until you relaunch, so re-enter it after each launch.
