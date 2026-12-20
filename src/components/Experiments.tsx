@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { type CustomExperiment, EXPERIMENTS, type Experiment, type ExperimentLog, type ResultStatus, fromCustom } from '~/content/experiments'
+import { type CustomExperiment, EXPERIMENTS, type Experiment, type ExperimentLog, type ResultStatus, fromCustom, statusOf } from '~/content/experiments'
 import { download } from '~/lib/download'
 import { when } from '~/lib/format'
 import { diff } from '~/lib/save/diff'
@@ -49,6 +49,7 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
   const [withCycle, setWithCycle] = useState(x.keepCycle)
   const hasCycle = SAVE_FILES.slice(1).some((n) => fileOf(base, n))
   const entry = log[x.id] ?? BLANK
+  const status = statusOf(x.id, log[x.id])
   const update = (patch: Partial<ExperimentLog>) => setLog((l) => ({ ...l, [x.id]: { ...(l[x.id] ?? BLANK), ...patch } }))
 
   const built = useMemo(() => {
@@ -88,8 +89,8 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
       <header>
         <span className="tag">{x.id}</span>
         <span className="hb">
-          <span className={`v ${entry.status === 'worked' ? 'v-strong' : entry.status === 'failed' ? 'v-now' : 'v-out'}`}>
-            {STATUS.find((s) => s.v === entry.status)!.t}
+          <span className={`v ${status === 'worked' ? 'v-strong' : status === 'failed' ? 'v-now' : 'v-out'}`}>
+            {STATUS.find((s) => s.v === status)!.t}
           </span>
           {onRemove && (
             <button type="button" className="del" onClick={onRemove}>
@@ -101,7 +102,7 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
       <h3>{x.title}</h3>
       {x.tested && (
         <p className="note tried">
-          <b>Already tried in game:</b> {x.tested}
+          <b>Already tried in game:</b> {x.tested.note}
         </p>
       )}
       <p>{x.proves}</p>
@@ -161,7 +162,7 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
       <div className="ctl">
         <label>
           Result
-          <select value={entry.status} onChange={(e) => update({ status: e.target.value as ResultStatus })}>
+          <select value={status} onChange={(e) => update({ status: e.target.value as ResultStatus })}>
             {STATUS.map((s) => (
               <option key={s.v} value={s.v}>
                 {s.t}

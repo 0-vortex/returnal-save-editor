@@ -15,7 +15,7 @@ export interface Experiment {
   lookAt: string
   basis: string
   /** What happened when it was tried in game, once it has been. */
-  tested?: string
+  tested?: { status: Exclude<ResultStatus, 'untested'>; note: string }
   risk?: string
   apply: (ed: Editor, save: Save) => void
 }
@@ -36,8 +36,10 @@ export const EXPERIMENTS: Experiment[] = [
     proves: 'The game loads a save this site wrote. The file size changes, so a hidden checksum would fail here.',
     lookAt: 'Settings › Graphics shows FOV 25, and the game loads without a corrupt-save prompt.',
     basis: 'FOVModifier is a plain Int in TouristSaveGame; your save has 15.',
-    tested:
-      'The game loaded it without complaint and kept everything else. FOV read 15 because it was checked in Settings › Graphics, which puts anything above 15 back to 15 (T01b).',
+    tested: {
+      status: 'worked',
+      note: 'The game loaded it without complaint and kept everything else. FOV read 15 because it was checked in Settings › Graphics, which puts anything above 15 back to 15 (T01b).',
+    },
     apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 25),
   },
   {
@@ -49,7 +51,7 @@ export const EXPERIMENTS: Experiment[] = [
     lookAt: 'The view as soon as the cycle resumes, before opening any menu. Then Settings › Graphics.',
     basis:
       'The Graphics settings slider stops at 15, and T01 (FOV 25) came back as 15 with the rest of the save kept. 60 rather than 90: if the game adds this to a base view of about 90°, 90 would reach 180°, where the picture breaks instead of widening.',
-    tested: 'Works: the view was wider right away, and FOV 60 held through two restarts.',
+    tested: { status: 'worked', note: 'The view was wider right away, and FOV 60 held through two restarts.' },
     risk: 'Opening Settings › Graphics puts FOV back to 15, and the game saves that. Leave that screen closed to keep a value above 15.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 60),
   },
@@ -60,8 +62,10 @@ export const EXPERIMENTS: Experiment[] = [
     proves: 'Whether the game skips its online start, which can hang under Wine/CrossOver once Epic Online Services are off.',
     lookAt: 'The game resumes your cycle with a picture instead of a black, silent screen.',
     basis: 'Resuming a suspended cycle hung black under notproton/CrossOver, and a finished save (Nexus mod 77) has bStartOnline = 0.',
-    tested:
-      'The game kept bStartOnline = 0 when it saved, but resuming still hung black. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover).',
+    tested: {
+      status: 'failed',
+      note: 'The game kept bStartOnline = 0 when it saved, but resuming still hung black. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover).',
+    },
     apply: (ed, s) => void ed.set(s.props, OWNER, 'bStartOnline', 0),
   },
   {
@@ -198,4 +202,10 @@ export function fromCustom(c: CustomExperiment): Experiment {
     risk: riskOf(c.path),
     apply: (ed, s) => applyCustom(ed, s, c),
   }
+}
+
+/** The result to show: what you recorded, else what trying it in game already showed. */
+export function statusOf(id: string, entry: ExperimentLog | undefined): ResultStatus {
+  if (entry && entry.status !== 'untested') return entry.status
+  return EXPERIMENTS.find((x) => x.id === id)?.tested?.status ?? 'untested'
 }

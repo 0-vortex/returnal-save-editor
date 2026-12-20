@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { EXPERIMENTS } from '~/content/experiments'
+import { EXPERIMENTS, statusOf } from '~/content/experiments'
 import { bytes, when } from '~/lib/format'
 import { WorkspaceProvider, useWorkspace } from '~/lib/workspace'
 import { Backup } from '~/components/Backup'
@@ -19,8 +19,8 @@ function Kpis() {
   const [log] = useExperimentLog()
   const [custom] = useCustomExperiments()
   const ids = [...EXPERIMENTS.map((x) => x.id), ...custom.map((c) => c.id)]
-  const worked = ids.filter((id) => log[id]?.status === 'worked').length
-  const tested = ids.filter((id) => (log[id]?.status ?? 'untested') !== 'untested').length
+  const worked = ids.filter((id) => statusOf(id, log[id]) === 'worked').length
+  const tested = ids.filter((id) => statusOf(id, log[id]) !== 'untested').length
   return (
     <div className="kpis" aria-live="polite">
       <div className="kpi">
