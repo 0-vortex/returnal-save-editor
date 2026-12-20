@@ -1,6 +1,6 @@
 # Cut, demo and debug content in Returnal (PC)
 
-Nothing in this file has been tried in game. It lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work.
+This file lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work. So far one test has: E06a, the console with the game's cheat manager, confirmed in game on 20 Dec 2026. Everything else is untested.
 
 Every claim carries one of these labels:
 
@@ -16,7 +16,7 @@ Build examined: the Steam install of 16 Dec 2026. Its binaries were built on 25 
 - **Still in the build:** two non-playable biomes, `Debug_Minimal` and `Nightmare`. Each has a biome config, maps and a level generator. Nightmare also has a pre-built layout and a full set of "Theia" boss assets. A few test maps also ship [files].
 - **Only traces left:** `CrimsonCity`, `CitadelPast` and `ExcavationSite` survive only as audio states and fog presets. `AF_AprilDemo` has a level generator but no biome config. 66 test rooms survive only as descriptors without maps [files].
 - **Developer tools:** the shipping DLL keeps a developer cheat manager with 143 console commands. They include travel to a biome by its config (`StartGameTransitionScreen`), `OpenDebugMenu`, god mode and unlocks. A "MegaDebug" menu ships too, with pages for BiomeSetup, Entitlements and SwitchSuit. There are also an ImGui debug menu and debug key bindings. The console is not created in a shipping build [files][engine].
-- **A console like Counter-Strike's:** yes, probably. UE4SS rebuilds Unreal's console, and its default mods also create the cheat manager. UE4SS ships a ready-made config for Returnal [reported]. On this Mac it needs a Wine DLL override, which is untested with notproton.
+- **A console like Counter-Strike's:** yes, **confirmed in game on 20 Dec 2026**. UE4SS v4.0.0 under notproton opens the console, and `ToggleHUD`, a `TouristCheatManager` command, works (E06a). The ready-made Returnal config needed two fixes on this setup: one extra signature file and three hooks switched off. The working setup is in [E06](#e06-ue4ss-console-and-cheat-manager-third-party-your-call).
 - **Cheapest routes first:**
   1. lines in your user `Engine.ini`, with no tools;
   2. a suspended cycle pointed at a cut biome, made with this project's library;
@@ -156,7 +156,7 @@ Ranked by how likely each is to show cut content, then by cost and risk. "PS5" s
 |---|---|---|---|---|---|
 | 1 | **E01–E05** lines in your user `Engine.ini`: a test CVar, the demo/kiosk SKU, a different boot map | none | Medium. The game writes these files [files], and reading them back at startup is standard [engine]. The effects are unknown. | Low: remove the line to undo. The boot-map and kiosk tests may write a fresh save, so keep a copy. | No |
 | 2 | **C01–C04** suspended cycle pointed at BC_Nightmare / BC_DebugMinimal | this project's library (`scripts/make-experiment.ts`); the editor cannot edit suspend files yet | Low to medium. The game may ignore, re-validate or regenerate these fields. | Low: the save file itself is the experiment. Expect a failed resume or a crash. | Maybe (save files only) |
-| 3 | **E06** UE4SS: console plus cheat manager, then `StartGameTransitionScreen`, `open`, `OpenDebugMenu` | UE4SS (open source DLL injection); Wine DLL override | High once it runs. UE4SS has a Returnal config [reported]. Untested under notproton. | Medium: third-party code in the game process; crashes; cheats that write progress or trigger achievements. Play offline. | No |
+| 3 | **E06** UE4SS: console plus cheat manager, then `StartGameTransitionScreen`, `open`, `OpenDebugMenu` | UE4SS (open source DLL injection); Wine DLL override | High. **Console and cheat manager confirmed in game (E06a, 20 Dec 2026).** The biome tests E06b–e are not run yet. | Medium: third-party code in the game process; crashes; cheats that write progress or trigger achievements. Play offline. | No |
 | 4 | **E00** press the console and debug keys | none | Very low [engine] | None | No |
 | 5 | **C05** `BiomesEntered` += Nightmare | editor library | Very low: it looks like a history list | Low | Maybe |
 | 6 | **E07** Universal Unreal Unlocker | closed source; newer versions paid | As E06, without a Returnal-specific config | Medium | No |
@@ -373,6 +373,33 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
   - So the launch options become: `WINEDLLOVERRIDES="dwmapi=n,b" MTL_HUD_ENABLED=1 WINEMSYNC=1 NOTPROTON_GAME_MODE=0 CX_GRAPHICS_BACKEND=d3dmetal %command% -fullscreen`. The part after the override is your current line.
   - After a launch, the `WINEDLLOVERRIDES=` line in `compatdata/1649240/notproton-run.log` should contain `dwmapi=n,b`.
 - **Check it loaded** [reported: UE4SS installation guide]: `Win64/ue4ss/UE4SS.log` appears with fresh timestamps.
+- **First run on this Mac, 20 Dec 2026** [files: notproton-run.log, UE4SS.log]:
+  - The launch-option override reached Wine, and UE4SS v4.0.0 loaded into the game.
+  - The Returnal config's lookups resolved (`GUObjectArray address … <- Lua Script`).
+  - Initialisation then looped on: `UGameEngine::Tick is a requirement when FName_Constructor.lua is present! Please supply 'UE4SS_Signatures/GameEngineTick.lua'`. The Returnal config predates this v4 requirement and has no such file.
+- **Fix 1** [files: UE4SS.log of the next run]:
+  - `Returnal-Engine-Win64-Shipping.dll` exports `?Tick@UGameEngine@@UEAAXM_N@Z`.
+  - Adding `ue4ss/UE4SS_Signatures/GameEngineTick.lua` containing `return LoadExport("?Tick@UGameEngine@@UEAAXM_N@Z")` got past that loop.
+  - UE4SS then waited about 2 minutes for the KismetStringLibrary default object. It found it, resolved its hooks and initialised.
+- **Second run crashed** [files: CrashContext.runtime-xml, UE4SS.log, the DLLs' export tables]:
+  - The crash was `EXCEPTION_ACCESS_VIOLATION reading address 0x0`, inside UE4SS, called from `UGameEngine::Tick` +0x264. That is the virtual call that handles map travel (`TickWorldTravel`, vtable slot 0x450).
+  - UE4SS resolved three of its engine hooks to the wrong functions in this build. Returnal's engine probably shifts the virtual-table slots UE4SS assumes for 4.25.
+    - `GameEngine::LoadMap` went to `UEngine::TickWorldTravel`.
+    - `GameModeBase::InitGameState` went to `USkeletalMesh::WantsNegXTriMesh`.
+    - `AActor::Tick` went to `AActor::CheckStillInWorld`.
+  - These resolved correctly: `BeginPlay`, `EndPlay`, `GameViewportClient::Tick`, `ProcessEvent`, `ProcessConsoleExec`, `UStruct::Link`, `ProcessInternal`.
+- **Fix 2** [untested]:
+  - In `ue4ss/UE4SS-settings.ini`, set `HookLoadMap = 0`, `HookInitGameState = 0` and `HookAActorTick = 0`.
+  - The console and cheat-manager mods use only `ExecuteInGameThread` (engine tick) and a UFunction hook on `PlayerController:ClientRestart`, so they should not need those three.
+- **Result, confirmed in game by you on 20 Dec 2026:** with fix 1 and fix 2 the game runs, the console opens, and `ToggleHUD` hides the HUD (E06a).
+- **Working setup, in full:**
+  1. UE4SS v4.0.0 basic zip unpacked into `Win64/`: `dwmapi.dll` plus `ue4ss/`.
+  2. The Returnal custom config from tag v4.0.0 copied into `ue4ss/`.
+  3. `ue4ss/UE4SS_Signatures/GameEngineTick.lua` added.
+  4. `HookLoadMap`, `HookInitGameState` and `HookAActorTick` set to 0.
+  5. Steam launch option `WINEDLLOVERRIDES="dwmapi=n,b"` in front of the existing options.
+  6. Steam offline.
+  - Start-up waits about 2 minutes before UE4SS is ready.
 - **Fallbacks:**
   - If UE4SS loads but crashes, move the contents of `ue4ss/` into `Win64/` (the flat layout from #1189).
   - To switch it off, remove the override from the launch options. With no override, Wine loads its own `dwmapi.dll` [untested]. Deleting `Win64/dwmapi.dll` and `Win64/ue4ss/` switches it off for certain.
@@ -382,7 +409,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 
 | Id | Console input | Shows |
 |---|---|---|
-| E06a | `ToggleHUD` | The cheat manager exists and its commands run (the HUD disappears) |
+| E06a | `ToggleHUD` | The cheat manager exists and its commands run (the HUD disappears). **Worked, 20 Dec 2026.** |
 | E06b | `OpenDebugMenu` | The MegaDebug menu (BiomeSetup, Entitlements, SwitchSuit…) |
 | E06c | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_DebugMinimal.BC_DebugMinimal` | Travel into Debug_Minimal through the biome system. If `Switch` is rejected, try `EGameTransitionMode::Switch`, then `Boot`. |
 | E06d | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare` | Travel into Nightmare |
