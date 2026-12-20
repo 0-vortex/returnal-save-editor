@@ -25,7 +25,7 @@ export const SRC = {
 export const FACTS: Fact[] = [
   {
     k: 'In game',
-    v: 'Four saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T02 (PlayerSuitType = DLC_Prototype): Selene still wore the default suit after a cycle restart. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
+    v: 'Four saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T02 (PlayerSuitType = DLC_Prototype): the game kept the field through a restart and a death, but Selene still wore the default suit; the suit locker is not checked yet. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
     c: 'reported',
     s: [],
   },
@@ -79,7 +79,7 @@ export const FACTS: Fact[] = [
   },
   {
     k: 'Ship access',
-    v: 'The ship, with its suit locker, opens after the story’s first death. The first-death save (mod 38) has the flags A1_AF_095_FirstDeath, FirstDeathMedia and ShipStart, a ship_tutorial entry and ShipIntroCounter = 1. A fresh save has none of them, and restarting the cycle did not open the ship (T02).',
+    v: 'The ship, with its suit locker, opens once the big dog kills you in the first cycle. The first-death save (mod 38) was killed by BP_ForestHulk_C right after the A1_AF_070_BruteIntro flag, then has A1_AF_095_FirstDeath, ShipStart, a ship_tutorial entry and ShipIntroCounter = 1. Dying before reaching the dog only adds FirstDeathMedia, and the ship stays shut (T02).',
     c: 'files',
     s: [SRC.mod38],
   },

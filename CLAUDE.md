@@ -32,6 +32,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - The site reads uploads and offers downloads, nothing else. It never reaches into the user's game folder, and it doesn't tell people what to do with their files.
 - Every capability is a single-change experiment from the pinned baseline. Rely on it only once the user confirms it in game.
+- Ask the user how the game plays (story gates, where things unlock, how to reach a test spot) instead of inferring it from save data. They know Returnal in depth.
 - Names not confirmed by a save the game wrote are labelled as candidates. Facts carry a confidence and a source link.
 - Never edit `Stats`, challenge submissions or achievements. Changes inside `SocialPlayerState` are tested with Steam offline.
 - Format changes must keep the baseline saves byte-exact. The Your save table shows this for any loaded file.
