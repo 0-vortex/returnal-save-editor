@@ -7,6 +7,7 @@ This file lists what the PC build contains and the routes that might reach it, e
 - **E06m:** with `r.ForceDebugViewModes=1` in the user `Engine.ini`, `viewmode unlit` renders the unlit maps visibly.
 - **E06e+:** in `NM_Theia_00` the cut Theia boss fight is playable and works.
 - **E06o:** `DM_Start_01`, the debug biome's start room, loads.
+- **E06q–t:** the test and dev maps `PS5_TestLevel1_HT`, `WindTest_MN`, `Social_Empty_Sandbox` and `AF_Benchmark_Boot` all load through `open`.
 
 Also on record:
 - An unexplained crash on 20 Dec at 23:50: `Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C`. It comes from `Gameplay/Enemies/FogBoss/`, a separate, complete boss kit of 533 files.
@@ -436,6 +437,10 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06e+ | `open /Game/Maps/Nightmare/NM_Theia_00` with `viewmode unlit` | **Worked, 20 Dec 2026: the Theia room is playable, and the Theia boss fight works.** It is hard; you got through it with a "test potion" in the room that made you invincible. The boss kit is `Gameplay/Enemies/Theia/` (136 files, incl. `BP_TheiaBoss`, teleport requests, `BP_TheiaChair`, `BP_TheiaEnemySpawner`) [files]. |
 | E06o | `open /Game/Maps/DebugMinimal/DM_Start_01` | **Worked, 20 Dec 2026:** a single start room with a Reconstructor, an online orb and a door mesh, and nothing beyond the square. |
 | E06p | `open /Game/Maps/DebugMinimal/DM_Corridor_01` | **Crashed, 21 Dec 2026, 00:00** [files: minidump]. The map load failed, the engine raised a travel failure, and Returnal's handler read a null pointer: `UEngine::TickWorldTravel` → `BroadcastTravelFailure` → `HandleTravelFailure` → `ATouristGameMode::HandleDisconnect`+0x4b, reading `0x190`. The corridor maps are probably room sublevels for the level generator, not standalone maps [untested]. |
+| E06q | `open /Game/Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT` | **Worked, 21 Dec 2026:** a test level that loads and can be explored. |
+| E06r | `open /Game/Maps/PrototypeCD/WindTest_MN` | **Loads, 21 Dec 2026:** fog and stars only, probably a wind or animation test. Nothing to do. |
+| E06s | `open /Game/Maps/Social/Social_Empty_Sandbox` | **Worked, 21 Dec 2026:** the online-features sandbox loads. |
+| E06t | `open /Game/Maps/Benchmark/AF_Benchmark_Boot` | **Worked, 21 Dec 2026:** the Overgrown Ruins benchmark level loads. |
 | E06n | `Ghost` (fly, no collision), `Fly` (fly with collision), `Walk` (back to normal); or `ToggleDebugCamera` for a free camera | Exploring past invisible collision. These are engine `UCheatManager` commands [files: Engine DLL exports `Ghost`, `Fly`, `Walk`, `ToggleDebugCamera`]. Returnal's player character may override how they behave [untested]. |
 
 **Avoid:**
