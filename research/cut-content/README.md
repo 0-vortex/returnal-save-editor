@@ -538,13 +538,17 @@ What the paks hold that we can reach with the console, and what has been visited
 - ✓ `Benchmark/AF_Benchmark_Boot`
 - ✓ `Benchmark/AF_Vista_06_Benchmark` (the benchmark scene: you can fly but not pass through objects)
 - ✓ `Benchmark/AF_Benchmark_Themes` (fall through the map, poor lighting)
-- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_VFX`, `AF_WorldAtmosphere_Benchmark`
+- skipped: the other benchmark maps (`AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_VFX`, `AF_WorldAtmosphere_Benchmark`). They are layers of the shipped PC benchmark scene you already saw, not cut content.
 - ☐ the layout-generation tool maps: `Generators/OfflineLevelGen/OfflineLevelGen_Standalone`, plus `_AF`, `_CD`, `_CI`, `_IC`, `_Nightmare`, `_SW`, `_TTp1`, `_TTp2`, `_TTp3`, `_UR`
 - ☐ `Global/AF_PostProcess_dev`
 - ☐ `Global/LightingReference/AF_LightingReference_Postprocess`, `CI_…`, `UR_…`
 - ☐ `AlienForest/SpecialLevelBlocker`, `AlienForest/AF_RunTimeLandscape`
 
-**Hospital prototypes.** The `Hospital/` maps are Tower of Sisyphus story. These have prototype or unusual names:
+**Hospital prototypes.** The `Hospital/` maps are Tower of Sisyphus story. These have prototype or unusual names. Judging by size, they are not copies of the shipped hospital [files: pak listing]:
+- `Hospital_Proto` (208 KB map, 480 KB data) is a full map of its own, larger than the shipped `Hospital_Master` (81 KB, 150 KB).
+- `Hospital_Env_Proto` holds 3.9 MB of data, about six times the shipped `Hospital_Env_Main` (0.6 MB), which suggests a different, earlier environment.
+- `Hospital_Empty` has its own baked lighting (`Hospital_Empty_BuiltData`, 1.1 MB).
+
 - ☐ `Hospital/Hospital_Proto`
 - ☐ `Hospital_Env_Proto`
 - ☐ `Hospital_Lighting_Proto`
