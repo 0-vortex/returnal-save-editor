@@ -47,7 +47,7 @@ Confirmed from a finished save (Nexus mod 77): unlocks are Blueprint class names
 | T01 | `FOVModifier` 15 → 25 | SaveProfile + suspend files | Game loaded it, kept the rest, wrote FOV back as 15 |
 | T01b | `FOVModifier` = 90 (visible if used) | SaveProfile + suspend files | |
 | T01c | `FOVModifier` = 5 (inside any range) | SaveProfile + suspend files | |
-| T09 | `bStartOnline` = 0 (start offline) | SaveProfile + suspend files | Kept by the game, but resuming a suspended cycle still hangs black: not the fix |
+| T09 | `bStartOnline` = 0 (start offline) | SaveProfile + suspend files | Kept by the game, but not the fix for the resume hang under CrossOver, which was the VP9 videos (see `research/crossover`) |
 | T02 | `PlayerSuitType` = `DLC_Prototype` | SaveProfile + suspend files | |
 | T03 | `PlayerSuitType` = `DLC_Tactical` | SaveProfile + suspend files | |
 | T04 | `SocialPlayerState.Clarity` = 30 (Ether) | SaveProfile only | |

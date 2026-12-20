@@ -62,7 +62,7 @@ export const EXPERIMENTS: Experiment[] = [
     proves: 'Whether the game skips its online start, which can hang under Wine/CrossOver once Epic Online Services are off.',
     lookAt: 'The game resumes your cycle with a picture instead of a black, silent screen.',
     basis:
-      'Tested 2026-12-20 under notproton/CrossOver: the game keeps bStartOnline = 0 when it saves, but resuming a suspended cycle still hangs black with it, so it does not fix that hang. A fresh cycle loads fine. A finished save (Nexus mod 77) also has bStartOnline = 0.',
+      'Tested 2026-12-20 under notproton/CrossOver: the game keeps bStartOnline = 0 when it saves, but it did not fix the black hang when resuming a suspended cycle. That hang came from the game\'s VP9 videos, and converting them fixed it (research/crossover). A finished save (Nexus mod 77) also has bStartOnline = 0.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'bStartOnline', 0),
   },
   {
