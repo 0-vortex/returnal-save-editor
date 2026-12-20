@@ -5,6 +5,11 @@ This file lists what the PC build contains and the routes that might reach it, e
 - **E06e:** `open /Game/Maps/Nightmare/NM_Theia_00` loads the cut Nightmare/Theia map.
 - **E06h:** `open /Game/Maps/Nightmare/NM_Start` plays the first ending: an unskippable cutscene, then credits you can skip, then you are placed on the bridge. Seen unlit, the map holds only the bridge and the trees the ending needs. The "Nightmare" maps at least partly host shipped ending sequences.
 - **E06m:** with `r.ForceDebugViewModes=1` in the user `Engine.ini`, `viewmode unlit` renders the unlit maps visibly.
+- **E06e+:** in `NM_Theia_00` the cut Theia boss fight is playable and works.
+- **E06o:** `DM_Start_01`, the debug biome's start room, loads.
+
+Also on record:
+- An unexplained crash on 20 Dec at 23:50: `Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C`. It comes from `Gameplay/Enemies/FogBoss/`, a separate, complete boss kit of 533 files.
 
 Everything else is untested or still open.
 
@@ -428,6 +433,9 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
 | E06l | `summon DirectionalLight`, or `summon PointLight` | A light spawned in front of the camera by the engine's `UCheatManager::Summon` [engine]. **20 Dec 2026: `PointLight` worked; `DirectionalLight` did not.** |
 | E06m | Game closed; add `[SystemSettings]` with `r.ForceDebugViewModes=1` to your user `Engine.ini`; relaunch; `viewmode unlit` | `r.ForceDebugViewModes` (RenderCore DLL, flags 0x24: read-only, not cheat) forces debug view modes "even on cooked builds". A read-only variable can be set from an ini at startup [files][engine]. If cooking stripped the shaders a mode needs, it may render black or crash [untested]. Added to the user `Engine.ini` on 20 Dec 2026; the pre-edit copy is `.claude/tmp/2026-12-20-cut-content/Engine.ini.before-forcedebugviewmodes`. **Worked, 20 Dec 2026: with the ini line in place, `viewmode unlit` shows the meshes of `NM_Start`.** Walking around hits invisible collision (an unseen rock launched the player out of the map). |
+| E06e+ | `open /Game/Maps/Nightmare/NM_Theia_00` with `viewmode unlit` | **Worked, 20 Dec 2026: the Theia room is playable, and the Theia boss fight works.** It is hard; you got through it with a "test potion" in the room that made you invincible. The boss kit is `Gameplay/Enemies/Theia/` (136 files, incl. `BP_TheiaBoss`, teleport requests, `BP_TheiaChair`, `BP_TheiaEnemySpawner`) [files]. |
+| E06o | `open /Game/Maps/DebugMinimal/DM_Start_01` | **Worked, 20 Dec 2026:** a single start room with a Reconstructor, an online orb and a door mesh, and nothing beyond the square. |
+| E06p | `open /Game/Maps/DebugMinimal/DM_Corridor_01` | **Crashed, 21 Dec 2026, 00:00** [files: minidump]. The map load failed, the engine raised a travel failure, and Returnal's handler read a null pointer: `UEngine::TickWorldTravel` → `BroadcastTravelFailure` → `HandleTravelFailure` → `ATouristGameMode::HandleDisconnect`+0x4b, reading `0x190`. The corridor maps are probably room sublevels for the level generator, not standalone maps [untested]. |
 | E06n | `Ghost` (fly, no collision), `Fly` (fly with collision), `Walk` (back to normal); or `ToggleDebugCamera` for a free camera | Exploring past invisible collision. These are engine `UCheatManager` commands [files: Engine DLL exports `Ghost`, `Fly`, `Walk`, `ToggleDebugCamera`]. Returnal's player character may override how they behave [untested]. |
 
 **Avoid:**
