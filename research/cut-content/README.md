@@ -3,7 +3,7 @@
 This file lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work. Confirmed in game so far, on 20 Dec 2026:
 - **E06a:** the console works, and so does the game's cheat manager.
 - **E06e:** `open /Game/Maps/Nightmare/NM_Theia_00` loads the cut Nightmare/Theia map.
-- **E06h:** `open /Game/Maps/Nightmare/NM_Start` plays the first ending: an unskippable cutscene, then credits you can skip, then you are placed on the bridge. The "Nightmare" maps at least partly host shipped ending sequences.
+- **E06h:** `open /Game/Maps/Nightmare/NM_Start` plays the first ending: an unskippable cutscene, then credits you can skip, then you are placed on the bridge. Seen unlit, the map holds only the bridge and the trees the ending needs. The "Nightmare" maps at least partly host shipped ending sequences.
 - **E06m:** with `r.ForceDebugViewModes=1` in the user `Engine.ini`, `viewmode unlit` renders the unlit maps visibly.
 
 Everything else is untested or still open.
