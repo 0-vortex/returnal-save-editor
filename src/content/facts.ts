@@ -25,7 +25,7 @@ export const SRC = {
 export const FACTS: Fact[] = [
   {
     k: 'In game',
-    v: 'Four saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T02 (PlayerSuitType = DLC_Prototype): the game kept the field through a restart and a death, but Selene still wore the default suit; the suit locker is not checked yet. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
+    v: 'Five saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. The suit field alone (PlayerSuitType = DLC_Prototype) was kept through a restart and a death, but Selene still wore the default suit. T10 (pre-order suits past the big dog): Selene wore the Prototype suit, and the locker offered the Tactical one too. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
     c: 'reported',
     s: [],
   },
@@ -73,13 +73,13 @@ export const FACTS: Fact[] = [
   },
   {
     k: 'Pre-order suits on PC',
-    v: "The PC build offers the pre-order suits to players who link a PSN account, and the save records the link in PSNLinkData (LinkState, LinkedAccountId, AccountId, DisplayName, bIsChild). Mod 38 unlocks the suits with LinkState = Linked, made-up IDs and PlayerSuitType = DLC_Prototype; its author reports it works offline and resets online. That file was edited by hand (one block's size is wrong and it is cut short), which the game tolerates. T07 and T08 test the link; T02 and T03 test the suit field alone.",
+    v: "The PC build offers the pre-order suits to players who link a PSN account, and the save records the link in PSNLinkData (LinkState, LinkedAccountId, AccountId, DisplayName, bIsChild). Mod 38 unlocks the suits with LinkState = Linked, made-up IDs and PlayerSuitType = DLC_Prototype; its author reports it works offline and resets online. That file was edited by hand (one block's size is wrong and it is cut short), which the game tolerates. Confirmed in game (T10): with the link, placeholder ids and PlayerSuitType, past the big dog, Selene wore the Prototype suit (second in the locker) and the Tactical suit (third, DLC_Tactical) could be picked; the game kept the placeholder link. The suit field alone left Selene in the default suit before the big dog.",
     c: 'reported',
     s: [SRC.mod38],
   },
   {
     k: 'Ship access',
-    v: 'The ship, with its suit locker, opens once the big dog kills you in the first cycle. The first-death save (mod 38) was killed by BP_ForestHulk_C right after the A1_AF_070_BruteIntro flag, then has A1_AF_095_FirstDeath, ShipStart, a ship_tutorial entry and ShipIntroCounter = 1. Dying before reaching the dog only adds FirstDeathMedia, and the ship stays shut (T02).',
+    v: 'The ship, with its suit locker, opens once the big dog kills you in the first cycle. The first-death save (mod 38) was killed by BP_ForestHulk_C right after the A1_AF_070_BruteIntro flag, then has A1_AF_095_FirstDeath, ShipStart, a ship_tutorial entry and ShipIntroCounter = 1. Dying before reaching the dog only adds FirstDeathMedia, and the ship stays shut. Adding mod 38’s progress to a fresh save opened the ship (T10).',
     c: 'files',
     s: [SRC.mod38],
   },

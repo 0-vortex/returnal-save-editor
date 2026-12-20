@@ -1,6 +1,7 @@
 import type { Editor } from '~/lib/save/editor'
 import type { Prop, Save, Value } from '~/lib/save/gvas'
 import { copyable, keyOf, parentFor, riskOf } from '~/lib/save/paths'
+import PAST_DOG from './past-dog.json'
 
 // Each experiment is the baseline save plus one change, so an in-game result can be
 // pinned on that change alone. Nothing here is confirmed until its result in game is.
@@ -26,6 +27,38 @@ const addAbility = (name: string, level: number) => (ed: Editor, s: Save) => {
   const inv = ed.struct(s.props, OWNER, 'InventoryData')
   const arr = ed.ensure(inv.props, inv.struct, 'GameplayAbilities')
   ;(arr.value as unknown[]).push(ed.newStructElem('InventoryGameplayAbility', { AbilityName: name, AbilityLevel: level }))
+}
+
+/** Story progress up to the big dog killing you (Nexus mod 38), added to whatever the save already has. */
+const pastTheDog = (ed: Editor, s: Save) => {
+  const gs = ed.struct(s.props, OWNER, 'GameState')
+  const flags = ed.ensure(gs.props, gs.struct, 'GameplayFlags').value as Value[]
+  for (const f of PAST_DOG.flags) if (!flags.includes(f)) flags.push(f)
+  const tutorials = ed.ensure(gs.props, gs.struct, 'Tutorials').value as Value[]
+  for (const t of PAST_DOG.tutorials as unknown as Value[]) {
+    const name = keyOf(t, 'TutorialName')
+    if (!tutorials.some((e) => keyOf(e, 'TutorialName') === name)) tutorials.push(structuredClone(t))
+  }
+  const inv = ed.struct(s.props, OWNER, 'InventoryData')
+  for (const list of ['UnlockedItems', 'NewItems']) {
+    const items = ed.ensure(inv.props, inv.struct, list).value as Value[]
+    for (const x of PAST_DOG.unlocked) if (!items.includes(x)) items.push(x)
+  }
+  // Blueprint-only fields are not in the native schema; the game writes them first.
+  const missing = (PAST_DOG.blueprint as unknown as Prop[]).filter((p) => !s.props.some((q) => q.name === p.name))
+  s.props.unshift(...structuredClone(missing))
+}
+
+/** The pre-order suits on PC as Nexus mod 38 sets them: the PSN link marked as linked, with placeholder ids. */
+const preorderSuit = (suit: string) => (ed: Editor, s: Save) => {
+  pastTheDog(ed, s)
+  const link = ed.struct(s.props, OWNER, 'PSNLinkData')
+  if (link.props.find((p) => p.name.toLowerCase() === 'linkstate')?.value !== 'EPSNLinkState::Linked') {
+    ed.set(link.props, link.struct, 'LinkState', 'Linked')
+    ed.set(link.props, link.struct, 'LinkedAccountId', 'x'.repeat(27))
+    ed.set(link.props, link.struct, 'AccountId', '0'.repeat(19))
+  }
+  ed.set(s.props, OWNER, 'PlayerSuitType', suit)
 }
 
 export const EXPERIMENTS: Experiment[] = [
@@ -70,28 +103,20 @@ export const EXPERIMENTS: Experiment[] = [
     apply: (ed, s) => void ed.set(s.props, OWNER, 'bStartOnline', 0),
   },
   {
-    id: 'T02',
-    title: 'Suit: DLC_Prototype',
-    keepCycle: true,
-    proves: 'Whether the suit chosen in the save is honoured on its own, without a PSN link or the DLC.',
-    lookAt:
-      'Selene’s suit, then the suit locker in the ship, which opens once the big dog has killed you in the first cycle. Kept = the save alone is enough; back to default = the game checks on load.',
-    tested: {
-      status: 'unclear',
-      note: 'So far: the game kept PlayerSuitType = DLC_Prototype through a cycle restart and a death, but Selene still wore the default suit. The suit locker is not checked yet: the ship stays shut until the big dog kills you.',
-    },
+    id: 'T10',
+    title: 'Pre-order suits, past the big dog',
+    keepCycle: false,
+    proves:
+      'Whether a save alone gives the pre-order suits on PC: story progress up to the big dog killing you (so the ship opens), the PSN link marked as linked with placeholder ids, and PlayerSuitType = DLC_Prototype.',
+    lookAt: 'A new cycle, started without your suspend files: Selene’s suit, then the suit locker in the ship.',
     basis:
-      'PlayerSuitType is an ESuitType enum. Nexus mod 38 sets it to DLC_Prototype, but together with a PSN link (T07, T08), so it does not show whether the field alone is enough.',
-    apply: (ed, s) => void ed.set(s.props, OWNER, 'PlayerSuitType', 'DLC_Prototype'),
-  },
-  {
-    id: 'T03',
-    title: 'Suit: DLC_Tactical',
-    keepCycle: true,
-    proves: 'Same as T02 for the other DLC suit, which also tells us which suit is which.',
-    lookAt: 'Same as T02.',
-    basis: 'Second DLC value of ESuitType.',
-    apply: (ed, s) => void ed.set(s.props, OWNER, 'PlayerSuitType', 'DLC_Tactical'),
+      'Nexus mod 38 sets the link with made-up ids and the suit, and its author reports the suits need the link. The suit field alone left Selene in the default suit before the big dog. The story progress is mod 38’s; its achievements, stats and activities are not copied.',
+    tested: {
+      status: 'worked',
+      note: 'Selene wore the Prototype suit, the second in the ship’s suit locker. The third, DLC_Tactical, could be picked too; the game saved the choice and kept the placeholder link.',
+    },
+    risk: 'Going online resets the link, as mod 38’s author reports.',
+    apply: preorderSuit('DLC_Prototype'),
   },
   {
     id: 'T04',
@@ -116,36 +141,6 @@ export const EXPERIMENTS: Experiment[] = [
     lookAt: 'Grapple prompts on Overgrown Ruins grapple points, including the way up to the Citadel gate; the grapnel in the suit screen.',
     basis: 'A finished save (Nexus mod 77) stores the grapnel exactly so: InventoryData.GameplayAbilities, AbilityName GA_HookShot_C, AbilityLevel 1.',
     apply: addAbility('GA_HookShot_C', 1),
-  },
-  {
-    id: 'T07',
-    title: 'Pre-order suits on PC: PSN link marked, no account IDs',
-    keepCycle: false,
-    proves: 'Whether the link state alone makes the PC build offer the pre-order suits.',
-    lookAt: 'The suit locker in the ship, which opens once the big dog has killed you in the first cycle: are the pre-order suits there to pick?',
-    basis:
-      "On PC the pre-order suits come with a linked PSN account, and the save records the link in PSNLinkData. Nexus mod 38 unlocks them with PSNLinkData.LinkState = Linked and made-up account IDs. This sets only LinkState.",
-    risk: "Mod 38's author reports that going online resets the link.",
-    apply: (ed, s) => {
-      const link = ed.struct(s.props, OWNER, 'PSNLinkData')
-      ed.set(link.props, link.struct, 'LinkState', 'Linked')
-    },
-  },
-  {
-    id: 'T08',
-    title: 'Pre-order suits on PC: PSN link marked, placeholder account IDs',
-    keepCycle: false,
-    proves: 'Whether the PC build also needs account IDs present, as mod 38 has them. Run it if T07 shows no suits.',
-    lookAt: 'Same as T07.',
-    basis:
-      "Like mod 38, but with this site's own placeholders (x and 0 characters, the lengths of real IDs) rather than anyone's account.",
-    risk: "Mod 38's author reports that going online resets the link.",
-    apply: (ed, s) => {
-      const link = ed.struct(s.props, OWNER, 'PSNLinkData')
-      ed.set(link.props, link.struct, 'LinkState', 'Linked')
-      ed.set(link.props, link.struct, 'LinkedAccountId', 'x'.repeat(27))
-      ed.set(link.props, link.struct, 'AccountId', '0'.repeat(19))
-    },
   },
 ]
 

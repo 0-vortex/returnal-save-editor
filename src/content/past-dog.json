@@ -1,0 +1,377 @@
+{
+ "source": "Nexus mod 38, a fresh save right after the big dog kills you",
+ "flags": [
+  "MalignantKeyMigrated",
+  "AFLongIntroMedia",
+  "AFLongIntroCinematic",
+  "A1_AF_026_AFVista",
+  "collectible_collected__BP_ColCur_Medium_C",
+  "collectible_collected__BP_ColWpn_Pistol_WithTraits_C",
+  "PistolIntro",
+  "FocusAimComplete",
+  "Discovery_BP_ColHP_C",
+  "ChaserIntro",
+  "A1_AF_055_PostChaser",
+  "Discovery_BP_AudioLog_C",
+  "collectible_collected__BP_AudioLog_C",
+  "FirstAudioLogFound",
+  "collectible_collected__BP_ColCur_Small_C",
+  "Discovery_BP_ColKey_Basic_C",
+  "collectible_collected__BP_ColKey_Basic_C",
+  "UnlockDoor",
+  "Dash_Started",
+  "A1_AF_145_EnvHazards",
+  "Dash_Complete",
+  "Discovery_BP_ColKey_SanityLoss_C",
+  "collectible_collected__BP_ColKey_CurseTutorial_C",
+  "CurseMastery__BP_ColKey_SanityLoss_C",
+  "A1_AF_A025_DeadSentientCorpses",
+  "collectible_collected__BP_ColHP_C",
+  "FirstPlay",
+  "A1_AF_070_BruteIntro",
+  "FirstDeathMedia",
+  "A1_AF_095_FirstDeath",
+  "ShipStart",
+  "FirstTimeSecondPlay"
+ ],
+ "tutorials": [
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "PhotoModeTutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133468278860000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "movement_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133468720270000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "jump_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133469628960000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "shooting_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133469943840000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "suit_menu_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133469994150000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "adrenaline_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133470560320000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "dash_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133471292690000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "reload_minigame_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133471620840000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "cursed_discovery_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133472208310000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "curse_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133472239970000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "MultiplayerTutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133473573380000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "ship_tutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133473693640000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "props": [
+    {
+     "name": "TutorialName",
+     "type": "NameProperty",
+     "value": "RoguelikeTutorial"
+    },
+    {
+     "name": "Timestamp",
+     "type": "StructProperty",
+     "struct": "DateTime",
+     "sguid": "00000000000000000000000000000000",
+     "value": [
+      "638133473766230000"
+     ]
+    },
+    {
+     "name": "bNew",
+     "type": "BoolProperty",
+     "value": 1
+    }
+   ]
+  }
+ ],
+ "unlocked": [
+  "BP_ColWpn_Pistol_WithTraits_C",
+  "BP_ColWpn_Pistol_WithTraits_Improved_C",
+  "BP_ColWpn_Pistol_WithTraits_Shop_C"
+ ],
+ "blueprint": [
+  {
+   "name": "ShipIntroDateTime",
+   "type": "StructProperty",
+   "struct": "DateTime",
+   "sguid": "00000000000000000000000000000000",
+   "value": [
+    "638133473611430000"
+   ]
+  },
+  {
+   "name": "ShipIntroCounter",
+   "type": "IntProperty",
+   "value": 1
+  },
+  {
+   "name": "AFLevelGenTemplates1",
+   "type": "ArrayProperty",
+   "inner": "NameProperty",
+   "value": [
+    "Tower"
+   ]
+  },
+  {
+   "name": "AFLevelGenTemplates2",
+   "type": "ArrayProperty",
+   "inner": "NameProperty",
+   "value": [
+    "Stairs",
+    "Blob",
+    "Mainpath"
+   ]
+  }
+ ]
+}
