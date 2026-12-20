@@ -1,0 +1,256 @@
+# Oodle assets: what they say (cut content questions 1–6)
+
+This file answers the six open questions of the cut-content research (see [README.md](README.md)) from the game's Oodle-compressed assets. It was read on 21 Dec 2026, from the Steam install the README describes (UE 4.25, build of 25 Apr 2023).
+
+Labels, as in the README:
+- **[files]** read in the game's own files on this Mac (decoded assets, raw data, DLL disassembly);
+- **[reported]** seen by you in game, or someone else's finding, with a link;
+- **[untested]** a guess or a command to try. Nothing here is confirmed until you see it in game.
+
+## How the assets were read
+
+- **Unpacker:** [u4pakreturnal 1.1](https://www.beneaththewaves.net/Software/Returnal_Unpacker.html), Ben Lincoln's Returnal fork of rust-u4pak with Ooz built in. You ran it in a CrossOver 26.3 bottle (`Tools`, Windows 10 64-bit). FModel was not tried: its current release needs the .NET 10 Desktop Runtime and WPF, and no report of it running under Wine was found [reported: [FModel wiki](https://github.com/4sval/FModel/wiki/Installing-FModel)].
+- **Call form:** `/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle Tools "$HOME/Downloads/u4pakreturnal-1.1/u4pakreturnal.exe" unpack -t 1 -o OUTDIR PAK PATH...`. Give the exe as the first argument, not with `--cx-app`: that option searches the bottle's C: drive. CrossOver converts the Mac paths. The `PATH...` filter matches folders relative to each pak's mount point, case-sensitive [files].
+- **pakchunk0 quirk** [files]: `pakchunk0` lists its compression methods as `Zlib, Oodle`; the other 18 paks list only `Oodle`. u4pakreturnal treats method 1 as Oodle and 2 as zlib, so on `pakchunk0` it fails with "corrupt deflate stream" and leaves empty files. The workaround was a small new pak:
+  - the 34 entries needed from `pakchunk0` (`RawData/`, `AssetRegistry.bin`, the English `Game.locres`, `Config/`);
+  - the bytes copied unchanged, only the method index rewritten;
+  - our own reader reads it back, and its stored and zlib files match the originals byte for byte.
+- **Check:** every unpacked file's size matches the pak index (2,947 files, 776 MB) [files].
+- **Decoding:** a TypeScript reader written for this, covering the package header, imports and exports, tagged properties, the UStruct/UFunction/UClass data and Kismet bytecode.
+  - All 17,295 exports decode: 15,675 are consumed exactly. The other 1,620 end in class-specific binary data (meshes, textures, build data), left as hex.
+  - `BP_CheatManager` decodes completely, bytecode included.
+- **C++ side:** exec thunks found through the DLL's `StaticRegisterNatives` tables and disassembled with Xcode's `objdump`. Imports resolved through the import table [files].
+- **Local only:** the unpacked files, decoded text and scripts (`uasset.ts`, `minipak.ts`, `natives.py`, `locres.py`, `unpack-rest.sh`) are in `.claude/tmp/2026-12-21-fmodel/`. That folder is git-ignored, so none of it is in the repo.
+
+## 1. Meta modifiers: real names of the difficulty artefacts
+
+**Where the names live** [files]:
+- `Returnal/Content/RawData/MetaMods.csv` is a string table (`Key,SourceString,Comment`, namespace `MetaMods`), not the list of modifiers. Its keys look like `Artefacts.BP_ColArt_EasyMode.Name`.
+- The modifiers themselves are defined in `Returnal/Content/RawData/Artefacts.json`, with sections `Curses` (1,732 entries), `MetaMods` (232) and `Parasites` (1,340).
+- The game reads both at run time: the Returnal DLL contains `Artefacts.json` and `RawData/MetaMods.csv`, and `DefaultGame.ini` stages `RawData` as UFS.
+- `BP_CheatManager.GiveMetaMod` and the MegaDebug MetaModifiers page both list names with `GetAllMetaModifiersOfType` and pass them to `MetaModifierOwnerComponent.SpawnMetaModifier` [files].
+- `SpawnPlayerMetaModifier(MetaModifierName: Name)` checks that your pawn is a `PlayerCharacter` and passes the name to an unexported function [files]. That it expects the same keys is an inference from the two Blueprint routes [untested].
+
+**The three difficulty modifiers** [files]:
+
+| Name for the console | In-game name (`MetaMods.csv`) | Definition (`Artefacts.json`) |
+|---|---|---|
+| `BP_ColArt_EasyMode` | Easy Mode Artifact: "Revives once on death and boosts protection by 30% while held. Takes up extra inventory space." | `ExtraLives` 1, `ExtraLifeHealth` 3, `DamageReceivedModifierPercent` −30, `ArtefactSlotCount` 10, tag `ExtraLifeMetaMod`, icon `T_Icon_Artifact_HeliosWatch` |
+| `BP_ColArt_HardMode` | Hard Mode Artifact: "Enemies emit a damage shape on death." | `EnemyKillBulletEvent`: `BP_ExpandingDamageShape` with type `BP_DST_Generic`; tag `ThingDestructionDisabled`; `TargetPlayer` true |
+| `BP_ColArt_NightmareMode` | Nightmare Mode Artifact: "Enemies emit a more dangerous damage shape on death." | `EnemyKillBulletEvent`: type `…/BP_DST_Generic.BP_DST_Generic2`, an object that does not exist (the package holds only `BP_DST_Generic_C`, and no `BP_DST_Generic2` is in any pak) |
+
+- None of the three is in `RawData/Loot.json` (177 entries), so no chest, shop or drop can produce them [files].
+- **Commands to try** [untested], during a run in a biome rather than in Helios:
+  - `SpawnPlayerMetaModifier BP_ColArt_EasyMode`
+  - `SpawnPlayerMetaModifier BP_ColArt_HardMode`
+  - `SpawnPlayerMetaModifier BP_ColArt_NightmareMode`
+  - The names you tried, `EasyMode`, `HardMode` and `NightmareMode`, are not keys, which fits "nothing happened".
+- **The Nightmare crash** [untested]: the bad damage-shape class may explain the crash after the Nightmare artefact was spawned (E06u). Expect a crash as soon as an enemy dies with that modifier active.
+- **Saves:** whether the C++ `SpawnPlayerMetaModifier` writes to the save is unknown. The Blueprint route `GiveMetaMod` does write: it sets a `Discovery_<Name>` persistent flag and calls `UpdateThingStatsByName` (stats) [files]. Test on a copy of the save.
+
+**Other modifiers that nothing hands out** [files]: artefacts with a definition and a `BP_ColArt_*` asset but no `Loot.json` entry. Some may still be granted another way, which is not checked [untested].
+
+| Name | In-game name | Effect |
+|---|---|---|
+| `BP_ColArt_ClaritySaver` | Ether Saver | All Ether costs −1 |
+| `BP_ColArt_DOTBlade` | Slowkill-Blade | Melee hits apply damage over time (8 s) |
+| `BP_ColArt_MoreAdrenMelee` | Adreno-Blade | Melee kills raise Adrenaline faster |
+| `BP_ColArt_StaggerSponge` | Stagger Sponge | Staggering hostiles repairs Integrity |
+| `BP_ColArt_PocketUp1`, `PocketUp2` | Xeno-tech Prism | +1 permanent consumable slot (`StatUpgrade`) |
+
+Consumables no loot table drops [files]:
+- `BP_ColCon_ClarityBomb`, shown as "CLARITY BOMB NAME";
+- `ClarityStaggerBlast`, "STAGGER BLAST NAME";
+- `ClaritySpawnParasite`, "Ether Bug Name";
+- `ClarityBuffDEF`, `ClarityBuffDMG`, `ClarityBuffHealing` and `ClarityBuffLoot` (Ether Protection, Attack, Repair and Salvage boosters);
+- `DropClarity` (Ether Creation Canister).
+
+The English `Game.locres` has the same strings, so the first three would show their placeholder names in game.
+
+## 2. Biome configs: BC_Nightmare, BC_DebugMinimal, BC_AlienForest
+
+All three are `BiomeConfig_MainGame` (`Returnal/Content/Gameplay/Biomes/`, pakchunk1_s2) [files]:
+
+| | `BC_AlienForest` | `BC_Nightmare` | `BC_DebugMinimal` |
+|---|---|---|---|
+| Description | "MainGame AlienForest" | "Nightmare" | "DebugMinimal" |
+| Biome | `EBiome::AlienForest` | `EBiome::Nightmare` | `EBiome::Debug_Minimal` |
+| Boot layers | `AF_Start_03_BootLayer`, `_Audio`, `_NeverLOD`, `ShipInterior/AF_ShipInterior_01_BootLayer`, `AF_ShipInterior_01_Lighting_BootLayer` | `Maps/Nightmare/NM_Start_BootLayer` | `Maps/DebugMinimal/DM_Start_01_BootLayer_00` |
+| Transient boot layers | `AF_Start_03_BootLayer_Transient` | none | `DM_Start_01_BootLayer_01_Transient` |
+| Global sublevels | `Global/AF_WorldAtmosphere`, `AlienForest/AF_Sky`, `AlienForest/AF_RunTimeLandscape` | `Global/AF_WorldAtmosphere` | none |
+| Level generator | `BP_AngenLevelGen_AlienForest_C` | `BP_AngenLevelGen_Nightmare_C` | `BP_AngenLevelGen_Debug_Minimal_C` |
+| Level-gen info table | `OfflineLevelGen/AlienForestLevelGenInfo` | `OfflineLevelGen/NightmareLevelGenInfo`: one row, `EndCinematics` (1 map, no challenge mode) | none |
+| `MissingLayoutFallbackFlags` | `FirstPlay`, `ChaserIntro` | none | none |
+
+The configs name no start room; the generators pick it [files]:
+- **`BP_AngenLevelGen_Nightmare`:**
+  - Its whole Blueprint calls `InitializeGlobalRules('Nightmare')`, then `AddStart`.
+  - `AddStart` takes one room of type `Start` with tag `Nightmare` and places it at the origin.
+  - Two descriptors match: `META_NM_Start` (map `NM_Start` plus sublevel `NM_Start_BootLayer`) and `META_NM_Start_Cine` (map `NM_Start_Cine`). The shipped pre-built layout holds `META_NM_Start`.
+  - `META_NM_Theia_00` and `META_NM_Theia_Cine` have room type `Theia`, which no generator adds. **The Theia room cannot be reached through the biome system in this build.**
+- **`BP_AngenLevelGen_Debug_Minimal`:**
+  - A full generator, apparently copied from a main biome. It has "Custom Forest Rules", hazards, collectables, secret and cavern bonuses, enemy spawning, and a `SingleRoomSpawner` that checks a `SingleRoomToSpawn` string.
+  - Its start room descriptor is `META_DM_Start_01` (room type `Start`, theme `Debug_Minimal`, environment `DA_EnvironmentAlwaysRaining`, sublevels `DM_Start_01_BootLayer_00` and `_01_Transient`, plus `DM_Start_01_NeverLod`).
+
+**Why `StartGameTransitionScreen Switch BC_Nightmare` hangs, and `… BC_DebugMinimal` does nothing:** the files show the parts but not the cause.
+- What the cheat does [files: disassembly of `execStartGameTransitionScreen` and its callee]:
+  - it builds `/Game/Gameplay/Biomes/` + your text into an `FSoftObjectPath`, loads it, and drops it unless it is a `BiomeConfig`;
+  - it then gets an object through an unexported function and passes it mode and config. Where the transition stops is in code without symbols.
+- What the loading screen checks [files]: `BPC_GameTransitionScreen` listens to `BiomeManager.OnBiomeStateChanged`, calls `IsPlayerRoomReady()` on the player character, and logs "GameTransition screen is not ready on finish." With `SetGameTransitionScreenReady` and `UnlockGameTransitionScreen` not helping (E06f, [reported]), the screen most likely waits for the player's room to stream in and become ready [untested].
+- **Nightmare** [untested]: the target is a one-room layout whose only room is the first-ending set. It is meant for the ending sequence (`EndCinematics`), not for a run started from a cheat. Likely causes:
+  - the cached layout lookup or the generator never yields a ready player room. The pre-built layout sits at `LevelGen/Default__BP_AngenLevelGen_Nightmare_C/2273789153-1.biolayout`, without the flag folders other biomes use, and the config has no fallback flags;
+  - or `NM_Start` waits for its cinematic trigger.
+- **Debug_Minimal** [untested]: the only config field the Nightmare config has and Debug_Minimal lacks is `LevelGenInfoTable`. A transition that needs that table and returns quietly without it would explain "no output, nothing happened".
+- **Diagnostics to try** [untested]:
+  - `HMQ.LevelGenOverlayVisible 1` before the Nightmare switch, to see whether a layout is generated during the endless loading screen;
+  - `HMQ.LevelGenCacheEnabled 0`, then the same switch, to force run-time generation.
+  - Both CVars carry no cheat flag (README §1.3).
+
+## 3. BP_CheatManager: BPCheat names and the developer-save events
+
+`Returnal/Content/Gameplay/Game/BP_CheatManager` (pakchunk1_s3) is the player controller's cheat class: `BP_PlayerController` sets `CheatClass = BP_CheatManager_C` [files].
+
+**How `BPCheat <EventName>` works** [files: disassembly]: `UTouristCheatManager::BPCheat(FName)` calls `UObject::FindFunction(EventName)`. If the function exists and has no parameters (`NumParms == 0`), it runs it with `ProcessEvent`; otherwise it does nothing.
+
+**The only parameterless Blueprint functions in `BP_CheatManager`** [files]:
+
+| `BPCheat` name | What it does |
+|---|---|
+| `BP_TTDumpElevatorsInPlayerRoom` | Prints the Tower elevators in your room to the log (name, location, mode, state, main-path, enabled), or "No TTElevators found." Writes nothing. |
+| `ReceiveInitCheatManager` | Re-runs the cheat manager's start-up: finds every `BPDA_PlayerLoadout_C` under `Gameplay/Player/AlwaysCook/Loadouts/` and loads them for `SetLoadout`. Writes nothing. |
+
+Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_TTSetElevatorEnabledInPlayerRoom`, `BP_TTInteractWithElevatorInPlayerRoom`, `ReceivePlayMedia`, `SetLoadout`, `ApplyLoadout`, `GuessLoadout`, `DoConsoleCommand`, `GetPlayerLoadoutNames`, `GetLoadoutInfo`, `GiveMetaMod`, `GiveRandomConsumable`. `BPCheat` also finds the native parameterless functions of `TouristCheatManager` and `CheatManager`, which are console commands already [files].
+
+**`SetDeveloperSaveGame` and `ClearDeveloperSaveGame`** [files: disassembly + the BP's defaults]:
+- `BP_CheatManager` does **not** implement `ReceiveSetDeveloperSaveGame` or `ReceiveClearDeveloperSaveGame`. The C++ fires them on nothing.
+- The C++ itself:
+  - gets the game state;
+  - for each entry of an FName array on the cheat manager, calls a game-state function, a different one in `Set…` and `Clear…`;
+  - then walks the player character's ability-system entries and calls a function per ability.
+  - The array's name and the called functions are not exported. That the array is `DeveloperFlags` (a property of this class, set in the Blueprint below), and that the functions set and clear persistent flags, comes from layout and naming [untested].
+- `DeveloperFlags` in `BP_CheatManager` = `FirstPlay`, `SecondPlay`, `CombatEnabled`, `LockOnEnabled`, `AltFireIntroduced`, `AltFireUnlocked`, `PistolIntro`.
+- So `SetDeveloperSaveGame` most likely writes these story flags into your save, and `ClearDeveloperSaveGame` removes them (bound to Alt+V and Ctrl+V in `DefaultInput.ini`). **Treat both as save-changing: avoid them, or use a copy.**
+
+**`OpenDebugMenu`** [files: disassembly]:
+- It gets the player controller's HUD and checks that it is a `TouristHUD`, then calls a HUD function whose body is a single `ret`. It is compiled out of the shipping build.
+- `TouristHUD.ToggleDebugHUD`, which the debug widget uses to open and close itself, also lands on that empty `ret`.
+- **That is why E06b showed an empty line and nothing else.** No console command opens the MegaDebug menu in this build.
+
+**`SetLoadout` writes progress** [files], worth adding to the README's "Avoid" list:
+- `SetLoadout <n>`, `SetLoadout -1` (key 9, MegaDebug "Guess Best") and `SetLastLoadout` ("Apply Last", default index 13) run `ApplyLoadout`.
+- `ApplyLoadout` resets abilities, proficiency and max health, and removes artefacts, parasites and suit nodes.
+- It sets `ModifyMoney` and `SetClarity`, and calls `Inventory.UnlockItem` for each `UnlockedItemClasses` entry.
+- It sets `SetPersistentGameplayFlag` (discovery) for each `DiscoveredItemClasses` entry and `SaveGame.SetFlag` for each `GameplayFlags` entry, and clears all flags first when the loadout's `ClearAllGameplayFlags` is set.
+- It adds artefacts, parasites, suit nodes and stat upgrades through `GiveMetaMod`, which sets discovery flags and updates stats.
+- When the loadout's `Consumable` is true, it calls `GiveRandomConsumable` three times: a random `BP_ColCon_Base_C` subclass from `Gameplay/Collectibles/Consumables/`, spawned 2 m above you and auto-collected.
+- `GuessLoadout` picks by biome, then by map-name prefix: `AF_`, `CD_`, `CI_`, `IC_`, `Swamp_`, `NM_` → `BPDA_PlayerLoadout_Nightmare`, `UR_`. Otherwise it falls back to Alien Forest.
+
+## 4. MegaDebug: what each page does and how it was meant to open
+
+**How it opens** [files]:
+- The menu is the screen `UI/DebugUI/WBP_DebugUIBase`, which holds `WBP_MegaDebug`.
+- Intended path: F6 (`DebugExecBindings`: `OnRelease OpenDebugMenu`) → `TouristCheatManager.OpenDebugMenu` → a `TouristHUD` function, which presumably pushed the screen [untested]. Inside the screen, F6 calls `TouristHUD.ToggleDebugHUD`, and holding `CloseMenuHoldKey` exits.
+- Both HUD functions are empty in the shipping DLL (section 3), so neither the key nor the console can open it.
+- The only remaining route would be creating `WBP_DebugUIBase_C` or `WBP_MegaDebug_C` directly, for example from a UE4SS Lua mod [untested].
+- The separate ImGui menu (`HMQDebugMenuRenderComponent`, F7) is a different thing.
+
+**The pages** (function and label names [files]):
+
+| Page | What it does |
+|---|---|
+| `WBP_MegaDebug` (main, 85 functions) | Hub with tabs and toggles. Labels include "Demigod Mode", "Duo Demigod", "Debug Keys", "Enable/Disable Developer Save", "Auto-Save mode", a "save suspend data" button, "Reset save", "Give Ether", "Give Keys", "Give Obolites", "Drop Collectible", "Dungeon Seed", "Current Challenge Tier", "Teleport host/client to room", "Capture Mode", "Climber Mode", "Clear status Gameplay Effects", voice-chat toggles, and "(shift)1-9 = Spawn Enemies", "+ = Toggle 1-9 Spawn Elites". |
+| `WBP_MegaDebugBiomeSetup` ("Biome Player Setup") | Picks a biome and builds a player for it through console commands: `ResetPlayerAbilities`, `ResetProficiency`, `ResetPlayerMaxHealth`, `GivePlayerAbility …`, `SetPlayerMaxHealth …`, `ModifyPlayerHealth …`, `ModifyProficiency …`, `SwitchPlayerWeapon …`, plus meta modifiers. `SetLoadout` calls its `DoSetup` and `ApplyNewSetup` (section 3). |
+| `WBP_MegaDebugEntitlements` | Two checkboxes, "Pre-order" and "Digital Deluxe Edition". They run `Tourist.PreOrderOverride 0/1` and `Tourist.DigitalDeluxeEditionOverride 0/1`. **Neither CVar exists in any shipping binary** (checked as ASCII and UTF-16 in every DLL and EXE), so the page does nothing in this build. |
+| `WBP_MegaDebugSwitchSuit` ("Player Suit") | Lists the `ESuitType` values and calls `TouristPlayerController.StartSwitchSuit(SuitType)`. That function is BlueprintCallable, not a console command. |
+| `WBP_MegaDebugPlayerLoadout` ("Player Loadout") | Loadout list with "Apply" (`SetLoadout <n>`), "Guess Best" (`SetLoadout -1`) and "Apply Last" (`SetLastLoadout`). |
+| `WBP_MegaDebugMetaModifiers` | Pick a type ("META MODIFIER TYPE") and an entry (from `GetAllMetaModifiersOfType`), then Add, Remove, Remove All or Random, for host or client. Calls `SpawnMetaModifier` and `SpawnRandomMetaModifier`. |
+| `WBP_MegaDebugWeaponSpawner` ("Mega Weapon Spawner") | Choose weapon, alt-fire ("Allow Any Alt-Fire"), traits, stat blocks, tier 1–4, proficiency level and damage bonus; "Create & Equip" or "Spawn on Ground". |
+| `WBP_MegaDebugInteractables` | "Spawn Interactable" from a list. |
+| `WBP_MegaDebugTutorials` | "Create Tutorial", Show, Hide, End. |
+| `WBP_MegaDebugAimAssist` | Aim-assist settings applied through a console command. |
+| `WBP_DebugSettingsMenu` | Debug settings, for example capture mode (`tourist__toggle_capture_mode`), `showdebug`, `HMQDrawDebug.PlayerAimInput`, climber mode, sticky ledges, camera aim channel, a VO test. |
+
+## 5. The Theia room
+
+**What `NM_Theia_00` contains** [files]:
+- `Returnal/Content/Maps/Nightmare/NM_Theia_00.umap` (pakchunk2_s6) imports no collectible or consumable class. Its gameplay imports are:
+  - the boss kit: `BP_TheiaBoss`, `BP_TheiaChair` (a wheelchair: meshes `WheelL`, `WheelR`, `FrontL`, `FrontR`), `BP_TheiaEnemySpawner`, `DA_TheiaEnemyWaveList`, `BPDA_TheiaEnemyWave`, `BP_TheiaVisual`, and `LevelParts/BP_TheiaBoss_EmptyActor` ×4 (`Pos1`–`Pos4`), `_PortalRoot`, `_TeleportLocation`;
+  - shared enemy and boss bases (`BP_EnemyBase`, `BP_BossBase`, `BP_BossLootComponent`, `BP_Boss_DeathSequence`), spawner spheres, `BP_AngenRoomDoor` and a light fader.
+- The room borrows lighting data from the Abyssal Scar boss arena: `TGGIData/UR_CosmicPrison_00_TGGI`, `_surfels` and `HSM_BP_PolyCollision_2_01`. It also uses `Global/AF_PostProcess_dev` and `Global/AF_WorldAtmosphere`.
+- The Theia Blueprints heal no one. The only health change is `BTT_TheiaBoss_KillAllEnemies`, which sets each enemy's health to −max.
+
+**The "potion"** is `BP_ColCon_MeleeKillAdrenLevelUp`. You identified it in game by spawning it (README §6a, [reported]). What its files say [files]:
+- **Title:** "Hyper Charge Vessel".
+- **Description:** "Melee kills charge Tools & Dash cooldown is lowered. Duration: 15 seconds". Neither text has an entry in the English `Game.locres`, so the game shows these source strings, which is why they look unfinished. "Tools" is an old name for the alt-fire.
+- **What it applies:** the item class `Gameplay/Consumables/BP_ConsumableMeleeKillAdrenLevelUp` (parent `BP_ConsumableSpawnMetaModifier`) returns the modifier `ConsumableMeleeKillAdrenLvlUp`.
+  - Its HUD name in `MetaMods.csv` is the raw key `ConsumableMeleeKillAdrenLvlUp`; its description is "Melee kills level up Adrenaline".
+  - Definition: each melee kill raises the Adrenaline level by 1, for 15 s.
+  - Nothing in it heals or prevents death.
+- **Adrenaline effects that could explain what you saw** [untested]: at level 5, `AdrenalineLevel5b` spawns `AdrenalineShield` (`bAbsorbAllDamage`, one activation). `AdrenalineLeech` and `AdrenalineLeech2` turn 2% and 15% of damage dealt into health. With every melee kill pushing the level up again, shields and leech could keep coming back.
+- **Where it comes from:** the only `Loot.json` entry for it is the Tower of Sisyphus group `SocialGhostLoot`.
+  - It is not placed in `NM_Theia_00`, and Theia's logic spawns no items.
+  - Other ways it could have appeared [untested]:
+    - `GiveRandomConsumable`, which `SetLoadout` / `SetLastLoadout` / key 9 / MegaDebug "Guess Best" run three times when the loadout's `Consumable` is set (section 3);
+    - `SpawnCollectible` (key C with debug keys on).
+  - The game's C++ never runs `SetLoadout` or `SetLastLoadout` on its own: the only direct caller of the code that fires the `SetLoadout` event is the `SetLastLoadout` console thunk [files].
+- **Lead for README §6a** [untested]: the session's save shows exactly three consumables collected (`MeleeKillAdrenLevelUp`, `ExplosiveJump`, `RabbitHole`), the number `ApplyLoadout` gives. Among the added flags, `UnlockedCitadel` and `CitadelFirstplay` are in `BPDA_PlayerLoadout_Citadel`, and `LockOnEnabled` and `CombatEnabled` are in `BP_CheatManager.DeveloperFlags`. If you ran `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame`, or pressed 9 or Alt+V with debug keys on, that would explain both the flag rewrite and the potion.
+
+
+**Other odd-looking consumable texts.**
+- The English `Game.locres` resolves most odd-looking source texts to real names, so they are not placeholders in game. `Radiance.Name` becomes "Kinetic Field", `SmartBomb.Name` "Dismantler", `SummonSpike.Name` "Ground Surge", and the melee-kill healer `DashUpMeleeHeals` is "Kinetic Siphon" ("Melee kills repair Integrity. Dash Cooldown reduced. Duration: 15s.") [files].
+- Consumables that do show placeholder text in game [files]:
+  - "CLARITY BOMB NAME" (`BP_ColCon_ClarityBomb`), "STAGGER BLAST NAME" (`ClarityStaggerBlast`) and "Ether Bug Name" (`ClaritySpawnParasite`). No loot table drops these.
+  - "KeysToMaxHP.Name" (`BP_ColCon_KeysToMoney`: "Each Iridic Key held is converted into 100 Obolites.").
+  - "Hyper Charge Vessel" (`MeleeKillAdrenLevelUp`: melee kills raise the Adrenaline level, 15 s).
+  - None of their definitions heals over time or prevents death.
+- Healing over time in `Artefacts.json` [files]: `ShrineHeal` 0.4 per second for 3.5 s, `CurseHeal` 0.1 per second for 5 s, `Nanorepair` 0.06 per second, `LowHealthRegen` 0.02 per second. Full health is 3 units (`ApplyLoadout` multiplies max-health percentages by 3), and `BP_ConsumableHP_Large` heals 3.
+
+**Theia and FogBoss** [files]:
+- The Theia boss is built from the FogBoss kit:
+  - `BP_TheiaBoss` preloads FogBoss effects (`FogBoss/Effects/BPEC_FogBoss_DamageTaken`, `_ShootPreparation`, `_ShootPreparation_Big`, `_LaserPreparation`, `_LaserHitEffect`, `FogBoss/Data/BP_FogBossEffectContainer`, `Effects/BPEC/Enemies/BPEC_FluidImpulse_FogBoss`);
+  - its anim Blueprint `ABP_TheiaBoss` still logs "FogBoss received an invalid anim request";
+  - the behaviour-tree task `BehaviorTree/Tasks/BTT_TheiaBoss_DmageShapeTest` spawns `BP_ExpandingDamageShape` with `DamageShapeType = BP_DST_FogBoss_C`.
+- No FogBoss asset refers to Theia.
+- `BP_DST_FogBoss_C`'s parent is `00_Shared/Weapons/DamageShapeTypes/BP_DST_Generic_C`.
+- The crash on reopening the map ("Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C") means `BP_DST_FogBoss` was being loaded while its parent class was not available. A load-order or garbage-collection problem from re-`open`ing the map after the fight is likely [untested].
+
+## 6. The Nightmare and TimelessTower_Trailer loadouts
+
+Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s3) and derive from `Gameplay/Player/Data/BPDA_PlayerLoadout` [files]. Fields they don't set keep that parent's defaults, which are not unpacked yet.
+
+**`BPDA_PlayerLoadout_Nightmare`:**
+- Weapons: `PlayerWeapons/Pistol/BP_Player_Pistol_WithTraits`.
+- Abilities: `GA_Melee` level 1.
+- Gameplay flags: `FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltfireIntroduced`, `AltFireUnlocked`, `SunOrnamentFound01`, `SunOrnamentFound02`, `SunOrnamentFound03`.
+- Nothing else is set. The sun-ornament flags fit the first ending, which `NM_Start` plays (E06h) [untested].
+
+**`BPDA_PlayerLoadout_TimelessTower_Trailer`:**
+- Weapons: the pistol with traits.
+- Abilities: `GA_Melee`, `GA_HookShot`, `GA_GravitySuit`, `GA_EnvResistanceSuit`, `GA_EyeOfTruth`, all level 1.
+- `Consumable` false, money 400 to 400, `DisableLockedTraits` false, `UnlockConsumableSlots` true.
+- Gameplay flags: `FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltfireIntroduced`, `HouseKeyFound`, `ParasiteIntro`, `ChaserIntro`, `MistGatePassed`, `FirstTimeSecondPlay`, `CitadelGateVO`, `UR_FirstPlay`, `TeleporterIntroduced`, `SporeWizardIntroduced`, `UnlockedUnderwaterRuins`, `WaterStormerIntroduced`, `WaterTriangleIntroduced`, `WaterShockwaverIntroduced`, `WaterHulkIntroduced`, `A1_AF_040_Silphium`, `CD_BossKilled`, `TT_Trailer_Run`, `TTPersistentStage1`, `TTPersistentStage2`.
+- Unlocked item classes: `Collectibles/Weapons/BP_ColWpn_CrystalGun_WithTraits`, `BionicShotgun`, `PinPointer`, `PylonLauncher`, `ShellCaster`, `RocketLauncher`, `DiscLauncher` (all `_WithTraits`).
+- Discovered item classes: `BP_ColHP`, `BP_ColKey_Basic`, `BP_ColPro_Base`, `BP_ColHP_MaxHPUpSmall`, plus the same seven weapons.
+- Applying it with `SetLoadout` writes all of these flags, unlocks and discoveries into the save (section 3).
+
+## Related to the suit goal
+
+- **Entitlement overrides** [files]: the MegaDebug Entitlements page drives `Tourist.PreOrderOverride` and `Tourist.DigitalDeluxeEditionOverride`, which are absent from the shipping binaries. The `Game.ini` route (X01) stays the only offline lever found. `bPreorderEntitlement` also appears (UTF-16) in `Returnal-OnlineSubsystemSteam-Win64-Shipping.dll` and `Returnal-OnlineSubsystemEpic-Win64-Shipping.dll`, so the online subsystems may write that cache [untested].
+- **Suit switch:**
+  - `TouristPlayerController.StartSwitchSuit(ESuitType)` is what the SwitchSuit page calls; it is not a console command [files].
+  - The engine's `ke` command (call a function by name on objects) might reach it, for example `ke * StartSwitchSuit DLC_Prototype` [untested]. It may be compiled out of shipping, and switching may write `PlayerSuitType` to the save.
+
+## Still open, and what would answer it
+
+| Question | What would answer it |
+|---|---|
+| Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. Also: whether `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame` ran in that session (key 9, Alt+V or the console). |
+| Defaults that loadouts inherit (`Consumable`, `ClearAllGameplayFlags`, money and Ether ranges) | `Gameplay/Player/Data` from pakchunk1_s3. This tells whether `SetLoadout` with the Citadel loadout wipes flags and hands out three consumables. |
+| The exact reason for the Nightmare hang and the Debug_Minimal no-op | The two diagnostics in section 2 in game, or a deeper disassembly of the transition manager the cheat calls. |
+| Whether `SpawnPlayerMetaModifier` writes to the save | A test on a copied save, comparing the files in the editor's Your save table. |
+
+The loadout defaults come from one more unpack of pakchunk1_s3:
+
+```bash
+cd ~ && /Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle Tools "$HOME/Downloads/u4pakreturnal-1.1/u4pakreturnal.exe" unpack -t 1 -o "$HOME/WebstormProjectsPersonal/returnal-save-editor/.claude/tmp/2026-12-21-fmodel/unpacked/pakchunk1_s3" "$HOME/Library/Application Support/Steam/steamapps/common/Returnal/Returnal/Content/Paks/pakchunk1_s3-WindowsNoEditor.pak" Gameplay/Player/Data
+```
