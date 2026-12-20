@@ -10,7 +10,13 @@ This file lists what the PC build contains and the routes that might reach it, e
 - **E06q–t:** the test and dev maps `PS5_TestLevel1_HT`, `WindTest_MN`, `Social_Empty_Sandbox` and `AF_Benchmark_Boot` all load through `open`.
 
 Also on record:
-- An unexplained crash on 20 Dec at 23:50: `Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C`. It comes from `Gameplay/Enemies/FogBoss/`, a separate, complete boss kit of 533 files.
+- **Crash on 20 Dec at 23:50:** `Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C`. It happened when you opened `NM_Theia_00` again after killing the boss.
+  - The asset belongs to `Gameplay/Enemies/FogBoss/`, a separate, complete boss kit of 533 files.
+  - That suggests the Theia level, or its boss, uses FogBoss damage shapes [untested].
+- **The "potion"** in the Theia room (reported by you):
+  - Its text looked broken or placeholder-like, resembling the consumable that heals on melee kills.
+  - It restored about a large Silphium's worth of health every second, so you could not die.
+  - Its asset is not identified. Cut consumables in the paks that might fit [files]: `BP_ColCon_ClarityBuffHealing`, `BP_ColCon_DMGHeals`, `BP_ColCon_DoubleHeal`, and the older `BP_ConsumableHP`, `BP_ConsumableHP_Large`, `BP_ConsumableHP_Small`.
 
 Everything else is untested or still open.
 
@@ -441,6 +447,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06r | `open /Game/Maps/PrototypeCD/WindTest_MN` | **Loads, 21 Dec 2026:** fog and stars only, probably a wind or animation test. Nothing to do. |
 | E06s | `open /Game/Maps/Social/Social_Empty_Sandbox` | **Worked, 21 Dec 2026:** the online-features sandbox loads. |
 | E06t | `open /Game/Maps/Benchmark/AF_Benchmark_Boot` | **Worked, 21 Dec 2026:** the Overgrown Ruins benchmark level loads. |
+| E06u | `SpawnPlayerMetaModifier NightmareMode` (also `EasyMode`, `HardMode`); if the name is wrong, `SpawnActor /Game/Gameplay/Collectibles/Artefacts/Unique/BP_ColArt_NightmareMode.BP_ColArt_NightmareMode_C` | The cut difficulty artefacts. `BP_ColArt_EasyMode`, `BP_ColArt_HardMode` and `BP_ColArt_NightmareMode` ship [files]. Ben Lincoln lists Easy, Hard and Nightmare Mode in `MetaMods.csv` [reported]. The row names are guesses from the asset names [untested]. |
 | E06n | `Ghost` (fly, no collision), `Fly` (fly with collision), `Walk` (back to normal); or `ToggleDebugCamera` for a free camera | Exploring past invisible collision. These are engine `UCheatManager` commands [files: Engine DLL exports `Ghost`, `Fly`, `Walk`, `ToggleDebugCamera`]. Returnal's player character may override how they behave [untested]. |
 
 **Avoid:**
