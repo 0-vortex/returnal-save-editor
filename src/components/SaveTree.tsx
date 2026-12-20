@@ -2,6 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from 'react'
 import type { Field } from '~/lib/save/editor'
 import type { Prop, Save, Value } from '~/lib/save/gvas'
 import { editor } from '~/lib/save/schema'
+import { fieldNote } from '~/content/fieldNotes'
 
 // Tree view of a save. Branches render only while open, so even the 500 KB
 // suspended-cycle file stays quick. With `edit`, scalars are editable in place,
@@ -413,6 +414,7 @@ function PropRow(props: RowProps) {
   }
 
   const onCommit = edit ? (nv: Value) => edit((d) => void (at(d)[i]!.value = nv)) : null
+  const note = fieldNote(owner, p.name)
   return (
     <li>
       <span className="pr">
@@ -420,6 +422,7 @@ function PropRow(props: RowProps) {
         <Scalar type={p.type} value={v} enumName={p.enum} onCommit={onCommit} />
         {remove}
       </span>
+      {note && <p className="fnote">{note}</p>}
     </li>
   )
 }

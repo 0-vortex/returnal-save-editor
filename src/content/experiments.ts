@@ -34,10 +34,10 @@ export const EXPERIMENTS: Experiment[] = [
     title: 'Write path: FOV 15 → 25',
     keepCycle: true,
     proves: 'The game loads a save this site wrote. The file size changes, so a hidden checksum would fail here.',
-    lookAt: 'Settings › Video shows FOV 25, and the game loads without a corrupt-save prompt.',
+    lookAt: 'Settings › Graphics shows FOV 25, and the game loads without a corrupt-save prompt.',
     basis: 'FOVModifier is a plain Int in TouristSaveGame; your save has 15.',
     tested:
-      'The game loaded it without complaint, kept everything else and wrote FOV back as 15, the top of the Video settings slider. T01b and T01c are the next steps.',
+      'The game loaded it without complaint and kept everything else. FOV read 15 because it was checked in Settings › Graphics, which puts anything above 15 back to 15 (T01b).',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 25),
   },
   {
@@ -45,21 +45,13 @@ export const EXPERIMENTS: Experiment[] = [
     title: 'Past the slider: FOV 60',
     keepCycle: true,
     proves:
-      'Whether the game uses a FOV above the Video slider’s top of 15. A much wider view means it does; a normal view means it clamps or ignores the value.',
-    lookAt:
-      'The view as soon as the cycle resumes, before opening any menu, since the settings screen may snap it back to 15. Then Settings › Video.',
+      'Whether the game uses a FOV above the Graphics slider’s top of 15. A much wider view means it does; a normal view means it clamps or ignores the value.',
+    lookAt: 'The view as soon as the cycle resumes, before opening any menu. Then Settings › Graphics.',
     basis:
-      'The Video settings slider stops at 15, and T01 (FOV 25) came back as 15 with the rest of the save kept. 60 rather than 90: if the game adds this to a base view of about 90°, 90 would reach 180°, where the picture breaks instead of widening.',
+      'The Graphics settings slider stops at 15, and T01 (FOV 25) came back as 15 with the rest of the save kept. 60 rather than 90: if the game adds this to a base view of about 90°, 90 would reach 180°, where the picture breaks instead of widening.',
+    tested: 'Works: the view was wider right away, and FOV 60 held through two restarts.',
+    risk: 'Opening Settings › Graphics puts FOV back to 15, and the game saves that. Leave that screen closed to keep a value above 15.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 60),
-  },
-  {
-    id: 'T01c',
-    title: 'Write path, inside the range: FOV 5',
-    keepCycle: true,
-    proves: 'Whether the game reads FOV from the save at all, using a value below your 15 that no slider range would clamp.',
-    lookAt: 'Settings › Video shows 5 = the write path works; 15 = the game takes FOV from somewhere else.',
-    basis: 'Same as T01b, from the other side of the range.',
-    apply: (ed, s) => void ed.set(s.props, OWNER, 'FOVModifier', 5),
   },
   {
     id: 'T09',
