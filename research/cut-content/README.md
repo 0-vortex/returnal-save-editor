@@ -448,6 +448,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06ae | `open /Game/Maps/Benchmark/AF_Vista_06_Benchmark` | **Worked, 21 Dec 2026:** the benchmark scene. You can fly but not pass through objects, so you got stuck in the first rock when the level started. |
 | E06af | `open /Game/Maps/Benchmark/AF_Benchmark_Themes` | **Loads, 21 Dec 2026:** you fall through the map, and the lighting is poor. It looks like a layer of the benchmark rather than a full scene. |
 | E06ag | `open /Game/Maps/Hospital/Hospital_Proto` | **Loads, 21 Dec 2026:** you fall through the map. The geometry is probably in the `Hospital_Env_Proto` layer, which loading this map does not bring in [untested]. |
+| E06ah | `open /Game/Maps/Hospital/Hospital_Env_Proto` | **Loads, 21 Dec 2026:** you spawn about 1 m below the floor, pressed against its underside. Many props are there but you could not make them out. The map has no player start, so you appear at the origin [untested]. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -551,7 +552,7 @@ What the paks hold that we can reach with the console, and what has been visited
 - `Hospital_Empty` has its own baked lighting (`Hospital_Empty_BuiltData`, 1.1 MB).
 
 - ✓ `Hospital/Hospital_Proto` (fall through the map)
-- ☐ `Hospital_Env_Proto`
+- ✓ `Hospital_Env_Proto` (you spawn just under the floor; many props)
 - ☐ `Hospital_Lighting_Proto`
 - ☐ `Hospital_Props_Proto`
 - ☐ `Hospital_Empty`
