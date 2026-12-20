@@ -1,0 +1,461 @@
+# Cut, demo and debug content in Returnal (PC)
+
+Nothing in this file has been tried in game. It lists what the PC build contains and the routes that might reach it, each written as a test you can run. A route counts only once you have seen it work.
+
+Every claim carries one of these labels:
+
+- **[files]** checked in the game's own files on this Mac: paks, DLLs, configs, saves.
+- **[engine]** Unreal Engine 4.25 behaviour as I know it from the engine source. Not checked against this build.
+- **[reported]** someone else's finding, with a link.
+- **[untested]** a guess about what the game does. It needs your test.
+
+Build examined: the Steam install of 16 Dec 2026. Its binaries were built on 25 Apr 2023, going by the PDB timestamps in `Manifest_DebugFiles_Win64.txt` [files]. The install has no anti-cheat files (no EasyAntiCheat or BattlEye) [files].
+
+## Short answer
+
+- **Still in the build:** two non-playable biomes, `Debug_Minimal` and `Nightmare`. Each has a biome config, maps and a level generator. Nightmare also has a pre-built layout and a full set of "Theia" boss assets. A few test maps also ship [files].
+- **Only traces left:** `CrimsonCity`, `CitadelPast` and `ExcavationSite` survive only as audio states and fog presets. `AF_AprilDemo` has a level generator but no biome config. 66 test rooms survive only as descriptors without maps [files].
+- **Developer tools:** the shipping DLL keeps a developer cheat manager with 143 console commands. They include travel to a biome by its config (`StartGameTransitionScreen`), `OpenDebugMenu`, god mode and unlocks. A "MegaDebug" menu ships too, with pages for BiomeSetup, Entitlements and SwitchSuit. There are also an ImGui debug menu and debug key bindings. The console is not created in a shipping build [files][engine].
+- **A console like Counter-Strike's:** yes, probably. UE4SS rebuilds Unreal's console, and its default mods also create the cheat manager. UE4SS ships a ready-made config for Returnal [reported]. On this Mac it needs a Wine DLL override, which is untested with notproton.
+- **Cheapest routes first:**
+  1. lines in your user `Engine.ini`, with no tools;
+  2. a suspended cycle pointed at a cut biome, made with this project's library;
+  3. UE4SS.
+- **Related to the pre-order suit:** when offline, the game takes a pre-order flag from your user `Game.ini` [files]. See [section 5](#5-related-the-pre-order-entitlement-cache-x01).
+
+## 1. Inventory
+
+Pak paths below are relative to `Returnal/Content/`, which mounts as `/Game/`. The pak named is the one holding the entry [files].
+
+### 1.1 Biomes in `EBiome`
+
+`EBiome` lists, in this order [files: schema.json, from the DLL]: `NoBiome, AlienForest, Swamp, Citadel, CrimsonDesert, UnderwaterRuins, CrimsonCity, IceComplex, CitadelPast, ExcavationSite, Nightmare, AF_AprilDemo, Debug_Minimal, TimelessTower, TimelessTower_Open`.
+
+Ben Lincoln's table maps the shipped code names to the game's biome names: AlienForest = Overgrown Ruins, CrimsonDesert = Crimson Wastes, Citadel = Derelict Citadel, Swamp = Echoing Ruins, IceComplex = Fractured Wastes, UnderwaterRuins = Abyssal Scar, TimelessTower = Tower of Sisyphus [reported: [Returnal](https://www.beneaththewaves.net/Projects/Returnal.html)].
+
+Shipped biome configs, all in `pakchunk1_s2` under `Gameplay/Biomes/`: `BC_AlienForest, BC_Citadel, BC_CrimsonDesert, BC_DebugMinimal, BC_IceComplex, BC_Nightmare, BC_Swamp, BC_TimelessTower_p1/p2/p3, BC_UnderwaterRuins` [files]. There is no config for CrimsonCity, CitadelPast, ExcavationSite or AF_AprilDemo.
+
+| Biome | What ships [files] | Reachable? |
+|---|---|---|
+| **Debug_Minimal** | `Gameplay/Biomes/BC_DebugMinimal`; maps `Maps/DebugMinimal/DM_Start_01` (+ `_BootLayer_00`, `_BootLayer_01_Transient`, `_NeverLod`), `DM_Corridor_01`, `DM_Corridor_02` (+ `_NeverLod`); room descriptors `Maps/Metadata/META_DM_Start_01`, `META_DM_Corridor_01/02`; generator `Maps/Generators/BP_AngenLevelGen_Debug_Minimal`; display name "DEBUG MINIMAL" in the DLL. No pre-built layout under `LevelGen/`. | Candidate: C03, E04, E06c |
+| **Nightmare** | `Gameplay/Biomes/BC_Nightmare`; maps `Maps/Nightmare/NM_Start` (+ `_BootLayer`, `_Cine`), `NM_Theia_00`, `NM_Theia_Cine`; descriptors `META_NM_Start`, `META_NM_Start_Cine`, `META_NM_Theia_00`, `META_NM_Theia_Cine`; generator `Maps/Generators/BP_AngenLevelGen_Nightmare`; pre-built layout `LevelGen/Default__BP_AngenLevelGen_Nightmare_C/2273789153-1.biolayout` (stored, readable: one room, `/Game/Maps/Metadata/META_NM_Start.META_NM_Start`, type `Nightmare`); loadout `Gameplay/Player/AlwaysCook/Loadouts/BPDA_PlayerLoadout_Nightmare`; tool map `Maps/Generators/OfflineLevelGen/OfflineLevelGen_Standalone_Nightmare`; enemy folder `Gameplay/Enemies/Theia/` (behaviour tree, data, animations, level parts, visuals); display name "NIGHTMARE". | Candidate: C01, C02, C04, E05, E06d, E06e |
+| **AF_AprilDemo** | Generator `Maps/Generators/BP_AngenLevelGen_AlienForest_AprilDemo`; enum `Maps/AlienForest/E_AlienForest_AprilDemoTemplates`; audio `Audio/Mix/AprilDemo_CD/` (Stairs, StartRoom) and `Audio/Worlds/Biome_Transitions/CD/AprilDemo_Play_BiomeTransition_CD_To_Menu`; display name "ALIEN FOREST DEMO" and the string `Biome.AF_AprilDemo` in the DLL. No biome config. | Not directly. The demo SKU mode (E02) is the only lead. |
+| **CrimsonCity** | Only `Audio/Mix/States/Biomes/Set_State_Biome_CrimsonCity`, `Effects/Materials/Cloudscape/MI_Cloudscape_CrimsonCity` and the fog preset `Effects/NGP/TW/Materials/FogvolumeBiomePresets/MPC_CrimsonCity_FluidFogData`. | No: there is nothing to load. |
+| **CitadelPast** | Only `Set_State_Biome_CitadelPast` and `MPC_CitadelPast_FluidFogData`. | No |
+| **ExcavationSite** | Only `Set_State_Biome_ExcavationSite` and `MPC_ExcavationSite_FluidFogData`. | No |
+
+Notes:
+
+- `BiomeManager` has a function `GetTimetravelCounterpartBiome` [files]. With the "Past" name, that suggests CitadelPast and perhaps CrimsonCity were time-travel versions of shipped biomes. This is inference only.
+- Ben Lincoln calls Debug Minimal and Nightmare development biomes that "may even be playable with some hacking". He also links the Theia boss to Nightmare [reported: [Returnal](https://www.beneaththewaves.net/Projects/Returnal.html)].
+- Theia also appears in shipped story content: the DLC cinematic audio `Cine_DLC_9A_EndTheiaDoor`, `Cine_DLC_9C_TheiaBed`, `Cine_DLC_9B_TowerWakeupPostTheia`, and the movie `SleepClips_Theia.mp4` [files]. So the Nightmare biome may belong to the Tower of Sisyphus ending rather than be cut.
+  - One point against: mod 77's finished save reached the secret ending (`TTUnlockedSecretEnding`, `TT_495_SecretEnd2A` in its flags), yet its `BiomesEntered` has no `Nightmare` [files]. This suggests the normal ending does not enter the biome. It does not prove it.
+
+### 1.2 Test and development maps that ship
+
+All as `.umap` in the paks [files]:
+
+| Maps | What they are |
+|---|---|
+| `Maps/Benchmark/` (11: `AF_Benchmark_Boot`, `_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_Vista_06_Benchmark`, `AF_WorldAtmosphere_Benchmark`) | The PC benchmark. The DLL has a `BenchmarkManager` with `bBenchmarkLaunchedFromSettings`, and the input settings have a `Benchmark` action [files]. Likely reached from the graphics settings [untested]. |
+| `Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT` | Platform test level |
+| `Maps/PrototypeCD/WindTest_MN` | Wind test, Crimson Desert prototype |
+| `Maps/Social/Social_Empty_Sandbox` | Empty sandbox for the online features |
+| `Maps/Generators/OfflineLevelGen/OfflineLevelGen_Standalone{,_AF,_CD,_CI,_IC,_Nightmare,_SW,_TTp1,_TTp2,_TTp3,_UR}` | The tool maps that pre-generate layouts |
+| `Maps/Global/AF_PostProcess_dev`, `Maps/Global/LightingReference/*` | Lighting and post-process references |
+
+Reaching any of these needs a map load: `open` in a console (E06e) or a different boot map (E04) [untested].
+
+The house (`Maps/House/House01`–`06`) and hospital (`Maps/Hospital/`, 43 maps) levels are shipped story content [files: mod 77's flags include `HouseComplete01`–`06` and `HospitalComplete01`–`05`].
+
+### 1.3 Developer tools in the shipping build
+
+**Console** [files]:
+- `Returnal/Config/DefaultInput.ini` (pakchunk0) sets `ConsoleKeys` = `Tilde`, `Section`, `Insert`.
+- The engine does not create the console object in a shipping build (`ALLOW_CONSOLE`, `UGameViewportClient::SetupInitialLocalPlayer`) [engine]. The keys alone should therefore do nothing (E00).
+
+**Cheat managers** [files]: three classes. Their UFunction lists come from `scripts/functions.ts`, which reads the DLLs' reflection data.
+- `UTouristCheatManager` (Returnal DLL), with 143 Exec functions.
+- `UHMQCheatManager` (HMQGame DLL), with 18.
+- The Blueprint `Gameplay/Game/BP_CheatManager` (pakchunk0, Oodle), presumably the player controller's cheat class [untested].
+
+The commands that matter here:
+
+| Command (parameters) | Why it matters |
+|---|---|
+| `StartGameTransitionScreen(InMode: EGameTransitionMode, BiomeConfig: FString)` | Switches biome by config path. Modes: `Boot`, `Restart`, `Switch`, `Resume` |
+| `OpenDebugMenu()` | Probably opens the MegaDebug menu below [untested] |
+| `BeginTimelessTower()`, `EndTimelessTower()` | Tower runs |
+| `UnlockAllItems()`, `UnlockItem(ItemClass)`, `GivePlayerAbility(ClassName, Level)`, `MaxPlayerAbilities()` | Unlocks. These write progress into the save. |
+| `SetPersistentFlag(Flag)`, `ClearPersistentFlag(Flag)`, `DumpPersistentFlags()` | Story flags |
+| `SetLoadout(Index)`, `SetLastLoadout()` | The `BPDA_PlayerLoadout_*` sets, including Nightmare and TimelessTower_Trailer |
+| `SetClarity(Value)`, `ModifyMoney(Value)`, `ModifyPlayerKeys(KeyType, Value)` | Resources |
+| `ToggleGodMode()`, `ToggleDemigodMode()`, `ToggleHUD()`, `ToggleFirstPersonCharacter()`, `ToggleFlashLight()`, `ToggleDebugInfo()`, `ToggleDebugInputKeys()` | Debug toggles |
+| `StartCinematic(CinematicName)`, `PlayMedia(MediaData)`, `SpawnActor(ClassName)`, `SwitchPlayerWeapon(WeaponClassName)`, `BPCheat(EventName)` | Content by name. The `BPCheat` event names live in `BP_CheatManager`, which is Oodle-compressed (unknown). |
+| `SetDeveloperSaveGame()`, `ClearDeveloperSaveGame()` | Call Blueprint events (`ReceiveSetDeveloperSaveGame`) of unknown effect. Could replace your save, so avoid. |
+| `TriggerCrash()` | Crashes the game on purpose. Avoid. |
+| `UHMQCheatManager`: `HMQSetStreamLevelInstanceLoaded/Visible(LevelName, b)`, `TeleportToActor`, `CyclePlayerStart(Direction)`, `DumpCheats()` | Level streaming and teleport |
+
+- **Debug-mode flag** [files]: `TouristCheatManager` also has `IsDebugModeEnabled` and `CheckDebugModeEnabled`. Disassembled, they only read a flag on the player controller's cheat manager. It appears to be the "debug key mode" that `ToggleDebugInputKeys` switches (the DLL has the strings "Debug key mode enabled/disabled"). It does not appear to lock the console commands themselves.
+- **Who calls the exec functions** [engine]: the console calls exec functions on the player controller, its cheat manager and others.
+- **`EnableCheats` probably refuses here** [engine][files]: the engine's plain `EnableCheats` creates a cheat manager only when `AGameModeBase::AllowCheats` allows it, which by default means a standalone game. `DefaultEngine.ini` sets `LocalMapOptions=?listen?`, so the game likely runs as a listen server, and `EnableCheats` likely refuses.
+
+**MegaDebug menu**, under `UI/DebugUI/` (Oodle) [files]:
+- the main widget, `WBP_MegaDebug`;
+- its pages: `WBP_MegaDebugAimAssist`, `BiomeSetup`, `Entitlements`, `Interactables`, `MetaModifiers`, `PlayerLoadout`, `SwitchSuit`, `Tutorials`, `WeaponSpawner`;
+- other debug widgets: `WBP_DebugSettingsMenu`, `WBP_DebugVoiceChatSettingsMenu`, `WBP_SystemInfo`, `WBP_MusicInfo`, `WBP_DebugButton`, `WBP_DebugUIBase`.
+
+**HMQ debug menu (ImGui)** [files]:
+- The HMQDebug DLL has `UHMQDebugMenuRenderComponent` with `ShowDebugMenu`, `ToggleDebugMenu` and `IsDebugMenuVisible`. `TouristHUD` has `GetHMQDebugMenuRenderComponent`.
+- The ImGui module ships, and the game created an empty `Saved/ImGui/` in your prefix, which suggests the module starts up.
+- `DefaultInput.ini` binds `ToggleHMQDebugMenu` to F7.
+
+**Debug key bindings** in `DefaultInput.ini` [files]:
+- F6 `OpenDebugMenu`, Q `ToggleGodMode`, Alt+V `SetDeveloperSaveGame`, O `SpawnEnemy`, C `SpawnCollectible`, 9 `SetLoadout -1`, F10 `ToggleDebugInputKeys`, and more.
+- Action mappings: Ctrl+Shift+1/2/3/4/6 = `DebugTransitionToAF/CD/CI/SW/UR`, Ctrl+Q `DebugToggleOneshotMode`, `å` `DebugShowNotification`.
+- The engine ignores `DebugExecBindings` in shipping builds [engine]. The game also reads them itself (`HMQInputBlueprintLibrary.GetDebugExecBindings`, `TouristCheatManager.UpdateDebugInputBindings`) [files]. So they may come alive once a cheat manager exists and `ToggleDebugInputKeys` is run [untested].
+
+**Console variables** in the game DLLs [files: `scripts/cvars.ts`, flags read from each registration call, checked by hand at three call sites]. Flag `0x1` marks a cheat variable, which the engine refuses to set from an ini file in shipping [engine]. Selected:
+
+| CVar | Flags | Default | What the help text says |
+|---|---|---|---|
+| `Tourist.SKUModeOverride` | 0x0 | 0 | 0 = normal game, 1 = demo, 2 = kiosk |
+| `Tourist.BetaBuild` | 0x0 | 0 | 0 = normal, 1 = beta |
+| `HMQ.LevelGenOverlayVisible` | 0x0 | 0 | on-screen level-generation map |
+| `HMQ.LevelGenCacheEnabled` | 0x0 | 1 | load pre-generated layouts |
+| `HMQ.LevelGenFlagFallback` | 0x0 | 1 | reset flags when no layout matches |
+| `Tourist.Enemies.Loot.Enabled` | 0x0 | 1 | enemies may drop loot (used as a test in E01) |
+| `Tourist.ToggleFirstPersonDLCSuit` | 0x20 | 1 | DLC suits in first-person sequences |
+| `Returnal.Player.RemotePlayerSuitType` | 0x0 | 2 | how the co-op partner's suit is shown |
+| `Tourist.PlayerAssetManager.CheckEntitlementsForSuitOnLoad` | 0x1 (cheat) | 0 | entitlement check when the suit loads |
+| `HMQ.BlockAllEnemySpawns` | 0x1 (cheat) | 0 | rooms spawn no enemies |
+| `SuspendAndResume.AutoResume` | 0x1 (cheat) | 1 | resume a suspended cycle at start |
+
+**Project settings** [files][engine]:
+- `UTouristProjectSettings` holds `AutoBootMode` (`EProjectBootMode`: `Normal`, `BootIntoBiome`, `BootIntoChallenge`, `BootIntoSingleRoomBiome`), `AutoBootBiome`, `AutoBootRoom` and `BootMenuType` (`Normal`, `ShowQuickStartMenu`, `ShowDebugMenu`), plus `bGodMode`, `bAllResources` and `DefaultLoadout`.
+- Its config file is `EditorPerProjectUserSettings`, which the engine loads only in editor builds. So an ini file cannot set these in the game.
+- UE4SS could set them in memory [untested].
+
+### 1.4 Demo, beta and trailer traces
+
+- Demo audio logs: `Audio/VO/VO_Environment/VO_Env_AudioLogs/VO_Env_AudioLog_Selene_Demos_v2/` (Arrival, Mural, XenoTech var1/var2, WhiteShadow, FreshStart, BiomesLocation) [files].
+- `IsDemoMode`, `IsDLCMode` and `IsArcadeMode` in `TouristGameplayStatics`; the `Tourist.SKUModeOverride` and `Tourist.BetaBuild` CVars above [files].
+- Loadout `BPDA_PlayerLoadout_TimelessTower_Trailer` [files].
+
+### 1.5 Not in the build
+
+- `DefaultGame.ini` excludes these map folders from cooking [files]: `Maps/_Houdini, _Asset_Calibration, Cinematics, DarkForest, DarkForestProto, DeadCells, DesignRooms, EmptySandbox, Khalil_marketing, Misc, Proto, QA, SaveForLater, Sharman, TechDebug, TechShowcase, Test, TestIsland, TestShafts, ToBeDeleted, VisualTarget_3, Z_TargetBlocks`.
+- 66 of the 497 `Maps/Metadata/META_*` room descriptors have no shipped map [files]. Examples: `Test_Room_1`–`8`, `Test_Island_*`, `Test_Boss_1`, `EmptySandBox_Boss_0`, `AF_TechDebug_00/01`, `animation_test_level`, `tombraider`. The level generator `BP_AngenLevelGen_TechDebug` ships, but its maps do not. None of these can be loaded.
+- Ben Lincoln lists cut weapons, alt-fires, items and consumables that exist only as data [reported: [Returnal](https://www.beneaththewaves.net/Projects/Returnal.html)]. They are out of scope here.
+
+## 2. Routes, ranked
+
+Ranked by how likely each is to show cut content, then by cost and risk. "PS5" says whether the route could carry to the PS5 goal.
+
+| # | Route | Tools | Likely to reach content | Risk | PS5 |
+|---|---|---|---|---|---|
+| 1 | **E01–E05** lines in your user `Engine.ini`: a test CVar, the demo/kiosk SKU, a different boot map | none | Medium. The game writes these files [files], and reading them back at startup is standard [engine]. The effects are unknown. | Low: remove the line to undo. The boot-map and kiosk tests may write a fresh save, so keep a copy. | No |
+| 2 | **C01–C04** suspended cycle pointed at BC_Nightmare / BC_DebugMinimal | this project's library (`scripts/make-experiment.ts`); the editor cannot edit suspend files yet | Low to medium. The game may ignore, re-validate or regenerate these fields. | Low: the save file itself is the experiment. Expect a failed resume or a crash. | Maybe (save files only) |
+| 3 | **E06** UE4SS: console plus cheat manager, then `StartGameTransitionScreen`, `open`, `OpenDebugMenu` | UE4SS (open source DLL injection); Wine DLL override | High once it runs. UE4SS has a Returnal config [reported]. Untested under notproton. | Medium: third-party code in the game process; crashes; cheats that write progress or trigger achievements. Play offline. | No |
+| 4 | **E00** press the console and debug keys | none | Very low [engine] | None | No |
+| 5 | **C05** `BiomesEntered` += Nightmare | editor library | Very low: it looks like a history list | Low | Maybe |
+| 6 | **E07** Universal Unreal Unlocker | closed source; newer versions paid | As E06, without a Returnal-specific config | Medium | No |
+| 7 | **E08** pak mod overriding configs or assets | a pak writer (UnrealPak, repak) | Adds nothing over E01–E05 for configs. Asset swaps need Oodle tools. | Medium | No |
+
+Suggested order: E00, E01, then E04/E05 and C01–C03, then E02/E03, then E06. Each test starts from your pinned baseline and changes one thing. Only build on a route once you have seen it work.
+
+## 3. Save-edit experiments (C01–C05)
+
+**Baseline:** `saves/baseline/`, a suspended cycle in Overgrown Ruins [files: `scripts/levers.ts`]:
+
+```
+SaveProfile.susres.sav
+  SuspendAndResumeData.BiomeTransitionData.BiomeConfig (ObjectProperty) = /Game/Gameplay/Biomes/BC_AlienForest.BC_AlienForest
+  SuspendAndResumeData.BiomeTransitionData.LayoutPath  (StrProperty)    = ../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/000000000000/x1x/4030845130-50.biolayout
+  SuspendAndResumeData.BiomeTransitionData.LayoutSeed  (IntProperty)    = 1790812122
+  SuspendAndResumeData.PersistenceBiomeData[0].Biome  (EnumProperty)   = EBiome::AlienForest
+SaveProfile.susresvalid.sav
+  bSuspendAndResumeDataValid = 1, SusResSaveVersion = 1
+SaveProfile.sav
+  GameState.BiomesEntered = [EBiome::NoBiome]
+```
+
+How the layout path is built [files]:
+- Pre-built layouts live in the paks at `Returnal/Content/LevelGen/Default__<generator CDO>/<flag bits>/<variant>/<id>-<count>.biolayout`.
+- The file name's id matches the second header field. `2273789153` is `0x878744E1`.
+- Mod 77's suspended cycle points at `BC_UnderwaterRuins` and an `UnderwaterRuins_C/11/1/…-800.biolayout`.
+
+**Making the files.** The editor shows the suspend files read-only today, so it cannot make C01–C04 yet. Its experiment model applies changes to `SaveProfile.sav` only. Until it can, `scripts/make-experiment.ts` makes them with the same library:
+- it applies one change to a copy of the slot;
+- it checks the result parses back byte for byte, and checks it against the schema;
+- it writes the slot and a `CHANGE.txt` to a new folder;
+- it refuses to write into an existing folder, a Steam folder or a SaveGames folder.
+
+All five have been built from `saves/baseline` into `.claude/tmp/2026-12-20-cut-content/exp/C01`…`C05`. Diffed against the baseline, each has exactly its listed change (C04 has two), and the untouched files are byte-identical [files].
+
+```bash
+node_modules/.bin/esbuild research/cut-content/scripts/make-experiment.ts --bundle --platform=node --format=esm --outfile=.claude/tmp/cut-content/make-experiment.mjs
+```
+
+```bash
+node .claude/tmp/cut-content/make-experiment.mjs C01 saves/baseline .claude/tmp/cut-content/C01
+```
+
+Common to C01–C04:
+- The slot is your baseline `SaveProfile.sav` and `SaveProfile.susresvalid.sav`, plus the changed `SaveProfile.susres.sav`.
+- The game resumes a valid suspended cycle at start. The `SuspendAndResume.AutoResume` CVar defaults to 1 [files].
+- `SusResValidSaveGame` has a `ResumeFailureCount` field [files]. A failed resume may therefore be counted and the cycle dropped, which would leave you on Helios [untested].
+- Keep Steam offline.
+
+### C01: suspended cycle in BC_Nightmare (config only)
+
+- **File:** `SaveProfile.susres.sav`
+- **Field:** `SuspendAndResumeData.BiomeTransitionData.BiomeConfig` (ObjectProperty)
+- **Value:** `/Game/Gameplay/Biomes/BC_AlienForest.BC_AlienForest` → `/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare`
+- **Why:**
+  - The biome config names the biome, its boot layers and its level generator.
+  - `BC_Nightmare` ships.
+  - Of the suspend file's fields, this one most directly selects the biome.
+  - The layout path stays at the Overgrown Ruins layout, so this test shows whether resume reads the config at all.
+- **Look at:**
+  - Where you wake up: Overgrown Ruins as normal (field ignored), Nightmare surroundings (`NM_Start`), a mix, Helios (resume dropped), or a crash.
+  - Whether it happens again on a second launch.
+- **Risk:** a crash or a dropped cycle. `SaveProfile.sav` is unchanged.
+
+### C02: suspended cycle with the Nightmare layout (layout only)
+
+- **File:** `SaveProfile.susres.sav`
+- **Field:** `SuspendAndResumeData.BiomeTransitionData.LayoutPath` (StrProperty)
+- **Value:** `../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/000000000000/x1x/4030845130-50.biolayout` → `../../Content/LevelGen/Default__BP_AngenLevelGen_Nightmare_C/2273789153-1.biolayout`
+- **Why:**
+  - This file is the only shipped Nightmare layout. It holds one room, `META_NM_Start` [files].
+  - The test shows whether resume rebuilds the rooms from `LayoutPath`, independently of the config.
+- **Look at:** the room layout. One `NM_Start` room, or rooms missing, would mean the field is read. Otherwise as in C01.
+- **Risk:** as C01.
+
+### C03: suspended cycle in BC_DebugMinimal (config only)
+
+- **File:** `SaveProfile.susres.sav`
+- **Field:** `SuspendAndResumeData.BiomeTransitionData.BiomeConfig`
+- **Value:** → `/Game/Gameplay/Biomes/BC_DebugMinimal.BC_DebugMinimal`
+- **Why:**
+  - The Debug_Minimal biome has its own start map and two corridors.
+  - It has no pre-built layout. If the config is honoured but the Overgrown Ruins layout is rejected, the game would have to generate a layout at run time, which its generator supports (`LevelGenBaseActor`).
+- **Look at:** grey, untextured or test-like rooms (`DM_Start_01`, `DM_Corridor_*`). Otherwise as in C01.
+- **Risk:** as C01.
+
+### C04: both fields for Nightmare (only after C01 and C02)
+
+- **File:** `SaveProfile.susres.sav`
+- **Fields:** `BiomeConfig` as in C01 and `LayoutPath` as in C02, together.
+- **Why:** run this only if C01 and C02 each show that the game reads its field. It makes the two agree.
+- `StartRoomTransform`, `LayoutSeed` and `PersistenceBiomeData[0].Biome` stay as they are. If the player spawns out of bounds, the next single change is `PersistenceBiomeData[0].Biome` → `EBiome::Nightmare`.
+
+### C05: `BiomesEntered` += Nightmare (new cycle)
+
+- **File:** `SaveProfile.sav` only. As with the editor's `keepCycle: false`, there are no suspend files.
+- **Field:** `GameState.BiomesEntered` (Array of `EBiome`)
+- **Value:** `[EBiome::NoBiome]` → `[EBiome::NoBiome, EBiome::Nightmare]`
+- **Why:**
+  - The task names this field as a lever.
+  - Mod 77's list matches the biomes it actually visited [files], so it looks like a history list. Nothing found routes a cycle by it.
+  - It is cheap, and a menu that lists entered biomes could show "NIGHTMARE".
+- **Look at:** any screen that lists biomes (database, ship terminals, challenge screens). Expect nothing.
+- **Risk:** low. `SocialChallengeManager.MarkBiomeEntered` reads biome entries [files], so stay offline.
+
+## 4. Engine-side experiments (E00–E08)
+
+Your user config folder (the game writes it; `Engine.ini` and `Game.ini` exist there now) [files]:
+
+`~/Library/Application Support/Steam/steamapps/compatdata/1649240/pfx/drive_c/users/steamuser/AppData/Local/Returnal/Steam/Saved/Config/WindowsNoEditor/`
+
+**How these files work** [engine]:
+- Values in this layer override the game's defaults at startup.
+- `[ConsoleVariables]` entries are applied in shipping builds, except cheat CVars.
+- The game may rewrite the files when it exits. Check your lines are still there after each run.
+
+Each E test is one added block. Remove it before the next test.
+
+### E00: keys only (no changes)
+
+At the main menu and in Helios, press these keys:
+- `~`, `§`, `Insert` (console keys);
+- F6 and F7 (debug menus);
+- F10 (debug keys);
+- Ctrl+Shift+1 (debug transition to Overgrown Ruins).
+
+- **Expect:** nothing [engine]. Shipping builds have no console object and ignore `DebugExecBindings`. Anything that does respond is a large shortcut.
+
+### E01: test that the user Engine.ini is read
+
+Add to `Engine.ini`:
+
+```ini
+[ConsoleVariables]
+Tourist.Enemies.Loot.Enabled=0
+```
+
+- **Why:**
+  - This CVar has no cheat flag [files].
+  - Its effect is easy to see and harmless: enemies stop dropping loot.
+  - It is registered by the game's own DLL, as the SKU and level-generation CVars are.
+  - If loot stops, both the ini route and game CVars work in this build under notproton.
+- **Look at:** kill a few enemies in Overgrown Ruins and watch for Obolite drops.
+- **Undo:** delete the two lines.
+
+### E02 / E03: demo and kiosk SKU
+
+Run only after E01 worked.
+
+```ini
+[ConsoleVariables]
+Tourist.SKUModeOverride=1
+```
+
+(E03: `=2` for kiosk.)
+
+- **Why:**
+  - The help text in the DLL lists 0 = normal game, 1 = demo, 2 = kiosk. The variable has no cheat flag [files].
+  - The April demo traces (an Overgrown Ruins generator, Crimson Wastes demo mixes, a "CD to menu" transition) and the demo audio logs suggest a demo flow still exists [files]. Whether this switch reaches it is unknown.
+- **Look at:**
+  - title or menu changes, a time limit;
+  - which biome a new cycle starts in, and its room layout;
+  - the "ALIEN FOREST DEMO" name;
+  - whether the run ends after Crimson Wastes.
+- **Risk:** demo and kiosk builds often do not save, or reset the save. Kiosk is the riskier of the two. Keep a copy of `SaveGames/`. Undo by deleting the line.
+
+### E04 / E05: boot into a cut map
+
+E04, in `Engine.ini`:
+
+```ini
+[/Script/EngineSettings.GameMapsSettings]
+GameDefaultMap=/Game/Maps/DebugMinimal/DM_Start_01.DM_Start_01
+```
+
+E05 is the same with `/Game/Maps/Nightmare/NM_Start.NM_Start`, then with `/Game/Maps/Nightmare/NM_Theia_00.NM_Theia_00`.
+
+- **Why:**
+  - The game boots `GameDefaultMap=/Game/Maps/System/Boot.Boot` from `DefaultEngine.ini` [files].
+  - A map given on the command line is ignored in shipping builds [engine: `UGameInstance::StartGameInstance`, `UE_ALLOW_MAP_OVERRIDE_IN_SHIPPING`], so the config is the way in.
+  - The game itself keeps class settings in your user ini files: `Game.ini` holds `[/Script/MoviePlayer.MoviePlayerSettings] bIsFirstBoot=False` [files].
+- **Look at:**
+  - whether the game skips the title and loads straight into a level;
+  - whether you can move, and whether a HUD appears;
+  - or a black screen or a crash.
+- **Risk:**
+  - This skips the boot flow that loads your profile. The game may start a fresh profile and save it, so keep a copy of `SaveGames/`.
+  - A broken boot can be undone by deleting the lines while the game is closed.
+
+### E06: UE4SS console and cheat manager (third-party: your call)
+
+**What it gives:**
+- the Unreal console (`~` or F10), the "Counter-Strike console";
+- a cheat manager constructed from the player controller's own `CheatClass`.
+
+UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by default in its `mods.txt`. The cheat-manager mod constructs the object directly, so the engine's AllowCheats check does not apply [reported: [UE4SS source](https://github.com/UE4SS-RE/RE-UE4SS/tree/main/assets/Mods)]. All 143 `TouristCheatManager` commands and the engine's `open` would then be available [untested].
+
+**Returnal support** [reported]: UE4SS has `assets/CustomGameConfigs/Returnal/`. Its `UE4SS-settings.ini` sets `[EngineVersionOverride] MajorVersion=4, MinorVersion=25`, and its `UE4SS_Signatures/*.lua` resolve engine functions by the DLLs' exported names. Returnal is a modular build, which UE4SS's settings account for [source: [Returnal config](https://github.com/UE4SS-RE/RE-UE4SS/tree/main/assets/CustomGameConfigs/Returnal)]. Nexus mods 47 and 61 for Returnal reportedly rely on UE4SS. Nexus refused automated reading, so this was not checked: [47](https://www.nexusmods.com/returnal/mods/47), [61](https://www.nexusmods.com/returnal/mods/61).
+
+**What it needs on this Mac:**
+
+- **Which binary loads it** [files]:
+  - Steam starts `Returnal/Binaries/Win64/Launcher.exe -fullscreen` (notproton-run.log). That is a 32-bit program which does not import `dwmapi.dll`.
+  - The 64-bit `Returnal-Win64-Shipping.exe` loads `Returnal-ApplicationCore-Win64-Shipping.dll`, which imports `dwmapi.dll` from the same folder.
+  - So UE4SS's proxy `dwmapi.dll` in `Win64/` loads into the game only.
+- **Which release** [reported: [v4.0.0 release notes](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0)]:
+  - Take UE4SS v4.0.0 (12 Nov 2026), the basic zip rather than `zDEV-`.
+  - In this layout, `dwmapi.dll` goes in `Win64/` and everything else in `Win64/ue4ss/`. The proxy also accepts `Win64/UE4SS.dll`.
+  - Overlay the Returnal config from the same tag: [`UE4SS-settings.ini` and `UE4SS_Signatures/`](https://github.com/UE4SS-RE/RE-UE4SS/tree/v4.0.0/assets/CustomGameConfigs/Returnal) go into `Win64/ue4ss/`.
+- **The DLL override** [files: notproton 26.3 `run` script]:
+  - Wine must load the native `dwmapi.dll` instead of its own. A UE4SS maintainer gives `WINEDLLOVERRIDES="dwmapi.dll=n,b"` as the fix for current Wine and Proton, with the `ue4ss/` layout [reported: [UE4SS #1189](https://github.com/UE4SS-RE/RE-UE4SS/issues/1189)].
+  - notproton takes `NAME=value` before `%command%` in the Steam launch options as environment. It keeps a `WINEDLLOVERRIDES` set that way, appended after its own VC runtime overrides, on both of its launch paths.
+  - So the launch options become: `WINEDLLOVERRIDES="dwmapi=n,b" MTL_HUD_ENABLED=1 WINEMSYNC=1 NOTPROTON_GAME_MODE=0 CX_GRAPHICS_BACKEND=d3dmetal %command% -fullscreen`. The part after the override is your current line.
+  - After a launch, the `WINEDLLOVERRIDES=` line in `compatdata/1649240/notproton-run.log` should contain `dwmapi=n,b`.
+- **Check it loaded** [reported: UE4SS installation guide]: `Win64/ue4ss/UE4SS.log` appears with fresh timestamps.
+- **Fallbacks:**
+  - If UE4SS loads but crashes, move the contents of `ue4ss/` into `Win64/` (the flat layout from #1189).
+  - To switch it off, remove the override from the launch options. With no override, Wine loads its own `dwmapi.dll` [untested]. Deleting `Win64/dwmapi.dll` and `Win64/ue4ss/` switches it off for certain.
+- **GUI console:** keep UE4SS's own GUI console off, as the Returnal config already does (`GuiConsoleEnabled = 0`). It renders with OpenGL/DX11 beside the game's renderer.
+
+**Tests**, one per launch, each a separate result:
+
+| Id | Console input | Shows |
+|---|---|---|
+| E06a | `ToggleHUD` | The cheat manager exists and its commands run (the HUD disappears) |
+| E06b | `OpenDebugMenu` | The MegaDebug menu (BiomeSetup, Entitlements, SwitchSuit…) |
+| E06c | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_DebugMinimal.BC_DebugMinimal` | Travel into Debug_Minimal through the biome system. If `Switch` is rejected, try `EGameTransitionMode::Switch`, then `Boot`. |
+| E06d | `StartGameTransitionScreen Switch /Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare` | Travel into Nightmare |
+| E06e | `open /Game/Maps/Nightmare/NM_Theia_00` | The Theia map loaded bare, outside the biome system |
+
+**Avoid:**
+- commands that write progress or touch online systems: `UnlockAllItems`, `UnlockItem`, `GivePlayerAbility`, `SetPersistentFlag`, `SetClarity`, `ModifyMoney`, `Social*`, `MP*`, `KickClient`, `FakeClientInvite`, `*Vivox*`, `*EchoChannel*`;
+- `SetDeveloperSaveGame` / `ClearDeveloperSaveGame` (unknown effect on the save);
+- `TriggerCrash`.
+
+**Risk:** third-party code in the game process; more crashes on a setup that already crashes; possible Steam achievements from unlock commands. Remove the UE4SS files to undo.
+
+### E07: Universal Unreal Unlocker
+
+UUU gives the same console and cheat-manager unlock, plus a free camera. It is closed source. An older v3 is free; newer versions come through the author's Patreon. The binary is officially hosted only on the framedsc page [reported: [framedsc UUU guide](https://framedsc.github.io/GeneralGuides/universal_ue4_consoleunlocker.htm)]. No source says it was tested on Returnal. Under CrossOver its injector would have to run inside the same Wine prefix [untested]. Use it only if UE4SS fails.
+
+### E08: pak mods
+
+The paks are unsigned, and their indexes unencrypted [files]. A patch pak with `_P` in its name, added to `Content/Paks/`, could replace `Returnal/Config/DefaultEngine.ini` or an asset [engine]. For configs it adds nothing over E01–E05. Replacing assets, for example `BC_AlienForest` with the Nightmare data, needs Oodle-capable tools to read the originals and a pak writer (UnrealPak from UE 4.25, or repak). Lowest priority.
+
+## 5. Related: the pre-order entitlement cache (X01)
+
+This is outside cut content, but it bears on the suit goal and on T02/T03/T07/T08.
+
+**Disassembly of `UEntitlementManager::IsDigitalDeluxeEdition()`** (Returnal-Returnal-Win64-Shipping.dll, 0x1802cdd20) [files]:
+- When `UTouristSocialManager::IsConnectedToServers()` is false, it calls `GConfig->GetString` and then `GConfig->GetBool("Entitlement", "bPreorderEntitlement", …, GGameIni)`, and returns the stored value.
+- When connected, it asks the online subsystem instead.
+- `IsPreOrder()` returns a cached member that the online check fills.
+
+Your user `Game.ini` holds `[Entitlement] bPreorderEntitlement=False` [files].
+
+- **X01:** in `Game.ini`, change `bPreorderEntitlement=False` → `True`, and start the game with Steam offline.
+  - **Look at:** the suit locker in Helios.
+  - **Unknown:** what "Digital Deluxe" grants on PC, and whether the game rewrites the value before reading it [untested]. Undo by setting it back.
+- **Related functions** [files]: `TouristGameplayStatics.IsAllowedToWearSuit(SuitType)`, `TouristPlayerController.StartSwitchSuit(NewSuitType)`, and `FirstPersonPlayerCharacter.GetFirstPersonDLCSuitToggle`. A `PlayerSuitType` set in the save may be checked against `IsAllowedToWearSuit` [untested].
+
+## 6. Open questions
+
+These sit in Oodle-compressed assets. An Oodle unpacker would answer them:
+- **`BP_CheatManager`:** its `BPCheat` event names, and what `ReceiveSetDeveloperSaveGame` does.
+- **`BC_Nightmare` and `BC_DebugMinimal`:** boot layers, start room, level generator class.
+- **Demo mode:** what the SKU switch does in the Blueprints.
+- **`BPDA_PlayerLoadout_Nightmare`:** the full loadout. Its `.uexp` is stored and extractable, but its names sit in the Oodle-compressed `.uasset`.
+- **The MegaDebug pages:** what `WBP_MegaDebugBiomeSetup`, `Entitlements` and `SwitchSuit` offer.
+- **The pre-order flag:** which suits or items the deluxe/pre-order checks gate.
+
+Tools that would read them, all Windows programs (run under CrossOver, your call):
+- [u4pakreturnal](https://www.beneaththewaves.net/Software/Returnal_Unpacker.html): rust-u4pak with Ooz for Oodle; unpacks whole paks, with no repacking.
+- [FModel](https://fmodel.app): a browser for single assets, with Blueprint and property views.
+
+## 7. Reproduce
+
+Scripts in `scripts/` use the editor's library read-only. Bundle each with esbuild, under Node 24:
+
+```bash
+node_modules/.bin/esbuild research/cut-content/scripts/paks.ts --bundle --platform=node --format=esm --outfile=.claude/tmp/cut-content/paks.mjs
+```
+
+- **`paks.ts`**
+  - `which SUBSTRING…`: pak, method, size and full path of matching entries.
+  - `extract OUTDIR SUBSTRING…`: writes the stored and zlib entries.
+  - It opens the paks read-only through a small file-backed Blob. Node's `openAsBlob` reports sizes modulo 2^32 and misreads the 7.4 GB `pakchunk0`.
+- **`functions.ts OUT.json DLL…`:** every reflected class's UFunctions with flags and parameters, plus each class's config file name. Exec functions are the console commands.
+- **`cvars.ts DLL…`:** CVar names, flags, int/bool defaults and help text, from the registration calls.
+- **`levers.ts SAVE_DIR…`:** the biome-selecting fields of a slot, with identity fields skipped.
+- **`make-experiment.ts ID BASELINE_DIR OUT_DIR`:** builds C01–C05, as in section 3.
+- **`dll_strings.py FILE…`:** ASCII and UTF-16 strings, with offsets (`python3 -I`).
+
+Extracted configs, the Nightmare layout, string dumps, the function dump and the CVar list from this run are in `.claude/tmp/2026-12-20-cut-content/`. That folder is git-ignored and is not part of the repo.
+
+## Sources
+
+- Ben Lincoln, [Returnal (cut content and code names)](https://www.beneaththewaves.net/Projects/Returnal.html) and [Returnal unpacker](https://www.beneaththewaves.net/Software/Returnal_Unpacker.html)
+- UE4SS: [Returnal custom game config](https://github.com/UE4SS-RE/RE-UE4SS/tree/main/assets/CustomGameConfigs/Returnal), [bundled mods](https://github.com/UE4SS-RE/RE-UE4SS/tree/main/assets/Mods), [issue #1189 (Wine/Proton DLL loading)](https://github.com/UE4SS-RE/RE-UE4SS/issues/1189), [docs](https://docs.ue4ss.com)
+- framedsc, [Universal Unreal Engine Unlocker guide](https://framedsc.github.io/GeneralGuides/universal_ue4_consoleunlocker.htm)
+- Nexus Mods, Returnal mods [47](https://www.nexusmods.com/returnal/mods/47) and [61](https://www.nexusmods.com/returnal/mods/61) (not read: the site refused automated access)
