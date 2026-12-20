@@ -436,6 +436,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06f | During the endless E06d loading screen: `SetGameTransitionScreenReady 1`, then if needed `UnlockGameTransitionScreen` | Whether the transition screen only waits for its "ready" signal. Both are `TouristCheatManager` commands [files]. **21 Dec 2026: neither ended the endless loading.** |
 | E06g | In the dark map: `ToggleFlashLight`, then `ToggleFog`, or raise the in-game brightness | Whether the cheat flashlight or fog toggle makes the map visible. **20 Dec 2026: neither did anything in the Theia room.** |
 | E06h | `open /Game/Maps/Nightmare/NM_Start` | The Nightmare start map, which has its own `_BootLayer` and `_Cine` maps [files]. **Worked, 20 Dec 2026:** it plays the game's first ending, then leaves you next to the car in an unlit map. So at least part of the "Nightmare" biome is where the shipped ending sequences play. |
+| E06v | `open /Game/Maps/Nightmare/NM_Theia_Cine` | **Worked, 21 Dec 2026:** the same bridge ending as `NM_Start`, but with the astronaut and Theia loaded into the scene, which plays glitchily. The credits roll; after skipping them you are on the bridge with somewhat better lighting. So the `NM_…_Cine` maps are the cinematic sets of the bridge ending. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -506,7 +507,7 @@ What the paks hold that we can reach with the console, and what has been visited
 **Nightmare** (`Nightmare/`):
 - ✓ `NM_Theia_00` (boss)
 - ✓ `NM_Start` (first ending)
-- ☐ `NM_Theia_Cine`
+- ✓ `NM_Theia_Cine` (the bridge ending with the astronaut and Theia)
 - ☐ `NM_Start_Cine`
 - ☐ `NM_Start_BootLayer`
 
