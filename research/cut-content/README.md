@@ -444,6 +444,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06aa | `open /Game/Maps/DebugMinimal/DM_Start_01_NeverLod` | **Loads, 21 Dec 2026:** a teleporter pad and nothing else, then you fall through the map. |
 | E06ab | `open /Game/Maps/DebugMinimal/DM_Corridor_01_NeverLod` | **Loads, 21 Dec 2026**, unlike `DM_Corridor_01`, which crashed. It holds a different prop that you could not make out. |
 | E06ac | `open /Game/Maps/DebugMinimal/DM_Corridor_02_NeverLod` | **Loads, 21 Dec 2026:** like corridor 01's copy, an object above you that you could not make out, then you fall through the map. |
+| E06ad | `open /Game/Maps/DebugMinimal/DM_Corridor_02` | **Worked, 21 Dec 2026:** a large corridor. Unlike `DM_Corridor_01`, it loads as a map of its own. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -521,7 +522,7 @@ What the paks hold that we can reach with the console, and what has been visited
 **Debug_Minimal** (`DebugMinimal/`):
 - ✓ `DM_Start_01`
 - ✗ `DM_Corridor_01`
-- ☐ `DM_Corridor_02`
+- ✓ `DM_Corridor_02` (a large corridor)
 - ✓ `DM_Start_01_BootLayer_00` (endless fall; possibly half a house to the right)
 - ✓ `DM_Start_01_BootLayer_01_Transient` (a very square, minimal map)
 - ✓ `DM_Start_01_NeverLod` (a teleporter pad, then a fall)
