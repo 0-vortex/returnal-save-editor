@@ -446,6 +446,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06ac | `open /Game/Maps/DebugMinimal/DM_Corridor_02_NeverLod` | **Loads, 21 Dec 2026:** like corridor 01's copy, an object above you that you could not make out, then you fall through the map. |
 | E06ad | `open /Game/Maps/DebugMinimal/DM_Corridor_02` | **Worked, 21 Dec 2026:** a large corridor. Unlike `DM_Corridor_01`, it loads as a map of its own. |
 | E06ae | `open /Game/Maps/Benchmark/AF_Vista_06_Benchmark` | **Worked, 21 Dec 2026:** the benchmark scene. You can fly but not pass through objects, so you got stuck in the first rock when the level started. |
+| E06af | `open /Game/Maps/Benchmark/AF_Benchmark_Themes` | **Loads, 21 Dec 2026:** you fall through the map, and the lighting is poor. It looks like a layer of the benchmark rather than a full scene. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -536,7 +537,8 @@ What the paks hold that we can reach with the console, and what has been visited
 - ✓ `Social/Social_Empty_Sandbox`
 - ✓ `Benchmark/AF_Benchmark_Boot`
 - ✓ `Benchmark/AF_Vista_06_Benchmark` (the benchmark scene: you can fly but not pass through objects)
-- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_WorldAtmosphere_Benchmark`
+- ✓ `Benchmark/AF_Benchmark_Themes` (fall through the map, poor lighting)
+- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_VFX`, `AF_WorldAtmosphere_Benchmark`
 - ☐ the layout-generation tool maps: `Generators/OfflineLevelGen/OfflineLevelGen_Standalone`, plus `_AF`, `_CD`, `_CI`, `_IC`, `_Nightmare`, `_SW`, `_TTp1`, `_TTp2`, `_TTp3`, `_UR`
 - ☐ `Global/AF_PostProcess_dev`
 - ☐ `Global/LightingReference/AF_LightingReference_Postprocess`, `CI_…`, `UR_…`
