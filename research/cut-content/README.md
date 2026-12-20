@@ -76,7 +76,7 @@ All as `.umap` in the paks [files]:
 
 | Maps | What they are |
 |---|---|
-| `Maps/Benchmark/` (11: `AF_Benchmark_Boot`, `_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_Vista_06_Benchmark`, `AF_WorldAtmosphere_Benchmark`) | The PC benchmark. The DLL has a `BenchmarkManager` with `bBenchmarkLaunchedFromSettings`, and the input settings have a `Benchmark` action [files]. Likely reached from the graphics settings [untested]. |
+| `Maps/Benchmark/` (11: `AF_Benchmark_Boot`, `_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_WorldAtmosphere_Benchmark`) | The PC benchmark. The DLL has a `BenchmarkManager` with `bBenchmarkLaunchedFromSettings`, and the input settings have a `Benchmark` action [files]. Likely reached from the graphics settings [untested]. |
 | `Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT` | Platform test level |
 | `Maps/PrototypeCD/WindTest_MN` | Wind test, Crimson Desert prototype |
 | `Maps/Social/Social_Empty_Sandbox` | Empty sandbox for the online features |
@@ -445,6 +445,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06ab | `open /Game/Maps/DebugMinimal/DM_Corridor_01_NeverLod` | **Loads, 21 Dec 2026**, unlike `DM_Corridor_01`, which crashed. It holds a different prop that you could not make out. |
 | E06ac | `open /Game/Maps/DebugMinimal/DM_Corridor_02_NeverLod` | **Loads, 21 Dec 2026:** like corridor 01's copy, an object above you that you could not make out, then you fall through the map. |
 | E06ad | `open /Game/Maps/DebugMinimal/DM_Corridor_02` | **Worked, 21 Dec 2026:** a large corridor. Unlike `DM_Corridor_01`, it loads as a map of its own. |
+| E06ae | `open /Game/Maps/Benchmark/AF_Vista_06_Benchmark` | **Worked, 21 Dec 2026:** the benchmark scene. You can fly but not pass through objects, so you got stuck in the first rock when the level started. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
 | E06k | `r.Gamma 3` (undo `r.Gamma 1`), then `r.DefaultFeature.AutoExposure.Bias 4` (undo `0`) | Brighter output with no restart. `r.Gamma` is registered with flags 0x20 and `r.DefaultFeature.AutoExposure.Bias` with 0x0: neither cheat nor read-only [files]. **20 Dec 2026: `r.Gamma 3` had no visible effect. The exposure bias brightened the view, but only enough to make out the bridge in `NM_Start`.** |
@@ -452,7 +453,7 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
 | E06m | Game closed; add `[SystemSettings]` with `r.ForceDebugViewModes=1` to your user `Engine.ini`; relaunch; `viewmode unlit` | `r.ForceDebugViewModes` (RenderCore DLL, flags 0x24: read-only, not cheat) forces debug view modes "even on cooked builds". A read-only variable can be set from an ini at startup [files][engine]. If cooking stripped the shaders a mode needs, it may render black or crash [untested]. Added to the user `Engine.ini` on 20 Dec 2026; the pre-edit copy is `.claude/tmp/2026-12-20-cut-content/Engine.ini.before-forcedebugviewmodes`. **Worked, 20 Dec 2026: with the ini line in place, `viewmode unlit` shows the meshes of `NM_Start`.** Walking around hits invisible collision (an unseen rock launched the player out of the map). |
 | E06e+ | `open /Game/Maps/Nightmare/NM_Theia_00` with `viewmode unlit` | **Worked, 20 Dec 2026: the Theia room is playable, and the Theia boss fight works.** It is hard; you got through it with a "test potion" in the room that made you invincible. The boss kit is `Gameplay/Enemies/Theia/` (136 files, incl. `BP_TheiaBoss`, teleport requests, `BP_TheiaChair`, `BP_TheiaEnemySpawner`) [files]. |
 | E06o | `open /Game/Maps/DebugMinimal/DM_Start_01` | **Worked, 20 Dec 2026:** a single start room with a Reconstructor, an online orb and a door mesh, and nothing beyond the square. |
-| E06p | `open /Game/Maps/DebugMinimal/DM_Corridor_01` | **Crashed, 21 Dec 2026, 00:00** [files: minidump]. The map load failed, the engine raised a travel failure, and Returnal's handler read a null pointer: `UEngine::TickWorldTravel` → `BroadcastTravelFailure` → `HandleTravelFailure` → `ATouristGameMode::HandleDisconnect`+0x4b, reading `0x190`. The corridor maps are probably room sublevels for the level generator, not standalone maps [untested]. |
+| E06p | `open /Game/Maps/DebugMinimal/DM_Corridor_01` | **Crashed, 21 Dec 2026, 00:00** [files: minidump]. The map load failed, the engine raised a travel failure, and Returnal's handler read a null pointer: `UEngine::TickWorldTravel` → `BroadcastTravelFailure` → `HandleTravelFailure` → `ATouristGameMode::HandleDisconnect`+0x4b, reading `0x190`. **Retried later on 21 Dec 2026: it loads.** So the first crash came from the game's state at the time, not from the map itself. |
 | E06q | `open /Game/Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT` | **Worked, 21 Dec 2026:** a test level that loads and can be explored. |
 | E06r | `open /Game/Maps/PrototypeCD/WindTest_MN` | **Loads, 21 Dec 2026:** fog and stars only, probably a wind or animation test. Nothing to do. |
 | E06s | `open /Game/Maps/Social/Social_Empty_Sandbox` | **Worked, 21 Dec 2026:** the online-features sandbox loads. |
@@ -521,7 +522,7 @@ What the paks hold that we can reach with the console, and what has been visited
 
 **Debug_Minimal** (`DebugMinimal/`):
 - ✓ `DM_Start_01`
-- ✗ `DM_Corridor_01`
+- ✓ `DM_Corridor_01` (crashed once; loads on retry)
 - ✓ `DM_Corridor_02` (a large corridor)
 - ✓ `DM_Start_01_BootLayer_00` (endless fall; possibly half a house to the right)
 - ✓ `DM_Start_01_BootLayer_01_Transient` (a very square, minimal map)
@@ -534,7 +535,8 @@ What the paks hold that we can reach with the console, and what has been visited
 - ✓ `PrototypeCD/WindTest_MN`
 - ✓ `Social/Social_Empty_Sandbox`
 - ✓ `Benchmark/AF_Benchmark_Boot`
-- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_Vista_06_Benchmark`, `AF_WorldAtmosphere_Benchmark`
+- ✓ `Benchmark/AF_Vista_06_Benchmark` (the benchmark scene: you can fly but not pass through objects)
+- ☐ the other benchmark maps: `Benchmark/AF_Benchmark_Audio`, `_Camera`, `_Houdini`, `_Lighting`, `_NeverLOD`, `_SetDressing`, `_Themes`, `_VFX`, `AF_WorldAtmosphere_Benchmark`
 - ☐ the layout-generation tool maps: `Generators/OfflineLevelGen/OfflineLevelGen_Standalone`, plus `_AF`, `_CD`, `_CI`, `_IC`, `_Nightmare`, `_SW`, `_TTp1`, `_TTp2`, `_TTp3`, `_UR`
 - ☐ `Global/AF_PostProcess_dev`
 - ☐ `Global/LightingReference/AF_LightingReference_Postprocess`, `CI_…`, `UR_…`
