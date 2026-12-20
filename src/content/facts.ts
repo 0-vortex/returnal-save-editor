@@ -25,7 +25,7 @@ export const SRC = {
 export const FACTS: Fact[] = [
   {
     k: 'In game',
-    v: 'Three saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
+    v: 'Four saves written by this site have been loaded in game. T01 (FOV 25): the game loaded it without complaint and kept everything else. T01b (FOV 60): the view widened right away and held through two restarts, so the game takes FOV from the save even above the Graphics slider’s top of 15. Opening Settings › Graphics puts it back to 15 and the game saves that, which is also why T01 came back as 15. T02 (PlayerSuitType = DLC_Prototype): Selene still wore the default suit after a cycle restart. T09 (bStartOnline = 0): the game kept it and plays disconnected, though the settings still show Start Online as on; going online again is not tested. The black hang when resuming a cycle under CrossOver was the game\'s VP9 videos, not this field (research/crossover).',
     c: 'reported',
     s: [],
   },
@@ -75,6 +75,12 @@ export const FACTS: Fact[] = [
     k: 'Pre-order suits on PC',
     v: "The PC build offers the pre-order suits to players who link a PSN account, and the save records the link in PSNLinkData (LinkState, LinkedAccountId, AccountId, DisplayName, bIsChild). Mod 38 unlocks the suits with LinkState = Linked, made-up IDs and PlayerSuitType = DLC_Prototype; its author reports it works offline and resets online. That file was edited by hand (one block's size is wrong and it is cut short), which the game tolerates. T07 and T08 test the link; T02 and T03 test the suit field alone.",
     c: 'reported',
+    s: [SRC.mod38],
+  },
+  {
+    k: 'Ship access',
+    v: 'The ship, with its suit locker, opens after the story’s first death. The first-death save (mod 38) has the flags A1_AF_095_FirstDeath, FirstDeathMedia and ShipStart, a ship_tutorial entry and ShipIntroCounter = 1. A fresh save has none of them, and restarting the cycle did not open the ship (T02).',
+    c: 'files',
     s: [SRC.mod38],
   },
   {

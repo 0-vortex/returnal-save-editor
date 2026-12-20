@@ -75,7 +75,11 @@ export const EXPERIMENTS: Experiment[] = [
     keepCycle: true,
     proves: 'Whether the suit chosen in the save is honoured on its own, without a PSN link or the DLC.',
     lookAt:
-      'Selene’s suit, then the suit locker in the ship: restart the cycle to get back to it. Kept = the save alone is enough; back to default = the game checks on load.',
+      'Selene’s suit, then the suit locker in the ship, which only opens after the story’s first death. Kept = the save alone is enough; back to default = the game checks on load.',
+    tested: {
+      status: 'failed',
+      note: 'Selene still wore the default suit after a cycle restart. The suit locker was out of reach: the save is from before the story’s first death, and the ship only opens after it.',
+    },
     basis:
       'PlayerSuitType is an ESuitType enum. Nexus mod 38 sets it to DLC_Prototype, but together with a PSN link (T07, T08), so it does not show whether the field alone is enough.',
     apply: (ed, s) => void ed.set(s.props, OWNER, 'PlayerSuitType', 'DLC_Prototype'),
@@ -118,7 +122,7 @@ export const EXPERIMENTS: Experiment[] = [
     title: 'Pre-order suits on PC: PSN link marked, no account IDs',
     keepCycle: false,
     proves: 'Whether the link state alone makes the PC build offer the pre-order suits.',
-    lookAt: 'The suit locker in the ship: are the pre-order suits there to pick?',
+    lookAt: 'The suit locker in the ship, which only opens after the story’s first death: are the pre-order suits there to pick?',
     basis:
       "On PC the pre-order suits come with a linked PSN account, and the save records the link in PSNLinkData. Nexus mod 38 unlocks them with PSNLinkData.LinkState = Linked and made-up account IDs. This sets only LinkState.",
     risk: "Mod 38's author reports that going online resets the link.",

@@ -47,7 +47,7 @@ Confirmed from a finished save (Nexus mod 77): unlocks are Blueprint class names
 | T01 | `FOVModifier` 15 → 25 | SaveProfile + suspend files | Game loaded it and kept the rest; FOV read 15 after opening Settings › Graphics |
 | T01b | `FOVModifier` = 60, past the slider's top | SaveProfile + suspend files | Works: wider view, held through two restarts. Opening Settings › Graphics puts it back to 15 |
 | T09 | `bStartOnline` = 0 (start offline) | SaveProfile + suspend files | Works: kept, and the game plays disconnected. The settings still show Start Online as on; going online again not tested |
-| T02 | `PlayerSuitType` = `DLC_Prototype` | SaveProfile + suspend files | |
+| T02 | `PlayerSuitType` = `DLC_Prototype` | SaveProfile + suspend files | Did not work: default suit after a cycle restart. The ship only opens after the story's first death, so the locker was out of reach |
 | T03 | `PlayerSuitType` = `DLC_Tactical` | SaveProfile + suspend files | |
 | T04 | `SocialPlayerState.Clarity` = 30 (Ether) | SaveProfile only | |
 | T06 | `InventoryData.GameplayAbilities` += `GA_HookShot_C` (grapnel, first run) | SaveProfile only | |
