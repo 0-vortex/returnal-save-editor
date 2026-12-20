@@ -528,7 +528,14 @@ Likely causes [untested]:
 - The ending and hospital maps set their own story flags when they play. `HospitalF2TComplete` fits the `Hospital_Empty` bed cutscene, and `ActComplete03` or the Citadel flags fit an ending map.
 - A map may also apply a preset state that replaces earlier flags.
 
-**Lead for the potion:** `Discovery_ConsumableClarityBuffLoot` is a cut "Clarity" consumable that the game logged as discovered during the session [files]. It may be the regenerating potion from the Theia room [untested].
+**Lead for the potion:** the session's flags record which consumables were picked up and used [files]:
+- collected and used: `BP_ColCon_MeleeKillAdrenLevelUp` and `BP_ColCon_ExplosiveJump`;
+- collected only: `BP_ColCon_RabbitHole`;
+- discovered only: `ClarityBuffLoot`.
+
+You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAdrenLevelUp` (`/Game/Gameplay/Collectibles/Consumables/`) is the likeliest match [untested]. Its effect, healing every second and preventing death, does not match its name.
+
+**Restore confirmed, 21 Dec 2026:** after copying back the 22:55 backup, the game shows the story at biome 1 again.
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
 
