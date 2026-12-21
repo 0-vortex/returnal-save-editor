@@ -199,7 +199,16 @@ What that means [untested]:
   - `theia_info` prints the live positions of the player, every PlayerStart, the biome anchor and the Theia actors;
   - `theia_tp` teleports the player to the Theia room's PlayerStart (or its teleport point, or the chair) at its real runtime position.
 - **Installed 21 Dec 2026, 11:15** (cut-content session, which now owns the Theia work; the game was closed): the updated `Scripts/main.lua` replaced the installed one in `ue4ss/Mods/BiomeSwitchMod/`. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1115/`. `zz_ReturnalTheiaLayout_P.pak` was already in `Content/Paks/`; the saves were not touched.
-- **Retry steps:** launch with Steam offline and wait for `[BiomeSwitch] loaded: … theia_info, theia_tp` in `UE4SS.log`. In Helios run `viewmode unlit`, then `biome_enter BC_Nightmare`. Once the sky appears, run `theia_info`, then `theia_tp`. Result pending.
+- **Retry steps:** launch with Steam offline and wait for `[BiomeSwitch] loaded: … theia_info, theia_tp` in `UE4SS.log`. In Helios run `viewmode unlit`, then `biome_enter BC_Nightmare`. Once the sky appears, run `theia_info`, then `theia_tp`.
+- **Retry, 21 Dec 2026 (user; `UE4SS.log`): `theia_tp` did nothing.** It printed "no Theia actors loaded: the NM_Theia_00 room is not in the world".
+  - `biome_enter BC_Nightmare` → Success.
+  - `theia_info` eight seconds later: the player at (2012, -1014, 96891); the Boot map's PlayerStart at (0, 0, 44350); the Nightmare biome anchor (`NM_Start_BootLayer`) at (-8756, -42524, -91970); no `BP_TheiaBoss`, `BP_TheiaBoss_TeleportLocation` or `BP_TheiaChair`.
+  - **Reading** [files and log]:
+    - The biome loaded at the anchor's map position minus 100,000 in Z, while the player stayed about 1.9 km above it.
+    - `biome_enter` calls `EnterBiome_Async` without the transition screen, so nothing moved the player.
+    - Level-gen rooms stream around the player: `HMQ.LevelGenStreaming_Debug_Distance` 14,000, heuristic 2. So the Theia room never streamed in.
+    - The anchor lies inside the Theia room's bounds (the same bounds as `NM_Start`, z 7,128 to 36,655 map-local).
+  - **Next step, no install:** in the same session, `BugItGo -8756 -42524 -91800` (the engine cheat that moves the player to X Y Z; it is in this build). That puts the player 1.7 m above the anchor, inside the room's bounds. Then `theia_info`, then `theia_tp`.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
