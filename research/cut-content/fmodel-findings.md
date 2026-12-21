@@ -324,7 +324,17 @@ No file or save writes. Lua blocks balance.
 - **First test, 21 Dec 2026 (user; `UE4SS.log` 10:43 UTC):** `biome_enter BC_Nightmare` → Success. The player ended on the biome anchor platform, (-8756, -42524, -92025), and `theia_info` found no Theia actors.
   - *Corrected by the user:* the move to the platform came from running it inside a suspended cycle, not from the rename.
   - From Helios, `biome_enter` also puts the player on the platform, without the rain and without anything else.
-  - Not yet known: whether the layout loaded with the renamed room, and where the room was placed. `biome_cache` and `theia_levels`, in the same session, answer both.
+- **Read-outs from Helios, 21 Dec 2026 (`UE4SS.log` 10:51 UTC): the rename works.**
+  - `biome_cache` → `Nightmare_C/2273789153`, the Theia layout.
+  - `theia_levels`: the room level `/Game/Maps/Nightmare/NM_Theia_00` now has `LevelTransform` (0, 0, -100000), the biome's start position. With the old pak it was (9523, 49962, -7128).
+  - So the game took the renamed room as the start room and rebased the map onto the platform the player stands on. `NM_Start_BootLayer` is loaded and visible at the same place.
+  - The room level itself stays unloaded: loaded false, visible false, `bShouldBeVisible` false.
+  - Restarting the cycle inside Nightmare loops forever; the way out is closing the game (user).
+- **Why it may still not load** [files, untested]: `biome_enter` is the debug menu's shortcut, `EnterBiome_Async` with no loading screen.
+  - In the game's own switch, the loading screen waits until the new biome is loaded and the player's room is ready (§2).
+  - Before the rename there was no start room, which fits the earlier endless Nightmare loading screen.
+  - `biome_enter_full` runs that switch (register the transition, `EnterBiome_Async`, `StartGameTransitionScreen`) without the story flags.
+- **Next test, no install:** fresh launch, in Helios `biome_enter_full BC_Nightmare`.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
