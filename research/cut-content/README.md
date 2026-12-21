@@ -283,6 +283,10 @@ Common to C01–C04:
 - **Why:** this tests whether resuming honours `LayoutPath`. That would make it the way to play any generated layout.
 - **How to build:** `node make-experiment.mjs CL BASELINE_DIR OUT_DIR <layout path>`. A dry run on a copy changed exactly that one field, and the other two files stayed byte-identical [files].
 - **Keep `Returnal/Content/LevelGen/` in place** while testing, since the layout file lives there.
+- **Precondition** [files, 21 Dec 2026 02:31]: the suspended cycle must be marked resumable.
+  - After you quit, `SaveProfile.susresvalid.sav` held only `SusResSaveVersion`. `bSuspendAndResumeDataValid` was absent, which means false, so the game will not resume that cycle and a swapped layout would never load.
+  - The cycle had also moved to `100110010000/x14/1784109356-50.biolayout`.
+  - So: start a run, leave it with the game's own **Suspend Cycle**, then swap `LayoutPath` to a generated file in the same flags folder and variant (`AlienForest_C/<flags>/<xNN>/`).
 - **Look at:**
   - whether the rooms after the start differ from before. The generated layout contains, among others, `AF_ShopHUB_00`, `AF_Altar_BossKey_01`, `AF_TimelessTower_00`, `AF_RewardRabbithole_00`, `AF_House_01` and `AF_Introduction_Sword`;
   - or a normal resume (field ignored), Helios (resume dropped), or a crash.
