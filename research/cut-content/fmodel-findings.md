@@ -499,6 +499,8 @@ No file or save writes. Lua blocks balance.
   - After a death in the arena, the game's own `OnDismissGameOver` call is followed 1.5 s later by `open /Game/Maps/System/Boot`; F7 then opens the arena from Helios.
   - `theia_stress [count] [base|direct] [seconds]` repeats arena → base → arena by itself. It opens the arena only once you have spawned in base, plus 8 s.
   - This tests whether arena loads from base avoid the crash.
+- **Installed 21 Dec 2026, 19:37**, with the game closed. The previous script (the empty-map test build) is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-1937/`. The published 0.1.0 script is in `TheiaFight.before-1912/`.
+  - Test: F7 from Helios, then die. Note whether `Boot` lands in Helios or the main menu. Then `theia_stress 10 base`. Results pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
