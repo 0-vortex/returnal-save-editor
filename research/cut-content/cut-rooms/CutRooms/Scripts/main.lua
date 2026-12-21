@@ -1,8 +1,9 @@
--- CutRooms: open Returnal's cut and test maps that you can play in, on PC. UE4SS Lua mod, 0.2.1.
+-- CutRooms: open Returnal's cut and test maps that you can play in, on PC. UE4SS Lua mod, 0.3.0.
 --
 -- The list: the maps opened with the console `open` during this project's research on 20-21 Dec 2026
 -- (research/cut-content/README.md, E06o, E06p, E06ad, E06q, E06s, E06ai) where the player spawned and
--- could stand. Each is opened exactly as `open <map>` does, nothing loaded on top. Maps where the
+-- could stand, and Hospital_Master and House_Master_01-06, which the user tried on 22 Dec 2026. Each is
+-- opened exactly as `open <map>` does, nothing loaded on top. Maps where the
 -- player fell through (room layers, showpieces, the Fractured Wastes versions of Crimson Wastes rooms)
 -- are left out; so is NM_Theia_00, which TheiaFight handles. AF_Benchmark_Boot is out too: it starts the
 -- game's benchmark, and leaving it while that runs crashed the game in UBenchmarkManager::PopulateData.
@@ -32,6 +33,20 @@ local ROOMS = {
       Note = "the online-features sandbox" },
     { Name = "Hospital_Empty", Map = "/Game/Maps/Hospital/Hospital_Empty",
       Note = "a small hospital room; the bed plays a cutscene once" },
+    { Name = "Hospital_Master", Map = "/Game/Maps/Hospital/Hospital_Master",
+      Note = "the hospital: the master map of the hospital levels" },
+    { Name = "House_Master_01", Map = "/Game/Maps/House/House_Master_01",
+      Note = "the house, visit 1; you start outside the entrance" },
+    { Name = "House_Master_02", Map = "/Game/Maps/House/House_Master_02",
+      Note = "the house, visit 2; you start outside the entrance" },
+    { Name = "House_Master_03", Map = "/Game/Maps/House/House_Master_03",
+      Note = "the house, visit 3; you start outside the entrance" },
+    { Name = "House_Master_04", Map = "/Game/Maps/House/House_Master_04",
+      Note = "the house, visit 4; you start outside the entrance" },
+    { Name = "House_Master_05", Map = "/Game/Maps/House/House_Master_05",
+      Note = "the house, visit 5; you start outside the entrance" },
+    { Name = "House_Master_06", Map = "/Game/Maps/House/House_Master_06",
+      Note = "the house, visit 6; you start outside the entrance" },
 }
 
 for _, R in ipairs(ROOMS) do R.World = "/" .. R.Name .. "." .. R.Name end
@@ -250,4 +265,4 @@ RegisterKeyBind(Key.F9, function()
     end)
 end)
 
-print(TAG .. " 0.2.1 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")
+print(TAG .. " 0.3.0 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")

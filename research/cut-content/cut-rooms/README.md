@@ -4,7 +4,7 @@ Opens Returnal's cut and test maps that you can actually play in, on PC. They ar
 
 ## Which maps
 
-These are the maps that were opened with the console `open` command during this research, on 20 and 21 Dec 2026, where you spawned and could stand. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06p, E06ad, E06q, E06s and E06ai).
+These are the maps that were opened with the console `open` command during this research, on 20 to 22 Dec 2026, where you spawned and could stand. The hospital and house maps were tried on 22 Dec 2026. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06p, E06ad, E06q, E06s and E06ai).
 
 | # | Map | What it is |
 |---|---|---|
@@ -14,6 +14,13 @@ These are the maps that were opened with the console `open` command during this 
 | 4 | `PS5_TestLevel1_HT` | A PS5 test level you can explore |
 | 5 | `Social_Empty_Sandbox` | The online-features sandbox |
 | 6 | `Hospital_Empty` | A small hospital room. The bed plays a cutscene, once |
+| 7 | `Hospital_Master` | The hospital: the master map of the hospital levels |
+| 8 | `House_Master_01` | The house, visit 1. You start outside the entrance |
+| 9 | `House_Master_02` | The house, visit 2. You start outside the entrance |
+| 10 | `House_Master_03` | The house, visit 3. You start outside the entrance |
+| 11 | `House_Master_04` | The house, visit 4. You start outside the entrance |
+| 12 | `House_Master_05` | The house, visit 5. You start outside the entrance |
+| 13 | `House_Master_06` | The house, visit 6. You start outside the entrance |
 
 Left out:
 - The Theia arena (`NM_Theia_00`), because [TheiaFight](../theia-fight/) handles it.
@@ -38,3 +45,4 @@ It opens the map with `open`, exactly like the console command, and loads nothin
 ## Not known yet
 
 - What happens to your current cycle when you leave it for one of these maps. Back up your `SaveGames` folder first.
+- Whether the house maps change your story progress when you visit them this way.
