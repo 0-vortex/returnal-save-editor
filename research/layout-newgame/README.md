@@ -76,7 +76,7 @@ Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]**
 - **The older trigger:** `BP_BiomeTrigger` calls `BPC_BiomeTransition.ExecuteTransition`, which prints "BPC_BiomeTransition.ExecuteTransition is deprecated!".
   - Its `SetPersistentFlags` sets `UnlockedCitadel`, `UnlockedCrimsonDesert`, `UnlockedUnderwaterRuins` or `UnlockedIceComplex` for the target. There is no case for Echoing Ruins or Overgrown Ruins.
   - The trigger carries `BPC_SelfDestructIfBiomeTransitionSystemV2`, and the game runs transition system 2 (`biome_info`). So it is gone in this build.
-- **The act switch** is not in the doors. Where the game decides that a cycle starts in Echoing Ruins in Act 2 was not checked [untested].
+- **The act switch** is not in the doors. It is the failed-escape interactable after Nemesis and the restart-biome code; see section E.
 
 **Target for both runs** [files]: `CrimsonDesert_TE_C/000/xx0/1389721195-100.biolayout` layout 81 (seed 2513707001, signed -1781260295). These are the CB experiment's values.
 - Folder `000` is the desert's story state without `DesertIntro`, `TankIntro` or `CDCave`, true of a fresh save. It has two files, 200 layouts.
@@ -105,13 +105,50 @@ Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]**
 
 **So:** starting a new game in another biome works properly through the door's call, and the forced seed picks the layout there too. By save edit it loads the chosen layout, but in a broken start that the game drops. Both ways, entering the desert made the game write the progress of someone who walked in from Overgrown Ruins.
 
+## E. Where the game decides the Act 2 start
+
+The user's lead: a switch inside biome 3 after killing Nemesis, which plays like the Helios switcher between biomes 1 and 4. All of the following was read from the unpacked assets and the Returnal DLL; none of it has been tested in game [files].
+
+**The switch after Nemesis:**
+- `Maps/Citadel/Boss/CI_PreBoss_00.umap`, the pre-boss room, places `BP_Interactable_FailedEscape`, an instance of `/Game/Gameplay/BP_Interactable`.
+  - Its `Triggerable` is the placed cinematic `BP_Cinematic_FailedEscape_4`, and its trigger box is 250 × 100 × 200.
+  - It is the only Citadel map that names the failed escape: all 280 Citadel maps were searched, in pakchunk2_s5 and pakchunk2_s4.
+- The room's level script runs the boss: the pre-boss cinematic unless the cycle flag `JudgeKilled` is set, the battle manager, then `BP_Cinematic_CIPostBoss` and the voice line `A1_CI_A040_JudgeBossDead`.
+
+**What the cinematic does** (`/Game/Cinematics/BP_Cinematic_FailedEscape`; its `PersistentFlag` is `ActComplete01`):
+1. At its start, it sets the game-instance flag `ActStart02`.
+2. It plays the failed-escape movie (`DA_MediaFailedEscape`) and ASTRA's notices "DISTRESS SIGNAL AKNOWLEDGED." and "EVAC CONFIRMED. STAY IN PLACE.".
+3. It sets the persistent story flag **`SwampMode`**, and writes the `Act1Complete` achievement if `ActComplete01` is set.
+4. It sets `RestartGameContinueCycle` and calls **`TouristGameInstance.RestartGame(true, 2, BC_Swamp)`** ("Restarting game after Failed Escape").
+
+Act 2 → 3 follows the same pattern in `BP_Cinematic_XaosEscape` (`PersistentFlag` `ActComplete02`): it sets `SwampMode`, `ActStart03` and `EndGameTransitionScreen`, then calls `RestartGame(true, 2, BC_Swamp)`.
+
+**How every later cycle picks its start biome:** `UBiomeManager::GetRestartBiome()` in the Returnal DLL, the only code that reads the name `SwampMode`.
+- If the biome manager holds a restart biome set during the session (`SetRestartBiome`), it returns that one. `ATouristGameMode::GetRestartBiome` clears it after use, except for the Tower.
+- Otherwise it decides from three persistent flags:
+
+  | `ActComplete01` | `ActComplete02` | Start biome |
+  |---|---|---|
+  | not set | (any) | Overgrown Ruins |
+  | set | not set | **Echoing Ruins (Act 2)** |
+  | set | set | Echoing Ruins if `SwampMode` is set, otherwise Overgrown Ruins |
+- The save has no restart-biome field (`schema.json`), so after a relaunch these flags decide.
+
+**The Helios switcher:**
+- `/Game/Gameplay/Story/Ship/BP_ShipTimeTravel` is placed in both ship interiors (`AF_ShipInterior_01_BootLayer`, `SW_ShipInterior_01_BootLayer`).
+- It is a first-person ship interactable (`BP_FP-Interactable_Ship`, from `BP_InteractOneOff`).
+- It toggles `SwampMode`, sets `RestartGameContinueCycle`, and calls `RestartGame(true, 0, None)`.
+- By the table above, the toggle only changes the start biome once both act flags are set. The code calls Overgrown Ruins and Echoing Ruins "time-travel counterparts" (`UBiomeManager::GetTimetravelCounterpartBiome`, `m_timetravelCounterpartBiomes`; the pairs were not decoded).
+
+**For the editor** [untested]: by this logic, adding `ActComplete01` to a fresh save's `GameplayFlags`, with no suspended cycle, should make its next cycle start in Echoing Ruins. That is a one-flag change and a save-only route that could also work on PS5. With both act flags set, `SwampMode` would choose between the two starts.
+
 ## Not tested
 
 - PS5.
 - Playing any of these cycles past the start area.
 - `HMQ.LevelGenCacheForcedSeed` set in `Engine.ini` instead of the console, or with a seed from another story state's folder.
 - D1 with `PersistenceBiomeData[0].Biome` changed too.
-- Where the act switch is decided.
+- Section E in game, including the `ActComplete01` save edit.
 
 ## Files
 
@@ -121,6 +158,11 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
 - `UE4SS-*.log`: the runs' logs;
 - `show-*.txt`, `rel-*.tsv`, `rl-*.tsv`, `*.pairs`: the layouts and room lists compared;
 - `SaveGames-live-*`: backups of the live save. The 22:16 one, which equals the 21:55 state, was restored at the end, hash-checked.
+
+For section E, `.claude/tmp/2026-12-21-act2/` holds:
+- `unpacked/`: the packages, unpacked with u4pakreturnal 1.1 in CrossOver by `unpack.sh`, which reads the paks and writes only there;
+- `dump/`: their dumps from the asset session's `uasset.mjs --bytecode`;
+- `swampmode-refs.txt`: the one code reference to `SwampMode`.
 
 At the end the game folder is as found: no `Content/LevelGen`, `LayoutCheck` removed, BiomeSwitchMod off, TheiaFight on.
 
