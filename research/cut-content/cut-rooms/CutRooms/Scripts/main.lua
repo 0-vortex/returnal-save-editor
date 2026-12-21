@@ -10,6 +10,13 @@
 --
 --   F8           next map           Shift+F8   previous map           F9   back to base
 --   cutroom      list the maps      cutroom <number or name>          cutroom base
+--   F5 / cutroom fly   free camera: fly through walls, press again to put your character there
+--
+-- F5 uses the game's own cheat ToggleDebugCameraWithTeleport (UTouristCheatManager): the first call
+-- switches the player to ATouristDebugCameraController, the second teleports the character to the
+-- camera (TeleportPlayerToCamera) and switches back. The camera controller has no cheat manager, so
+-- the second call would go nowhere: the mod gives it a TouristCheatManager the way CheatManagerEnabler
+-- does for the normal controller (StaticConstructObject, then .CheatManager), then runs the cheat there.
 --
 -- A death in one of these maps sends you back to base (`open /Game/Maps/System/Boot`, the map the whole
 -- game runs in), as TheiaFight 0.2.0 does: the game's own restart does nothing in a map opened this way.
@@ -221,6 +228,66 @@ local OkRestartHook, ErrRestartHook = pcall(RegisterHook, "/Script/Engine.Player
 end)
 if not OkRestartHook then Out(nil, "hook ClientRestart failed: " .. tostring(ErrRestartHook)) end
 
+-- The game's debug camera controller, if it is the active one (it holds the local player then).
+local function ActiveDebugCamera()
+    local List = FindAllOf("TouristDebugCameraController")
+    if List then
+        for _, C in ipairs(List) do
+            local Ok, HasPlayer = pcall(function() return C.Player:IsValid() end)
+            if Valid(C) and Ok and HasPlayer then return C end
+        end
+    end
+    return nil
+end
+
+-- The player controller that holds the local player. An unused debug camera controller from an earlier
+-- F5 stays in the world without a player, so UEHelpers.GetPlayerController could return it.
+local function ActivePlayerController()
+    local List = FindAllOf("PlayerController")
+    if List then
+        for _, C in ipairs(List) do
+            local Ok, HasPlayer = pcall(function() return C.Player:IsValid() end)
+            if Valid(C) and Ok and HasPlayer then return C end
+        end
+    end
+    return UEHelpers.GetPlayerController()
+end
+
+local function RunCheat(Controller, Command)
+    local Kismet = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    if not Valid(Controller) or not Valid(Kismet) then
+        Out(nil, "free camera: no controller or KismetSystemLibrary")
+        return
+    end
+    local Ok, Err = pcall(function() Kismet:ExecuteConsoleCommand(Controller, Command, Controller) end)
+    Out(nil, Command .. ": " .. tostring(Ok) .. (Ok and "" or (" " .. tostring(Err))))
+end
+
+local function FreeCamera()
+    local Camera = ActiveDebugCamera()
+    if Camera then
+        local OkCm, HasCm = pcall(function() return Camera.CheatManager:IsValid() end)
+        if not (OkCm and HasCm) then
+            local Class = StaticFindObject("/Script/Returnal.TouristCheatManager")
+            if not Valid(Class) then
+                Out(nil, "free camera: TouristCheatManager class not found")
+                return
+            end
+            local Ok, Created = pcall(function() return StaticConstructObject(Class, Camera) end)
+            if not (Ok and Valid(Created)) then
+                Out(nil, "free camera: could not create a cheat manager for the camera")
+                return
+            end
+            Camera.CheatManager = Created
+        end
+        Out(nil, "free camera: putting your character at the camera")
+        RunCheat(Camera, "ToggleDebugCameraWithTeleport")
+    else
+        Out(nil, "free camera: on (press F5 again to land)")
+        RunCheat(ActivePlayerController(), "ToggleDebugCameraWithTeleport")
+    end
+end
+
 local function FindRoom(Text)
     local n = tonumber(Text)
     if n and ROOMS[n] then return n end
@@ -234,7 +301,12 @@ RegisterConsoleCommandHandler("cutroom", function(FullCommand, Parameters, Ar)
     local Arg = Parameters[1]
     if not Arg then
         for i, R in ipairs(ROOMS) do Out(Ar, string.format("%2d  %-24s %s", i, R.Name, R.Note)) end
-        Out(Ar, "cutroom <number or name> opens one; cutroom base goes back to base; F8 / Shift+F8 step through them")
+        Out(Ar, "cutroom <number or name> opens one; cutroom base goes back to base; cutroom fly or F5 is the free camera; F8 / Shift+F8 step through them")
+        return true
+    end
+    if Arg:lower() == "fly" then
+        Out(Ar, "free camera")
+        ExecuteInGameThread(function() FreeCamera() end)
         return true
     end
     if Arg:lower() == "base" then
@@ -258,6 +330,8 @@ end)
 
 RegisterKeyBind(Key.F8, function() ExecuteInGameThread(function() Step(1) end) end)
 RegisterKeyBind(Key.F8, { ModifierKey.SHIFT }, function() ExecuteInGameThread(function() Step(-1) end) end)
+RegisterKeyBind(Key.F5, function() ExecuteInGameThread(function() FreeCamera() end) end)
+
 -- F9 only leaves a listed map: opening Boot during a normal run would restart the game's boot flow.
 RegisterKeyBind(Key.F9, function()
     ExecuteInGameThread(function()
@@ -265,4 +339,4 @@ RegisterKeyBind(Key.F9, function()
     end)
 end)
 
-print(TAG .. " 0.3.0 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")
+print(TAG .. " 0.3.0 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, F5 free camera, 'cutroom' lists them\n")
