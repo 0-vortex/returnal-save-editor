@@ -666,6 +666,29 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
     - counts of reward, shop and secret rooms.
 
     Enemies are not in the layout file. They would need each room's map and may also depend on the seed.
+- **The layout file format** [files, 21 Dec 2026]. `scripts/layouts.ts` reads it (`show FILE [INDEX]`, `catalog ROOT OUT.tsv [ROOM_TYPES.tsv]`).
+  - **A file:**
+    - a u32 count and the file id (the number in its name);
+    - one u32 per layout (in every file checked, the last one equals the count, so it may not be a seed);
+    - one offset per layout. Each layout is a zlib record.
+  - **A layout:**
+    - a list of objects: the map (`LevelGenMap`), then the door, locator and object-data objects it refers to;
+    - fields are written by name, with types from the game's reflected classes. Counts and references are UE packed integers.
+  - **Checked:** every readable layout parses to its last byte. That covers the 13 stored shipped files and the 2,622 generated layouts in 597 files.
+- **What a layout holds** [files]:
+  - **Rooms:** the room metadata (`META_*`), position, parent room and generation tags such as `Start`, `Mainpath`, `SecondaryPath`, `LockedDoor`, `SecretPath`, `Story` and `ExtDecor`.
+  - **Doors:** used, closed and open doors, with door types.
+  - **Spawn points (locators):** each has its type (`Bonus`, `BigBonus`, `StartingBonus`, `RiskyBonus`, `HookShotBonus`, `ObjectivePOI`, `Exit` and more). Many come with the actor already chosen, e.g. `BP_ColCur_Large`, `BP_ColPro_Large`, `BP_ColHP`, `BP_ColHP_MaxHPUpSmall` or `BP_ColKey_Basic`.
+
+  So item placements are part of the layout. Enemies are not.
+- **The catalog** has one row per layout:
+  - rooms, main-path rooms, the start room and the boss room;
+  - rooms and walked metres from the start to the boss along the door graph, and the room count to each biome exit;
+  - reward rooms, shops, locked doors, spawn points, health and max-HP pickups;
+  - counts per room type and per spawned actor.
+
+  Room types come from the asset session's decoded `META_*` files.
+- **Seen in the pak index:** `UnderwaterRuins_C/Challenge/3376933997-600.biolayout`, 600 layouts in a `Challenge` folder, probably for challenge mode [untested].
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist

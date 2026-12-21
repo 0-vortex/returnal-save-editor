@@ -1,0 +1,432 @@
+// Reads Returnal .biolayout files: the layouts of the offline level generator, as shipped in
+// pakchunk0 under Returnal/Content/LevelGen/ or written by the generator map (README §6a+).
+// Reads files only.
+//
+//   node layouts.mjs show FILE [INDEX]              rooms, doors and spawns of one layout
+//   node layouts.mjs catalog ROOT OUT.tsv [TYPES]   one row per layout under ROOT
+//
+// TYPES is a TSV of room metadata name and RoomType (META_AF_Boss_01<TAB>Boss).
+//
+// File: u32 count, u32 file id (the name's number), u32 seed[count], u32 offset[count].
+// At each offset: u32 size, u8 2 (zlib), u32 BE raw size, u32 BE zlib size, then the zlib data.
+// Layout: u32 BE object count, then per object: packed 2, class path, packed field count and
+// the fields. A field is a name and a value whose type comes from the reflected property
+// (Returnal-Returnal-Win64-Shipping.dll). Counts and object references are UE packed ints
+// (SerializeIntPacked: 7 bits a byte, low bit set when more follow). Rooms are a fixed record:
+// metadata path, matrix, parent room, generation tags, debug colour.
+
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { inflateSync } from 'node:zlib'
+
+type Ty = 'int' | 'float' | 'bool' | 'str' | 'obj' | 'struct' | 'rooms' | { array: Ty } | { map: [Ty, Ty] }
+type Value = number | boolean | string | Value[] | { [k: string]: Value } | null
+
+const STR_MAP: Ty = { map: ['str', 'str'] }
+
+// Object classes, from the reflected UClass properties.
+const CLASSES: Record<string, Record<string, Ty>> = {
+  LevelGenMap: {
+    MapBounds: 'struct', Rooms: 'rooms', OpenDoors: { array: 'struct' }, UsedDoors: { array: 'struct' },
+    ClosedDoors: { array: 'struct' }, Locators: { array: 'struct' }, ObjectDatas: { array: 'struct' },
+    RuntimeObjectDatas: { array: 'obj' }, b2DCollisionsForRooms: 'bool',
+  },
+  LevelGenRoomDoor: { Tranform: 'struct', TranformMtx: 'struct', DoorType: 'str', DoorAttributes: STR_MAP },
+  LevelGenRoomLocator: { Tranform: 'struct', LevelName: 'str', TranformMtx: 'struct', LocatorType: 'str', LocatorAttributes: STR_MAP },
+  LevelGenRoomObjectData: { Transform: 'struct', Guid: 'struct', Parameters: STR_MAP, ActorTags: { array: 'str' }, ComponentTags: { array: 'str' } },
+}
+
+// Struct fields by name: the map's door, locator and object-data instances, and the core
+// structs (Vector, Quat, Plane, Matrix, Transform, Box, Guid), whose fields are written by name too.
+const FIELDS: Record<string, Ty> = {
+  Door: 'obj', Locator: 'obj', ObjectData: 'obj', Comp: 'obj',
+  RoomIndex: 'int', RoomIndexDest: 'int', ReferredRoomIndex: 'int',
+  SelectedActorClass: 'str', CollisionHandlingMethod: 'str', SpawnBehavior: 'str',
+  Parameters: STR_MAP, ActorEvents: { array: 'str' },
+  Transform: 'struct', Tranform: 'struct', TranformMtx: 'struct', Rotation: 'struct', Translation: 'struct',
+  Scale3D: 'struct', XPlane: 'struct', YPlane: 'struct', ZPlane: 'struct', WPlane: 'struct', Min: 'struct',
+  Max: 'struct', Guid: 'struct', MapBounds: 'struct',
+  X: 'float', Y: 'float', Z: 'float', W: 'float', A: 'int', B: 'int', C: 'int', D: 'int', IsValid: 'bool',
+}
+
+class Reader {
+  pos = 0
+  private readonly dv: DataView
+  constructor(readonly b: Uint8Array) {
+    this.dv = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  }
+  need(n: number): void {
+    if (this.pos + n > this.b.length) throw new Error(`read past end at ${this.pos}`)
+  }
+  u8(): number {
+    this.need(1)
+    return this.b[this.pos++]!
+  }
+  i32(): number {
+    this.need(4)
+    const v = this.dv.getInt32(this.pos, true)
+    this.pos += 4
+    return v
+  }
+  u32(): number {
+    this.need(4)
+    const v = this.dv.getUint32(this.pos, true)
+    this.pos += 4
+    return v
+  }
+  u32be(): number {
+    this.need(4)
+    const v = this.dv.getUint32(this.pos, false)
+    this.pos += 4
+    return v
+  }
+  f32(): number {
+    this.need(4)
+    const v = this.dv.getFloat32(this.pos, true)
+    this.pos += 4
+    return v
+  }
+  packed(): number {
+    let v = 0
+    for (let shift = 0; ; shift += 7) {
+      const byte = this.u8()
+      v += (byte >> 1) * 2 ** shift
+      if (!(byte & 1)) return v
+      if (shift > 28) throw new Error(`bad packed int at ${this.pos}`)
+    }
+  }
+  fstr(): string {
+    const n = this.i32()
+    if (n === 0) return ''
+    if (n > 0) {
+      this.need(n)
+      let s = ''
+      for (let k = 0; k < n - 1; k++) s += String.fromCharCode(this.b[this.pos + k]!)
+      this.pos += n
+      return s
+    }
+    const len = -n * 2
+    this.need(len)
+    let s = ''
+    for (let k = 0; k < -n - 1; k++) s += String.fromCharCode(this.dv.getUint16(this.pos + 2 * k, true))
+    this.pos += len
+    return s
+  }
+}
+
+export interface Room {
+  path: string
+  name: string
+  x: number
+  y: number
+  z: number
+  parent: number
+  tags: string[]
+}
+
+export interface LayoutObject {
+  kind: number
+  cls: string
+  fields: Record<string, Value>
+}
+
+export interface Layout {
+  objects: LayoutObject[]
+  rooms: Room[]
+  map: Record<string, Value>
+}
+
+function readValue(r: Reader, ty: Ty, where: string): Value {
+  if (ty === 'int') return r.i32()
+  if (ty === 'float') return r.f32()
+  if (ty === 'bool') return r.u8() !== 0
+  if (ty === 'str') return r.fstr()
+  if (ty === 'obj') return r.packed()
+  if (ty === 'struct') return readStruct(r, FIELDS, where)
+  if (ty === 'rooms') throw new Error('rooms outside the map')
+  if ('array' in ty) {
+    const n = r.packed()
+    const out: Value[] = []
+    for (let k = 0; k < n; k++) out.push(readValue(r, ty.array, where))
+    return out
+  }
+  const n = r.packed()
+  const out: Record<string, Value> = {}
+  for (let k = 0; k < n; k++) {
+    const key = String(readValue(r, ty.map[0], where))
+    out[key] = readValue(r, ty.map[1], where)
+  }
+  return out
+}
+
+function readStruct(r: Reader, table: Record<string, Ty>, where: string): Record<string, Value> {
+  const n = r.packed()
+  const out: Record<string, Value> = {}
+  for (let k = 0; k < n; k++) {
+    const at = r.pos
+    const name = r.fstr()
+    const ty = table[name] ?? FIELDS[name]
+    if (!ty) throw new Error(`${where}: unknown field '${name}' at ${at}`)
+    out[name] = readValue(r, ty, `${where}.${name}`)
+  }
+  return out
+}
+
+function readRooms(r: Reader): Room[] {
+  const n = r.packed()
+  const rooms: Room[] = []
+  for (let k = 0; k < n; k++) {
+    const path = r.fstr()
+    const m: number[] = []
+    for (let j = 0; j < 16; j++) m.push(r.f32())
+    const parent = r.i32()
+    const nt = r.i32()
+    if (nt < 0 || nt > 1000) throw new Error(`room ${k}: bad tag count ${nt}`)
+    const tags: string[] = []
+    for (let j = 0; j < nt; j++) tags.push(r.fstr())
+    r.need(4)
+    r.pos += 4 // debug colour
+    const name = path.slice(path.lastIndexOf('.') + 1).replace(/^META_/, '')
+    rooms.push({ path, name, x: m[12]!, y: m[13]!, z: m[14]!, parent, tags })
+  }
+  return rooms
+}
+
+export function parseLayout(payload: Uint8Array): Layout {
+  const r = new Reader(payload)
+  const count = r.u32be()
+  const objects: LayoutObject[] = []
+  let rooms: Room[] = []
+  for (let i = 0; i < count; i++) {
+    const kind = r.packed()
+    const path = r.fstr()
+    const cls = path.slice(path.lastIndexOf('.') + 1)
+    const table = CLASSES[cls]
+    if (!table) throw new Error(`object ${i}: unknown class ${path}`)
+    const n = r.packed()
+    const fields: Record<string, Value> = {}
+    for (let k = 0; k < n; k++) {
+      const name = r.fstr()
+      const ty = table[name] ?? FIELDS[name]
+      if (!ty) throw new Error(`object ${i} (${cls}): unknown field '${name}' at ${r.pos}`)
+      if (ty === 'rooms') rooms = readRooms(r)
+      else fields[name] = readValue(r, ty, `${cls}.${name}`)
+    }
+    objects.push({ kind, cls, fields })
+  }
+  if (r.pos !== payload.length) throw new Error(`${payload.length - r.pos} bytes left after ${count} objects`)
+  if (objects[0]?.cls !== 'LevelGenMap') throw new Error('first object is not the map')
+  return { objects, rooms, map: objects[0].fields }
+}
+
+export interface LayoutFile {
+  fileId: number
+  seeds: number[]
+  payload(index: number): Uint8Array
+}
+
+export function parseFile(bytes: Uint8Array): LayoutFile {
+  const r = new Reader(bytes)
+  const count = r.u32()
+  const fileId = r.u32()
+  if (count < 1 || 8 + 8 * count > bytes.length) throw new Error(`bad layout count ${count}`)
+  const seeds: number[] = []
+  for (let k = 0; k < count; k++) seeds.push(r.u32())
+  const offsets: number[] = []
+  for (let k = 0; k < count; k++) offsets.push(r.u32())
+  return {
+    fileId,
+    seeds,
+    payload(index: number): Uint8Array {
+      const at = offsets[index]
+      if (at === undefined) throw new Error(`no layout ${index}`)
+      const rr = new Reader(bytes)
+      rr.pos = at
+      const size = rr.u32()
+      const method = rr.u8()
+      const raw = rr.u32be()
+      const packed = rr.u32be()
+      if (method !== 2 || size !== 9 + packed) throw new Error(`layout ${index}: record header ${method}/${size}/${packed}`)
+      rr.need(packed)
+      const out = new Uint8Array(inflateSync(bytes.subarray(rr.pos, rr.pos + packed)))
+      if (out.length !== raw) throw new Error(`layout ${index}: ${out.length} bytes, header says ${raw}`)
+      return out
+    },
+  }
+}
+
+// ---- analysis
+
+interface Spawn {
+  room: number
+  type: string
+  actor: string
+}
+
+function doorsOf(l: Layout, key: string): { from: number; to: number; type: string }[] {
+  const list = (l.map[key] as Record<string, Value>[] | undefined) ?? []
+  return list.map((d) => {
+    const obj = l.objects[d.Door as number]
+    return { from: d.RoomIndex as number, to: d.RoomIndexDest as number, type: String(obj?.fields.DoorType ?? '') }
+  })
+}
+
+function spawnsOf(l: Layout): Spawn[] {
+  const list = (l.map.Locators as Record<string, Value>[] | undefined) ?? []
+  return list.map((s) => {
+    const obj = l.objects[s.Locator as number]
+    const actor = String(s.SelectedActorClass ?? '')
+    return { room: s.RoomIndex as number, type: String(obj?.fields.LocatorType ?? ''), actor: actor.slice(actor.lastIndexOf('.') + 1).replace(/_C$/, '') }
+  })
+}
+
+/** Breadth-first room hops and walked distance (sum of room-origin gaps, metres) from one room. */
+function walk(l: Layout, start: number): { hops: number[]; metres: number[] } {
+  const adj = l.rooms.map(() => [] as number[])
+  for (const d of doorsOf(l, 'UsedDoors')) {
+    if (d.from >= 0 && d.to >= 0 && d.from < adj.length && d.to < adj.length) {
+      adj[d.from]!.push(d.to)
+      adj[d.to]!.push(d.from)
+    }
+  }
+  const hops = l.rooms.map(() => -1)
+  const metres = l.rooms.map(() => -1)
+  hops[start] = 0
+  metres[start] = 0
+  const queue = [start]
+  while (queue.length) {
+    const a = queue.shift()!
+    for (const b of adj[a]!) {
+      if (hops[b] !== -1) continue
+      hops[b] = hops[a]! + 1
+      const ra = l.rooms[a]!
+      const rb = l.rooms[b]!
+      metres[b] = metres[a]! + Math.hypot(rb.x - ra.x, rb.y - ra.y, rb.z - ra.z) / 100
+      queue.push(b)
+    }
+  }
+  return { hops, metres }
+}
+
+function countBy<T>(items: T[], key: (t: T) => string): string {
+  const m = new Map<string, number>()
+  for (const t of items) {
+    const k = key(t)
+    if (k) m.set(k, (m.get(k) ?? 0) + 1)
+  }
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) => `${k}:${n}`).join(' ')
+}
+
+function loadTypes(file?: string): Map<string, string> {
+  const m = new Map<string, string>()
+  if (!file) return m
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    const [name, type] = line.split('\t')
+    if (name && type) m.set(name.replace(/^META_/, '').toLowerCase(), type)
+  }
+  return m
+}
+
+const COLUMNS = [
+  'generator', 'flags', 'variant', 'file', 'index', 'seed', 'rooms', 'mainpath', 'start',
+  'boss', 'boss_hops', 'boss_m', 'exits', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
+]
+
+function analyse(l: Layout, types: Map<string, string>): Record<string, string | number> {
+  const typeOf = (k: number): string => types.get(l.rooms[k]!.name.toLowerCase()) ?? ''
+  const start = l.rooms.findIndex((r) => r.tags.includes('Start'))
+  const w = start >= 0 ? walk(l, start) : null
+  const bosses = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'Boss' || /_Boss_/i.test(l.rooms[k]!.name))
+  const exits = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeExit' || /_Exit/i.test(l.rooms[k]!.name))
+  const boss = bosses[0]
+  const spawns = spawnsOf(l)
+  const items = spawns.filter((s) => s.actor)
+  return {
+    rooms: l.rooms.length,
+    mainpath: l.rooms.filter((r) => r.tags.includes('Mainpath')).length,
+    start: start >= 0 ? l.rooms[start]!.name : '',
+    boss: boss !== undefined ? l.rooms[boss]!.name : '',
+    boss_hops: boss !== undefined && w ? w.hops[boss]! : '',
+    boss_m: boss !== undefined && w && w.metres[boss]! >= 0 ? Math.round(w.metres[boss]!) : '',
+    exits: exits.map((k) => `${l.rooms[k]!.name}@${w ? w.hops[k] : '?'}`).join(' '),
+    reward_rooms: l.rooms.filter((_, k) => /reward/i.test(typeOf(k)) || /_Reward/i.test(l.rooms[k]!.name)).length,
+    shops: l.rooms.filter((_, k) => typeOf(k) === 'Shop' || /Shop/i.test(l.rooms[k]!.name)).length,
+    locked: doorsOf(l, 'UsedDoors').filter((d) => /Locked/i.test(d.type)).length,
+    spawns: spawns.length,
+    health: items.filter((s) => /^BP_ColHP(?!_MaxHPUp)/.test(s.actor)).length,
+    max_hp: items.filter((s) => /MaxHPUp/.test(s.actor)).length,
+    room_types: countBy(l.rooms.map((_, k) => k), typeOf),
+    actors: countBy(items, (s) => s.actor),
+  }
+}
+
+function* walkFiles(dir: string): Generator<string> {
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) yield* walkFiles(p)
+    else if (name.endsWith('.biolayout')) yield p
+  }
+}
+
+function where(root: string, file: string): { generator: string; flags: string; variant: string } {
+  const parts = relative(root, file).split(sep)
+  const g = parts.findIndex((p) => p.startsWith('Default__'))
+  const rest = parts.slice(g + 1, -1)
+  return {
+    generator: (parts[g] ?? '').replace(/^Default__BP_AngenLevelGen_/, '').replace(/_C$/, ''),
+    flags: rest[0] ?? '',
+    variant: rest.slice(1).join('/'),
+  }
+}
+
+function main(): void {
+  const [cmd, a, b, c] = process.argv.slice(2)
+  if (cmd === 'show' && a) {
+    const f = parseFile(new Uint8Array(readFileSync(a)))
+    const index = Number(b ?? 0)
+    const l = parseLayout(f.payload(index))
+    console.log(`file ${f.fileId}, layout ${index} of ${f.seeds.length}, seed ${f.seeds[index]}, ${l.objects.length} objects`)
+    const w = walk(l, Math.max(0, l.rooms.findIndex((r) => r.tags.includes('Start'))))
+    l.rooms.forEach((r, k) =>
+      console.log(`  [${k}] ${r.name}  hops ${w.hops[k]}  at ${Math.round(r.x / 100)},${Math.round(r.y / 100)},${Math.round(r.z / 100)} m  parent ${r.parent}  ${r.tags.join(',')}`),
+    )
+    for (const key of ['UsedDoors', 'ClosedDoors', 'OpenDoors']) console.log(`${key}: ${doorsOf(l, key).map((d) => `${d.from}-${d.to}${d.type ? `(${d.type})` : ''}`).join(' ')}`)
+    console.log(`spawns: ${spawnsOf(l).map((s) => `[${s.room}] ${s.type}${s.actor ? `=${s.actor}` : ''}`).join(', ')}`)
+    return
+  }
+  if (cmd === 'catalog' && a && b) {
+    const types = loadTypes(c)
+    const rows = [COLUMNS.join('\t')]
+    let files = 0
+    let layouts = 0
+    const failures: string[] = []
+    for (const file of walkFiles(a)) {
+      files++
+      const loc = where(a, file)
+      let f: LayoutFile
+      try {
+        f = parseFile(new Uint8Array(readFileSync(file)))
+      } catch (e) {
+        failures.push(`${file}: ${(e as Error).message}`)
+        continue
+      }
+      for (let k = 0; k < f.seeds.length; k++) {
+        try {
+          const row = { ...loc, file: f.fileId, index: k, seed: f.seeds[k]!, ...analyse(parseLayout(f.payload(k)), types) }
+          rows.push(COLUMNS.map((col) => String((row as Record<string, unknown>)[col] ?? '')).join('\t'))
+          layouts++
+        } catch (e) {
+          failures.push(`${file} #${k}: ${(e as Error).message}`)
+        }
+      }
+      if (files % 100 === 0) console.error(`${files} files, ${layouts} layouts`)
+    }
+    writeFileSync(b, rows.join('\n') + '\n')
+    console.log(`${files} files, ${layouts} layouts, ${failures.length} failures -> ${b}`)
+    for (const x of failures.slice(0, 20)) console.log(`  ${x}`)
+    return
+  }
+  throw new Error('usage: layouts show FILE [INDEX] | layouts catalog ROOT OUT.tsv [TYPES.tsv]')
+}
+
+if (process.argv[1] && /layouts\.(m?js|ts)$/.test(process.argv[1])) main()
