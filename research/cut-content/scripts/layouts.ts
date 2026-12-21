@@ -114,6 +114,7 @@ const UTF16 = new TextDecoder('utf-16le')
 
 // Struct fields the analysis never reads: parsed to advance, but not kept.
 const SKIP = new Set(['Transform', 'Tranform', 'TranformMtx', 'MapBounds', 'Guid'])
+let skipping = SKIP
 
 export interface Room {
   path: string
@@ -172,8 +173,8 @@ function readStruct(r: Reader, table: Record<string, Ty>, keep = true): Record<s
     const name = r.fstr()
     const ty = table[name] ?? FIELDS[name]
     if (!ty) throw new Error(`unknown field '${name}' at ${at}`)
-    const v = readValue(r, ty, keep && !SKIP.has(name))
-    if (keep && !SKIP.has(name)) out[name] = v
+    const v = readValue(r, ty, keep && !skipping.has(name))
+    if (keep && !skipping.has(name)) out[name] = v
   }
   return keep ? out : null
 }
@@ -198,7 +199,9 @@ function readRooms(r: Reader): Room[] {
   return rooms
 }
 
-export function parseLayout(payload: Uint8Array): Layout {
+/** keepAll keeps the transforms the analysis skips (door, locator and object positions). */
+export function parseLayout(payload: Uint8Array, keepAll = false): Layout {
+  skipping = keepAll ? new Set<string>() : SKIP
   const r = new Reader(payload)
   const count = r.u32be()
   const objects: LayoutObject[] = []
@@ -216,7 +219,7 @@ export function parseLayout(payload: Uint8Array): Layout {
       const ty = table[name] ?? FIELDS[name]
       if (!ty) throw new Error(`object ${i} (${cls}): unknown field '${name}' at ${r.pos}`)
       if (ty === 'rooms') rooms = readRooms(r)
-      else if (SKIP.has(name)) readValue(r, ty, false)
+      else if (skipping.has(name)) readValue(r, ty, false)
       else fields[name] = readValue(r, ty)
     }
     objects.push({ kind, cls, fields })

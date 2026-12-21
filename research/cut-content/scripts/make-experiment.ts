@@ -1,4 +1,4 @@
-// Builds one cut-content experiment (C01-C05, CL, CS, CF in ../README.md) from a copy of a save slot,
+// Builds one cut-content experiment (C01-C05, CL, CS, CF, CB in ../README.md) from a copy of a save slot,
 // with the editor's own library: the baseline plus exactly one change, checked to parse
 // back byte for byte. The site's editor shows the suspend files read-only today, so this
 // is the interim way to make the suspend-file experiments.
@@ -9,6 +9,8 @@
 //     CS: the suspended cycle's LayoutSeed set to LAYOUT_SEED (signed int32), another layout of the same file
 //   node make-experiment.mjs CF BASELINE_DIR OUT_DIR LAYOUT_PATH LAYOUT_SEED
 //     CF: LayoutPath and LayoutSeed together, a layout in another file (one choice, two fields)
+//   node make-experiment.mjs CB BASELINE_DIR OUT_DIR BIOME_CONFIG LAYOUT_PATH LAYOUT_SEED
+//     CB: BiomeConfig, LayoutPath and LayoutSeed together, a layout of another biome
 //     CL: the suspended cycle's LayoutPath set to LAYOUT_PATH, e.g.
 //     ../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/100110000000/x01/3604802648-1.biolayout
 //
@@ -96,12 +98,24 @@ const EXPERIMENTS: Record<string, Change[]> = {
 const NEW_CYCLE = new Set(['C05'])
 
 function main(): void {
-  const [id, from, to, layout, extra] = process.argv.slice(2)
+  const [id, from, to, layout, extra, third] = process.argv.slice(2)
   if (id?.toUpperCase() === 'CL') {
     if (!layout || !/^\.\.\/\.\.\/Content\/LevelGen\/.+\.biolayout$/.test(layout)) {
       throw new Error('CL needs LAYOUT_PATH like ../../Content/LevelGen/<generator>/<flags>/<variant>/<id>-<n>.biolayout')
     }
     EXPERIMENTS.CL = [{ file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutPath', apply: setTransition('LayoutPath', layout) }]
+  }
+  if (id?.toUpperCase() === 'CB') {
+    // here layout is the biome config, extra the layout path and third the seed
+    const seed = Number(third)
+    if (!layout || !/^\/Game\/Gameplay\/Biomes\/BC_\w+\.BC_\w+$/.test(layout)) throw new Error('CB needs BIOME_CONFIG like /Game/Gameplay/Biomes/BC_CrimsonDesert.BC_CrimsonDesert')
+    if (!extra || !/^\.\.\/\.\.\/Content\/LevelGen\/.+\.biolayout$/.test(extra)) throw new Error('CB needs LAYOUT_PATH like ../../Content/LevelGen/<generator>/<flags>/<variant>/<id>-<n>.biolayout')
+    if (!third || !Number.isInteger(seed) || seed < -2147483648 || seed > 4294967295) throw new Error('CB needs LAYOUT_SEED, an integer')
+    EXPERIMENTS.CB = [
+      { file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.BiomeConfig', apply: setTransition('BiomeConfig', layout) },
+      { file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutPath', apply: setTransition('LayoutPath', extra) },
+      { file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutSeed', apply: setTransitionInt('LayoutSeed', seed | 0) },
+    ]
   }
   if (id?.toUpperCase() === 'CF') {
     const seed = Number(extra)
@@ -119,7 +133,7 @@ function main(): void {
   }
   const changes = id ? EXPERIMENTS[id.toUpperCase()] : undefined
   if (!changes || !from || !to) {
-    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR [LAYOUT_PATH], with ID one of ${[...Object.keys(EXPERIMENTS), 'CL', 'CS', 'CF'].join(', ')}`)
+    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR [LAYOUT_PATH], with ID one of ${[...Object.keys(EXPERIMENTS), 'CL', 'CS', 'CF', 'CB'].join(', ')}`)
   }
   const out = resolve(to)
   if (existsSync(out)) throw new Error(`${out} exists: give a new folder, so no slot is overwritten`)

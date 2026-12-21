@@ -343,6 +343,29 @@ Common to C01–C04:
 
   So a cycle suspended in its start room can be moved to any shipped layout of its story state by setting `LayoutPath` and `LayoutSeed` together. Not checked: a cycle suspended away from the start area, other biomes, and PS5.
 
+### CB: suspended cycle moved to another biome (21 Dec 2026)
+
+- **File:** `SaveProfile.susres.sav`, from the 02:35 suspended backup, where the player is in the Overgrown Ruins start room.
+  - The 10:39 save would not do: there the player is in the second room, `AF_Prologue_05`.
+- **Fields:** the three that say what loads on resume, one choice in three fields:
+  - `BiomeTransitionData.BiomeConfig`: `BC_AlienForest` becomes `/Game/Gameplay/Biomes/BC_CrimsonDesert.BC_CrimsonDesert`;
+  - `LayoutPath` becomes `…/Default__BP_AngenLevelGen_CrimsonDesert_TE_C/000/xx0/1389721195-100.biolayout`;
+  - `LayoutSeed` becomes `-1781260295` (layout 81 of that file).
+
+  `PersistenceBiomeData[0].Biome` (AlienForest) and the room-indexed data are left as they are. CS and CF showed the game rebuilds room data for the loaded layout.
+- **Why:**
+  - It tests whether the save can start a cycle's biome anywhere, here Crimson Wastes before the story reaches it.
+  - Folder `000` is that story state: none of `DesertIntro`, `TankIntro` or `CDCave` is in the save [files].
+  - All 200 layouts there start in `CD_Start_02` and have the boss 19 rooms away. Layout 81 has the shortest walk: 2,219 m, 21 health and 13 max-HP pickups [files].
+- **Risk:**
+  - Neither start room has a player spawn point, so the player resumes at the saved spot: 11, 18 and 29 m from the start room's origin. The `CD_Start_02` pickups sit 26 to 35 m above its origin, so that spot may be on the floor, or may not [files].
+  - A first Crimson Wastes visit may write story progress (`BiomesEntered`, intro flags) into the profile. The backups stay in place; keep Steam offline.
+- **Look at:**
+  - `biome_info` should name the current biome; `biome_cache` should name `CrimsonDesert_TE_C/000/xx0/2513707001`;
+  - the desert start area;
+  - or Overgrown Ruins (fields ignored), Helios, endless loading, falling, or a crash.
+- **How to build:** `node make-experiment.mjs CB BASELINE_DIR OUT_DIR <config> <layout path> <seed>`. The dry run changes those three fields only [files]. Built in `.claude/tmp/2026-12-21-layouts/cb-install/`; not installed yet.
+
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
 - **File:** `SaveProfile.sav` only. As with the editor's `keepCycle: false`, there are no suspend files.
