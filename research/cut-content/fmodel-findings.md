@@ -361,6 +361,15 @@ No file or save writes. Lua blocks balance.
   - The loading-screen component (`BPC_GameTransitionScreen`) only picks biome intro and resume movies (`SelectForestIntroMedia`, `SelectSwampIntroMedia`, `SelectTTIntroMedia`, `SelectResumeMedia`).
   - The credits are a `UCreditsBase` widget (`ECreditsType` Base, DLC, PCBASE) with their own music events (`MX_Play_Credits_*Ending`). The decoded assets never reference it.
   - Per the asset session, the ending cinematic is started by `NM_Start`'s room script.
+- **The working recipe** (user, 21 Dec 2026): `open /Game/Maps/Nightmare/NM_Start` (the ending and credits play, then the bridge), then `open /Game/Maps/Nightmare/NM_Theia_00`, then `theia_light`.
+- **What the fight itself depends on** [files: decoded Theia Blueprints]:
+  - `BP_TheiaBoss` BeginPlay only sets up weapons (`BPL_Boss_Helper.SetupWeapons`), animation requests and its visual actor.
+  - `BP_TheiaController` on possess starts its behaviour tree from the boss settings and sets its lives from `HealthPerPhase`.
+  - The wave spawner `BP_TheiaEnemySpawner` is a `RoomOverseer`.
+  - None of them reads a story flag, the save or the ending state. So the files give no reason the fight needs `NM_Start` first [untested].
+- **Decisive test, no install:** fresh launch, then from Helios `open /Game/Maps/Nightmare/NM_Theia_00` and `theia_light`, without `NM_Start`.
+  - If the fight starts, the ending and credits are skipped just by leaving `NM_Start` out.
+  - If not, what differs (first person, no weapon, no boss) shows what `NM_Start` sets up.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
