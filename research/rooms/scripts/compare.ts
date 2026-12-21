@@ -122,6 +122,20 @@ function main(): void {
     verdicts.push(`${saved.length && !bad.length ? 'PASS' : 'FAIL'} suspend file names ${saved.length} rooms, ${saved.length - bad.length} match layout ${index} (which has ${rooms.length})`)
   } else verdicts.push('FAIL seed is not in the file')
 
+  // which room variants the run loaded: each room's sublevel fingerprint, where it names a variant sublevel
+  const variantRe = /_(Hazards|Variant|Variation|Enemies|Rewards|Phase)_?([A-Z]|\d+)$/i
+  const picks: string[] = []
+  for (const r of (sus.get('RoomPersistenceDatas') as Struct[] | undefined) ?? []) {
+    const name = String(field(r, 'RoomName'))
+    const subs = (field(r, 'SubLevelSnapshots') as Struct[] | undefined) ?? []
+    const levels = new Set<string>()
+    for (const sub of subs) {
+      const fp = field(sub, 'SnapshotFingerprint') as Struct | undefined
+      for (const l of ((fp ? field(fp, 'SublevelFingerprint') : undefined) as string[] | undefined) ?? []) if (variantRe.test(l)) levels.add(l.slice(name.length + 1))
+    }
+    if (levels.size) picks.push(`${name}: ${[...levels].join(', ')}`)
+  }
+  console.log(`room variants loaded (rooms with a snapshot): ${picks.join('; ') || 'none recorded'}`)
   console.log(verdicts.join('\n'))
 }
 
