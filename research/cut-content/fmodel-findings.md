@@ -280,7 +280,11 @@ What that means [untested]:
 - `theia_light [level]` loads `AF_WorldAtmosphere`, or the level given, into the current world with `ULevelStreamingDynamic::LoadLevelInstance` at the origin, where `open` puts the arena.
 - `theia_open` runs `open /Game/Maps/Nightmare/NM_Theia_00`. A `PlayerController:ClientRestart` hook then loads the atmosphere 3 s after the new pawn spawns, so the fight is one command.
 
-No file or save writes. Lua blocks balance. Untested.
+No file or save writes. Lua blocks balance.
+
+- **Installed 21 Dec 2026, 11:55**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1155/`.
+  - Test: launch with Steam offline, wait for `[BiomeSwitch] loaded: … theia_light, theia_open`, run `theia_open`.
+  - If the arena is still dark, `UE4SS.log` shows the `LoadLevelInstance` line. `theia_light` retries by hand. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
