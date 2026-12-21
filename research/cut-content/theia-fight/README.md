@@ -4,6 +4,15 @@ Returnal's cut boss fight against Theia, playable on PC. The arena (`NM_Theia_00
 
 The mod opens the arena, lights it, and puts you back in it when you die.
 
+## Cut consumables
+
+Consumables that the normal game never gives you can drop in the arena. For example:
+
+- **Ether Protection Booster**: "Consumes 4 Ether. +50% Protection increased for 10secs."
+- **Clarity Bomb**: so unfinished that its name and description still read "CLARITY BOMB NAME" and "CLARITY BOMB DESC".
+
+The game files hold more consumables from the same unfinished "Clarity" family, such as damage, healing and loot boosters.
+
 ## What you need
 
 - Returnal on PC (tested with the Steam version).
@@ -36,7 +45,6 @@ The mod writes no files and changes no save data. The game's own death handling 
 
 - **Reloading the arena can crash the game.** The engine stops with "Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C" while it loads the arena again. In our tests this happened twice in about ten reloads.
 - The arena also lists a development post-process level, `AF_PostProcess_dev`, which the mod does not load.
-- Some items lying in the arena are unfinished. For example, one is called "CLARITY BOMB NAME".
 - What happens to your current cycle after you leave the arena (quit to the menu, or restart the game) is untested. Back up your `SaveGames` folder before you play.
 
 ## Credits
