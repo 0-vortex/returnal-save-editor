@@ -365,6 +365,19 @@ Common to C01–C04:
   - the desert start area;
   - or Overgrown Ruins (fields ignored), Helios, endless loading, falling, or a crash.
 - **How to build:** `node make-experiment.mjs CB BASELINE_DIR OUT_DIR <config> <layout path> <seed>`. The dry run changes those three fields only [files]. Built in `.claude/tmp/2026-12-21-layouts/cb-install/`; not installed yet.
+- **On hold, 21 Dec 2026, 10:55:** the user first wants a fresh-cycle test (below).
+  - When installed, only the suspend files go in. The live `SaveProfile.sav` stays: the main session added `FramesPerSecLimit = 30.0` to it at 10:54, and the story flags have moved on since 02:35.
+
+### CN: a fresh cycle put on a chosen layout (planned, 21 Dec 2026)
+
+- **User's point:** a new cycle starts with the xeno portal undiscovered, so you first go and enable the unlock. The 02:35 save already has the portal working, which is why its runs are fast. Speedrunners reach the brute (big dog) room trigger and restart the cycle.
+- **Plan:**
+  1. The user starts a new cycle, and as soon as they have control in the start room, before the portal unlock, uses Suspend Cycle and quits.
+  2. Check the suspend file: the story folder, the layout drawn, and that the player is in the start room.
+  3. Change only `LayoutPath` and `LayoutSeed` to the chosen layout of that folder.
+  4. The user resumes and plays the cycle as a fresh run.
+- **Story state now** [files, 10:54 profile]: AlienForest `100111010010`. `AltFireIntroduced` and `CitadelGateVO` are set since 02:35. That folder has 750 layouts in 15 files, all starting in `AF_Start_03`. The boss is 10 rooms from the start in 128 of them, 13 in 208, 16 in 263 and 18 in 151.
+- **Candidate:** `x00/1049294359-50` layout 7 (seed 3712173808, signed -582793488): 51 rooms, the boss 10 rooms away, the shortest walk (1,283 m) [files].
 
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
