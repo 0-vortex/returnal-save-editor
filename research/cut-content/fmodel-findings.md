@@ -424,6 +424,8 @@ No file or save writes. Lua blocks balance.
   - Then came `EXCEPTION_ACCESS_VIOLATION reading address 0x31` in UE4SS.dll, with `rax = 0x29`. That is a virtual call through a stale object: 0x29 + 8 = 0x31.
   - My bug: the new `OpenArena` ran deferred, through `ExecuteInGameThread`, and still wrote to the console command's `Ar`. That output device exists only while the command runs. `theia_end` had the same bug. No other deferred code in the mod uses `Ar`; a script checks this.
 - **Fixed, prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death4/`. `OpenArena` logs only to `UE4SS.log`. `theia_open` and `theia_end` write to the console before deferring. 19 changed lines.
+- **Installed 21 Dec 2026, 16:08**, with the game closed. The previous mod folder (the 16:02 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1608/`.
+  - Test: `theia_open`, then die. Expected: the arena opens lit, then reloads about 6 s after death. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
