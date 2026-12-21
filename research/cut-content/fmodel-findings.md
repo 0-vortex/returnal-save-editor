@@ -344,6 +344,8 @@ No file or save writes. Lua blocks balance.
   - It does that TeleportToRoom for room 0, logging the room's state, the streaming focus and the teleport point.
   - After 5 s it logs again. If the room is still not shown, it calls the room's own `Show()` and logs once more.
   - Lua blocks balance. Moves the player only.
+- **Installed 21 Dec 2026, 13:02**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1302/`.
+  - Test: fresh launch, in Helios `biome_enter BC_Nightmare`, on the platform `theia_go`. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
