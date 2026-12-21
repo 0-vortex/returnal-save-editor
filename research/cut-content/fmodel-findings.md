@@ -474,7 +474,15 @@ No file or save writes. Lua blocks balance.
   - The fatal is raised on the async loading thread (`s.AsyncLoadingThreadEnabled=True`) in CoreUObject at 0x180041661, source line 3114. While it serializes the export `BP_DST_FogBoss_C`, a class, the lookup of its super `BP_DST_Generic_C` (with "must be serialized") returns nothing. The same lookup holds the "Missing Dependency … still waiting for creation / serialization / has RF_NeedLoad" messages.
   - The game thread was in `UEngine::Browse` → `UEngine::LoadMap` → `LoadPackage` of the new map, waiting for the loader. So this is the map load itself, not a later gameplay load.
   - `LoadMap` calls `UEngine::TrimMemory`, which runs `CollectGarbage`, before `LoadPackage`. So the old arena's objects are collected first, unless they are still referenced or still loading.
-  - Not found yet: why the parent class is not ready. The next hypothesis is a load started while the old arena is torn down and still in flight across that garbage collection. Not tested.
+  - Not found yet: why the parent class is not ready.
+  - **Hypotheses.** (a) A load is started while the old arena is torn down, after `LoadMap`'s first `FlushAsyncLoading`, and is still in flight when the new arena's load needs the same classes. (b) The old arena's classes are not fully gone when the same map loads again.
+  - Both fit the pattern: the crash happens when the arena reopens itself, and never when it is opened from Helios.
+- **Transition maps** [files: `all.tsv`, the full pak listing]: the engine's `TransitionMap` (`/Game/Maps/Misc/DefaultTransition`) and `/Engine/Maps/Entry` are not in the game's paks. Seamless travel could not work here anyway.
+  - The smallest maps are empty levels: `/Game/Maps/CrimsonDesert/MainPath/Teleporters/Test` and `/Game/Maps/Hospital/Hospital_Lighting_1`, each a 1,956-byte `.umap` plus a 687-byte `.uexp`.
+- **Fix under test, prepared, not installed:** `.claude/tmp/2026-12-21-theia/TheiaFight-stress/`.
+  - Reloads from inside the arena go through the empty `Test` map first: open it, wait until that world is up, wait 1 s, then open the arena. Opening the arena from elsewhere stays direct.
+  - This addresses both hypotheses. The second `LoadMap` starts with `FlushAsyncLoading`, and by then the old arena was collected one full load earlier.
+  - `theia_stress [count] [safe|direct] [seconds]` reloads the arena by itself and logs each reload. Planned runs: a `direct` baseline that should crash about once in ten, then a `safe` run.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
