@@ -416,6 +416,9 @@ No file or save writes. Lua blocks balance.
   - When it runs: 6 s after death if no game-over screen is visible; after `OnDismissGameOver` if the screen does show; and with `theia_end` at once.
   - At death it also logs the game state, any `WBP_GameOver` and every `HMQScreenWidget` with its visibility.
   - `theia_open` uses the same call, replacing the broken `ConsoleCommand`. Lines 1–374 are unchanged from the installed copy.
+- **Installed 21 Dec 2026, 16:02**, with the game closed. The previous mod folder (the 15:42 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1602/`.
+  - Check after launch: `UE4SS.log` shows both hooks `true` after the first spawn.
+  - Test: `theia_open` (or `open` plus `theia_light`), then die. Expected: the arena reloads about 6 s after death, lit. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
