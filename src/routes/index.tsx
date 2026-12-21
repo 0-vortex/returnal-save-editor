@@ -11,6 +11,7 @@ import { Reference } from '~/components/Reference'
 import { SaveEditor } from '~/components/SaveEditor'
 import { SaveSource } from '~/components/SaveSource'
 import { Snapshots } from '~/components/Snapshots'
+import { TestRecord } from '~/components/TestRecord'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -68,6 +69,7 @@ function Home() {
         <a href="#save">Your save</a>
         <a href="#edit">Browse and edit</a>
         <a href="#experiments">Experiments</a>
+        <a href="#record">Record</a>
         <a href="#history">History</a>
         <a href="#reference">Reference save</a>
         <a href="#game">Game data</a>
@@ -83,6 +85,9 @@ function Home() {
         </Guard>
         <Guard name="Experiments">
           <Experiments />
+        </Guard>
+        <Guard name="Record">
+          <TestRecord />
         </Guard>
         <Guard name="History">
           <Snapshots />

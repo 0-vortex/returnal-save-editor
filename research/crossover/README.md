@@ -85,3 +85,18 @@ If you only want Suspend Cycle to work, converting `SleepClips_*` and `House*` i
 - To undo:
   - Restore your backups, or run "Verify integrity of game files".
   - To get Epic's services back, run the same installer with `/install productId=1acab94a52894e9ba7c5e61552bcd3fa /quiet`.
+
+## Performance
+
+Tested on the same MacBook Pro M1 Max on 21 Dec 2026, on the game's Low preset, which runs at about 15 fps here. Results are what the player saw; nothing was measured with a profiler.
+
+| Test | Change | Result |
+|---|---|---|
+| P01 | `Engine.ini` `[SystemSettings]`: 14 lines from Nexus mod 107 (Performance 1.1), including `TGGI.Enable=0` (Housemarque's global illumination off) and `r.VolumetricFog=0`. Three of its lines were left out because they raise quality above Low: `r.Shadow.MaxResolution=1024` (Low: 256), `r.MaxAnisotropy=8` (Low: 0) and `r.Streaming.PoolSize=4096` (Low: 512). | 30 to 38 fps, but it stuttered continuously, mostly when new rooms loaded. |
+| P02 | `t.MaxFPS=30` in `Engine.ini` | No cap. The game sets the limit from its own setting, which takes priority over `Engine.ini`. |
+| P03 | `FrameRateLimit=30` in `GameUserSettings.ini` | The game set it back to 0 on launch; the limit it applies is stored in the save. |
+| P04 | `FramesPerSecLimit = 30` in `SaveProfile.sav`, `bSyncFrameRateLimitOnBoot=True` in `GameUserSettings.ini` | The game rewrote the save's limit to 120, the display's refresh rate. Both were undone. |
+| P05 | Console: `t.MaxFPS 30`, `r.VSync 0` | The cap applied but the game ran worse. The stutter comes with loading new rooms, not with frame pacing. |
+| P06 | `r.Streaming.PoolSize=2048` in `Engine.ini` | Installed, not played yet. On PC, Low streams textures through 512 MB; the PS5 build grows its pool to at least 1400 MB, but that system only runs on PS5 (`Tourist.StreamingPoolHack`). |
+
+Where the game keeps these settings: the frame limit and VSync are in `SaveProfile.sav` (`FramesPerSecLimit`, `bVSyncEnabled`) as well as `GameUserSettings.ini`; Returnal's quality levels are in `Config/Windows/WindowsScalability.ini` inside the pak (`[QualityPreset@0]` and the groups it sets).
