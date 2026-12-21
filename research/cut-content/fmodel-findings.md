@@ -353,6 +353,14 @@ No file or save writes. Lua blocks balance.
   - The fight appeared when the end-game sequence's triggers had run: `open` of the Nightmare maps plays the ending and credits, then spawns the player in the dome with the models loaded and the fight working. `theia_light` added the missing lighting.
   - So the biome route can't give the fight, which was predictable. The renamed-room pak stays installed, as the user asked.
   - The open route is the base. What is left there is the unskippable ending and credits before every fight.
+- **Open route, what the Theia map holds itself** [files: `NM_Theia_00.umap`, decoded]:
+  - Its persistent level has two `LevelStreamingDynamic` sublevels: `/Game/Maps/Global/AF_PostProcess_dev` and `/Game/Maps/Global/AF_WorldAtmosphere`. Neither loads when the map is opened directly.
+  - `theia_light` loads the second one. The post-process level is the other missing piece of the intended look [untested].
+  - The level script `NM_Theia_00_C` (`HMQLevelScriptActor`) has no script of its own, so the ending and credits are not started by the map.
+- **Where the ending and credits come from: not found yet** [files]:
+  - The loading-screen component (`BPC_GameTransitionScreen`) only picks biome intro and resume movies (`SelectForestIntroMedia`, `SelectSwampIntroMedia`, `SelectTTIntroMedia`, `SelectResumeMedia`).
+  - The credits are a `UCreditsBase` widget (`ECreditsType` Base, DLC, PCBASE) with their own music events (`MX_Play_Credits_*Ending`). The decoded assets never reference it.
+  - Per the asset session, the ending cinematic is started by `NM_Start`'s room script.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
