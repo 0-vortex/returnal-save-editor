@@ -335,7 +335,7 @@ Common to C01–C04:
   - the room right after the start room: `AF_Prologue_05` instead of `AF_Tiny_03`;
   - `biome_cache`, which should name `x20` and `2366290561`;
   - or a resume on layout 20 (fields ignored), Helios, endless loading or a crash.
-- **Status:** built in `.claude/tmp/2026-12-21-layouts/cf-install/`. Not installed yet: the game was running.
+- **Installed 21 Dec 2026, 10:35** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before (10:34, layout 26 with progress) is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CF-20261221-1035/`. Result pending.
 
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
