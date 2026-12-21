@@ -1,67 +1,132 @@
 # A new game on a chosen layout (Returnal PC, 21 Dec 2026)
 
-**Answer: yes.** A brand-new save can be started on a chosen shipped layout through its suspend file. The test used a fresh save whose first cycle is suspended in the prologue and set `LayoutPath` and `LayoutSeed` to another first-cycle layout. The game resumed on that layout. Confirmed in game by the user on 21 Dec 2026, with three checks in what the game itself wrote.
+**Answer: yes.** A brand-new game can be put on a chosen layout in three ways, all confirmed in game by the user on 21 Dec 2026 and checked in what the game itself wrote:
 
-Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]** checked in the game's or the save's files, **[untested]** a guess. "New game" here means a brand-new save (the user's choice), not a new cycle in a save with story progress.
+| Test | How | Result |
+|---|---|---|
+| A | Save edit: a fresh save, suspended in the prologue, set to another shipped first-cycle layout | Works |
+| B | Save edit: the same fresh save set to a layout the game never shipped (made by its offline generator), with that layout's seed | Works (PC: the file must be in `Content/LevelGen`) |
+| C | No save edit: `HMQ.LevelGenCacheForcedSeed <seed>` in the console at the title, then New Game | Works. The seed picks both the file and the layout (two runs out of two). |
+| D1 | Save edit into another biome: a fresh save set to Crimson Wastes (`BiomeConfig`, `LayoutPath`, `LayoutSeed`) | The chosen layout loads, but the start is broken: on top of the start room, no Suspend Cycle, and the cycle is dropped |
+| D2 | The biome doors' own call: New Game, forced seed, then `EnterBiome_Async(BC_CrimsonDesert)` | Works: the chosen desert layout, the player in its start room, Suspend Cycle normal |
+
+The save edits (A, B, D1) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
+
+Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]** checked in the game's or the save's files, **[untested]** a guess. "New game" means a brand-new save (the user's choice), not a new cycle in a save with story progress.
 
 ## Starting point
 
 - **The pinned baseline, `saves/baseline`, is a brand-new save** [files]:
   - `GameplayFlags` holds only `MalignantKeyMigrated`, `AFLongIntroMedia` and `AFLongIntroCinematic`, and `BiomesEntered` is `[NoBiome]`;
-  - its first cycle is suspended (`bSuspendAndResumeDataValid = 1`) after the intro, with rooms 0 and 4 explored;
+  - its first cycle is suspended (`bSuspendAndResumeDataValid = 1`) after the intro, with rooms 0 and 4 explored and the player in room 4;
   - its layout is `AlienForest_C/000000000000/x1x/4030845130-50.biolayout` layout 22 (seed 1790812122): 67 rooms, the boss 27 rooms away, 3,369 m.
 - **What a fresh save can get** [files: shipped-layout catalog]:
   - The folder `000000000000` is the story state with none of the twelve Overgrown Ruins flags set (folder rule in [`../cut-content/README.md`](../cut-content/README.md), section 6a++).
   - It has three files (`x0x`, `x1x`, `x2x`) of 50 layouts each, 150 in all, all starting in `AF_Start_03`.
   - The boss is 21 rooms from the start in 20 of them, 24 in 37, 27 in 65 and 29 in 28.
-- **The prologue is the same in both layouts** [files]. Rooms 0–14 of the two layouts below have the same indices, names and positions relative to the start room (within the 1 m rounding of the decoder's output). That block runs from `AF_Start_03` through `AF_Introduction_Pistol`, `AF_Brute_01` and `AF_Introduction_AltFire`. The layouts first differ at room 15, so a spot saved in the prologue stays valid.
+- **The prologue is the same in all the fresh-save layouts compared** (two shipped, three generated) [files]. Rooms 0–14, from `AF_Start_03` through `AF_Introduction_Pistol`, `AF_Brute_01` and `AF_Introduction_AltFire`, have the same indices, names and positions relative to the start room, within the decoder's 1 m rounding. The layouts first differ at room 15, so a spot saved in the prologue stays valid.
+- **The game was set up as the other sessions left it:** UE4SS with TheiaFight on and BiomeSwitchMod off, the Theia patch pak installed, and the main session's low graphics settings in `Engine.ini`. Steam was in offline mode throughout. The user's live save was backed up before each install and restored at the end.
+- **`LayoutCheck`** ([`LayoutCheck/Scripts/main.lua`](LayoutCheck/Scripts/main.lua)) was installed for the runs. It is a UE4SS mod with three of BiomeSwitchMod's console commands, unchanged: `biome_cache`, `biome_info` and `biome_enter`. It has no hooks and no keys; BiomeSwitchMod itself stays off while TheiaFight is on, because both would handle a death.
 
-## The change
+## A. Another shipped layout, by save edit
 
-- **Target** [files]: `AlienForest_C/000000000000/x2x/2055692206-50.biolayout` layout 19 (seed 1011824799). It has 66 rooms, 16 health and 4 max-HP pickups, and the boss is 21 rooms (2,611 m) away, the shortest walk of the 150. Its room 15 is `AF_Mainpath_18`; the baseline's is `AF_Mainpath_05`.
-- **One choice, two fields:** `SuspendAndResumeData.BiomeTransitionData.LayoutPath` and `LayoutSeed` in `SaveProfile.susres.sav`, built with `make-experiment.ts CF` (the CF experiment, see [`../cut-content/README.md`](../cut-content/README.md) section 3) [files]:
-  - The bytes that changed lie inside those two values only.
-  - The room data is unchanged.
-  - `SaveProfile.sav` and `SaveProfile.susresvalid.sav` are byte-identical to the baseline.
-- **Installed 21 Dec 2026, 21:55,** with the game closed and Steam in offline mode. The live save was backed up first and restored after the run.
-  - Alongside it went [`LayoutCheck/`](LayoutCheck/Scripts/main.lua), a UE4SS mod with one console command, `biome_cache`. It is BiomeSwitchMod's handler alone, and it registers no hooks or keys.
-  - BiomeSwitchMod itself stays off while TheiaFight is on, because both would handle a death.
+- **Change** [files]: in the baseline's `SaveProfile.susres.sav`, `BiomeTransitionData.LayoutPath` and `LayoutSeed` together, one choice of layout, built with `make-experiment.ts CF`. The target is `000000000000/x2x/2055692206-50.biolayout` layout 19 (seed 1011824799):
+  - 66 rooms, 16 health and 4 max-HP pickups;
+  - the boss 21 rooms (2,611 m) away, the shortest walk of the 150;
+  - room 15 is `AF_Mainpath_18`, where the baseline has `AF_Mainpath_05`.
 
-## Result
+  The bytes that changed lie inside those two values. The room data is unchanged, and `SaveProfile.sav` and `SaveProfile.susresvalid.sav` are byte-identical to the baseline.
+- **Result, 21:58:** the cycle resumed normally (user).
+  - `biome_cache` printed `AlienForest_C/000000000000/x2x/1011824799` (`UE4SS.log`, 19:58:46 UTC; the log runs in UTC under Wine, local time is UTC+2).
+  - After Suspend Cycle (21:59) the game kept both fields, with `bSuspendAndResumeDataValid = 1` and no `ResumeFailureCount` [files].
+  - The suspend file's per-room data names exactly layout 19's 66 rooms by index and name; the installed file had named layout 22's 67 [files: `roomlist.ts`]. The player was in room 4 (`AF_Tiny_03`), and `ExploredRooms` went from `[0, 4]` to `[4]`.
+  - In the profile the game changed only its own `Stats`. The story flags stayed the same three, and the profile has no Overgrown Ruins template decks (`AFLevelGenTemplates0–2`, see [`../rooms/README.md`](../rooms/README.md)), either before or after.
 
-The user launched the game. **The cycle resumed normally.** In the console they typed `biome_cache`, then used Suspend Cycle and quit. The game wrote the slot at 21:59, with the cycle marked resumable.
+## B. A layout the game never shipped, by save edit
 
-1. **The game's own report.** `ULevelGenCache::GetLastLoadStatus()`, through `biome_cache`, printed `last layout load: AlienForest_C/000000000000/x2x/1011824799`: the chosen file and seed. It is also in `UE4SS.log` at 19:58:46 UTC; the log runs in UTC under Wine, and local time is UTC+2.
-2. **The fields the game kept** [files]. The suspend file written at 21:59 holds:
-   - `LayoutPath` `…/000000000000/x2x/2055692206-50.biolayout` and `LayoutSeed` 1011824799;
-   - in the validity file, only `bSuspendAndResumeDataValid = 1` and `SusResSaveVersion = 1`, with no `ResumeFailureCount`.
-3. **The room data was rebuilt for the new layout** [files: `roomlist.ts`].
-   - The installed file named layout 22's 67 rooms. The file the game wrote names exactly layout 19's 66 rooms, by index and name; room 15 is `AF_Mainpath_18`.
-   - The player was in room 4 (`AF_Tiny_03`), one of the shared prologue rooms. `ExploredRooms` went from `[0, 4]` to `[4]`.
+- **The layout** [files]: `000000000000/x1x/2114882231-1.biolayout`, one layout made by the game's own offline generator in E06am ([`../cut-content/README.md`](../cut-content/README.md) section 4). It isn't in the paks. It has the same prologue, 68 rooms, the boss 24 rooms away, and room 15 `AF_Mainpath_16`.
+- **Change:** the baseline with `LayoutPath` set to that file and `LayoutSeed` to 2114882231. That is layout 0's seed, which equals the file id. The file was put at `Returnal/Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/000000000000/x1x/`.
+- **Result, 22:18:** the cycle resumed normally (user).
+  - `biome_cache` printed `AlienForest_C/000000000000/x1x/2114882231` (20:18:22 UTC).
+  - After Suspend Cycle the game kept both fields, with the cycle still resumable. The per-room data names exactly the generated layout's 68 rooms, and room 15 is `AF_Mainpath_16` [files].
+  - The profile changed only in `Stats`.
+- **So** the game reads a loose `.biolayout` from `Content/LevelGen` when `LayoutPath` names it. A generated layout plays when the seed is the file's own. This also makes the likeliest cause of CL's endless loading its seed, which wasn't in its file [untested]. The file was removed after the test.
 
-The game changed only its own `Stats` in the profile: play time and one counter. The story flags stayed the same three. The profile has no Overgrown Ruins template decks (`AFLevelGenTemplates0–2`, see [`../rooms/README.md`](../rooms/README.md)), either before the run or after it.
+## C. New Game with a forced seed, no save edit
 
-**So:** a new game can be put on any of the 150 first-cycle layouts without playing. Edit a fresh save whose first cycle is suspended in the prologue, and set `LayoutPath` and `LayoutSeed` together to one shipped layout of folder `000000000000`. Layout 0's seed is the file id, and layout k's seed is the file's table entry k-1 (`layouts.ts seed FILE SEED` checks a pair). This matches CS and CF, which moved progressed saves suspended in the start room.
+- **Setup:** the save folder emptied (only `steam_autocloud.vdf` left), no loose layout files.
+- **Run 1, 22:21–22:24:**
+  - At the title, `biome_cache` printed an empty status: no layout loaded yet.
+  - The user set `HMQ.LevelGenCacheForcedSeed 1011824799` (x2x layout 19) and started New Game.
+  - After the intro, `biome_cache` printed `AlienForest_C/000000000000/x2x/1011824799` (20:23:30 UTC).
+  - Suspend Cycle at the crash site gave a new profile with only the three intro flags, and a suspend file with `x2x/2055692206-50` and seed 1011824799. Its room list is exactly layout 19's 66 rooms, and the player is in room 0 [files].
+- **Run 2, 22:40:**
+  - The user set `HMQ.LevelGenCacheForcedSeed 913796526`, `x0x` layout 27 (70 rooms, the boss 21 rooms and 2,670 m away), and started New Game.
+  - `biome_cache` printed `AlienForest_C/000000000000/x0x/913796526` (20:41:53 UTC).
+  - This run went on to D2, so no suspend file was taken for this part.
+- **So** the setting forces the layout and makes the game choose the file that holds the seed. Each run would land on its exact layout by chance once in 150. That fits `ULevelGenCache::ChooseLockSeedFilename`.
+- Typed in the console at the title, it applies to the first layout load of the New Game.
+
+## D. A new game in another biome
+
+**What the biome doors do** [files: `Gameplay/Blueprints/` in pakchunk1_s2, read through the asset session's dumps]:
+- **The working doors:** `BP_BiomeEnterTrigger`, once the player can trigger it, calls one function: `BiomeTransitionManager.EnterBiome_Async(NextBiomeConfig, BiomeTransitionType, TransitionId)`. Each placed door sets those values.
+  - The door itself writes no flags.
+  - The native transition does the rest: it picks the layout and moves the player to the start room ([`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md) §2c).
+- **The older trigger:** `BP_BiomeTrigger` calls `BPC_BiomeTransition.ExecuteTransition`, which prints "BPC_BiomeTransition.ExecuteTransition is deprecated!".
+  - Its `SetPersistentFlags` sets `UnlockedCitadel`, `UnlockedCrimsonDesert`, `UnlockedUnderwaterRuins` or `UnlockedIceComplex` for the target. There is no case for Echoing Ruins or Overgrown Ruins.
+  - The trigger carries `BPC_SelfDestructIfBiomeTransitionSystemV2`, and the game runs transition system 2 (`biome_info`). So it is gone in this build.
+- **The act switch** is not in the doors. Where the game decides that a cycle starts in Echoing Ruins in Act 2 was not checked [untested].
+
+**Target for both runs** [files]: `CrimsonDesert_TE_C/000/xx0/1389721195-100.biolayout` layout 81 (seed 2513707001, signed -1781260295). These are the CB experiment's values.
+- Folder `000` is the desert's story state without `DesertIntro`, `TankIntro` or `CDCave`, true of a fresh save. It has two files, 200 layouts.
+- Layout 81: 35 rooms, the start room `CD_Start_02` at index 21, and the boss 19 rooms (linked) and 2,219 m away.
+
+**D1, save edit, 22:31–22:38.** The base is run 1's new save, with the player in room 0. Three fields change: `BiomeConfig` to `BC_CrimsonDesert`, plus `LayoutPath` and `LayoutSeed`.
+- `biome_cache` printed `CrimsonDesert_TE_C/000/xx0/2513707001` (20:36:33 UTC): the chosen layout.
+- **User:** "on top of the desert start", the lighting looked broken, and Suspend Cycle was not possible.
+- **What the game wrote** [files]:
+  - The validity file lost `bSuspendAndResumeDataValid`, so the cycle would not resume again.
+  - The profile gained `ParasiteIntro`, `AF_Complete`, `AstronautFigurineUnlocked`, `FirstTimeSecondPlay`, `MistIntroduced`, `A1_CD_000_ArrivalDesertB` and `A1_CD_001_ArrivalVista`.
+  - The Rabbit's Paw artefact and the BreakShot and BeamGun alt-fires were unlocked, and the `CD_Master` activity started. `BiomesEntered` did not change.
+- The cycle's own `PersistenceBiomeData[0].Biome` still said AlienForest, as installed. That may be why the start broke [untested].
+
+**D2, the door's call, 22:40–22:43,** in the same New Game as run 2:
+- **Steps:** the user set `HMQ.LevelGenCacheForcedSeed 2513707001` and ran `biome_enter BC_CrimsonDesert`. That is `EnterBiome_Async(BC_CrimsonDesert, Teleport, None)`, the call a door makes, with the type the developers' MegaDebug menu uses.
+- **The game's reports:** `EnterBiome_Async` returned Success (20:42:23 UTC). `biome_cache` printed `CrimsonDesert_TE_C/000/xx0/2513707001` (20:42:45). `biome_info` showed boot mode FastBoot, transition system 2, and the current biome CrimsonDesert in state 2.
+- **After Suspend Cycle (22:43)** the suspend file holds [files]:
+  - `BC_CrimsonDesert`, `…/000/xx0/1389721195-100` and seed -1781260295, with `bSuspendAndResumeDataValid = 1`;
+  - `PersistenceBiomeData[0].Biome` CrimsonDesert, bin 1, and `StartRoomTransform` (-80000, 0, 100000);
+  - the player in room 21 (`CD_Start_02`, the start room), with the safe location 0.04 m above the start transform's height;
+  - per-room data naming exactly layout 81's 35 rooms.
+- **The profile** gained `BiomesEntered` AlienForest and `BiomesCompleted` AlienForest. It also got the same flags and unlocks as D1, except `A1_CD_001_ArrivalVista`.
+
+**Lighting:** the user could not judge it in either run, because of the low graphics settings now in `Engine.ini`. So D1's "broken lighting" may be partly those settings.
+
+**So:** starting a new game in another biome works properly through the door's call, and the forced seed picks the layout there too. By save edit it loads the chosen layout, but in a broken start that the game drops. Both ways, entering the desert made the game write the progress of someone who walked in from Overgrown Ruins.
 
 ## Not tested
 
-- Starting a new game from the title menu on a chosen layout, without a save edit. `HMQ.LevelGenCacheForcedSeed` might do it [untested].
-- Playing the first cycle on past the prologue. The user resumed and suspended again without reaching room 15, where the two layouts first differ.
-- A fresh save suspended outside the shared prologue rooms 0–14.
 - PS5.
+- Playing any of these cycles past the start area.
+- `HMQ.LevelGenCacheForcedSeed` set in `Engine.ini` instead of the console, or with a seed from another story state's folder.
+- D1 with `PersistenceBiomeData[0].Biome` changed too.
+- Where the act switch is decided.
 
 ## Files
 
 Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
-- `ng-install/`: the three installed files, with `CHANGE.txt` and `SHA256SUMS`;
-- `SaveGames-after-test-20261221-2159/`: what the game wrote after the run;
-- `UE4SS-test-20261221.log`: the run's log;
-- `show-x1x-22.txt`, `show-x2x-19.txt`, `rel-*.tsv`, `rl-*.tsv`: the two layouts and the room lists compared;
-- `SaveGames-live-*`: backups of the live save. The 21:55 one was restored after the test, and `LayoutCheck` was removed from the game folder.
+- `ng-install/`, `n2-install/`, `n4-install/`: the slots installed for A, B and D1, each with `CHANGE.txt` and `SHA256SUMS`;
+- `SaveGames-after-test-20261221-2159/` (A), `SaveGames-after-n2-…` (B), `SaveGames-after-n5-…` (C, run 1), `SaveGames-n4-2237/` and `SaveGames-after-n4-…` (D1), `SaveGames-after-door-…` (D2): what the game wrote;
+- `UE4SS-*.log`: the runs' logs;
+- `show-*.txt`, `rel-*.tsv`, `rl-*.tsv`, `*.pairs`: the layouts and room lists compared;
+- `SaveGames-live-*`: backups of the live save. The 22:16 one, which equals the 21:55 state, was restored at the end, hash-checked.
+
+At the end the game folder is as found: no `Content/LevelGen`, `LayoutCheck` removed, BiomeSwitchMod off, TheiaFight on.
 
 ## Reproduce
 
-Build the test slot from the baseline. The script refuses to write into an existing folder or a Steam folder:
+Build a test slot (A shown; B uses the generated file's path and seed 2114882231; D1 uses `CB` with config, path and seed). The script refuses to write into an existing folder or a Steam folder:
 
 ```bash
 node_modules/.bin/esbuild research/cut-content/scripts/make-experiment.ts --bundle --platform=node --format=esm --outfile=.claude/tmp/2026-12-21-layout-newgame/make-experiment.mjs
@@ -71,9 +136,9 @@ node_modules/.bin/esbuild research/cut-content/scripts/make-experiment.ts --bund
 node .claude/tmp/2026-12-21-layout-newgame/make-experiment.mjs CF saves/baseline .claude/tmp/2026-12-21-layout-newgame/ng-install "../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/000000000000/x2x/2055692206-50.biolayout" 1011824799
 ```
 
-For `biome_cache`, copy `research/layout-newgame/LayoutCheck/` into `Returnal/Binaries/Win64/ue4ss/Mods/` while the game is closed.
+For the console commands, copy `research/layout-newgame/LayoutCheck/` into `Returnal/Binaries/Win64/ue4ss/Mods/` while the game is closed. C and D2 are typed in the console: `HMQ.LevelGenCacheForcedSeed <seed>` at the title, then `biome_cache`, `biome_enter BC_CrimsonDesert` and `biome_info`.
 
-After the run, list the rooms the suspend file names, and compare them with `layouts.ts show FILE 19`. The shipped `.biolayout` files are Oodle-compressed in `pakchunk0`, so `show` needs the unpacked copy from the asset session.
+After a run, list the rooms the suspend file names and compare them with `layouts.ts show FILE INDEX`. The shipped `.biolayout` files are Oodle-compressed in `pakchunk0`, so `show` needs the unpacked copy from the asset session.
 
 ```bash
 node_modules/.bin/esbuild research/layout-newgame/roomlist.ts --bundle --platform=node --format=esm --outfile=.claude/tmp/2026-12-21-layout-newgame/roomlist.mjs
