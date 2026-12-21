@@ -469,6 +469,12 @@ No file or save writes. Lua blocks balance.
   - F7 inside the arena and the `theia` command each restarted the fight: one `open`, a new pawn about 2 s later, then the atmosphere.
   - There was no crash.
   - Deaths at 17:57 and 17:59, after the first read of the log: each gave the game's `OnDismissGameOver` 0.5 s after the death, one `open` 1.6 s later, a new pawn about 2 s after that, and then the atmosphere. There was no crash. The user died more often than that and saw no issue.
+- **The reload crash, so far** [files: crash dumps in `.claude/tmp/2026-12-21-theia/crash-1619/`; Returnal-CoreUObject and Returnal-Engine disassembly]:
+  - Same-map reopens of the arena: 2 crashes (20 Dec 23:50 after killing Theia; 21 Dec 16:19) in about 13. Opening it from Helios: no crash in about 10.
+  - The fatal is raised on the async loading thread (`s.AsyncLoadingThreadEnabled=True`) in CoreUObject at 0x180041661, source line 3114. While it serializes the export `BP_DST_FogBoss_C`, a class, the lookup of its super `BP_DST_Generic_C` (with "must be serialized") returns nothing. The same lookup holds the "Missing Dependency … still waiting for creation / serialization / has RF_NeedLoad" messages.
+  - The game thread was in `UEngine::Browse` → `UEngine::LoadMap` → `LoadPackage` of the new map, waiting for the loader. So this is the map load itself, not a later gameplay load.
+  - `LoadMap` calls `UEngine::TrimMemory`, which runs `CollectGarbage`, before `LoadPackage`. So the old arena's objects are collected first, unless they are still referenced or still loading.
+  - Not found yet: why the parent class is not ready. The next hypothesis is a load started while the old arena is torn down and still in flight across that garbage collection. Not tested.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
