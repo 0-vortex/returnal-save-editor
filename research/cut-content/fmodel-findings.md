@@ -216,6 +216,13 @@ What that means [untested]:
   - `UTouristCheatManager` derives from `UHMQCheatManager`: the Returnal module calls its constructor.
   - The anchor's object name comes from `theia_info`'s full name.
   - If it doesn't move the player, the alternative is a mod command doing the same with UE4SS's `K2_TeleportTo`. That needs an install with the game closed.
+- **`TeleportToActor BP_BiomeAnchorActor_2`, 21 Dec 2026 (user; `UE4SS.log`): it moved the player.** `theia_info` had them at (-8756, -42524, -92025), 0.55 m below the anchor and on the box floor, inside the Theia room's bounds.
+  - Still no Theia actors, so the room is not streaming even with the player inside it.
+  - The first run's empty sky points the same way: the game may not have created a room for Theia at all [untested].
+- **Next, no install:** `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1` and `HMQSetStreamLevelInstanceVisible NM_Theia_00 1` (game cheats, `UHMQCheatManager`), then `theia_info`.
+- **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod/` adds two commands; Lua blocks balance.
+  - `theia_rooms` prints whether `META_NM_Theia_00` is in memory, every `LevelGenRoomStreamingActor` with its `RoomIndex`, the `NM_` streaming levels, and the level-gen actor's `AllRoomInfos`.
+  - `theia_preload` loads `META_NM_Theia_00` into memory.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
