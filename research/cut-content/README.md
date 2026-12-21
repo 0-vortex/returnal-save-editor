@@ -689,6 +689,19 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 
   Room types come from the asset session's decoded `META_*` files.
 - **Seen in the pak index:** `UnderwaterRuins_C/Challenge/3376933997-600.biolayout`, 600 layouts in a `Challenge` folder, probably for challenge mode [untested].
+- **The save names one exact layout** [files; 5 of 5 suspend files checked, 21 Dec 2026]: `BiomeTransitionData.LayoutSeed`, read as unsigned, is one of the per-layout values in the file `LayoutPath` names.
+
+  | `LayoutPath` (under `LevelGen/Default__BP_AngenLevelGen_…`) | `LayoutSeed` | Layout |
+  |---|---:|---:|
+  | `AlienForest_C/100110000000/x22/3074164542-50` | -789352849 | 38 of 50 |
+  | `AlienForest_C/100110000000/x01/2135310522-50` | 929039092 | 9 of 50 |
+  | `AlienForest_C/100110010000/x14/1784109356-50` | -1547492619 | 1 of 50 |
+  | `AlienForest_C/100110010000/x02/1845699595-50` | -83836044 | 19 of 50 |
+  | `Swamp_C/0/x01/366605227-50` | 677874540 | 6 of 50 |
+
+  - So the per-layout values are layout seeds, and (path, seed) picks one shipped layout.
+  - It also gives CL a simpler likely cause [untested]: the generated file holds the single value 1, and the seed CL kept (-83836044) is not in it.
+  - Positions look relative to the start room: `StartRoomTransform.Translation` is (0, 0, -100000), and the player's `SafeLocation` was a few metres from it. All 50 layouts of `100110010000/x02/1845699595-50` start in `AF_Start_03` [files].
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist

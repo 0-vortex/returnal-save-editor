@@ -3,6 +3,7 @@
 // Reads files only.
 //
 //   node layouts.mjs show FILE [INDEX]              rooms, doors and spawns of one layout
+//   node layouts.mjs seed FILE SEED                 is a save's LayoutSeed one of the file's values
 //   node layouts.mjs catalog ROOT OUT.tsv [TYPES]   one row per layout under ROOT
 //
 // TYPES is a TSV of room metadata name and RoomType (META_AF_Boss_01<TAB>Boss).
@@ -98,21 +99,19 @@ class Reader {
   fstr(): string {
     const n = this.i32()
     if (n === 0) return ''
-    if (n > 0) {
-      this.need(n)
-      let s = ''
-      for (let k = 0; k < n - 1; k++) s += String.fromCharCode(this.b[this.pos + k]!)
-      this.pos += n
-      return s
-    }
-    const len = -n * 2
+    const len = n > 0 ? n : -n * 2
     this.need(len)
-    let s = ''
-    for (let k = 0; k < -n - 1; k++) s += String.fromCharCode(this.dv.getUint16(this.pos + 2 * k, true))
+    const s = (n > 0 ? LATIN1 : UTF16).decode(this.b.subarray(this.pos, this.pos + len - (n > 0 ? 1 : 2)))
     this.pos += len
     return s
   }
 }
+
+const LATIN1 = new TextDecoder('latin1')
+const UTF16 = new TextDecoder('utf-16le')
+
+// Struct fields the analysis never reads: parsed to advance, but not kept.
+const SKIP = new Set(['Transform', 'Tranform', 'TranformMtx', 'MapBounds', 'Guid'])
 
 export interface Room {
   path: string
@@ -136,40 +135,45 @@ export interface Layout {
   map: Record<string, Value>
 }
 
-function readValue(r: Reader, ty: Ty, where: string): Value {
+function readValue(r: Reader, ty: Ty, keep = true): Value {
   if (ty === 'int') return r.i32()
   if (ty === 'float') return r.f32()
   if (ty === 'bool') return r.u8() !== 0
   if (ty === 'str') return r.fstr()
   if (ty === 'obj') return r.packed()
-  if (ty === 'struct') return readStruct(r, FIELDS, where)
+  if (ty === 'struct') return readStruct(r, FIELDS, keep)
   if (ty === 'rooms') throw new Error('rooms outside the map')
   if ('array' in ty) {
     const n = r.packed()
     const out: Value[] = []
-    for (let k = 0; k < n; k++) out.push(readValue(r, ty.array, where))
-    return out
+    for (let k = 0; k < n; k++) {
+      const v = readValue(r, ty.array, keep)
+      if (keep) out.push(v)
+    }
+    return keep ? out : null
   }
   const n = r.packed()
   const out: Record<string, Value> = {}
   for (let k = 0; k < n; k++) {
-    const key = String(readValue(r, ty.map[0], where))
-    out[key] = readValue(r, ty.map[1], where)
+    const key = String(readValue(r, ty.map[0], keep))
+    const v = readValue(r, ty.map[1], keep)
+    if (keep) out[key] = v
   }
-  return out
+  return keep ? out : null
 }
 
-function readStruct(r: Reader, table: Record<string, Ty>, where: string): Record<string, Value> {
+function readStruct(r: Reader, table: Record<string, Ty>, keep = true): Record<string, Value> | null {
   const n = r.packed()
   const out: Record<string, Value> = {}
   for (let k = 0; k < n; k++) {
     const at = r.pos
     const name = r.fstr()
     const ty = table[name] ?? FIELDS[name]
-    if (!ty) throw new Error(`${where}: unknown field '${name}' at ${at}`)
-    out[name] = readValue(r, ty, `${where}.${name}`)
+    if (!ty) throw new Error(`unknown field '${name}' at ${at}`)
+    const v = readValue(r, ty, keep && !SKIP.has(name))
+    if (keep && !SKIP.has(name)) out[name] = v
   }
-  return out
+  return keep ? out : null
 }
 
 function readRooms(r: Reader): Room[] {
@@ -210,7 +214,8 @@ export function parseLayout(payload: Uint8Array): Layout {
       const ty = table[name] ?? FIELDS[name]
       if (!ty) throw new Error(`object ${i} (${cls}): unknown field '${name}' at ${r.pos}`)
       if (ty === 'rooms') rooms = readRooms(r)
-      else fields[name] = readValue(r, ty, `${cls}.${name}`)
+      else if (SKIP.has(name)) readValue(r, ty, false)
+      else fields[name] = readValue(r, ty)
     }
     objects.push({ kind, cls, fields })
   }
@@ -332,9 +337,20 @@ const COLUMNS = [
   'boss', 'boss_hops', 'boss_m', 'exits', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
 ]
 
+// Generation tags are FNames, so case varies (shipped `MainPath`, generated `Mainpath`).
+const hasTag = (r: Room, tag: string): boolean => r.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
+
+/** The start room: tagged Start, else of room type Start, else the first room (the generator's root). */
+function startOf(l: Layout, typeOf: (k: number) => string): number {
+  const tagged = l.rooms.findIndex((r) => hasTag(r, 'Start'))
+  if (tagged >= 0) return tagged
+  const typed = l.rooms.findIndex((_, k) => typeOf(k) === 'Start')
+  return typed >= 0 ? typed : l.rooms.length ? 0 : -1
+}
+
 function analyse(l: Layout, types: Map<string, string>): Record<string, string | number> {
   const typeOf = (k: number): string => types.get(l.rooms[k]!.name.toLowerCase()) ?? ''
-  const start = l.rooms.findIndex((r) => r.tags.includes('Start'))
+  const start = startOf(l, typeOf)
   const w = start >= 0 ? walk(l, start) : null
   const bosses = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'Boss' || /_Boss_/i.test(l.rooms[k]!.name))
   const exits = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeExit' || /_Exit/i.test(l.rooms[k]!.name))
@@ -343,7 +359,7 @@ function analyse(l: Layout, types: Map<string, string>): Record<string, string |
   const items = spawns.filter((s) => s.actor)
   return {
     rooms: l.rooms.length,
-    mainpath: l.rooms.filter((r) => r.tags.includes('Mainpath')).length,
+    mainpath: l.rooms.filter((r) => hasTag(r, 'Mainpath')).length,
     start: start >= 0 ? l.rooms[start]!.name : '',
     boss: boss !== undefined ? l.rooms[boss]!.name : '',
     boss_hops: boss !== undefined && w ? w.hops[boss]! : '',
@@ -386,12 +402,21 @@ function main(): void {
     const index = Number(b ?? 0)
     const l = parseLayout(f.payload(index))
     console.log(`file ${f.fileId}, layout ${index} of ${f.seeds.length}, seed ${f.seeds[index]}, ${l.objects.length} objects`)
-    const w = walk(l, Math.max(0, l.rooms.findIndex((r) => r.tags.includes('Start'))))
+    const w = walk(l, Math.max(0, startOf(l, () => '')))
     l.rooms.forEach((r, k) =>
       console.log(`  [${k}] ${r.name}  hops ${w.hops[k]}  at ${Math.round(r.x / 100)},${Math.round(r.y / 100)},${Math.round(r.z / 100)} m  parent ${r.parent}  ${r.tags.join(',')}`),
     )
     for (const key of ['UsedDoors', 'ClosedDoors', 'OpenDoors']) console.log(`${key}: ${doorsOf(l, key).map((d) => `${d.from}-${d.to}${d.type ? `(${d.type})` : ''}`).join(' ')}`)
     console.log(`spawns: ${spawnsOf(l).map((s) => `[${s.room}] ${s.type}${s.actor ? `=${s.actor}` : ''}`).join(', ')}`)
+    return
+  }
+  if (cmd === 'seed' && a && b) {
+    // Is a save's LayoutSeed (signed or unsigned) one of the file's per-layout values?
+    const f = parseFile(new Uint8Array(readFileSync(a)))
+    const want = Number(b) >>> 0
+    const k = f.seeds.indexOf(want)
+    console.log(k >= 0 ? `seed ${b} (${want}) is layout ${k} of ${f.seeds.length}` : `seed ${b} (${want}) is not in the table of ${f.seeds.length}`)
+    console.log(`seed mod count = ${want % f.seeds.length}, signed mod count = ${((Number(b) % f.seeds.length) + f.seeds.length) % f.seeds.length}`)
     return
   }
   if (cmd === 'catalog' && a && b) {
