@@ -236,6 +236,13 @@ What that means [untested]:
   2. `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1` (flags 0: "Level gen streaming never hide rooms").
   3. `HMQSetStreamLevelInstanceVisible NM_Theia_00 1`.
   4. `theia_info`. Run `theia_tp` only once the Theia actors report real positions, not (0, 0, 0).
+- **Result, 21 Dec 2026 (`UE4SS.log`):** after the fall, `TeleportToActor`, `NeverHideRooms 1` and the visible command, `theia_info` found no Theia actors again. The level instance had unloaded, most likely while the player fell away from the room. Rooms unload when the player is far [untested].
+- **Next, no install**, repeating the step that loaded it, with unloading and hiding off:
+  1. `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`. `NeverHideRooms` is already 1.
+  2. Standing at the anchor: `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1`.
+  3. Wait about 5 s, then `HMQSetStreamLevelInstanceVisible NM_Theia_00 1`.
+  4. Wait about 5 s, then `theia_info`. `theia_tp` only with real positions.
+- If that fails: the mod route. A `theia_show` command would set loaded and visible on the `NM_Theia_00` streaming level directly and print its state and `LevelTransform`, and `theia_tp` would refuse (0, 0, 0). That needs an install with the game closed.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
