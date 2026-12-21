@@ -778,6 +778,20 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 
     So the catalog's Tower numbers (in phases 2 and 3 the boss counts one room from the start) don't describe a run.
   - **The save holds no tower seed** [files, `schema.json`]. `TouristSaveGame.TimeslessTowerData` (sic) holds only `BestRoom`, `BestPhase`, `BestScore` and `UsedLeaderboardIndex`, which are stats; never edit them.
+  - **Three tower-related mods, read 21 Dec 2026.** The user downloaded them; they were read, not run. Their files are in `.claude/tmp/2026-12-21-tower-coop-mod/`. All three are UE4SS Lua scripts, and none touches the save, the layouts or story flags [files: their `main.lua`].
+    - **Timeless Tower Multiplayer** ([Nexus 60](https://www.nexusmods.com/returnal/mods/60), by yakuzadeso, v1.01) adds keys:
+      - **F5:** the co-op client jumps to the host.
+      - **F11:** a jump to a fixed point, (-27373, -5935, -93000), or the same point with Z = 107144. It picks by the sign of the camera's height, the host's camera in co-op.
+      - **F12:** a jump to another fixed point near the start, (-9961, -1279, -95226), or the same point with Z = 104775.
+
+      It doesn't fix the story-dependent tower content; it only gets players to the Tower entrance.
+      - That works in every layout: the Tower entrance room `AF_TimelessTower_00` sits at the same offset from `AF_Start_03` in all 14 Overgrown Ruins layouts sampled across story states, (-292, -79, +70) m [files].
+      - So the F11 point is about 27 m from that room's origin, inside it.
+      - Its two heights are the two biome bins: `BiomeBinIndex` 1 goes with `StartRoomTransform` (0, 0, +100000), and an absent index (0) with (0, 0, -100000) [files: the 02:32 and 02:35 suspend files].
+    - **Teleport key** ([Nexus 47](https://www.nexusmods.com/returnal/mods/47)): F1 calls the cheat manager's `Teleport()`, the engine cheat that moves you to where the camera points. It needs the cheat manager constructed, as `CheatManagerEnablerMod` does. From the console it did nothing under the floor of `Hospital_Env_Proto` (E06), where nothing was in view to land on.
+    - **Custom Tethering Settings** ([Nexus 48](https://www.nexusmods.com/returnal/mods/48)) edits `/Game/Gameplay/Player/Data/DA_PlayerTetheringSettings` while playing:
+      - The defaults are a trigger at 13,000 horizontal / 10,000 vertical and a warning at 10,000 / 7,500 (UE units, 1 = 1 cm).
+      - F2 halves them, F3 sets them to 9,999,999 (no tether), and F4 sets them to 1 (the client is pulled to the host).
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist
