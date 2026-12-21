@@ -633,11 +633,35 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 - **Two settings that choose layouts** [files]:
   - `HMQ.LevelGenCacheForcedSeed` takes a text value. Its help text says that if it is non-zero, it overrides the random seed with this exact seed when a biome layout loads. It is registered with flags 0 (neither cheat nor read-only), so the console or `Engine.ini` should be able to set it. This is the in-game way to pick a layout on PC [untested].
   - `HMQ.ForceIdenticalLevelGen` (flags 0, default 0) forces an identical layout per biome [untested].
-- **A layout catalog.** The shipped layouts (about 2,366 files in pakchunk0's `LevelGen/`, each holding 50 or 800 layouts) can be unpacked with the asset session's tooling. Each layout can then be decoded like the generated ones:
-  - rooms, door connections and locators, which give the path length from the start room to the boss and exits;
-  - counts of combat, reward, shop and secret rooms.
+- **Seeing a layout in game** [files; untested in game]: `HMQ.LevelGenOverlayVisible 1` (flags 0, default 0; help text "Put the little loading map up in your screen").
+  - The shipping DLL still holds its debug UI strings, e.g. `Random seed: %d`, `Final map`, `Map, %d rooms, %d used doors, %d closed (dead-end) doors, %d open (unassigned) doors`, `Show locators (%d)`.
+  - Related settings, all flags 0: `HMQ.LevelGenOverlayShowMap` (default 1), `HMQ.LevelGenOverlayListUnloadedRooms` (default 1) and `HMQ.LevelGenOverlayFocusOnPlayer` (default 0).
+- **The generator's checks** [files]: its debug log reports tries that fail on `map door selection`, `room selection`, `room door selection` and `overlap test`, so it does its own room collision test. Its rules come from data tables chosen by `HMQ.OfflineLevelGenFilter` ("Biome+Biome or Biome+RowName").
+- **The shipped layouts** [files, pak index]: 2,379 `.biolayout` files in pakchunk0, holding 327,172 layouts (15 to 800 per file, about 6.5 GB). Almost all are Oodle, so they need u4pakreturnal and the asset session's mini-pak workaround.
 
-  Enemy counts per room would also need each room map. A catalog keyed by seed, combined with the forced-seed setting, would let you pick a layout on PC.
+  | Generator | Files | Layouts |
+  |---|---:|---:|
+  | AlienForest | 1,998 | 89,559 |
+  | Swamp | 91 | 68,100 |
+  | CrimsonDesert_TE | 108 | 40,000 |
+  | IceComplex | 17 | 39,200 |
+  | Citadel | 6 | 32,800 |
+  | UnderwaterRuins | 38 | 29,600 |
+  | TimelessTower_Phase3 | 96 | 12,000 |
+  | TimelessTower_Phase1 | 12 | 9,306 |
+  | TimelessTower_Phase2 | 12 | 6,606 |
+  | Nightmare | 1 | 1 |
+
+  - How a cycle picks one [untested]:
+    - The folder is the story-flag combination. `HMQ.LevelGenFlagFallback` resets the flags "if there are no biome layouts for the current persistent flag combination".
+    - What chooses the `xNN` variant is unknown.
+    - The seed most likely picks the layout inside the file.
+  - A decoded catalog would give per layout:
+    - the rooms, doors and locators;
+    - the path length from the start room to the boss and the exits;
+    - counts of reward, shop and secret rooms.
+
+    Enemies are not in the layout file. They would need each room's map and may also depend on the seed.
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist
