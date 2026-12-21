@@ -374,7 +374,18 @@ No file or save writes. Lua blocks balance.
   - If not, what differs (first person, no weapon, no boss) shows what `NM_Start` sets up.
 - **Confirmed in game, 21 Dec 2026 (user): the direct route works.** A fresh launch, then from Helios `open /Game/Maps/Nightmare/NM_Theia_00` and `theia_light`, without `NM_Start`, gives the lit Theia fight: "it worked, fought a bit". So the ending and credits are skipped by leaving `NM_Start` out.
   - The user saw a cut potion in the arena this time.
+  - The cut potion seemed to trade 4 Ether for health (user, unsure: no Ether, display not seen).
   - **Open problem: dying doesn't end the run.** The player lies dead on the floor while the enemies keep attacking. The cycle-end flow does not run in a directly opened map [untested why].
+- **How death normally ends a run** [files: `BP_GameState` decoded; Returnal-Returnal-Win64-Shipping.dll disassembly]:
+  - `ATouristPlayerController::HandlePlayerDeath` calls `ATouristGameState::ResetCycle`. Its Blueprint side only clears Tower flags and counters and releases the transition lock.
+  - The game-over screen comes from `BP_GameState`'s `OnCurrentGameStateChanged`. On state 3 it pushes `WBP_GameOver`, unless `CinematicManagerComponent.IsCinematicRunning()` is true; then it waits for that cinematic's `OnCinematicComplete`.
+  - The screen's dismissal calls `ATouristPlayerController::OnDismissGameOver(RestartGame)`.
+  - The pieces are BlueprintCallable: `TouristGameState.TriggerGameOver()`, `TouristPlayerController.OnDismissGameOver(bool)`, `TouristGameInstance.RestartGame(ManualRestart, ForceBiome, ForceBiomeConfig)`.
+  - Why the opened arena never reaches game over (state not set, or a cinematic counted as running) is not settled.
+- **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death/`. It adds a hook on `TouristPlayerController:HandlePlayerDeath`, active only while the world is `NM_Theia_00`:
+  - 3 s after death: `TriggerGameOver()`.
+  - 5 s later, if no `WBP_GameOver` is up: `OnDismissGameOver(true)`.
+  - `theia_end` runs the same by hand, in case the hook doesn't fire. Each step is logged. Lua blocks balance.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
