@@ -388,7 +388,15 @@ No file or save writes. Lua blocks balance.
   - `theia_end` runs the same by hand, in case the hook doesn't fire. Each step is logged. Lua blocks balance.
 - **Installed 21 Dec 2026, 14:56**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1456/`.
   - Test: from Helios, `open /Game/Maps/Nightmare/NM_Theia_00`, then `theia_light`, then die.
-  - Expected: the game-over screen, or a restart about 8 s after death. If nothing happens, `theia_end`. Result pending.
+  - Expected: the game-over screen, or a restart about 8 s after death. If nothing happens, `theia_end`.
+- **Result, 21 Dec 2026 (user; `UE4SS.log`): the hook never loaded.**
+  - At start-up UE4SS logged `main.lua:517: Tried to register a hook ... but no UFunction with the specified name was found`. The script stopped there, so `theia_end` and the hook were never registered.
+  - The game's own classes don't exist yet when UE4SS starts mods; engine functions such as `PlayerController:ClientRestart` do.
+  - The game still reached game over: the user heard its audio. `WBP_GameOver` stayed hidden, which fits `BP_GameState` waiting on a running cinematic.
+- **Fixed, prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death2/`.
+  - `theia_end` is registered first.
+  - The `HandlePlayerDeath` hook is registered on the first pawn restart, inside `pcall`, so a failure is logged instead of stopping the script.
+  - After death in `NM_Theia_00` it waits 4 s, logs `IsCinematicRunning`, and, if no game-over screen is visible, calls `OnDismissGameOver(true)`.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
