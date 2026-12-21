@@ -374,7 +374,10 @@ No file or save writes. Lua blocks balance.
   - If not, what differs (first person, no weapon, no boss) shows what `NM_Start` sets up.
 - **Confirmed in game, 21 Dec 2026 (user): the direct route works.** A fresh launch, then from Helios `open /Game/Maps/Nightmare/NM_Theia_00` and `theia_light`, without `NM_Start`, gives the lit Theia fight: "it worked, fought a bit". So the ending and credits are skipped by leaving `NM_Start` out.
   - The user saw a cut potion in the arena this time.
-  - The cut potion seemed to trade 4 Ether for health (user, unsure: no Ether, display not seen).
+  - Consumables the user found in the arena and called new (user's screenshots, 21 Dec 2026):
+    - **Ether Protection Booster**: "Consumes 4 Ether. +50% Protection increased for 10secs." This replaces the earlier guess of Ether for health.
+    - **Clarity Bomb**: the pickup shows the placeholder texts `CLARITY BOMB NAME` and `CLARITY BOMB DESC`, so it has no game text.
+    - The ground pickups in the same shots are Alt-Fire Coolant (`AST-AC-025`, "Instantly resets Alt-Fire Cooldown.") and Interference Sphere (`AST-AC-024`, "Disables all turrets within area.").
   - **Open problem: dying doesn't end the run.** The player lies dead on the floor while the enemies keep attacking. The cycle-end flow does not run in a directly opened map [untested why].
 - **How death normally ends a run** [files: `BP_GameState` decoded; Returnal-Returnal-Win64-Shipping.dll disassembly]:
   - `ATouristPlayerController::HandlePlayerDeath` calls `ATouristGameState::ResetCycle`. Its Blueprint side only clears Tower flags and counters and releases the transition lock.
@@ -398,7 +401,21 @@ No file or save writes. Lua blocks balance.
   - The `HandlePlayerDeath` hook is registered on the first pawn restart, inside `pcall`, so a failure is logged instead of stopping the script.
   - After death in `NM_Theia_00` it waits 4 s, logs `IsCinematicRunning`, and, if no game-over screen is visible, calls `OnDismissGameOver(true)`.
 - **Installed 21 Dec 2026, 15:42**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1542/`.
-  - Check after launch: `UE4SS.log` has the `loaded` line, and after the first spawn `hook TouristPlayerController:HandlePlayerDeath: true`. Result pending.
+  - Check after launch: `UE4SS.log` has the `loaded` line, and after the first spawn `hook TouristPlayerController:HandlePlayerDeath: true`.
+- **Result, 21 Dec 2026 (`UE4SS.log`):** the mod loaded and the hook registered.
+  - At death it logged `cinematic running: false` and no game-over screen, then `OnDismissGameOver(true): true`. The same happened for `theia_end`.
+  - Nothing followed: there was no `ClientRestart` line, which CheatManagerEnabler logs for every new pawn. The run did not restart.
+- **Why the restart does nothing** [files: Returnal-Returnal-Win64-Shipping.dll and Returnal-HMQGame-Win64-Shipping.dll disassembly; `BP_GameMode` decoded]:
+  - `OnDismissGameOver(true)` → `ServerOnDismissGameOver` → `UTouristGameInstance::RestartGame(false, None, null)` → `ATouristGameMode::RestartGame`.
+  - `RestartGame` asks `UBiomeManager::GetAndCacheBootMode`, which reads the persistent level's name: the FastBoot prefix is mode 2, Shelter is mode 1, anything else is mode 0. Only mode 2 restarts through the biome system.
+  - Any other mode calls `ATouristGameMode::ReloadLevel`. In the editor that uses `UGameplayStatics::OpenLevel`. In the packaged game it calls `UHMQLevelBlueprintLibrary::ServerOpenLevel` with the map's short name (`GetCurrentLevelName(..., true)`, i.e. `NM_Theia_00`), which calls `UWorld::ServerTravel`.
+  - `BP_GameMode` has `bUseSeamlessTravel = true`. In UE 4.25, seamless travel checks `FPackageName::DoesPackageExist`, which fails for a short name [engine source, not seen in a log]. So the travel never starts.
+  - The game state is set to Game by `BP_GameMode` BeginPlay (`NotifyGameStarting`). `ATouristGameState::OnPlayerDeath` handles a death only in that state, and it is what calls `TriggerGameOver`.
+  - The game-over screen is pushed with `HMQScreenManager.PushScreenByClass(WBP_GameOver_C)` and then `MaybeChangeScreen()`. `MaybeChangeScreen` changes screens only when the current screen allows it. Which screen holds it in the arena is not known yet.
+- **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death3/`. It reloads the arena by its full path, the way the user types `open /Game/Maps/Nightmare/NM_Theia_00`, through `KismetSystemLibrary.ExecuteConsoleCommand`. The atmosphere reloads after the new pawn, through the existing hook.
+  - When it runs: 6 s after death if no game-over screen is visible; after `OnDismissGameOver` if the screen does show; and with `theia_end` at once.
+  - At death it also logs the game state, any `WBP_GameOver` and every `HMQScreenWidget` with its visibility.
+  - `theia_open` uses the same call, replacing the broken `ConsoleCommand`. Lines 1–374 are unchanged from the installed copy.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
