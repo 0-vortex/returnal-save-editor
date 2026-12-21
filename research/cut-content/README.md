@@ -581,6 +581,28 @@ You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAd
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
 
+## 6a+. What the `LevelGen` layout files are
+
+**Layout files** (`.biolayout`), not maps [files]. Each describes one biome run: which hand-built rooms (`META_*` room descriptors and their maps) are placed, where, and how their doors connect, plus spawn locators.
+
+**The path:** `LevelGen/Default__BP_AngenLevelGen_<Biome>_C/<flag bits>/<variant>/<id>-<count>.biolayout`.
+- The flag bits (e.g. `100110000000`) are the story-progress combination the layout is valid for.
+- `xNN` is the template variant.
+- The count is how many layouts the file holds: 50 or 800 in the shipped files, 1 or 2,000 in the ones generated here.
+
+**An example:** one generated Overgrown Ruins layout (`100110000000/x01/3604802648-1.biolayout`) places 59 rooms, 47 of them distinct. They include:
+- the start room `AF_Start_03`, `AF_ShopHUB_00`, `AF_Altar_BossKey_01` and `AF_Altar_00`;
+- the Tower of Sisyphus entrance `AF_TimelessTower_00`;
+- `AF_RewardRabbithole_00`, `AF_House_01`, `AF_Story_03`, `AF_Prologue_02`;
+- the tutorial rooms `AF_Introduction_Sword` and `AF_Introduction_AltFire`;
+- `AF_ExitCitadel_00` with its wall pieces.
+
+**Visiting one:** `open` cannot load a layout. The game picks one when a biome run starts. Whether it ever picks the loose generated files is unknown; the cycle checked on 21 Dec used a shipped one.
+
+The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` at a generated file and resume [untested].
+
+**Generating more:** each biome has its own tool map: `OfflineLevelGen_Standalone_AF`, `_CD`, `_CI`, `_IC`, `_SW`, `_UR`, and the Tower phases `_TTp1`, `_TTp2`, `_TTp3`. Set the amount first with `HMQ.OfflineLevelGenNumMaps <n>`. Each map generates, writes into the game folder, then closes the game.
+
 ## 6b. Exploration checklist
 
 What the paks hold that we can reach with the console, and what has been visited. ✓ visited, ✗ crashed, ☐ not yet. Map commands are `open /Game/Maps/<path>`. `viewmode unlit` stays on until you relaunch, so re-enter it after each launch.
