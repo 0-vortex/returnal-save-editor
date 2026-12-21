@@ -92,19 +92,33 @@ The configs name no start room; the generators pick it [files]:
   - A full generator, apparently copied from a main biome. It has "Custom Forest Rules", hazards, collectables, secret and cavern bonuses, enemy spawning, and a `SingleRoomSpawner` that checks a `SingleRoomToSpawn` string.
   - Its start room descriptor is `META_DM_Start_01` (room type `Start`, theme `Debug_Minimal`, environment `DA_EnvironmentAlwaysRaining`, sublevels `DM_Start_01_BootLayer_00` and `_01_Transient`, plus `DM_Start_01_NeverLod`).
 
-**Why `StartGameTransitionScreen Switch BC_Nightmare` hangs, and `… BC_DebugMinimal` does nothing:** the files show the parts but not the cause.
-- What the cheat does [files: disassembly of `execStartGameTransitionScreen` and its callee]:
-  - it builds `/Game/Gameplay/Biomes/` + your text into an `FSoftObjectPath`, loads it, and drops it unless it is a `BiomeConfig`;
-  - it then gets an object through an unexported function and passes it mode and config. Where the transition stops is in code without symbols.
-- What the loading screen checks [files]: `BPC_GameTransitionScreen` listens to `BiomeManager.OnBiomeStateChanged`, calls `IsPlayerRoomReady()` on the player character, and logs "GameTransition screen is not ready on finish." With `SetGameTransitionScreenReady` and `UnlockGameTransitionScreen` not helping (E06f, [reported]), the screen most likely waits for the player's room to stream in and become ready [untested].
-- **Nightmare** [untested]: the target is a one-room layout whose only room is the first-ending set. It is meant for the ending sequence (`EndCinematics`), not for a run started from a cheat. Likely causes:
-  - the cached layout lookup or the generator never yields a ready player room. The pre-built layout sits at `LevelGen/Default__BP_AngenLevelGen_Nightmare_C/2273789153-1.biolayout`, without the flag folders other biomes use, and the config has no fallback flags;
-  - or `NM_Start` waits for its cinematic trigger.
-- **Debug_Minimal** [untested]: the only config field the Nightmare config has and Debug_Minimal lacks is `LevelGenInfoTable`. A transition that needs that table and returns quietly without it would explain "no output, nothing happened".
-- **Diagnostics to try** [untested]:
-  - `HMQ.LevelGenOverlayVisible 1` before the Nightmare switch, to see whether a layout is generated during the endless loading screen;
-  - `HMQ.LevelGenCacheEnabled 0`, then the same switch, to force run-time generation.
-  - Both CVars carry no cheat flag (README §1.3).
+**Why `StartGameTransitionScreen Switch BC_Nightmare` hangs, and `… BC_DebugMinimal` does nothing** [files: disassembly of the cheat, `UGameTransitionScreenComponent` and `BPC_GameTransitionScreen`]:
+
+How a transition runs:
+- **The cheat:** it loads `/Game/Gameplay/Biomes/` + your text and keeps it only if it is a `BiomeConfig`. It then takes the game state's `GameTransitionScreenComponent` and calls its start function with mode and config.
+- **The start function:**
+  - It **ignores the call while another transition is active**, that is, when the state is anything but 0 (idle) or 4 (finished).
+  - Otherwise it stores mode and config, sets the state to 1 (Begin) and activates the component.
+- **The states:**
+  - **1 → 2 (Begin → Ready):** only when the loading-screen flag goes from true to false. The only setter is the Blueprint function `SetLoadingScreenState`.
+  - **2 → 3 (Ready → End):** on the component's tick, once no intro movie is playing.
+  - **At End:** the biome load (`UBiomeManager` → transition manager, with config, type and id) starts **only if a biome transition was registered**. `RegisterBiomeTransition(Type, Id)` sets the registered flag, type and id; it and `TriggerBiomeTransition()` are called only from Blueprints.
+  - **3 → 4 (End → Finish):** when the ready field is not "not ready" and a lock counter is 0.
+- **The Blueprint `BPC_GameTransitionScreen`:** it ends the loading screen only after two things: `BiomeManager.OnBiomeStateChanged` reports the transition manager's target biome in state 2, and the player's room is ready (`IsPlayerRoomReady`, polled every frame). Then it calls `SetLoadingScreenState(false)`, fades and finishes.
+- **The console commands:**
+  - `SetGameTransitionScreenReady 0/1` sets the ready field;
+  - `LockGameTransitionScreen` adds 1 to the lock counter, `UnlockGameTransitionScreen` subtracts 1;
+  - their only callers are those cheats.
+- **The normal path:** a Blueprint-callable `StartGameTransitionScreen` exists too (thunk at `0x180792b70`) and leads to the same start function. The in-game path is therefore presumably a Blueprint that calls `RegisterBiomeTransition` and then starts the screen [untested]. The likely ones are `Gameplay/Blueprints/BPC_BiomeTransition` and `BP_BiomeTransitionTetherTrigger` (pakchunk1_s2, not unpacked).
+
+What that means [untested]:
+- **Nightmare:** the cheat starts the screen but registers no biome transition. No biome load starts, so `OnBiomeStateChanged` never comes and the loading screen waits forever.
+  - This fits E06f: `SetGameTransitionScreenReady` and `UnlockGameTransitionScreen` act on the C++ gates, not on the Blueprint's wait.
+  - `UnlockGameTransitionScreen` without a matching `Lock` drives the counter below 0, which would block the finish even after a load.
+- **Debug_Minimal:** "nothing happened" matches the start being ignored because a transition was already active: the Nightmare one, or the boot or resume transition right after launch.
+- **Test:** after a fresh launch, in Helios, make `StartGameTransitionScreen Switch BC_DebugMinimal` the first transition command. If it then shows the same endless loading screen as Nightmare, both cases are the same missing registration.
+- **A switch that loads a biome** needs `RegisterBiomeTransition(Type, Id)` first. That is not a console command. The values the in-world transitions pass are in `BPC_BiomeTransition`, which would need one more unpack.
+- The earlier guesses in this file, a missing `LevelGenInfoTable` and the layout cache, are superseded.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
@@ -285,7 +299,7 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 |---|---|
 | Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. The loadout also set health and max health to 100% each time 9 was pressed. |
 | Which loadout each press of 9 applied | The full flag diff of README §6a against the loadout flag lists in sections 3 and 6. |
-| The exact reason for the Nightmare hang and the Debug_Minimal no-op | The two diagnostics in section 2 in game, or a deeper disassembly of the transition manager the cheat calls. |
-| Whether `SpawnPlayerMetaModifier` writes to the save | A test on a copied save, comparing the files in the editor's Your save table. |
+| Whether the missing biome-transition registration is the whole story for the Nightmare hang and the Debug_Minimal no-op | The fresh-launch Debug_Minimal test in section 2. The `RegisterBiomeTransition` type and id values are in `Gameplay/Blueprints/BPC_BiomeTransition` (pakchunk1_s2, not unpacked). |
+| Whether `SpawnPlayerMetaModifier` writes to the save | The C++ checks the pawn, then calls a function by name (`FindFunctionChecked` + `ProcessEvent`) [files]; which function is not resolved. A test on a copied save, comparing the files in the editor's Your save table, would settle it. |
 
 To read more assets, unpack their folder with the call form at the top, into `unpacked/<pak>/`, and decode them with `uasset.mjs`.
