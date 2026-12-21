@@ -766,7 +766,7 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
       - The catalog takes the climb's end to be the main-path room farthest from the start, outside the central tower, e.g. `CI_Climb_Mainpath_04`.
       - It takes the bridge start to be the room the tower base hangs from (`CI_Connector_00`). Both rooms are inferred.
       - Route: **14 rooms** in all 200 layouts, 2,775 / 3,163 / 3,757 m.
-      - Later visits (folder `1`, 32,000 layouts) are counted straight to the boss: 8 / 10 / 11 rooms. That assumes the tower stays active, which is not confirmed.
+      - Later visits (folder `1`, 32,000 layouts) go straight to the boss: 8 / 10 / 11 rooms. The tower stays active after the first visit (user, 21 Dec 2026).
     - **UnderwaterRuins, EyeOfTruthIntro unset (folders `00` and `10`).** The Delphic Visor first, in `UR_EyeOfTruthPlatform_00`, which is in every layout:
       - folder `00`: 16 / 16 / 20 rooms, against 14 straight to the boss;
       - folder `10`: 14 / 15 / 19, against 12 / 13 / 13;
