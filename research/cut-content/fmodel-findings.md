@@ -164,7 +164,28 @@ What that means [untested]:
   - `open /Game/Maps/Nightmare/NM_Theia_00` (E06e+, without the biome's boot layers);
   - a custom Nightmare layout whose only room is `META_NM_Theia_00`.
 - Layout files (`LevelGen/…/*.biolayout`) are a 24-byte header (version 1, layout id, room count, 16, compressed size) plus a zlib-compressed `/Script/Tourist.LevelGenMap`. It holds the rooms (descriptor path and theme), doors, locators with transforms and spawn actor classes, and the map bounds [files].
-- A Theia layout would need the doors and locators of `META_NM_Theia_00`. It would also need to know how the game picks a cached layout and whether it reads loose files. `BiomeTransitionManager.EnterBiomeWithBin_Async(…, RequestedBiomeBinIndex, …)` may select a layout bin.
+- **The layout format, decoded:**
+  - The header is `int32` version 1, `uint32` layout id (= the file name's first number), `int32` room count, `int32` 16, `int32` rest size, then `uint8` 2, big-endian `uint32` uncompressed and compressed sizes, then zlib data.
+  - The payload is a self-describing tree. Counts are zigzag varints: a struct with 3 fields is `06`, with 4 fields `08`. Struct fields are name strings followed by values.
+  - Rooms are stored natively: descriptor path, 4×4 room matrix, two `int32`s, theme string, `int32`.
+  - Doors and locators are objects in a trailing table (`/Script/Tourist.LevelGenRoomDoor`, `…LevelGenRoomLocator`) [files].
+- **Theia fits the Nightmare layout unchanged** [files]:
+  - `META_NM_Theia_00` and `META_NM_Start` have the same 84 geometry triangles (bounds (−33269, −71927, 7128) to (14224, −27996, 36655)) and the same door transform.
+  - The layout's room translation (9522.8, 49961.8, −7127.6) and map bounds (±23746, ±21965, 0…29527) only recentre those bounds.
+  - So the door, the door-blocker locator and the bounds fit the Theia room as they are. Only the room path differs.
+- **How the game picks a layout** [files: `ULevelGenCache` exports and strings]:
+  - It lists `*.biolayout` in the generator's folder (`LevelGen/`, file names `%u-%u.biolayout`).
+  - It picks a file with `ChooseEvenChanceFilename`, `ChooseLockSeedFilename` or `ChooseForceIdenticalFilename`. `HMQ.LevelGenCacheForcedSeed` ("If non-zero, override random seed with this exact seed when loading a biome layout") forces the seed.
+  - `ULevelGenCache.GetLastLoadStatus()` reports the last load, and `LoadSpecificLayout(Destination, LevelGenActor, LayoutPath, Seed)` loads a given file. Both are Blueprint-callable statics.
+  - The Nightmare folder ships exactly one layout, `2273789153-1.biolayout`.
+- **The Theia build, local only** (`.claude/tmp/2026-12-21-fmodel/theia-pak/`, made by `scripts/theia_layout.py`):
+  - `2273789153-1.biolayout` is the shipped layout with the room path replaced (`META_NM_Start` → `META_NM_Theia_00`); everything else is byte-identical once decompressed.
+  - `zz_ReturnalTheiaLayout_P.pak` is a v9 patch pak with that file at `Returnal/Content/LevelGen/Default__BP_AngenLevelGen_Nightmare_C/2273789153-1.biolayout`, stored uncompressed. The paks are unsigned, and a `_P` pak takes priority over `pakchunk0`, so it replaces the only Nightmare layout [engine].
+  - The project's pak reader reads it back, and the entry equals the built file.
+- **Test** [untested]:
+  - Put the pak in `Content/Paks/` and launch. In Helios, run `biome_enter BC_Nightmare`, then `biome_cache` (added to the mod) to see which layout loaded.
+  - Expected: the Nightmare biome with the Theia arena as its only room, so no `NM_Start` and no ending cutscene.
+  - To undo, delete the pak.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
