@@ -569,6 +569,14 @@ You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAd
   - A harmless check: in Helios, press F10 once, close the console with `~`, then press U, which the debug keys bind to `ToggleHUD`. If the HUD toggles, the debug keys are live. Press F10 again to turn them off.
   - **Checked on 21 Dec 2026: U did not toggle the HUD.** F10 opens UE4SS's console, which probably takes the key before the game's own bindings see it. So F10 likely did not switch the debug keys on, and **the cause of the story rewrite and the potion is open again**.
   - A remaining lead [untested]: something run directly on map load, such as a map or game-mode Blueprint, applies a loadout or the developer flags.
+- **Resolved, 21 Dec 2026:** you told the asset session you had pressed **9** in that session. Key 9 is `SetLoadout -1` (`fmodel-findings.md`, commit 9ca516d). Each press [files]:
+  - picks a loadout from the biome the game thinks you are in (here Citadel);
+  - wipes every story flag and writes that loadout's flags, marking all tutorials done;
+  - gives three random consumables and picks them up for you. The "potion" was one of them.
+  - resets Obolites, Ether, health, artefacts, parasites and keys.
+
+  So the game's debug keys were live without F10. One reading of both results [untested]: the debug keys are on once UE4SS creates the cheat manager, and pressing F10 for the U check switched them off.
+- **Avoid while UE4SS is installed:** keys 9, Ctrl+9, Alt+V and Ctrl+V; the commands `SetLoadout`, `SetLastLoadout`, `SetDeveloperSaveGame` and `ClearDeveloperSaveGame`; and, while the debug keys are live, D (damage), E (kill all enemies), Q (god mode), C (spawn collectible), Z and X.
 - Avoid F10. Open the console with `~`, or remove `F10` from `KeysToAdd` in `ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua`.
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
