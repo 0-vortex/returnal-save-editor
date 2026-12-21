@@ -147,7 +147,24 @@ What that means [untested]:
   - It warns, but still runs, when the boot mode is not FastBoot.
 - **First run, 21 Dec 2026, in Helios** [reported; UE4SS.log]:
   - `biome_info`: boot mode 2 (FastBoot), `BiomeTransitionSystem_Version` 2, current biome AlienForest (state 2), transition target AlienForest. The shipping game boots in FastBoot, so the developers' gate is open.
-  - `biome_enter BC_Nightmare`: `EnterBiome_Async(/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare, Teleport, None)` returned 0 (Success). You reported that it worked.
+  - `biome_enter BC_Nightmare`: `EnterBiome_Async(/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare, Teleport, None)` returned 0 (Success).
+  - The biome changed. The cutscene that played was the one after the Ophion kill. You then found yourself in the story state after the first Nemesis kill, with low health.
+
+**What the Nightmare biome is: the stage for the endings** [files]:
+- `NightmareLevelGenInfo` has one generation pattern, `EndCinematics`. The generator places one start room, `NM_Start` or `NM_Start_Cine`.
+- `NM_Start`'s level script:
+  - if the persistent flag `TTCine10Active` is set, it runs `OpenLevel('NM_Start_Cine')`, whose script starts `BP_Cinematic_DLC_2` (the Tower of Sisyphus ending, E06x);
+  - otherwise, when loaded by the biome system, it waits for biome state 2 and the player, prints "NM_Start ready", calls `DisableTGGI()` and starts `BP_Cinematic_BecomeTheAstronaut` (`Cine_07`, the cutscene after the Ophion kill).
+- So the biome is not a level to play. The game sends you there to play an ending.
+- What follows the cutscene (here, the post-Nemesis story state with low health) comes from the cinematic and story logic [untested]. Those sequences write story flags (README §6a), so restore the save backup after testing.
+
+**Theia from the biome:** `EnterBiome_Async(BC_Nightmare)` cannot reach Theia.
+- The Nightmare generator only places a `Start` room, and `META_NM_Theia_00` has room type `Theia`.
+- Routes [untested]:
+  - `open /Game/Maps/Nightmare/NM_Theia_00` (E06e+, without the biome's boot layers);
+  - a custom Nightmare layout whose only room is `META_NM_Theia_00`.
+- Layout files (`LevelGen/…/*.biolayout`) are a 24-byte header (version 1, layout id, room count, 16, compressed size) plus a zlib-compressed `/Script/Tourist.LevelGenMap`. It holds the rooms (descriptor path and theme), doors, locators with transforms and spawn actor classes, and the map bounds [files].
+- A Theia layout would need the doors and locators of `META_NM_Theia_00`. It would also need to know how the game picks a cached layout and whether it reads loose files. `BiomeTransitionManager.EnterBiomeWithBin_Async(…, RequestedBiomeBinIndex, …)` may select a layout bin.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
