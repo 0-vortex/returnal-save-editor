@@ -361,7 +361,9 @@ No file or save writes. Lua blocks balance.
   - The loading-screen component (`BPC_GameTransitionScreen`) only picks biome intro and resume movies (`SelectForestIntroMedia`, `SelectSwampIntroMedia`, `SelectTTIntroMedia`, `SelectResumeMedia`).
   - The credits are a `UCreditsBase` widget (`ECreditsType` Base, DLC, PCBASE) with their own music events (`MX_Play_Credits_*Ending`). The decoded assets never reference it.
   - Per the asset session, the ending cinematic is started by `NM_Start`'s room script.
-- **The working recipe** (user, 21 Dec 2026): `open /Game/Maps/Nightmare/NM_Start` (the ending and credits play, then the bridge), then `open /Game/Maps/Nightmare/NM_Theia_00`, then `theia_light`.
+- **How the working fight was reached is not settled.**
+  - The user's report: opening plays the ending and credits, then spawns them in the dome with the fight working.
+  - Whether `NM_Start` was opened first is not known. A question I asked read like a test choice, and the user's answer was not a report.
 - **What the fight itself depends on** [files: decoded Theia Blueprints]:
   - `BP_TheiaBoss` BeginPlay only sets up weapons (`BPL_Boss_Helper.SetupWeapons`), animation requests and its visual actor.
   - `BP_TheiaController` on possess starts its behaviour tree from the boss settings and sets its lives from `HealthPerPhase`.
