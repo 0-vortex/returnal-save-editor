@@ -453,6 +453,11 @@ No file or save writes. Lua blocks balance.
   - After the last phase it sets the final state and runs a 1,000,000 s wait, so Theia stays in place for good.
   - `ChangeState` only writes the blackboard `State` and `BP_TheiaBoss.CurrentBossState`. Neither these Blueprints nor the arena's level script (`NM_Theia_00_C`, empty) end the level or move on.
   - The only post-fight content in the files is `NM_Theia_Cine`: the bridge ending with the astronaut and Theia, then the credits (E06v).
+- **Post-win death, 21 Dec 2026, 17:05** (user; `UE4SS.log`): dying after killing Theia reloaded the arena once, and the fight started again. That reopen is the case that crashed on 20 Dec at 23:50, with the same SuperStruct error. In all, the arena reopened 8 times on 21 Dec and crashed once.
+- **Package, prepared, not installed:** `research/cut-content/theia-fight/`.
+  - `TheiaFight/` is a standalone UE4SS mod: F7 or the console command `theia` opens the arena; it loads the atmosphere and reloads the arena once per death. It contains only the parts proven above, plus the keybind, which is untested.
+  - `README.md` is for players.
+  - It needs no pak. On 20 Dec the fight worked through `open` before any pak existed (E06e+). The layout pak would also replace the real ending, so it must not ship.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 

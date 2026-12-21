@@ -1,0 +1,43 @@
+# TheiaFight
+
+Returnal's cut boss fight against Theia, playable on PC. The arena (`NM_Theia_00`) and the whole boss are still in the game's files; the game just never takes you there.
+
+The mod opens the arena, lights it, and puts you back in it when you die.
+
+## What you need
+
+- Returnal on PC (tested with the Steam version).
+- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0, installed into `Returnal/Binaries/Win64/`. Default settings work. Its bundled ConsoleEnablerMod gives you the console, which you only need for the `theia` command.
+
+## Install
+
+Copy the `TheiaFight` folder into `Returnal/Binaries/Win64/ue4ss/Mods/` (the folder that holds `mods.txt`). The `enabled.txt` file inside it makes UE4SS start it with the game.
+
+To uninstall, delete the folder.
+
+## Play
+
+1. Start a run. It was tested from Helios.
+2. Press **F7**, or open the console and type `theia`.
+3. The arena loads. The light comes about 3 seconds after you spawn.
+
+- **When you die,** the arena reloads about 4 seconds later and the fight starts over.
+- **When you win,** Theia stays where she fell and nothing else happens. That is everything the game files have after the fight. Press F7 for another round.
+
+## What the mod does
+
+- It opens `/Game/Maps/Nightmare/NM_Theia_00`, the same as typing `open /Game/Maps/Nightmare/NM_Theia_00` in the console.
+- It loads `/Game/Maps/Global/AF_WorldAtmosphere` into the arena. That level is the Nightmare biome's sky and light; the arena itself has only three small lights, so without it the fight is dark.
+- In this arena the game skips the game-over screen. About half a second after you die, it starts its own restart. For a map opened this way, that restart reloads the map with a kind of travel that doesn't work in the released game, so nothing happens. The mod reloads the arena itself, once per death, 1.5 seconds after the game's restart call.
+
+The mod writes no files and changes no save data. The game's own death handling still runs as usual.
+
+## Known issues
+
+- **Reloading the arena can crash the game.** The engine stops with "Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C" while it loads the arena again. In our tests this happened twice in about ten reloads.
+- The arena also lists a development post-process level, `AF_PostProcess_dev`, which the mod does not load.
+- Some items lying in the arena are unfinished. For example, one is called "CLARITY BOMB NAME".
+
+## Credits
+
+Research and mod: the returnal-save-editor project, 21 December 2026.
