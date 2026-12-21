@@ -243,6 +243,15 @@ What that means [untested]:
   3. Wait about 5 s, then `HMQSetStreamLevelInstanceVisible NM_Theia_00 1`.
   4. Wait about 5 s, then `theia_info`. `theia_tp` only with real positions.
 - If that fails: the mod route. A `theia_show` command would set loaded and visible on the `NM_Theia_00` streaming level directly and print its state and `LevelTransform`, and `theia_tp` would refuse (0, 0, 0). That needs an install with the game closed.
+- **Result, 21 Dec 2026 (`UE4SS.log`):** `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1` loaded the level instance again; the Theia actors came back.
+  - `HMQSetStreamLevelInstanceVisible NM_Theia_00 1` did not show it, even with `NeverHideRooms` and `NeverUnloadRooms` on; the actors still report (0, 0, 0).
+  - So loading works from the console; showing does not.
+- **Prepared for install, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod/Scripts/main.lua`, the installed script plus:
+  - `theia_levels` prints, for every `NM_` streaming level, its package, `IsLevelLoaded`, `IsLevelVisible`, `bShouldBeVisible` and `LevelTransform`, then every `LevelGenRoomStreamingActor` with its `RoomIndex`. Read-only.
+  - `theia_show` calls `SetShouldBeLoaded(true)` and `SetShouldBeVisible(true)` on the `NM_Theia_00` streaming level and prints the state before and after.
+  - `theia_tp` now refuses a target at (0, 0, 0), so it can't drop the player into empty space.
+
+  Lua blocks balance. No file or save writes.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
