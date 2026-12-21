@@ -57,8 +57,36 @@ Read in the game files on 21 Dec 2026; none of it is checked in game yet. Detail
 
 The other unlocks don't choose rooms. Datacubes gate 18 loot items (`Loot.json`), scout logs spawn at `AudioLog` points in 11 rooms, and xeno-glyphs are in no layout or room metadata.
 
+The template sets, story flag names and deck names are in [`scripts/templates.json`](scripts/templates.json), shared by `build.py` and `predict.ts`.
+
+## Predicting a save's next variants
+
+```bash
+node_modules/.bin/tsx research/rooms/scripts/predict.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen saves/FreshSave-FirstDeath-DLCSuits-38 3
+```
+
+The output covers each biome:
+- the save's story-state folder;
+- the template sets that state uses and the save's deck for each;
+- the variant of the next runs, assuming the story state stays the same, with `?` where a deck refills in an unknown shuffle;
+- how many variant folders, files and layouts match.
+
+It reads only the slot folder you give it.
+
+## Tests (R01–R05)
+
+These check the mechanism above one step at a time. Each ends with the slot copied into `saves/`, so the files show what happened. Until a test passes, the mechanism stays as read in the files, not confirmed. R01–R03 change nothing. R04 is a single change and runs only after R01–R03 pass.
+
+| Test | You do | Copy | Pass if |
+|---|---|---|---|
+| R01 next variant | `predict.ts` on the slot names the next variant. Play into that biome and suspend the cycle in its first room. | slot before → `saves/R01-before`, after → `saves/R01-after` | The suspend file's `LayoutPath` has the predicted variant. In `SaveProfile.sav` every deck of that biome lost its first template, and the other biomes' decks are unchanged. |
+| R02 resume | Resume the R01 cycle and suspend again at once. | → `saves/R02` | Same `LayoutPath` and `LayoutSeed`, and the decks are unchanged: a resume doesn't pop. |
+| R03 a deck cycle | Repeat R01 in the same biome and story state until `predict.ts` shows a `?`, then once more. | each run → `saves/R03-n` | Each template comes once before any repeats. After the refill, the deck holds the rest of the set without the template just used. |
+| R04 chosen variant | A copy of the R01-before slot with one change: the deck's first template set to one you pick. Install it with Steam offline. | after → `saves/R04` | The run's variant follows the edited deck. |
+| R05 which rooms shift | Nothing extra. For each run above, the suspend file's per-room data names the run's rooms. | (the R01–R04 copies) | The rooms each template always adds (Templates sheet) are in the run, and you see them when you play it. |
+
 ## Open
 
 - **Reachable story states.** Not every flag combination with a folder may happen in normal play (Overgrown Ruins alone has 86 folders, plus Challenge).
-- **The layout inside the variant file.** Not established.
-- **In-game check of the decks.** For example: read a save's decks, predict the next variant, and compare with the `LayoutPath` the next suspended cycle writes.
+- **The layout inside the variant file.** Not established. R01–R03 runs give its file and seed each time.
+- **The Tower of Sisyphus folders.** Its two flags (`TTPersistentStage1` or `2`, and `TT_Trailer_Run`) aren't matched to the phases, so `predict.ts` gives only the Tower's variant, not its folder.

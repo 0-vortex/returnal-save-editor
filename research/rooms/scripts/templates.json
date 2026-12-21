@@ -1,0 +1,70 @@
+{
+  "source": "Transcribed from each generator's GetTemplateSet (decoded generator Blueprints, pakchunk1_s6 Maps/Generators), the BP_SaveGame deck variables and the reflected <Biome>LevelGenInfo structs, 21 Dec 2026. Set k is character k of a variant folder name: the template's place in its set, or x when the story state does not use the set. Challenge mode uses no templates. A set applies when every flag in require is set and none in forbid is; for the Tower, when the generator's Timeless Tower Phase is at least phaseAtLeast.",
+  "generators": {
+    "AlienForest": {
+      "flagStruct": "AlienForestLevelGenInfo",
+      "flags": ["FirstPlay", "BladeIntro", "ActComplete02", "ChaserIntro", "FirstTimeSecondPlay", "AltFireIntroduced", "SeenMaterializer", "MistIntroduced", "ParasiteIntro", "MistGatePassed", "CitadelGateVO", "HouseKeyFound"],
+      "deck": "AFLevelGenTemplates",
+      "sets": [
+        { "set": 0, "name": "SetOfFirstRoomTemplates", "templates": ["Prologue", "TinyVista", "Tower", "VistaDescend", "Mainpath", "VistaDrop", "House"], "require": ["FirstPlay", "BladeIntro"], "forbid": [] },
+        { "set": 1, "name": "SetOfVarietyRoomTemplates", "templates": ["Well", "Flat", "Hex", "MoodInteract", "Tower"], "require": ["BladeIntro"], "forbid": [] },
+        { "set": 1, "name": "SetOfVarietyRoomTemplates_Onboarding", "templates": ["Flat", "Hex", "Tower"], "require": [], "forbid": ["BladeIntro"] },
+        { "set": 2, "name": "SetOfSecondPlayInitializeTemplates", "templates": ["Prologue", "TinyVista", "Stairs", "Mainpath", "Blob"], "require": ["FirstPlay", "FirstTimeSecondPlay"], "forbid": ["BladeIntro"] }
+      ]
+    },
+    "CrimsonDesert_TE": {
+      "flagStruct": "CrimsonDesertLevelGenInfo",
+      "flags": ["DesertIntro", "TankIntro", "CDCave"],
+      "deck": "CDLevelGenTemplates",
+      "sets": [
+        { "set": 0, "name": "literal", "templates": ["Desert 1", "Desert 2"], "require": ["TankIntro"], "forbid": [] },
+        { "set": 1, "name": "literal", "templates": ["Cave Full Loop", "Cave Half Loop", "Cave No Loop"], "require": ["CDCave"], "forbid": [] },
+        { "set": 2, "name": "literal", "templates": ["Ascend 1", "Ascend 2"], "require": [], "forbid": [] }
+      ]
+    },
+    "Citadel": {
+      "flagStruct": "CitadelLevelGenInfo",
+      "flags": ["CitadelFirstplay"],
+      "deck": null,
+      "sets": []
+    },
+    "Swamp": {
+      "flagStruct": "SwampLevelGenInfo",
+      "flags": ["FirstPlayInSwamp"],
+      "deck": "SwampLevelGenTemplates",
+      "sets": [
+        { "set": 0, "name": "literal", "templates": ["Tower", "SwampSmall", "Vista", "AlienSmall", "SwampLarge", "AlienTiny", "SwampMainpath"], "require": ["FirstPlayInSwamp"], "forbid": [] },
+        { "set": 1, "name": "literal", "templates": ["Large", "Vast", "Vista"], "require": [], "forbid": [] },
+        { "set": 2, "name": "literal", "templates": ["SwampSmall", "AFSmall"], "require": [], "forbid": [] }
+      ]
+    },
+    "IceComplex": {
+      "flagStruct": "IceComplexLevelGenInfo",
+      "flags": ["IceFirstPlay"],
+      "deck": "IceLevelGenTemplates",
+      "sets": [
+        { "set": 0, "name": "literal", "templates": ["Cave 1", "Cave 2"], "require": [], "forbid": [] },
+        { "set": 1, "name": "literal", "templates": ["Asc 1", "Asc 2"], "require": [], "forbid": [] }
+      ]
+    },
+    "UnderwaterRuins": {
+      "flagStruct": "UnderwaterRuinsLevelGenInfo",
+      "flags": ["UR_FirstPlay", "EyeOfTruthIntro"],
+      "deck": "URLevelGenTemplates",
+      "sets": [
+        { "set": 0, "name": "literal", "templates": ["PD", "DP", "AD", "DA"], "require": ["UR_FirstPlay"], "forbid": [] }
+      ]
+    },
+    "TimelessTower": {
+      "flagStruct": null,
+      "flags": null,
+      "deck": "TTLevelGenTemplates",
+      "phases": { "TimelessTower_Phase1": 0, "TimelessTower_Phase2": 1, "TimelessTower_Phase3": 2 },
+      "sets": [
+        { "set": 0, "name": "SetOfP3VarietyTemplates", "templates": ["Normal", "Growth Dominant", "AB Dominant", "Health Dominant"], "phaseAtLeast": 2 },
+        { "set": 1, "name": "SetOfMidpointTemplates", "templates": ["Elite", "Pylons", "Arena"], "phaseAtLeast": 0 },
+        { "set": 2, "name": "SetOfThirdPhaseStarterTemplates", "templates": ["Pacebreaker", "RewardAB", "RoomAB", "Combat"], "phaseAtLeast": 2 }
+      ]
+    }
+  }
+}

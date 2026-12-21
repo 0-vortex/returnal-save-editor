@@ -38,59 +38,46 @@ THEME_BIOME = {
     'icecomplex': 'Fractured Wastes', 'underwater': 'Abyssal Scar', 'timelesstower': 'Tower of Sisyphus',
     'eternaltower': 'Tower of Sisyphus', 'nightmare': 'Nightmare',
 }
-# The <Biome>LevelGenInfo struct whose fields spell a generator's folder name, digit by digit.
-FLAG_STRUCT = {
-    'AlienForest': 'AlienForestLevelGenInfo', 'CrimsonDesert_TE': 'CrimsonDesertLevelGenInfo', 'Citadel': 'CitadelLevelGenInfo',
-    'Swamp': 'SwampLevelGenInfo', 'IceComplex': 'IceComplexLevelGenInfo', 'UnderwaterRuins': 'UnderwaterRuinsLevelGenInfo',
-}
+# Template sets, flag names and save decks: research/rooms/scripts/templates.json (shared with predict.ts).
+TEMPLATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates.json')
 
-# Template sets, transcribed from each generator's GetTemplateSet (decoded generator Blueprints in
-# pakchunk1_s6 Maps/Generators). Set k is character k of the variant folder name, which holds the
-# template's place in its set, or x when the set is not used in that story state. Challenge mode uses
-# no templates. Each entry: set, template set (Blueprint variable, or a literal in GetTemplateSet),
-# templates in declared order, when it is used, and that test on the folder's flags (for the Tower,
-# on the generator's Timeless Tower Phase).
-TEMPLATES = {
-    'AlienForest': [
-        (0, 'SetOfFirstRoomTemplates', ['Prologue', 'TinyVista', 'Tower', 'VistaDescend', 'Mainpath', 'VistaDrop', 'House'],
-         'FirstPlay and BladeIntro set', lambda f: f['FirstPlay'] and f['BladeIntro']),
-        (1, 'SetOfVarietyRoomTemplates', ['Well', 'Flat', 'Hex', 'MoodInteract', 'Tower'], 'BladeIntro set', lambda f: f['BladeIntro']),
-        (1, 'SetOfVarietyRoomTemplates_Onboarding', ['Flat', 'Hex', 'Tower'], 'BladeIntro unset', lambda f: not f['BladeIntro']),
-        (2, 'SetOfSecondPlayInitializeTemplates', ['Prologue', 'TinyVista', 'Stairs', 'Mainpath', 'Blob'],
-         'FirstPlay and FirstTimeSecondPlay set, BladeIntro unset', lambda f: f['FirstPlay'] and f['FirstTimeSecondPlay'] and not f['BladeIntro']),
-    ],
-    'CrimsonDesert_TE': [
-        (0, 'literal', ['Desert 1', 'Desert 2'], 'TankIntro set', lambda f: f['TankIntro']),
-        (1, 'literal', ['Cave Full Loop', 'Cave Half Loop', 'Cave No Loop'], 'CDCave set', lambda f: f['CDCave']),
-        (2, 'literal', ['Ascend 1', 'Ascend 2'], 'always', lambda f: True),
-    ],
-    'IceComplex': [
-        (0, 'literal', ['Cave 1', 'Cave 2'], 'always', lambda f: True),
-        (1, 'literal', ['Asc 1', 'Asc 2'], 'always', lambda f: True),
-    ],
-    'Swamp': [
-        (0, 'literal', ['Tower', 'SwampSmall', 'Vista', 'AlienSmall', 'SwampLarge', 'AlienTiny', 'SwampMainpath'],
-         'FirstPlayInSwamp set', lambda f: f['FirstPlayInSwamp']),
-        (1, 'literal', ['Large', 'Vast', 'Vista'], 'always', lambda f: True),
-        (2, 'literal', ['SwampSmall', 'AFSmall'], 'always', lambda f: True),
-    ],
-    'UnderwaterRuins': [
-        (0, 'literal', ['PD', 'DP', 'AD', 'DA'], 'UR_FirstPlay set', lambda f: f['UR_FirstPlay']),
-    ],
-    'TimelessTower': [
-        (0, 'SetOfP3VarietyTemplates', ['Normal', 'Growth Dominant', 'AB Dominant', 'Health Dominant'],
-         'phase 3 (Timeless Tower Phase 2 or more)', lambda phase: phase >= 2),
-        (1, 'SetOfMidpointTemplates', ['Elite', 'Pylons', 'Arena'], 'always', lambda phase: True),
-        (2, 'SetOfThirdPhaseStarterTemplates', ['Pacebreaker', 'RewardAB', 'RoomAB', 'Combat'],
-         'phase 3 (Timeless Tower Phase 2 or more)', lambda phase: phase >= 2),
-    ],
-}
-TT_PHASE = {'TimelessTower_Phase1': 0, 'TimelessTower_Phase2': 1, 'TimelessTower_Phase3': 2}  # the phase generators' defaults
-# The save's deck per template set (BP_SaveGame variables), by generator.
-DECKS = {
-    'AlienForest': 'AFLevelGenTemplates0-2', 'CrimsonDesert_TE': 'CDLevelGenTemplates0-3', 'IceComplex': 'IceLevelGenTemplates0-3',
-    'Swamp': 'SwampLevelGenTemplates0-3', 'UnderwaterRuins': 'URLevelGenTemplates0-3', 'TimelessTower': 'TTLevelGenTemplates0-2',
-}
+
+def describe(require, forbid):
+    """When a template set applies, in words."""
+    parts = []
+    if require:
+        parts.append(' and '.join(require) + ' set')
+    if forbid:
+        parts.append(' and '.join(forbid) + ' unset')
+    return ', '.join(parts) or 'always'
+
+
+def load_templates():
+    """templates.json as (generators, TEMPLATES, DECKS, TT_PHASE). A TEMPLATES entry: set, template set name,
+    templates, when it applies in words, and its test on the folder's flags (for the Tower, on the phase)."""
+    data = json.load(open(TEMPLATE_FILE))['generators']
+    templates, decks, phases = {}, {}, {}
+    for g, d in data.items():
+        phases.update(d.get('phases', {}))
+        if not d['sets']:
+            continue
+        entries = []
+        for s in d['sets']:
+            if 'phaseAtLeast' in s:
+                n = s['phaseAtLeast']
+                test = (lambda n: lambda phase: phase >= n)(n)
+                when = 'always' if n == 0 else f'phase 3 (Timeless Tower Phase {n} or more)'
+            else:
+                req, forb = s['require'], s['forbid']
+                test = (lambda req, forb: lambda f: all(f[x] for x in req) and not any(f[x] for x in forb))(req, forb)
+                when = describe(req, forb)
+            entries.append((s['set'], s['name'], s['templates'], when, test))
+        templates[g] = entries
+        decks[g] = d['deck']
+    return data, templates, decks, phases
+
+
+GENERATOR_DATA, TEMPLATES, DECKS, TT_PHASE = load_templates()
 
 README_ROWS = [
     ('What this is', 'Room data of Returnal on PC (Steam build of 25 Apr 2023), read from the game files on 21 Dec 2026. '
@@ -234,7 +221,14 @@ def main():
             raise SystemExit(f'two metadata files name room {r["name"]}')
         by_name[key] = r
     structs = json.load(open(structs_file))['structs']
-    flag_names = {g: [p['name'] for p in structs[s]['props']] for g, s in FLAG_STRUCT.items()}
+    flag_names = {}
+    for g, d in GENERATOR_DATA.items():
+        if d['flags'] is None:
+            continue
+        reflected = [p['name'] for p in structs[d['flagStruct']]['props']]
+        if reflected != d['flags']:
+            raise SystemExit(f'{g}: templates.json flags {d["flags"]} differ from {d["flagStruct"]} {reflected}')
+        flag_names[g] = d['flags']
 
     # ---- per room, per door and per link usage from extract.ts
     room_rows = defaultdict(lambda: {'gens': set(), 'layouts': 0, 'placements': 0, 'min': None, 'max': 0, 'folders': set(),
@@ -514,10 +508,10 @@ def main():
             for digit, t in enumerate(templates):
                 key = (base, p, set_name, t)
                 tr = template_rooms.get(key)
-                rooms = ', '.join(f'{room} ({c})' for room, c in tr['rooms'].most_common(4)) if tr else ''
+                rooms = ', '.join(f'{room} ({c})' for room, c in sorted(tr['rooms'].items(), key=lambda kv: (-kv[1], kv[0]))[:4]) if tr else ''
                 ws.append([biome, 'TimelessTower_Phase1-3' if base == 'TimelessTower' else base, p,
                            set_name if set_name != 'literal' else '(literal in GetTemplateSet)', when, digit, t,
-                           f'{DECKS[base][:-3]}{p}', template_states.get(key, 0), rooms])
+                           f'{DECKS[base]}{p}', template_states.get(key, 0), rooms])
     finish(ws)
 
     # Rooms by state
