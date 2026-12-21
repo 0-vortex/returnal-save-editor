@@ -443,6 +443,9 @@ No file or save writes. Lua blocks balance.
 - **Result, 21 Dec 2026, 16:32–16:36: works** (user: "keep respawning, boss fight start over again"; `UE4SS.log`).
   - `theia_open` opened the arena, and it lit up 3.1 s after the new pawn.
   - Two deaths. Each gave one `OnDismissGameOver` from the game (0.49 s after the death), one `open` 1.6 s later, a new pawn 2.0 s after that, and one atmosphere load. There was no crash.
+- **Theia beaten, 21 Dec 2026, after 16:44** (user: "won the fight, after failing multiple times"). The user played without a mouse, on W, S, Shift and E only, and called it very hard.
+  - Two more deaths before the win, at 16:41 and 16:44, each reloaded once.
+  - The win itself left nothing in `UE4SS.log`: the mod does not watch the boss's death, and no new pawn followed. What the game did after Theia died is not recorded yet.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
