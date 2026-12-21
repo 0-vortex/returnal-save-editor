@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { newId } from './format'
 import { SNAPSHOTS, idbAll, idbDelete, idbPut } from './idb'
+import { importEverything } from './everything'
 import { type LoadedFile, PROFILE, SAVE_FILES, inspect, isSaveFile } from './save/files'
 import type { Save } from './save/gvas'
-import { usePersisted } from './store'
+import { exportData, usePersisted } from './store'
 
 // The save the user uploaded, the edits made to it, and a history of the versions
 // uploaded and downloaded. Files are read in the browser and never sent anywhere.
@@ -63,9 +64,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setSnapshots(all.sort((a, b) => b.at - a.at))
   }, [])
 
-  useEffect(() => {
-    void refresh().catch(() => undefined)
-  }, [refresh])
 
   const record = useCallback(
     async (label: string, src: string, m: Map<string, Uint8Array>) => {
@@ -83,6 +81,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setSource(src)
     setLoadedAt(Date.now())
   }, [])
+
+  // First visit in a browser: start from the maintainer's record (src/content/default-state.json),
+  // with its History, experiment results and baseline, and the baseline open as the loaded save.
+  useEffect(() => {
+    void (async () => {
+      if (!(await idbAll<Snapshot>(SNAPSHOTS)).length) {
+        const { default: text } = await import('~/content/default-state.json?raw')
+        await importEverything(text)
+      }
+      const all = await idbAll<Snapshot>(SNAPSHOTS)
+      setSnapshots(all.sort((x, y) => y.at - x.at))
+      const pinned = (JSON.parse(exportData()) as { baseline?: string }).baseline
+      const base = all.find((x) => x.id === pinned)
+      if (base) show(new Map(base.files.map((f) => [f.name, f.bytes])), base.label)
+    })().catch(() => undefined)
+  }, [show])
 
   const upload = useCallback(
     async (list: File[]) => {
