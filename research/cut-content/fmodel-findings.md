@@ -438,6 +438,8 @@ No file or save writes. Lua blocks balance.
   - A second request is ignored while a reload runs.
   - The 6 s fallback runs only if no reload started. A delayed atmosphere load that belongs to an older map is skipped.
   - `theia_end` forces a reload. The screen logging is removed. Lines 1–395 are unchanged.
+- **Installed 21 Dec 2026, 16:30**, with the game closed. The previous mod folder (the 16:08 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1630/`.
+  - Test: `theia_open`, die several times. Expected: per death, one `open` line in `UE4SS.log`, then one atmosphere load. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
