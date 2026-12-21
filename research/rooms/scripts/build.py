@@ -44,6 +44,54 @@ FLAG_STRUCT = {
     'Swamp': 'SwampLevelGenInfo', 'IceComplex': 'IceComplexLevelGenInfo', 'UnderwaterRuins': 'UnderwaterRuinsLevelGenInfo',
 }
 
+# Template sets, transcribed from each generator's GetTemplateSet (decoded generator Blueprints in
+# pakchunk1_s6 Maps/Generators). Set k is character k of the variant folder name, which holds the
+# template's place in its set, or x when the set is not used in that story state. Challenge mode uses
+# no templates. Each entry: set, template set (Blueprint variable, or a literal in GetTemplateSet),
+# templates in declared order, when it is used, and that test on the folder's flags (for the Tower,
+# on the generator's Timeless Tower Phase).
+TEMPLATES = {
+    'AlienForest': [
+        (0, 'SetOfFirstRoomTemplates', ['Prologue', 'TinyVista', 'Tower', 'VistaDescend', 'Mainpath', 'VistaDrop', 'House'],
+         'FirstPlay and BladeIntro set', lambda f: f['FirstPlay'] and f['BladeIntro']),
+        (1, 'SetOfVarietyRoomTemplates', ['Well', 'Flat', 'Hex', 'MoodInteract', 'Tower'], 'BladeIntro set', lambda f: f['BladeIntro']),
+        (1, 'SetOfVarietyRoomTemplates_Onboarding', ['Flat', 'Hex', 'Tower'], 'BladeIntro unset', lambda f: not f['BladeIntro']),
+        (2, 'SetOfSecondPlayInitializeTemplates', ['Prologue', 'TinyVista', 'Stairs', 'Mainpath', 'Blob'],
+         'FirstPlay and FirstTimeSecondPlay set, BladeIntro unset', lambda f: f['FirstPlay'] and f['FirstTimeSecondPlay'] and not f['BladeIntro']),
+    ],
+    'CrimsonDesert_TE': [
+        (0, 'literal', ['Desert 1', 'Desert 2'], 'TankIntro set', lambda f: f['TankIntro']),
+        (1, 'literal', ['Cave Full Loop', 'Cave Half Loop', 'Cave No Loop'], 'CDCave set', lambda f: f['CDCave']),
+        (2, 'literal', ['Ascend 1', 'Ascend 2'], 'always', lambda f: True),
+    ],
+    'IceComplex': [
+        (0, 'literal', ['Cave 1', 'Cave 2'], 'always', lambda f: True),
+        (1, 'literal', ['Asc 1', 'Asc 2'], 'always', lambda f: True),
+    ],
+    'Swamp': [
+        (0, 'literal', ['Tower', 'SwampSmall', 'Vista', 'AlienSmall', 'SwampLarge', 'AlienTiny', 'SwampMainpath'],
+         'FirstPlayInSwamp set', lambda f: f['FirstPlayInSwamp']),
+        (1, 'literal', ['Large', 'Vast', 'Vista'], 'always', lambda f: True),
+        (2, 'literal', ['SwampSmall', 'AFSmall'], 'always', lambda f: True),
+    ],
+    'UnderwaterRuins': [
+        (0, 'literal', ['PD', 'DP', 'AD', 'DA'], 'UR_FirstPlay set', lambda f: f['UR_FirstPlay']),
+    ],
+    'TimelessTower': [
+        (0, 'SetOfP3VarietyTemplates', ['Normal', 'Growth Dominant', 'AB Dominant', 'Health Dominant'],
+         'phase 3 (Timeless Tower Phase 2 or more)', lambda phase: phase >= 2),
+        (1, 'SetOfMidpointTemplates', ['Elite', 'Pylons', 'Arena'], 'always', lambda phase: True),
+        (2, 'SetOfThirdPhaseStarterTemplates', ['Pacebreaker', 'RewardAB', 'RoomAB', 'Combat'],
+         'phase 3 (Timeless Tower Phase 2 or more)', lambda phase: phase >= 2),
+    ],
+}
+TT_PHASE = {'TimelessTower_Phase1': 0, 'TimelessTower_Phase2': 1, 'TimelessTower_Phase3': 2}  # the phase generators' defaults
+# The save's deck per template set (BP_SaveGame variables), by generator.
+DECKS = {
+    'AlienForest': 'AFLevelGenTemplates0-2', 'CrimsonDesert_TE': 'CDLevelGenTemplates0-3', 'IceComplex': 'IceLevelGenTemplates0-3',
+    'Swamp': 'SwampLevelGenTemplates0-3', 'UnderwaterRuins': 'URLevelGenTemplates0-3', 'TimelessTower': 'TTLevelGenTemplates0-2',
+}
+
 README_ROWS = [
     ('What this is', 'Room data of Returnal on PC (Steam build of 25 Apr 2023), read from the game files on 21 Dec 2026. '
                      'A biome run uses a pre-built layout: {files:,} layout files hold {layouts:,} layouts, and a run loads one of them. '
@@ -59,6 +107,9 @@ README_ROWS = [
     ('Story states', 'One row per layout folder. The folder name spells the biome\'s story flags, one digit per flag (1 = set). A run loads a layout '
                      'from the folder that matches the save\'s flags. "Different room sets": layouts that differ in which rooms they place.'),
     ('Rooms by state', 'The room combinations: which rooms each story state places, and in what share of its layouts.'),
+    ('Templates', 'The template sets of each generator. A variant folder name has one character per set: the template\'s digit, or x when the story '
+                  'state does not use that set. The save keeps a shuffled deck per set, so a run\'s variant comes from the save. '
+                  '"Rooms it always adds": rooms present in every layout with that template and not in every layout with another template of the set.'),
     ('Layout files', 'One row per layout file: folder, variant and the range of rooms.'),
     ('Rules', 'What limits the layouts a run can get, each with a confidence and a source.'),
     ('Biome names', 'Code names to biome names after Ben Lincoln\'s table (reported, https://www.beneaththewaves.net/Projects/Returnal.html): '
@@ -80,8 +131,19 @@ RULES = [
      'Which of a biome\'s folders a save can get (Story states).', 'files', 'README 6a++, "The folder is the story-flag set" (3 of 3 saves)'),
     ('When no folder matches the flags, the CVar HMQ.LevelGenFlagFallback resets the flags ("if there are no biome layouts for the current persistent flag combination").',
      'Flag combinations without a folder.', 'files, untested', 'README 6a++, "How a cycle picks one" (CVar help text)'),
-    ('The variant file of a folder is drawn with even odds, unless a seed is locked or identical generation is forced.',
-     'Which file of the folder a run uses.', 'untested', 'README 6a++, "How the game picks a layout" (DLL symbol names only)'),
+    ('The variant folder (x01, 0x1 ...) is one template per template set: each character is the template\'s place in its set, x when the story state '
+     'does not use that set (Templates sheet). Which sets a state uses depends on its flags, e.g. Overgrown Ruins swaps its variety set at BladeIntro.',
+     'Which variant folders a story state has: 1 to 48 (Story states, Variants).', 'files',
+     'Generator Blueprints, GetTemplateSet and PickTemplateIndex; matches every shipped folder name, and each Overgrown Ruins template adds its rooms (Templates sheet)'),
+    ('The save keeps a deck per template set (BP_SaveGame AFLevelGenTemplates0-2, CDLevelGenTemplates0-3, IceLevelGenTemplates0-3, SwampLevelGenTemplates0-3, '
+     'URLevelGenTemplates0-3, TTLevelGenTemplates0-2). A run takes the first template of each deck. An empty deck is refilled with the whole set, shuffled; '
+     'a template the current story state does not use is dropped and the next one taken. After a level is made the generator removes the used template from each deck.',
+     'Which variant the next run gets: within a deck, each template comes once before any repeats.', 'files, untested',
+     'BP_SaveGame PickLevelGenTemplate / PopLevelGenTemplate / ShuffleLevelGenElements; generator PickTemplateIndex. The decks are in the saves (e.g. AFLevelGenTemplates2 = Stairs, Blob, Mainpath)'),
+    ('Inside the variant folder a file is drawn with even odds (ChooseEvenChanceFilename). Later story states have several files per variant, e.g. Overgrown Ruins 110111111111: 6 per variant.',
+     'Which file of the variant folder a run uses.', 'files, untested', 'DLL symbol names; folder contents (Story states, Files per variant)'),
+    ('Which layout of the file a run gets is not established; the file lists one seed per layout, and the save keeps that seed.',
+     'Open.', 'open', 'README 6a++, "The save names one exact layout"'),
     ('The save names one layout: LayoutPath (the file) and LayoutSeed (the layout in it). Changing them loads that layout.',
      'Which layout a suspended cycle resumes in.', 'confirmed in game', 'README 3, experiments CS and CF (21 Dec 2026)'),
     ('Room counts per layout (MaximumToPlace, room attributes, room and door types) were applied when the layouts were generated offline.',
@@ -96,8 +158,19 @@ RULES = [
      'First-visit route rooms (Story states, UnderwaterRuins folders 00 and 10).', 'reported', 'README 6a++, "First visits" (user, 21 Dec 2026)'),
     ('Tower of Sisyphus: creates random rooms on entry; its boss has special interactions in phases 1 to 3, tied to the story ending, Find Release and the player\'s seed.',
      'Tower runs: the layout counts here do not describe a run.', 'reported', 'README 6a++, "TimelessTower (Tower of Sisyphus)" (user, 21 Dec 2026)'),
-    ('Xeno-glyphs, datacubes and other unlocks: not named in the room metadata or the generator data.',
-     'Open: how they change the rooms of a run.', 'files (absence); effect open', 'Asked of the user, 21 Dec 2026'),
+    ('The generators test only story flags, all in GameplayFlags: the folder flags, plus debug or demo names (Overgrown Ruins: DebugAFLevelgen, DebugPart2, '
+     'stateofplay_1, stateofplay_2; Crimson Wastes: CDDemo, Bunker, SeveredIntro, Hazcon) and IceShopDoorUnlocked in Fractured Wastes. '
+     'None is a xeno-glyph, scout log or datacube flag.', 'Nothing beyond the story flags and the template decks picks the rooms of a layout.', 'files',
+     'Generator Blueprints: every name passed to Array_Contains on GameplayFlags'),
+    ('Fractured Wastes: the generator fills KeylessBigBonus spawn points with pickups only when IceShopDoorUnlocked is set. It is not a folder digit, so it does not choose the layout.',
+     'Pickups at those spawn points.', 'files, untested', 'BP_AngenLevelGen_IceComplex'),
+    ('Datacubes unlock loot: 18 items (artefacts and consumables) need the tag SpecificDCube in their LockedItems loot group.',
+     'Which items can drop, not which rooms are placed.', 'files', 'RawData/Loot.json (pakchunk0)'),
+    ('Scout logs: 11 room metadata files have an AudioLog spawn point (CD_Asc_Vast_01, CD_Asc_Vast_02, CD_Cave_Connector_01, CD_Cave_Secondary_02, CD_Cave_Small_01, '
+     'CD_Connector_Gate_02, CD_Desert_Connector_03, CD_Desert_Vast_01, CD_GateLoop_High_03, IC_Asc_Vast_02 and a test room). No layout assigns an actor to them.',
+     'What spawns in those rooms at run time, not which rooms are placed.', 'files', 'Room metadata locators; layout locators (63 assigned actor classes, none a log)'),
+    ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
+     'Not which rooms are placed.', 'files (absence); placement open', 'Pak index; LogEntries.json lists them as codex entries (group Murals)'),
 ]
 
 FONT = 'Arial'
@@ -209,9 +282,14 @@ def main():
 
     # ---- per folder and per file from the catalog, checked against extract.ts's room counts
     extract_rooms = {}
+    variant_layouts = Counter()  # (generator, flags, variant) -> layouts
+    variant_rooms = defaultdict(Counter)  # (generator, flags, variant) -> room -> layouts with it
     for g in GENERATORS:
         for r in read_tsv(os.path.join(extract_dir, f'layouts-{g}.tsv')):
             extract_rooms[(g, r['file'], r['index'])] = int(r['rooms'])
+            key = (g, '' if g == 'Nightmare' else r['flags'], r['variant'])
+            variant_layouts[key] += 1
+            variant_rooms[key].update(set(r['room_list'].split()))
     folder_stats = defaultdict(lambda: defaultdict(list))
     file_stats = defaultdict(lambda: defaultdict(list))
     mismatches = 0
@@ -252,6 +330,60 @@ def main():
         if len(names) != len(flags):
             raise SystemExit(f'{g}/{flags}: {len(flags)} digits, {len(names)} flags')
         return ', '.join(n for n, d in zip(names, flags) if d == '1') or '(none)'
+
+    def active_sets(g, flags):
+        """Per set index, the template set entry a story state uses (None when it uses none of that set)."""
+        if flags == 'Challenge' or g in ('Citadel', 'Nightmare'):
+            return []
+        base = 'TimelessTower' if g in TT_PHASE else g
+        entries = TEMPLATES[base]
+        if base == 'TimelessTower':
+            arg = TT_PHASE[g]
+        else:
+            arg = dict(zip(flag_names[g], (d == '1' for d in flags)))
+        out = [None] * (max(e[0] for e in entries) + 1)
+        for e in entries:
+            if e[4](arg):
+                if out[e[0]] is not None:
+                    raise SystemExit(f'{g}/{flags}: two template sets for set {e[0]}')
+                out[e[0]] = e
+        return out
+
+    # Every shipped variant folder must spell one template per used set, x for the others.
+    template_rooms = defaultdict(lambda: {'folders': 0, 'rooms': Counter()})  # (g base, set, set name, template) -> rooms it always adds
+    template_states = Counter()
+    variants_per_folder = defaultdict(set)
+    for (g, flags, variant) in variant_layouts:
+        variants_per_folder[(g, flags)].add(variant)
+    bad = []
+    for (g, flags), variants in variants_per_folder.items():
+        sets = active_sets(g, flags)
+        for v in variants:
+            if not sets:
+                if v != '':
+                    bad.append((g, flags, v))
+                continue
+            if len(v) != len(sets) or any((c == 'x') != (s is None) or (c != 'x' and int(c) >= len(s[2])) for c, s in zip(v, sets)):
+                bad.append((g, flags, v))
+        base = 'TimelessTower' if g in TT_PHASE else g
+        for p, s in enumerate(sets):
+            if s is None:
+                continue
+            by_digit = defaultdict(lambda: [0, Counter()])
+            for v in variants:
+                d = by_digit[v[p]]
+                d[0] += variant_layouts[(g, flags, v)]
+                d[1].update(variant_rooms[(g, flags, v)])
+            for digit, (n, rooms) in by_digit.items():
+                always = {room for room, c in rooms.items() if c == n}
+                others = [o for dd, o in by_digit.items() if dd != digit]
+                distinct = {room for room in always if all(o[1][room] < o[0] for o in others)}
+                key = (base, p, s[1], s[2][int(digit)])
+                template_rooms[key]['folders'] += 1
+                template_rooms[key]['rooms'].update(distinct)
+                template_states[key] += 1
+    if bad:
+        raise SystemExit(f'{len(bad)} variant folders do not match the template sets, e.g. {bad[:5]}')
 
     # ---- workbook
     wb = Workbook()
@@ -353,19 +485,40 @@ def main():
     # Story states
     ws = sheet('Story states', ['Biome', 'Generator', 'Folder', 'Story flags set', 'Layout files', 'Layouts', 'Different room sets',
                                 'Rooms: min', 'median', 'max', 'Rooms to boss: min', 'median', 'max',
-                                'First-visit route rooms: min', 'median', 'max', 'Rooms in every layout', 'Rooms in some layouts'],
-               [26, 22, 15, 60, 9, 9, 10, 8, 8, 8, 9, 8, 8, 10, 8, 8, 10, 10])
+                                'First-visit route rooms: min', 'median', 'max', 'Rooms in every layout', 'Rooms in some layouts',
+                                'Template sets used', 'Variants', 'Files per variant'],
+               [26, 22, 15, 60, 9, 9, 10, 8, 8, 8, 9, 8, 8, 10, 8, 8, 10, 10, 60, 9, 9])
     files_per_folder = Counter((g, fl) for (g, fl, _, _) in file_stats)
+    files_per_variant = Counter((g, fl, v) for (g, fl, v, _) in file_stats)
     for (g, flags) in sorted(folder_stats, key=lambda k: (GENERATORS.index(k[0]), k[1] == 'Challenge', k[1])):
         st = folder_stats[(g, flags)]
         n, sets = combos[(g, flags)]
         rooms_here = folder_rooms[(g, flags)]
         always = sum(1 for x in rooms_here if int(x['layouts_with_room']) == n)
         route = st['route_hops'] if any(a != b for a, b in zip(st['route_hops'], st['boss_hops'])) else []
+        used = [f'{s[0]}: {s[1] if s[1] != "literal" else "set"} ({len(s[2])})' for s in active_sets(g, flags) if s is not None]
+        per_variant = [c for (gg, fl, _), c in files_per_variant.items() if gg == g and fl == flags]
+        fpv = (str(min(per_variant)) if min(per_variant) == max(per_variant) else f'{min(per_variant)}-{max(per_variant)}') if per_variant else ''
         ws.append([BIOME[g], g, flags or '(one file)', flags_set(g, flags) or ('challenge mode (candidate)' if flags == 'Challenge' else ''),
                    files_per_folder[(g, flags)], n, sets, *spread(st['rooms']), *spread(st['boss_hops']), *spread(route),
-                   always, len(rooms_here) - always])
+                   always, len(rooms_here) - always, ' x '.join(used) or 'none', len(variants_per_folder[(g, flags)]), fpv])
     finish(ws, {'F': '#,##0', 'G': '#,##0'})
+
+    # Templates
+    ws = sheet('Templates', ['Biome', 'Generator', 'Set (character of the variant name)', 'Template set', 'Used when', 'Digit', 'Template',
+                             'Save deck', 'Story states using it', 'Rooms it always adds (story states where seen)'],
+               [24, 18, 12, 36, 44, 7, 18, 26, 10, 70])
+    for base in ['AlienForest', 'CrimsonDesert_TE', 'Swamp', 'IceComplex', 'UnderwaterRuins', 'TimelessTower']:
+        biome = 'Tower of Sisyphus' if base == 'TimelessTower' else BIOME[base]
+        for (p, set_name, templates, when, _) in TEMPLATES[base]:
+            for digit, t in enumerate(templates):
+                key = (base, p, set_name, t)
+                tr = template_rooms.get(key)
+                rooms = ', '.join(f'{room} ({c})' for room, c in tr['rooms'].most_common(4)) if tr else ''
+                ws.append([biome, 'TimelessTower_Phase1-3' if base == 'TimelessTower' else base, p,
+                           set_name if set_name != 'literal' else '(literal in GetTemplateSet)', when, digit, t,
+                           f'{DECKS[base][:-3]}{p}', template_states.get(key, 0), rooms])
+    finish(ws)
 
     # Rooms by state
     ws = sheet('Rooms by state', ['Biome', 'Folder', 'Room', 'Room type', 'Layouts with it', 'Share of the state\'s layouts', 'Times placed', 'In every layout'],
