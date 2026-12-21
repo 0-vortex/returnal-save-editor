@@ -185,7 +185,19 @@ What that means [untested]:
 - **Test** [untested]:
   - Put the pak in `Content/Paks/` and launch. In Helios, run `biome_enter BC_Nightmare`, then `biome_cache` (added to the mod) to see which layout loaded.
   - Expected: the Nightmare biome with the Theia arena as its only room, so no `NM_Start` and no ending cutscene.
-  - To undo, delete the pak.
+  - To undo, delete the pak. While it is installed, the game's real endings would load Theia instead of the bridge, so keep it in only for tests.
+- **First run, 21 Dec 2026** [reported; UE4SS.log]:
+  - `biome_enter BC_Nightmare` → Success; `biome_cache` → `Nightmare_C/2273789153`, so the cache loaded the patched layout.
+  - You saw an empty sky, then fell next to a big black cube.
+  - Restarting the cycle sent you to biome 1, and the saved cycle afterwards misbehaved. Restore the save backup before retrying.
+- **Where things sit in the map files** [files]:
+  - Boot layer `NM_Start_BootLayer`: the Teleport biome anchor is at (−8756, −42524, 8030), inside a closed 150 m box (`Floor_Start` at z 7823, four `Wall`s, `Ceiling` at z 17769).
+  - `NM_Start`'s PlayerStart is at (−8199, −42442, 8119).
+  - `NM_Theia_00`'s PlayerStart is at (−8587, −45189, 10738), and Theia's teleport point at (−7705, −41988, 8051).
+  - So in map coordinates the arena overlaps the box. The fall points to an offset between the room instance and the spawn at run time, which the files don't settle [untested]. The black cube is likely the box or the unlit arena.
+- **Retry tools** added to the mod [untested]:
+  - `theia_info` prints the live positions of the player, every PlayerStart, the biome anchor and the Theia actors;
+  - `theia_tp` teleports the player to the Theia room's PlayerStart (or its teleport point, or the chair) at its real runtime position.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
