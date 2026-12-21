@@ -35,10 +35,10 @@ interface GenDef {
 }
 
 const here = new URL('.', import.meta.url).pathname
-const defs = JSON.parse(readFileSync(join(here, 'templates.json'), 'utf8')).generators as Record<string, GenDef>
+export const defs = JSON.parse(readFileSync(join(here, 'templates.json'), 'utf8')).generators as Record<string, GenDef>
 
 /** Every prop of the save, depth first, as [name, value]. */
-function* props(v: unknown): Generator<[string, unknown]> {
+export function* props(v: unknown): Generator<[string, unknown]> {
   if (Array.isArray(v)) for (const x of v) yield* props(x)
   else if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>
@@ -47,13 +47,58 @@ function* props(v: unknown): Generator<[string, unknown]> {
   }
 }
 
-function readSave(file: string): Map<string, unknown> {
+export function readSave(file: string): Map<string, unknown> {
   const out = new Map<string, unknown>()
   for (const [name, value] of props(load(new Uint8Array(readFileSync(file))).props)) if (!out.has(name)) out.set(name, value)
   return out
 }
 
 const lower = (s: string): string => s.toLowerCase()
+
+export interface Prediction {
+  folder: string | null
+  shipped: boolean
+  active: (SetDef | null)[]
+  decks: string[][]
+  /** per run: the variant code (x unused set, ? shuffled refill) and the template names */
+  runs: { code: string; names: string }[]
+}
+
+/** The next runs of one generator (a Tower phase counts as its own generator), from a profile save. */
+export function predict(root: string, profile: Map<string, unknown>, gen: string, runs: number): Prediction {
+  const base = Object.entries(defs).find(([g, d]) => g === gen || (d.phases && gen in d.phases))
+  if (!base) throw new Error(`no template definitions for ${gen}`)
+  const d = base[1]
+  const phase = d.phases?.[gen] ?? null
+  const flags = new Set(((profile.get('GameplayFlags') as string[] | undefined) ?? []).map(lower))
+  const has = (f: string): boolean => flags.has(lower(f))
+  const folder = d.flags ? d.flags.map((f) => (has(f) ? '1' : '0')).join('') : null
+  const shipped = folder !== null && existsSync(join(root, `Default__BP_AngenLevelGen_${gen}_C`, folder))
+  const nSets = Math.max(0, ...d.sets.map((s) => s.set + 1))
+  const active: (SetDef | null)[] = Array.from({ length: nSets }, (_, k) =>
+    d.sets.find((s) => s.set === k && (s.phaseAtLeast !== undefined ? (phase ?? 0) >= s.phaseAtLeast : (s.require ?? []).every(has) && !(s.forbid ?? []).some(has))) ?? null,
+  )
+  const decks: string[][] = Array.from({ length: d.deck ? Math.max(nSets, 4) : 0 }, (_, k) => [...(((profile.get(`${d.deck}${k}`) as string[] | undefined) ?? []))])
+  const start = decks.map((x) => [...x])
+  const unknown = active.map(() => false)
+  const out: { code: string; names: string }[] = []
+  for (let r = 0; r < runs && d.sets.length; r++) {
+    const code = active.map((s, k) => {
+      if (!s) return 'x'
+      const deck = decks[k]!
+      while (deck.length && !s.templates.some((t) => lower(t) === lower(deck[0]!))) deck.shift()
+      if (!deck.length || unknown[k]) {
+        unknown[k] = true
+        return '?'
+      }
+      return String(s.templates.findIndex((t) => lower(t) === lower(deck[0]!)))
+    })
+    const names = active.map((s, k) => (s && code[k] !== '?' ? s.templates[Number(code[k])] : s ? 'shuffled refill' : '-')).join(' + ')
+    out.push({ code: code.join(''), names })
+    for (const deck of decks) deck.shift()
+  }
+  return { folder, shipped, active, decks: start, runs: out }
+}
 
 function main(): void {
   const [root, dir, runsArg] = process.argv.slice(2)
@@ -68,53 +113,30 @@ function main(): void {
     if (s.get('LayoutPath')) console.log(`suspended cycle: ${s.get('LayoutPath')} seed ${Number(s.get('LayoutSeed')) >>> 0}`)
   }
 
-  const generators: [string, string, GenDef, number | null][] = []
-  for (const [g, d] of Object.entries(defs)) {
-    if (d.phases) for (const [phaseGen, phase] of Object.entries(d.phases)) generators.push([phaseGen, g, d, phase])
-    else generators.push([g, g, d, null])
-  }
-  for (const [gen, base, d, phase] of generators) {
-    const genDir = join(root, `Default__BP_AngenLevelGen_${gen}_C`)
-    const folder = d.flags ? d.flags.map((f) => (flags.has(lower(f)) ? '1' : '0')).join('') : null
-    const folderDir = folder !== null ? join(genDir, folder) : null
-    const shipped = folderDir !== null && existsSync(folderDir)
-    const has = (f: string): boolean => flags.has(lower(f))
-    const nSets = Math.max(0, ...d.sets.map((s) => s.set + 1))
-    const active: (SetDef | null)[] = Array.from({ length: nSets }, (_, k) =>
-      d.sets.find((s) => s.set === k && (s.phaseAtLeast !== undefined ? (phase ?? 0) >= s.phaseAtLeast : (s.require ?? []).every(has) && !(s.forbid ?? []).some(has))) ?? null,
-    )
-    const decks: string[][] = Array.from({ length: d.deck ? Math.max(nSets, 4) : 0 }, (_, k) => [...(((profile.get(`${d.deck}${k}`) as string[] | undefined) ?? []))])
-    console.log(`\n${gen}: story state ${folder ?? '(flag names not matched)'}${folder === null ? '' : shipped ? '' : ' - no shipped folder: the game falls back (SetFallbackFlags), not predicted'}`)
+  const generators: string[] = []
+  for (const [g, d] of Object.entries(defs)) generators.push(...(d.phases ? Object.keys(d.phases) : [g]))
+  for (const gen of generators) {
+    const d = Object.values(defs).find((x) => x === defs[gen] || (x.phases && gen in x.phases))!
+    const p = predict(root, profile, gen, runs)
+    const folderDir = p.folder !== null ? join(root, `Default__BP_AngenLevelGen_${gen}_C`, p.folder) : null
+    console.log(`\n${gen}: story state ${p.folder ?? '(flag names not matched)'}${p.folder === null ? '' : p.shipped ? '' : ' - no shipped folder: the game falls back (SetFallbackFlags), not predicted'}`)
     if (!d.sets.length) {
       console.log('  no template sets: one variant')
       continue
     }
-    active.forEach((s, k) => console.log(`  set ${k}: ${s ? `${s.name} [${s.templates.join(', ')}]` : 'not used (x)'}; deck ${d.deck}${k} = [${decks[k]!.join(', ')}]`))
-    let unknown = active.map(() => false)
-    for (let r = 1; r <= runs; r++) {
-      const code = active.map((s, k) => {
-        if (!s) return 'x'
-        const deck = decks[k]!
-        while (deck.length && !s.templates.some((t) => lower(t) === lower(deck[0]!))) deck.shift()
-        if (!deck.length || unknown[k]) {
-          unknown[k] = true
-          return '?'
-        }
-        return String(s.templates.findIndex((t) => lower(t) === lower(deck[0]!)))
-      })
-      const names = active.map((s, k) => (s && code[k] !== '?' ? s.templates[Number(code[k])] : s ? 'shuffled refill' : '-')).join(' + ')
+    p.active.forEach((s, k) => console.log(`  set ${k}: ${s ? `${s.name} [${s.templates.join(', ')}]` : 'not used (x)'}; deck ${d.deck}${k} = [${p.decks[k]!.join(', ')}]`))
+    p.runs.forEach(({ code, names }, r) => {
       let match = ''
-      if (shipped && folderDir) {
-        const re = new RegExp(`^${code.join('').replace(/\?/g, '\\d')}$`)
+      if (p.shipped && folderDir) {
+        const re = new RegExp(`^${code.replace(/\?/g, '\\d')}$`)
         const variants = readdirSync(folderDir).filter((v) => statSync(join(folderDir, v)).isDirectory() && re.test(v))
         const files = variants.flatMap((v) => readdirSync(join(folderDir, v)).filter((f) => f.endsWith('.biolayout')))
         const layouts = files.reduce((a, f) => a + Number(/-(\d+)\.biolayout$/.exec(f)?.[1] ?? 0), 0)
         match = `  -> ${variants.length} variant folder(s), ${files.length} file(s), ${layouts} layouts`
       }
-      console.log(`  run ${r}: ${code.join('')} (${names})${match}`)
-      for (const deck of decks) deck.shift()
-    }
+      console.log(`  run ${r + 1}: ${code} (${names})${match}`)
+    })
   }
 }
 
-main()
+if (process.argv[1] && /predict\.(m?js|ts)$/.test(process.argv[1])) main()

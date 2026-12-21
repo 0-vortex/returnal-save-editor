@@ -89,6 +89,20 @@ These check the mechanism above one step at a time. Each ends with the slot copi
 | R04 chosen variant | A copy of the R01-before slot with one change: the deck's first template set to one you pick. Install it with Steam offline. | after → `saves/R04` | The run's variant follows the edited deck. |
 | R05 which rooms shift | Nothing extra. For each run above, the suspend file's per-room data names the run's rooms. | (the R01–R04 copies) | The rooms each template always adds (Templates sheet) are in the run, and you see them when you play it. |
 
+Checking a run, after the slot was copied before and after:
+
+```bash
+node_modules/.bin/tsx research/rooms/scripts/compare.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen saves/FreshSave-FirstDeath-DLCSuits-38 saves/R01-after
+```
+
+It prints:
+- the suspended cycle's story state, variant, file and layout number;
+- the variant `predict.ts` expected from the before slot;
+- every template deck before and after;
+- the story flags that changed;
+- whether the suspend file's rooms are that layout's rooms;
+- a PASS, FAIL or CHECK line per R01 criterion.
+
 ## Open
 
 - **Reachable story states.** Not every flag combination with a folder may happen in normal play (Overgrown Ruins alone has 86 folders, plus Challenge).
