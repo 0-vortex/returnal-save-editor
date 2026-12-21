@@ -560,6 +560,8 @@ You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAd
   - 9 is `SetLoadout -1`, which could explain the flag rewrite and the three consumables;
   - E kills all enemies;
   - D, Z and X change damage, sanity and proficiency.
+- **You confirmed on 21 Dec 2026 that you opened the console with F10 before the Theia fight.** That fits the explanation, but does not yet prove the debug keys were live.
+  - A harmless check: in Helios, press F10 once, close the console with `~`, then press U, which the debug keys bind to `ToggleHUD`. If the HUD toggles, the debug keys are live. Press F10 again to turn them off [untested].
 - Avoid F10. Open the console with `~`, or remove `F10` from `KeysToAdd` in `ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua`.
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
