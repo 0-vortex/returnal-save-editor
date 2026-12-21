@@ -6,12 +6,16 @@ The mod opens the arena, lights it, and puts you back in it when you die.
 
 ## Cut consumables
 
-Consumables that the normal game never gives you can drop in the arena. For example:
+Consumables that the normal game never gives you can drop in the arena. Some of them were never finished. These were seen there:
 
+- **Ether Attack Booster**: "Consumes 4 Ether. +50% Weapon Damage for 10secs."
 - **Ether Protection Booster**: "Consumes 4 Ether. +50% Protection increased for 10secs."
-- **Clarity Bomb**: so unfinished that its name and description still read "CLARITY BOMB NAME" and "CLARITY BOMB DESC".
+- **Ether Salvage Booster**: "Consumes 6 Ether. The next 2 kills drop Salvage."
+- **Iridic Extractor**: "Changes 5 parasites into 1 Iridic Key."
+- **KEYSTOMAXHP.NAME**: no name, only its text key; the description reads "Each Iridic Key held is converted into 100 Obolites."
+- **Clarity Bomb**: its name and description still read "CLARITY BOMB NAME" and "CLARITY BOMB DESC".
 
-The game files hold more consumables from the same unfinished "Clarity" family, such as damage, healing and loot boosters.
+They use terms the released game doesn't, such as Iridic Keys and Salvage.
 
 ## What you need
 
