@@ -514,7 +514,9 @@ No file or save writes. Lua blocks balance.
   - `open Boot` came at 20:39:56, and the first pawn in base 0.3 s later. The next pawn change did not come within 20 s, so the loop opened the arena at 20:40:17, during the new cycle's scene. The crash followed about 4 s later.
   - The arena opened from base crashed when the new cycle was still starting. When the user waited about 90 s by hand, it worked.
   - All the crashing loads came soon after a map change or a fight, from a loop or a reload. The safe ones came from a settled base. This points to load activity overlapping the arena's load, but that is not proven.
-- **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/TheiaFight-base3/`. The stress loop opens the arena only once 90 s have passed since `open Boot` and there has been no pawn change for 20 s.
+- **Prepared:** `.claude/tmp/2026-12-21-theia/TheiaFight-base3/`. The stress loop opens the arena only once 90 s have passed since `open Boot` and there has been no pawn change for 20 s.
+- **Installed 21 Dec 2026, 20:45**, with the game closed. The previous script is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2045/`.
+  - Test: F7, then `theia_stress 10 base` in the arena. Results pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
