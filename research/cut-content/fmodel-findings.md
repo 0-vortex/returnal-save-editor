@@ -397,6 +397,8 @@ No file or save writes. Lua blocks balance.
   - `theia_end` is registered first.
   - The `HandlePlayerDeath` hook is registered on the first pawn restart, inside `pcall`, so a failure is logged instead of stopping the script.
   - After death in `NM_Theia_00` it waits 4 s, logs `IsCinematicRunning`, and, if no game-over screen is visible, calls `OnDismissGameOver(true)`.
+- **Installed 21 Dec 2026, 15:42**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1542/`.
+  - Check after launch: `UE4SS.log` has the `loaded` line, and after the first spawn `hook TouristPlayerController:HandlePlayerDeath: true`. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
