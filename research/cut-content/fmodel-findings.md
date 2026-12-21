@@ -458,6 +458,11 @@ No file or save writes. Lua blocks balance.
   - `TheiaFight/` is a standalone UE4SS mod: F7 or the console command `theia` opens the arena; it loads the atmosphere and reloads the arena once per death. It contains only the parts proven above, plus the keybind, which is untested.
   - `README.md` is for players.
   - It needs no pak. On 20 Dec the fight worked through `open` before any pak existed (E06e+). The layout pak would also replace the real ending, so it must not ship.
+- **Test install, 21 Dec 2026, with the game closed:**
+  - `TheiaFight` was copied into `ue4ss/Mods/`, identical to the package.
+  - `BiomeSwitchMod` was switched off by renaming its `enabled.txt` to `enabled.txt.off`, so only one mod reloads the arena. To switch it back on, rename the file back.
+  - The layout pak stays installed.
+  - Test: F7 from Helios, the `theia` command, one death, F7 inside the arena. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
