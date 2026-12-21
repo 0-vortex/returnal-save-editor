@@ -43,8 +43,11 @@ Left out:
 
 It opens the map with `open`, exactly like the console command, and loads nothing else. F5 uses the game's own cheat `ToggleDebugCameraWithTeleport`. While its camera is on, the camera's controller has no cheat manager, so the second press would go nowhere; the mod gives it one, the way UE4SS's CheatManagerEnabler does for the normal controller. A death sends you to `/Game/Maps/System/Boot`, the map the whole game runs in, because the game's own restart does nothing in a map opened this way. It writes no files and changes no save data.
 
+## Tested
+
+On 22 Dec 2026, on one setup (the Steam version): all 13 maps open, F8 / Shift+F8 / F9 work, and F5 gets you into the house and the hospital and puts you down inside.
+
 ## Not known yet
 
 - What happens to your current cycle when you leave it for one of these maps. Back up your `SaveGames` folder first.
 - Whether the house maps change your story progress when you visit them this way.
-- Whether the second F5 puts your character down inside, and whether you can walk there. The first F5 was tried on 22 Dec 2026 and works.
