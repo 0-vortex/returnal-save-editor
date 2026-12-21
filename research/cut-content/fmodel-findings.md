@@ -143,7 +143,21 @@ Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_
 - It sets `SetPersistentGameplayFlag` (discovery) for each `DiscoveredItemClasses` entry and `SaveGame.SetFlag` for each `GameplayFlags` entry, and clears all flags first when the loadout's `ClearAllGameplayFlags` is set.
 - It adds artefacts, parasites, suit nodes and stat upgrades through `GiveMetaMod`, which sets discovery flags and updates stats.
 - When the loadout's `Consumable` is true, it calls `GiveRandomConsumable` three times: a random `BP_ColCon_Base_C` subclass from `Gameplay/Collectibles/Consumables/`, spawned 2 m above you and auto-collected.
-- `GuessLoadout` picks by biome, then by map-name prefix: `AF_`, `CD_`, `CI_`, `IC_`, `Swamp_`, `NM_` → `BPDA_PlayerLoadout_Nightmare`, `UR_`. Otherwise it falls back to Alien Forest.
+- `GuessLoadout` (used by `SetLoadout -1`) picks by `BiomeManager.GuessCurrentBiome` first:
+
+  | Biome guess | Loadout |
+  |---|---|
+  | AlienForest | AlienForest |
+  | Swamp | Swamp |
+  | Citadel, CitadelPast | Citadel |
+  | CrimsonDesert, CrimsonCity | CrimsonDesert |
+  | UnderwaterRuins, ExcavationSite | Underwater |
+  | IceComplex | IceComplex |
+  | Nightmare | Nightmare |
+  | NoBiome, AF_AprilDemo, Debug_Minimal, TimelessTower, TimelessTower_Open | none: falls through to the map name |
+
+  On the map name it matches the prefixes `AF_`, `CD_`, `CI_`, `IC_`, `Swamp_`, `NM_` (Nightmare) and `UR_`. Otherwise it falls back to Alien Forest.
+- **Keys** (`DefaultInput.ini` `DebugExecBindings`): 9 = `SetLoadout -1`, Ctrl+9 = `SetLastLoadout`, F10 = `ToggleDebugInputKeys`.
 
 **The parent loadout's defaults**, `Gameplay/Player/Data/BPDA_PlayerLoadout` [files]:
 - `ClearAllGameplayFlags` true, `SetAllTutorialFlagsDone` true, `Consumable` true, `DisableLockedTraits` true.
@@ -211,12 +225,13 @@ Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_
     - `GiveRandomConsumable`, which `SetLoadout` / `SetLastLoadout` / key 9 / MegaDebug "Guess Best" run three times when the loadout's `Consumable` is set (section 3);
     - `SpawnCollectible` (key C with debug keys on).
   - The game's C++ never runs `SetLoadout` or `SetLastLoadout` on its own: the only direct caller of the code that fires the `SetLoadout` event is the `SetLastLoadout` console thunk [files].
-- **Lead for README §6a** [untested]: one `SetLoadout` with the Citadel loadout would produce what the save diff shows.
+- **You pressed 9 a few times in that session** [reported, 21 Dec 2026]. Key 9 is `SetLoadout -1` [files]. So the loadout most likely wrote the save, and the potion was most likely one of its three random consumables [untested]. Each press wipes the flags again [files], so the save keeps the last press's loadout, plus whatever maps and pickups set afterwards. Which loadout each press picked depends on the biome guess in the table in section 3. The Citadel flags in the diff point to the Citadel loadout [untested].
+- **Debug keys:** key 9 working means the debug key bindings were active then. While they are, plain keys also run cheats, for example D = `DamageTouristPlayer 1`, E = `KillAllEnemies false`, Q = `ToggleGodMode`, C = `SpawnCollectible`, Z/X = `ModifySanity ∓15`, Alt+V = `SetDeveloperSaveGame`. F10 (`ToggleDebugInputKeys`) toggles the mode [files: `DefaultInput.ini`]. Whether every binding was live is untested.
+- **How the save diff fits** [untested]: one `SetLoadout` with the Citadel loadout would produce what it shows.
   - It wipes every flag first, which matches the 27 early Act 1 flags removed.
   - It then sets 21 flags, including `UnlockedCitadel`, `CitadelFirstplay`, `MistGatePassed`, `CitadelGateVO` and `HouseKeyFound`, and marks all tutorials done.
   - It gives exactly three consumables: the save shows three collected, `MeleeKillAdrenLevelUp`, `ExplosiveJump` and `RabbitHole`.
   - `LockOnEnabled` and `CombatEnabled` are not in that loadout but are in `BP_CheatManager.DeveloperFlags` (`SetDeveloperSaveGame`, Alt+V).
-  - If you ran `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame`, or pressed 9 or Alt+V with debug keys on, that explains both the flag rewrite and the potion.
 
 
 **Other odd-looking consumable texts.**
@@ -268,7 +283,8 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 
 | Question | What would answer it |
 |---|---|
-| Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. Also: whether `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame` ran in that session (key 9, Alt+V or the console). |
+| Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. The loadout also set health and max health to 100% each time 9 was pressed. |
+| Which loadout each press of 9 applied | The full flag diff of README §6a against the loadout flag lists in sections 3 and 6. |
 | The exact reason for the Nightmare hang and the Debug_Minimal no-op | The two diagnostics in section 2 in game, or a deeper disassembly of the transition manager the cheat calls. |
 | Whether `SpawnPlayerMetaModifier` writes to the save | A test on a copied save, comparing the files in the editor's Your save table. |
 
