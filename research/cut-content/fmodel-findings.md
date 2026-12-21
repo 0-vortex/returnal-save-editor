@@ -439,7 +439,10 @@ No file or save writes. Lua blocks balance.
   - The 6 s fallback runs only if no reload started. A delayed atmosphere load that belongs to an older map is skipped.
   - `theia_end` forces a reload. The screen logging is removed. Lines 1–395 are unchanged.
 - **Installed 21 Dec 2026, 16:30**, with the game closed. The previous mod folder (the 16:08 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1630/`.
-  - Test: `theia_open`, die several times. Expected: per death, one `open` line in `UE4SS.log`, then one atmosphere load. Result pending.
+  - Test: `theia_open`, die several times. Expected: per death, one `open` line in `UE4SS.log`, then one atmosphere load.
+- **Result, 21 Dec 2026, 16:32–16:36: works** (user: "keep respawning, boss fight start over again"; `UE4SS.log`).
+  - `theia_open` opened the arena, and it lit up 3.1 s after the new pawn.
+  - Two deaths. Each gave one `OnDismissGameOver` from the game (0.49 s after the death), one `open` 1.6 s later, a new pawn 2.0 s after that, and one atmosphere load. There was no crash.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
