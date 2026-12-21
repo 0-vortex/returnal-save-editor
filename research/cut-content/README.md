@@ -287,6 +287,11 @@ Common to C01–C04:
   - After you quit, `SaveProfile.susresvalid.sav` held only `SusResSaveVersion`. `bSuspendAndResumeDataValid` was absent, which means false, so the game will not resume that cycle and a swapped layout would never load.
   - The cycle had also moved to `100110010000/x14/1784109356-50.biolayout`.
   - So: start a run, leave it with the game's own **Suspend Cycle**, then swap `LayoutPath` to a generated file in the same flags folder and variant (`AlienForest_C/<flags>/<xNN>/`).
+- **Installed, 21 Dec 2026, 02:35.** After a run left with Suspend Cycle (`bSuspendAndResumeDataValid = 1`), `LayoutPath` went from `…/100110010000/x02/1845699595-50.biolayout` (shipped) to `…/100110010000/x02/1488250190-1.biolayout` (generated).
+  - The generated layout has 56 placements, 42 distinct rooms. Among them: `AF_Start_03`, `AF_ShopHUB_00`, `AF_Boss_01`, `AF_Murals_00`, `AF_SecretRoom_01`, `AF_RewardSlotmachine_01`, `AF_RewardGraverobbing_01`, `AF_Reward_Bedroll_00`, `AF_ExitDesert_00`, `AF_ExitCitadel_00`, `AF_TimelessTower_00`.
+  - Only the suspend file was replaced; `SaveProfile.sav` and the validity file are unchanged [files].
+  - The pre-swap backup is `.claude/tmp/2026-12-20-cut-content/SaveGames-suspended-20261221-0235/`.
+  - Result pending.
 - **Look at:**
   - whether the rooms after the start differ from before. The generated layout contains, among others, `AF_ShopHUB_00`, `AF_Altar_BossKey_01`, `AF_TimelessTower_00`, `AF_RewardRabbithole_00`, `AF_House_01` and `AF_Introduction_Sword`;
   - or a normal resume (field ignored), Helios (resume dropped), or a crash.
