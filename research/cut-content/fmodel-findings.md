@@ -145,6 +145,24 @@ Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_
 - When the loadout's `Consumable` is true, it calls `GiveRandomConsumable` three times: a random `BP_ColCon_Base_C` subclass from `Gameplay/Collectibles/Consumables/`, spawned 2 m above you and auto-collected.
 - `GuessLoadout` picks by biome, then by map-name prefix: `AF_`, `CD_`, `CI_`, `IC_`, `Swamp_`, `NM_` → `BPDA_PlayerLoadout_Nightmare`, `UR_`. Otherwise it falls back to Alien Forest.
 
+**The parent loadout's defaults**, `Gameplay/Player/Data/BPDA_PlayerLoadout` [files]:
+- `ClearAllGameplayFlags` true, `SetAllTutorialFlagsDone` true, `Consumable` true, `DisableLockedTraits` true.
+- Health and max health 100%, Ether (`MinClarity`/`MaxClarity`) 1–5.
+- `WeaponClasses`: pistol, KineticRifle, BionicShotgun or PinPointer, one picked at random.
+- `GameplayFlags` (12): `FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltfireIntroduced`, `HouseKeyFound`, `ParasiteIntro`, `ChaserIntro`, `MistGatePassed`, `FirstTimeSecondPlay`, `CitadelGateVO`.
+- `ClearSavegame` true, but only the loadout's info text reads it; `ApplyLoadout` ignores it.
+- Not set, so 0 or false: money, proficiency, the artefact, parasite, suit-node, stat-upgrade and key counts, `UnlockConsumableSlots`.
+
+**What that means for each loadout** [files]:
+- None of the 24 loadouts overrides `ClearAllGameplayFlags` or `SetAllTutorialFlagsDone`. **Every `SetLoadout` therefore calls `SaveGame.ClearAllFlags()`, wiping every story flag, then sets only the loadout's flags and marks all tutorials done.**
+- Money is set to a random value between `MoneyMin` and `MoneyMax`: 0 when the loadout doesn't set them.
+- These loadouts keep `Consumable` true and give three random consumables: `AlienForest_Boss`, `AlienForest_Boss_Baseline`, `Citadel`, `Citadel_Boss`, `CrimsonDesert`, `CrimsonDesert_Boss`, `IceComplex`, `IceComplex_Boss`, `Nightmare`, `Swamp_Boss`, `TimelessTower_Advanced_Phase2`, `_Phase3`, `Underwater`, `Underwater_Boss`.
+- Example, `BPDA_PlayerLoadout_Citadel`:
+  - Obolites 50–300, proficiency 370;
+  - 6 artefacts, 2 parasites, 4 suit nodes and 5 stat upgrades, each through `GiveMetaMod`, which sets discovery flags and updates stats;
+  - 1 key and three consumables;
+  - 21 flags, including `UnlockedCitadel` and `CitadelFirstplay`.
+
 ## 4. MegaDebug: what each page does and how it was meant to open
 
 **How it opens** [files]:
@@ -193,7 +211,12 @@ Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_
     - `GiveRandomConsumable`, which `SetLoadout` / `SetLastLoadout` / key 9 / MegaDebug "Guess Best" run three times when the loadout's `Consumable` is set (section 3);
     - `SpawnCollectible` (key C with debug keys on).
   - The game's C++ never runs `SetLoadout` or `SetLastLoadout` on its own: the only direct caller of the code that fires the `SetLoadout` event is the `SetLastLoadout` console thunk [files].
-- **Lead for README §6a** [untested]: the session's save shows exactly three consumables collected (`MeleeKillAdrenLevelUp`, `ExplosiveJump`, `RabbitHole`), the number `ApplyLoadout` gives. Among the added flags, `UnlockedCitadel` and `CitadelFirstplay` are in `BPDA_PlayerLoadout_Citadel`, and `LockOnEnabled` and `CombatEnabled` are in `BP_CheatManager.DeveloperFlags`. If you ran `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame`, or pressed 9 or Alt+V with debug keys on, that would explain both the flag rewrite and the potion.
+- **Lead for README §6a** [untested]: one `SetLoadout` with the Citadel loadout would produce what the save diff shows.
+  - It wipes every flag first, which matches the 27 early Act 1 flags removed.
+  - It then sets 21 flags, including `UnlockedCitadel`, `CitadelFirstplay`, `MistGatePassed`, `CitadelGateVO` and `HouseKeyFound`, and marks all tutorials done.
+  - It gives exactly three consumables: the save shows three collected, `MeleeKillAdrenLevelUp`, `ExplosiveJump` and `RabbitHole`.
+  - `LockOnEnabled` and `CombatEnabled` are not in that loadout but are in `BP_CheatManager.DeveloperFlags` (`SetDeveloperSaveGame`, Alt+V).
+  - If you ran `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame`, or pressed 9 or Alt+V with debug keys on, that explains both the flag rewrite and the potion.
 
 
 **Other odd-looking consumable texts.**
@@ -216,13 +239,14 @@ Everything else in the class takes parameters, so `BPCheat` cannot call it: `BP_
 
 ## 6. The Nightmare and TimelessTower_Trailer loadouts
 
-Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s3) and derive from `Gameplay/Player/Data/BPDA_PlayerLoadout` [files]. Fields they don't set keep that parent's defaults, which are not unpacked yet.
+Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s3) and derive from `Gameplay/Player/Data/BPDA_PlayerLoadout` [files]. Fields they don't set keep the parent's defaults (section 3).
 
 **`BPDA_PlayerLoadout_Nightmare`:**
 - Weapons: `PlayerWeapons/Pistol/BP_Player_Pistol_WithTraits`.
 - Abilities: `GA_Melee` level 1.
 - Gameplay flags: `FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltfireIntroduced`, `AltFireUnlocked`, `SunOrnamentFound01`, `SunOrnamentFound02`, `SunOrnamentFound03`.
 - Nothing else is set. The sun-ornament flags fit the first ending, which `NM_Start` plays (E06h) [untested].
+- Inherited from the parent: every story flag is wiped first, all tutorials are marked done, and three random consumables are given. Health and max health go to 100%, Ether to 1–5, Obolites to 0, proficiency to 0.
 
 **`BPDA_PlayerLoadout_TimelessTower_Trailer`:**
 - Weapons: the pistol with traits.
@@ -231,7 +255,7 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 - Gameplay flags: `FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltfireIntroduced`, `HouseKeyFound`, `ParasiteIntro`, `ChaserIntro`, `MistGatePassed`, `FirstTimeSecondPlay`, `CitadelGateVO`, `UR_FirstPlay`, `TeleporterIntroduced`, `SporeWizardIntroduced`, `UnlockedUnderwaterRuins`, `WaterStormerIntroduced`, `WaterTriangleIntroduced`, `WaterShockwaverIntroduced`, `WaterHulkIntroduced`, `A1_AF_040_Silphium`, `CD_BossKilled`, `TT_Trailer_Run`, `TTPersistentStage1`, `TTPersistentStage2`.
 - Unlocked item classes: `Collectibles/Weapons/BP_ColWpn_CrystalGun_WithTraits`, `BionicShotgun`, `PinPointer`, `PylonLauncher`, `ShellCaster`, `RocketLauncher`, `DiscLauncher` (all `_WithTraits`).
 - Discovered item classes: `BP_ColHP`, `BP_ColKey_Basic`, `BP_ColPro_Base`, `BP_ColHP_MaxHPUpSmall`, plus the same seven weapons.
-- Applying it with `SetLoadout` writes all of these flags, unlocks and discoveries into the save (section 3).
+- Applying it with `SetLoadout` wipes the story flags, then writes all of these flags, unlocks and discoveries into the save (section 3). It gives no consumables.
 
 ## Related to the suit goal
 
@@ -245,12 +269,7 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 | Question | What would answer it |
 |---|---|
 | Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. Also: whether `SetLoadout`, `SetLastLoadout` or `SetDeveloperSaveGame` ran in that session (key 9, Alt+V or the console). |
-| Defaults that loadouts inherit (`Consumable`, `ClearAllGameplayFlags`, money and Ether ranges) | `Gameplay/Player/Data` from pakchunk1_s3. This tells whether `SetLoadout` with the Citadel loadout wipes flags and hands out three consumables. |
 | The exact reason for the Nightmare hang and the Debug_Minimal no-op | The two diagnostics in section 2 in game, or a deeper disassembly of the transition manager the cheat calls. |
 | Whether `SpawnPlayerMetaModifier` writes to the save | A test on a copied save, comparing the files in the editor's Your save table. |
 
-The loadout defaults come from one more unpack of pakchunk1_s3:
-
-```bash
-cd ~ && /Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle Tools "$HOME/Downloads/u4pakreturnal-1.1/u4pakreturnal.exe" unpack -t 1 -o "$HOME/WebstormProjectsPersonal/returnal-save-editor/.claude/tmp/2026-12-21-fmodel/unpacked/pakchunk1_s3" "$HOME/Library/Application Support/Steam/steamapps/common/Returnal/Returnal/Content/Paks/pakchunk1_s3-WindowsNoEditor.pak" Gameplay/Player/Data
-```
+To read more assets, unpack their folder with the call form at the top, into `unpacked/<pak>/`, and decode them with `uasset.mjs`.
