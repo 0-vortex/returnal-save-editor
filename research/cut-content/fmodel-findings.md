@@ -139,6 +139,12 @@ What that means [untested]:
   - `EnterBiome_Async(BiomeConfig, BiomeTransitionType, BiomeTransitionId)` on `BiomeTransitionManager` is BlueprintCallable, not a console command.
   - The engine's `ke` / `KISMETEVENT` command, which can call such functions by name, appears to be compiled out: the Engine DLL has no `KISMETEVENT` string.
 - **The remaining route** [untested]: call it from a UE4SS Lua mod. Take the `BiomeManager`, call `GetBiomeTransitionManager()`, then `EnterBiome_Async(/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare, 2, None)`. That is the developers' Nightmare switch.
+- **Boot modes:** the MegaDebug menu and `BPC_BiomeTransition` only switch in boot mode `FastBoot`. `EBootMode` is `SingleRoomPIE` = 0, `Shelter` = 1, `FastBoot` = 2. In the other modes they print "Ignoring biome switch, not in fast boot mode." / "… ignored in non-fast-boot mode."
+- **A test mod**, local only, in `.claude/tmp/2026-12-21-fmodel/ue4ss/BiomeSwitchMod/` [untested]. It adds three UE4SS console commands:
+  - `biome_info`: boot mode, transition-system version, current and target biome;
+  - `biome_enter <BC_Name> [type] [id]`: the MegaDebug call, `EnterBiome_Async` with `Teleport` and `None`;
+  - `biome_enter_full <BC_Name> [type] [mode]`: the in-world sequence, `RegisterBiomeTransition`, `EnterBiome_Async`, then `TouristGameplayStatics.StartGameTransitionScreen`, without the story-flag write.
+  - It warns, but still runs, when the boot mode is not FastBoot.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
