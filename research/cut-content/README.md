@@ -303,22 +303,39 @@ Common to C01–C04:
 
 - **File:** `SaveProfile.susres.sav`, from the 02:35 suspended backup (`.claude/tmp/2026-12-20-cut-content/SaveGames-suspended-20261221-0235/`).
 - **Field:** `SuspendAndResumeData.BiomeTransitionData.LayoutSeed`
-- **Value:** `-83836044` becomes `-1218725770`. That moves from layout 19 to layout 25 of the same file, `AlienForest_C/100110010000/x02/1845699595-50.biolayout`. `LayoutPath` is unchanged.
+- **Value:** `-83836044` becomes `-1218725770`. That moves from layout 20 to layout 26 of the same file, `AlienForest_C/100110010000/x02/1845699595-50.biolayout`. `LayoutPath` is unchanged.
+  - *Corrected 21 Dec 2026:* this section first said layouts 19 and 25, from a seed table read one off. See "the save names one exact layout" below.
 - **Why:** this tests whether the save can choose a shipped layout. All 50 layouts of that file start in `AF_Start_03`, so the saved spot in the start room stays valid.
 - **How to build:** `node make-experiment.mjs CS BASELINE_DIR OUT_DIR <seed>`. Only that field changes [files].
 - **Main path to the boss** [files, `layouts.ts show`]:
-  - Layout 19: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_17 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_01 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_06 > AF_Prologue_02 > AF_ForestConnector_01 > AF_Mainpath_02 > AF_Flat_00 > AF_House_01 > AF_Mainpath_13 > AF_PreBoss_02 > AF_Boss_01` (19 rooms after the start, about 2.8 km).
-  - Layout 25: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_04 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_02 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_13 > AF_PreBoss_02 > AF_Boss_01` (13 rooms, about 1.8 km).
-- **Look at:**
-  - the fourth room along the path (`AF_Mainpath_04` instead of `AF_Mainpath_17`);
-  - after the sword introduction room, the boss three rooms later instead of nine;
-  - or a normal resume on layout 19 (field ignored), Helios (resume dropped), endless loading or a crash.
+  - Layout 20: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_18 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_01 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_02 > AF_Prologue_02 > AF_ForestConnector_02 > AF_Mainpath_06 > AF_Flat_00 > AF_House_01 > AF_Mainpath_01 > AF_PreBoss_02 > AF_Boss_01` (19 rooms after the start, 2,671 m).
+  - Layout 26: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_17 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_02 > AF_Mainpath_07 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_13 > AF_Prologue_02 > AF_ForestConnector_01 > AF_Mainpath_02 > AF_PreBoss_02 > AF_Boss_01` (16 rooms, 2,124 m).
 - **Installed 21 Dec 2026, 03:22** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CS-20261221-0322/`.
-- **Result, 21 Dec 2026: the resume loaded layout 25.** The user resumed normally but couldn't tell the rooms apart by eye. Two checks:
-  - The game's own `ULevelGenCache::GetLastLoadStatus()`, read with the asset session's UE4SS command `biome_cache`, reported `AlienForest_C/100110010000/x02/3076241526`. That is layout 25's seed.
+- **Result, 21 Dec 2026: the resume loaded layout 26.** The user resumed normally but couldn't tell the rooms apart by eye. Three checks:
+  - The game's own `ULevelGenCache::GetLastLoadStatus()`, read with the asset session's UE4SS command `biome_cache`, reported `AlienForest_C/100110010000/x02/3076241526`, the seed set.
   - When the game saved again (03:28), it kept `LayoutSeed` -1218725770 and the same `LayoutPath` [files].
+  - That save's per-room data names exactly layout 26's 67 rooms by index and name. The 02:35 save names exactly layout 20's 53 [files].
 
-  So a suspended cycle at its start room can be moved to another layout of the same file by changing `LayoutSeed` alone. Not checked: a cycle with rooms already explored, a layout from another variant file (`LayoutPath` and `LayoutSeed` together), and PS5.
+  So a suspended cycle at its start room can be moved to another layout of the same file by changing `LayoutSeed` alone. Not checked: a cycle with rooms already explored, and PS5.
+
+### CF: suspended cycle on a layout of another file (21 Dec 2026)
+
+- **File:** `SaveProfile.susres.sav`, from the same 02:35 suspended backup (start room, `x02` layout 20).
+- **Fields:** `BiomeTransitionData.LayoutPath` and `BiomeTransitionData.LayoutSeed`, one choice of layout in two fields:
+  - `…/AlienForest_C/100110010000/x02/1845699595-50.biolayout` becomes `…/100110010000/x20/3314425249-50.biolayout`;
+  - `-83836044` becomes `-1928676735` (layout 31 of that file).
+- **Why:**
+  - It tests whether the save can choose any of the 750 layouts of its story state.
+  - In both layouts, the start room, the level blocker, the Rabbithole and the Tower entrance have the same indices and positions relative to the start [files].
+  - The player was saved in the start room.
+- **Target** [files]: 54 rooms; the boss 13 rooms from the start (1,709 m), the shortest walk of the 750; 12 health and 4 max-HP pickups.
+  - Main path: `AF_Start_03 > AF_Prologue_05 > AF_Introduction_AltFire > AF_Mainpath_18 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_02 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_02 > AF_PreBoss_02 > AF_Boss_01`.
+- **How to build:** `node make-experiment.mjs CF BASELINE_DIR OUT_DIR <layout path> <seed>`. The dry run changes those two fields only [files].
+- **Look at:**
+  - the room right after the start room: `AF_Prologue_05` instead of `AF_Tiny_03`;
+  - `biome_cache`, which should name `x20` and `2366290561`;
+  - or a resume on layout 20 (fields ignored), Helios, endless loading or a crash.
+- **Status:** built in `.claude/tmp/2026-12-21-layouts/cf-install/`. Not installed yet: the game was running.
 
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
@@ -690,7 +707,7 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 - **The layout file format** [files, 21 Dec 2026]. `scripts/layouts.ts` reads it (`show FILE [INDEX]`, `catalog ROOT OUT.tsv [ROOM_TYPES.tsv]`).
   - **A file:**
     - a u32 count and the file id (the number in its name);
-    - one u32 per layout (in every file checked, the last one equals the count, so it may not be a seed);
+    - a table of one u32 per layout. Layout 0's seed is the file id and layout k's seed is entry k-1; the last entry equals the count in all 2,379 shipped files;
     - one offset per layout. Each layout is a zlib record.
   - **A layout:**
     - a list of objects: the map (`LevelGenMap`), then the door, locator and object-data objects it refers to;
@@ -714,13 +731,14 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 
   | `LayoutPath` (under `LevelGen/Default__BP_AngenLevelGen_…`) | `LayoutSeed` | Layout |
   |---|---:|---:|
-  | `AlienForest_C/100110000000/x22/3074164542-50` | -789352849 | 38 of 50 |
-  | `AlienForest_C/100110000000/x01/2135310522-50` | 929039092 | 9 of 50 |
-  | `AlienForest_C/100110010000/x14/1784109356-50` | -1547492619 | 1 of 50 |
-  | `AlienForest_C/100110010000/x02/1845699595-50` | -83836044 | 19 of 50 |
-  | `Swamp_C/0/x01/366605227-50` | 677874540 | 6 of 50 |
+  | `AlienForest_C/100110000000/x22/3074164542-50` | -789352849 | 39 of 50 |
+  | `AlienForest_C/100110000000/x01/2135310522-50` | 929039092 | 10 of 50 |
+  | `AlienForest_C/100110010000/x14/1784109356-50` | -1547492619 | 2 of 50 |
+  | `AlienForest_C/100110010000/x02/1845699595-50` | -83836044 | 20 of 50 |
+  | `Swamp_C/0/x01/366605227-50` | 677874540 | 7 of 50 |
 
-  - So the per-layout values are layout seeds, and (path, seed) picks one shipped layout.
+  - So (path, seed) picks one shipped layout. The seed sits at table entry k-1 for layout k (layout 0's seed is the file id).
+  - The mapping is checked against the save's per-room data: in all five suspend files it names exactly that layout's rooms, by index and name. The layouts are numbered from 0.
   - It also gives CL a simpler likely cause [untested]: the generated file holds the single value 1, and the seed CL kept (-83836044) is not in it.
   - Positions look relative to the start room: `StartRoomTransform.Translation` is (0, 0, -100000), and the player's `SafeLocation` was a few metres from it. All 50 layouts of `100110010000/x02/1845699595-50` start in `AF_Start_03` [files].
 - **The folder is the story-flag set** [files; 3 of 3 saves]. Each digit of a generator's folder name is one field of its `<Biome>LevelGenInfo` struct, in reflected order, with 1 meaning the flag is in `GameplayFlags`.
@@ -737,8 +755,8 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
   - The offline generator gathers `AccumulatingSeeds` (u32) with `AccumulatingLevelDatas`. That matches the per-layout table in each file.
   - A `UBiolayoutReportCommandlet` (`CatalogBiolayoutCache`, `CatalogLayouts`) was the developers' own layout catalog.
 - **For the 02:35 story state** (`AlienForest_C/100110010000`, 15 files, 750 layouts), the boss is 13 rooms from the start in 91 layouts, 16 in 186, 19 in 336 and 21 in 137 [files].
-  - CS's layout 25 (13 rooms, 1,791 m) is among the quickest.
-  - The shortest walk is `x20` layout 31 (seed 1099430083): 13 rooms, 1,709 m.
+  - CS's layout 26 has 16 rooms to the boss, 2,124 m.
+  - The shortest walk is `x20` layout 31 (seed 2366290561, signed -1928676735): 13 rooms, 1,709 m.
 - **The catalog of all shipped layouts** [files, 21 Dec 2026]: 327,172 layouts decoded with no failures, in under 6 minutes (`layouts.ts catalog`, one process per generator).
   - The catalog and its summary are local, in `.claude/tmp/2026-12-21-layouts/` (`catalog-shipped.tsv`, `summary-shipped/`).
   - Min / median / max per layout. Boss rooms count along used doors from the start room:

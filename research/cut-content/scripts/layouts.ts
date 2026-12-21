@@ -3,12 +3,14 @@
 // Reads files only.
 //
 //   node layouts.mjs show FILE [INDEX] [TYPES]      rooms, doors and spawns of one layout
-//   node layouts.mjs seed FILE SEED                 is a save's LayoutSeed one of the file's values
+//   node layouts.mjs seed FILE SEED                 which layout of the file a save's LayoutSeed names
 //   node layouts.mjs catalog ROOT OUT.tsv [TYPES]   one row per layout under ROOT
 //
 // TYPES is a TSV of room metadata name and RoomType (META_AF_Boss_01<TAB>Boss).
 //
-// File: u32 count, u32 file id (the name's number), u32 seed[count], u32 offset[count].
+// File: u32 count, u32 file id (the name's number), u32 table[count], u32 offset[count].
+// Layout 0's seed is the file id and layout k's seed is table[k-1]; the table's last entry is the
+// count. Five of five suspend files list exactly the rooms of the layout found this way.
 // At each offset: u32 size, u8 2 (zlib), u32 BE raw size, u32 BE zlib size, then the zlib data.
 // Layout: u32 BE object count, then per object: packed 2, class path, packed field count and
 // the fields. A field is a name and a value whose type comes from the reflected property
@@ -226,6 +228,7 @@ export function parseLayout(payload: Uint8Array): Layout {
 
 export interface LayoutFile {
   fileId: number
+  /** Per layout: the value a save's `LayoutSeed` holds (unsigned) when that layout is loaded. */
   seeds: number[]
   payload(index: number): Uint8Array
 }
@@ -235,8 +238,10 @@ export function parseFile(bytes: Uint8Array): LayoutFile {
   const count = r.u32()
   const fileId = r.u32()
   if (count < 1 || 8 + 8 * count > bytes.length) throw new Error(`bad layout count ${count}`)
-  const seeds: number[] = []
-  for (let k = 0; k < count; k++) seeds.push(r.u32())
+  const table: number[] = []
+  for (let k = 0; k < count; k++) table.push(r.u32())
+  if (table[count - 1] !== count) throw new Error(`seed table ends in ${table[count - 1]}, not the count ${count}`)
+  const seeds = [fileId, ...table.slice(0, count - 1)]
   const offsets: number[] = []
   for (let k = 0; k < count; k++) offsets.push(r.u32())
   return {
@@ -497,7 +502,6 @@ function main(): void {
     const want = Number(b) >>> 0
     const k = f.seeds.indexOf(want)
     console.log(k >= 0 ? `seed ${b} (${want}) is layout ${k} of ${f.seeds.length}` : `seed ${b} (${want}) is not in the table of ${f.seeds.length}`)
-    console.log(`seed mod count = ${want % f.seeds.length}, signed mod count = ${((Number(b) % f.seeds.length) + f.seeds.length) % f.seeds.length}`)
     return
   }
   if (cmd === 'catalog' && a && b) {
