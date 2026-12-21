@@ -500,7 +500,14 @@ No file or save writes. Lua blocks balance.
   - `theia_stress [count] [base|direct] [seconds]` repeats arena → base → arena by itself. It opens the arena only once you have spawned in base, plus 8 s.
   - This tests whether arena loads from base avoid the crash.
 - **Installed 21 Dec 2026, 19:37**, with the game closed. The previous script (the empty-map test build) is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-1937/`. The published 0.1.0 script is in `TheiaFight.before-1912/`.
-  - Test: F7 from Helios, then die. Note whether `Boot` lands in Helios or the main menu. Then `theia_stress 10 base`. Results pending.
+  - Test: F7 from Helios, then die. Note whether `Boot` lands in Helios or the main menu. Then `theia_stress 10 base`.
+- **Result, 21 Dec 2026, 20:30–20:34: death to base works** (user; `UE4SS.log`).
+  - After each death, the game's `OnDismissGameOver` came 0.5 s later, then `open /Game/Maps/System/Boot` 1.5 s after that.
+  - The user saw no menu: "a new scene and cycle loads". So the death ended the cycle, and `Boot` started a new one.
+  - F7 from base opened the arena again (the second arena load of the session) without a crash. Two arena loads, both from base; the stress run was not started.
+  - The first pawn in base comes 0.4 s after `open Boot`. More pawn changes follow during the new cycle's scene (at +67, +73 and +82 s in the first round).
+  - So the stress loop's "8 s after the first pawn" would open the arena during that scene. Prepared fix, not installed: `.claude/tmp/2026-12-21-theia/TheiaFight-base2/` waits until base has had no pawn change for 20 s.
+  - F7 works anywhere in a run, inside or outside the Helios ship; it only opens the map.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
