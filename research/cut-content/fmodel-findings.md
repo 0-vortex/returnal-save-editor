@@ -252,6 +252,8 @@ What that means [untested]:
   - `theia_tp` now refuses a target at (0, 0, 0), so it can't drop the player into empty space.
 
   Lua blocks balance. No file or save writes.
+- **Installed 21 Dec 2026, 11:47**, with the game process gone: the prepared `main.lua` replaced the installed one. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1147/`.
+  - Retry: `viewmode unlit`, `biome_enter BC_Nightmare`, `TeleportToActor BP_BiomeAnchorActor_2`, `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`, `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1`, `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1`. Wait a few seconds, then `theia_levels`, `theia_show`, `theia_info`, `theia_tp`. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
