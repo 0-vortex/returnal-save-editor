@@ -1,7 +1,7 @@
--- CutRooms: open Returnal's cut and test maps that you can play in, on PC. UE4SS Lua mod, 0.2.0.
+-- CutRooms: open Returnal's cut and test maps that you can play in, on PC. UE4SS Lua mod, 0.2.1.
 --
 -- The list: the maps opened with the console `open` during this project's research on 20-21 Dec 2026
--- (research/cut-content/README.md, E06o, E06ad, E06q, E06s, E06ai) where the player spawned and
+-- (research/cut-content/README.md, E06o, E06p, E06ad, E06q, E06s, E06ai) where the player spawned and
 -- could stand. Each is opened exactly as `open <map>` does, nothing loaded on top. Maps where the
 -- player fell through (room layers, showpieces, the Fractured Wastes versions of Crimson Wastes rooms)
 -- are left out; so is NM_Theia_00, which TheiaFight handles. AF_Benchmark_Boot is out too: it starts the
@@ -22,6 +22,8 @@ local BOOT_MAP = "/Game/Maps/System/Boot"
 local ROOMS = {
     { Name = "DM_Start_01", Map = "/Game/Maps/DebugMinimal/DM_Start_01",
       Note = "Debug Minimal start room: a Reconstructor, an online orb and a door mesh" },
+    { Name = "DM_Corridor_01", Map = "/Game/Maps/DebugMinimal/DM_Corridor_01",
+      Note = "Debug Minimal: a test corridor" },
     { Name = "DM_Corridor_02", Map = "/Game/Maps/DebugMinimal/DM_Corridor_02",
       Note = "Debug Minimal: a large corridor" },
     { Name = "PS5_TestLevel1_HT", Map = "/Game/Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT",
@@ -248,4 +250,4 @@ RegisterKeyBind(Key.F9, function()
     end)
 end)
 
-print(TAG .. " 0.2.0 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")
+print(TAG .. " 0.2.1 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")

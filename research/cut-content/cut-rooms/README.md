@@ -4,15 +4,16 @@ Opens Returnal's cut and test maps that you can actually play in, on PC. They ar
 
 ## Which maps
 
-These are the maps that were opened with the console `open` command during this research, on 20 and 21 Dec 2026, where you spawned and could stand. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06ad, E06q, E06s and E06ai).
+These are the maps that were opened with the console `open` command during this research, on 20 and 21 Dec 2026, where you spawned and could stand. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06p, E06ad, E06q, E06s and E06ai).
 
 | # | Map | What it is |
 |---|---|---|
 | 1 | `DM_Start_01` | Debug Minimal, the test biome's start room: a Reconstructor, an online orb and a door mesh |
-| 2 | `DM_Corridor_02` | Debug Minimal: a large corridor |
-| 3 | `PS5_TestLevel1_HT` | A PS5 test level you can explore |
-| 4 | `Social_Empty_Sandbox` | The online-features sandbox |
-| 5 | `Hospital_Empty` | A small hospital room. The bed plays a cutscene, once |
+| 2 | `DM_Corridor_01` | Debug Minimal: a test corridor. The first time it was opened, the game crashed in its travel-failure handler; on a later try it loaded |
+| 3 | `DM_Corridor_02` | Debug Minimal: a large corridor |
+| 4 | `PS5_TestLevel1_HT` | A PS5 test level you can explore |
+| 5 | `Social_Empty_Sandbox` | The online-features sandbox |
+| 6 | `Hospital_Empty` | A small hospital room. The bed plays a cutscene, once |
 
 Left out:
 - The Theia arena (`NM_Theia_00`), because [TheiaFight](../theia-fight/) handles it.
