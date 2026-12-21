@@ -198,6 +198,8 @@ What that means [untested]:
 - **Retry tools** added to the mod [untested]:
   - `theia_info` prints the live positions of the player, every PlayerStart, the biome anchor and the Theia actors;
   - `theia_tp` teleports the player to the Theia room's PlayerStart (or its teleport point, or the chair) at its real runtime position.
+- **Installed 21 Dec 2026, 11:15** (cut-content session, which now owns the Theia work; the game was closed): the updated `Scripts/main.lua` replaced the installed one in `ue4ss/Mods/BiomeSwitchMod/`. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1115/`. `zz_ReturnalTheiaLayout_P.pak` was already in `Content/Paks/`; the saves were not touched.
+- **Retry steps:** launch with Steam offline and wait for `[BiomeSwitch] loaded: … theia_info, theia_tp` in `UE4SS.log`. In Helios run `viewmode unlit`, then `biome_enter BC_Nightmare`. Once the sky appears, run `theia_info`, then `theia_tp`. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
