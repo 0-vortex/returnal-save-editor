@@ -45,6 +45,53 @@ NON_ROOM_TYPES = {
     'BossBG': 'backdrop', 'Fake': 'fake room', 'SpecialLevelBlocker': 'level blocker',
 }
 
+# What a room's map holds: actor classes sorted into things you see, read from the class names (check in
+# game). The first matching rule names the class; unmatched classes (decor, lights, tech) are left out.
+CONTENT_RULES = [
+    (r'^BP_AngenRoomDoor_C$', 'doors', 'door slot'),
+    (r'^BP_(BeamHazard.*|Wall_Laser_Pillar.*|TowerBeam(Wall|Large)|BeamRotatorRoom|CD_PylonBeam)_C$', 'hazards', 'laser or beam'),
+    (r'^BP_SpikeGrid_C$', 'hazards', 'spike grid'),
+    (r'^BP_ShockwavePulser_C$', 'hazards', 'shockwave pulser'),
+    (r'^BP_HazardGrass_C$', 'hazards', 'hazard grass'),
+    (r'^BP_ThornVines_C$', 'hazards', 'thorn vines'),
+    (r'^BP_Bullet(Hazard_Tower|WaterfallHazard)_C$', 'hazards', 'bullet hazard'),
+    (r'^BP_EmberStorm_C$', 'hazards', 'ember storm'),
+    (r'^BP_IC_Blizzard_C$', 'hazards', 'blizzard'),
+    (r'^BP_Thunder_Cluster_C$', 'hazards', 'thunder'),
+    (r'^BP_DashDisabler_C$', 'hazards', 'dash disabler'),
+    (r'^BP_ShieldRemover_C$', 'hazards', 'shield remover'),
+    (r'^BP_(Forest|Citadel|Ice|Sand|Judge)Turret_C$', 'hazards', 'turret'),
+    (r'^BP_UnderwaterVolume_C$', 'water', 'pool or underwater area'),
+    (r'^BP_UnderwaterCurrent_C$', 'water', 'underwater current'),
+    (r'^BP_(WaterPlane|Waterpool_TopSurface)_C$', 'water surface', 'water surface'),
+    (r'^BP_ProtoHookShot_C$', 'getting around', 'grapple point'),
+    (r'^BP_HookShotFloater_C$', 'getting around', 'floating grapple point'),
+    (r'^BP_(MistElevator|TimelessTowerElevator)(Active|_NonCombat)?_C$', 'getting around', 'elevator'),
+    (r'^BP_Teleport_C$', 'getting around', 'teleporter'),
+    (r'^BP_RabbitHoleEntrance_C$', 'getting around', 'rabbit hole entrance'),
+    (r'^BP_(EoTPlatform|EyeOfTruthCube_Proto)_C$', 'getting around', 'Eye of Truth platform'),
+    (r'^BP_Col_XenoglyphSample_C$', 'items', 'xeno-glyph sample'),
+    (r'^BP_Xenoglyph_C$', 'items', 'xeno-glyph'),
+    (r'^BP_AudioLog_C$', 'items', 'scout log'),
+    (r'^BP_SeleneCorpse_C$', 'items', 'Selene corpse'),
+    (r'^BP_(SmallChest|KeyChest|ItemBox|UnlockItemBox)_C$', 'items', '{0}'),
+    (r'^BP_(ShopBoxBase|Interactable_Shop)_C$', 'items', 'shop'),
+    (r'^BP_StatUpgradeShrine_C$', 'items', 'stat upgrade shrine'),
+    (r'^BP_GraverobberGrave.*_C$', 'items', 'graverobber grave'),
+    (r'^BP_(Col(Cur|HP|Key|Pro|Art|Con|Per|Wpn)_.+)_C$', 'pickups', '{0}'),
+    (r'^BP_SpawnerSphere_(.+)_C$', 'enemy spawns', '{0}'),
+    (r'^BP_MonsterCloset_C$', 'enemy spawns', 'monster closet'),
+    (r'^BP_Enemy(Spline)?ProximitySpawner_C$', 'enemy spawns', 'proximity'),
+    (r'^BP_RoomSpawner_.*_C$', 'fight', 'room fight'),
+    (r'^BP_SayTrigger_C$', 'story', 'voice line trigger'),
+    (r'^BP_RoomModifier_Story_C$', 'story', 'story modifier'),
+    (r'.*Destructible.*', 'destructibles', 'destructible'),
+]
+# The order kinds appear in a room's summary; door slots, water surfaces and destructibles are left out of it.
+SUMMARY_KINDS = ['hazards', 'water', 'getting around', 'items', 'pickups', 'enemy spawns', 'fight', 'story']
+# Sublevels whose name ends in a letter (or Phase and a number) are variants: a run loads one of each group.
+VARIANT_LEVEL = r'_(Hazards|Variant|Variation|Enemies|Rewards|Phase)_?([A-Z]|\d+)$'
+
 # Template sets, flag names and save decks: research/rooms/scripts/templates.json (shared with predict.ts).
 TEMPLATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates.json')
 
@@ -96,6 +143,10 @@ README_ROWS = [
     ('Doors', 'The doors of the rooms that appear in layouts. D0, D1 ... are the doors of the room\'s metadata file, in order. '
               'X1, X2 ... are doors found only in the layouts (TT_Cavern_00, UR_Mainpath_Bottom_02, UR_Reward_Climb_00), numbered by height. '
               'Used, Closed, Open and Not listed count room placements; a closed door is one the layout walls off.'),
+    ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
+                      'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
+                      'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: a run loads one of each group (which one is not established). '
+                      'Placed pickups include story items that only some story states show. The Rooms sheet sums this up per room.'),
     ('Links', 'Which room connects to which, through which doors, summed over all layouts. "door": a used door of the layout file, '
               'from the room placed first. "inferred": pieces that no door connects, linked by room type (Crimson Wastes teleporters, '
               'the Derelict Citadel boss room, Fractured Wastes eagle nests); not checked in game.'),
@@ -229,6 +280,7 @@ def cluster_extra_doors(points):
 
 def main():
     meta_file, extract_dir, catalog_file, structs_file, out_file = sys.argv[1:6]
+    contents_file = sys.argv[6] if len(sys.argv) > 6 else None
     meta = json.load(open(meta_file))
     by_name = {}
     for r in meta:
@@ -400,6 +452,55 @@ def main():
     if bad:
         raise SystemExit(f'{len(bad)} variant folders do not match the template sets, e.g. {bad[:5]}')
 
+    # ---- what each room's map holds (contents.ts), by level
+    import re as _re
+    rules = [(_re.compile(rx), k, label) for rx, k, label in CONTENT_RULES]
+    variant_re = _re.compile(VARIANT_LEVEL, _re.I)
+    content_rows = []  # room, level, variant, kind, what, class, count
+    summary = defaultdict(lambda: defaultdict(Counter))  # room -> variant ('' = always) -> what -> count
+    if contents_file:
+        for r in read_tsv(contents_file):
+            cls = r['class']
+            kind = what = None
+            for rx, k, label in rules:
+                m = rx.match(cls)
+                if m:
+                    kind = k
+                    what = label.format(*(g for g in m.groups() if g)) if '{0}' in label else label
+                    break
+            if not what:
+                continue
+            level = r['level']
+            vm = variant_re.search(level[len(r['room']):]) if level.lower().startswith(r['room'].lower()) else None
+            variant = f'{vm.group(1)} {vm.group(2)}' if vm else ''
+            content_rows.append([r['room'], level, variant, kind, what, cls, int(r['count'])])
+            summary[r['room'].lower()][variant][(kind, what)] += int(r['count'])
+
+    def holds(room):
+        """A short summary of what a room's map holds, by kind, then its variant groups."""
+        s = summary.get(room.lower())
+        if not s:
+            return ''
+        def part(c):
+            out = []
+            for kind in SUMMARY_KINDS:
+                items = sorted(((w, n) for (k, w), n in c.items() if k == kind), key=lambda wn: (-wn[1], wn[0]))
+                if items:
+                    text = ', '.join(f'{w} x{n}' if n > 1 else w for w, n in items)
+                    out.append(text if kind in ('hazards', 'water', 'getting around', 'items', 'fight', 'story') else f'{kind}: {text}')
+            return '; '.join(out)
+        out = []
+        base = part(s.get('', Counter()))
+        if base:
+            out.append(base)
+        groups = defaultdict(list)
+        for v in sorted(k for k in s if k):
+            g, opt = v.split(' ', 1)
+            groups[g].append((opt, part(s[v]) or 'nothing listed'))
+        for g, opts in groups.items():
+            out.append(f'{g.lower()} variants: ' + ' / '.join(f'{o}: {t}' for o, t in opts))
+        return ' | '.join(out)
+
     # ---- workbook
     wb = Workbook()
     sheets = {}
@@ -428,11 +529,12 @@ def main():
 
     # Rooms
     ws = sheet('Rooms', ['Biome', 'Room', 'Room type', 'Theme', 'Map', 'In shipped layouts', 'Walk-through room', 'If not, what it is',
+                         'What its map holds (from class names)',
                          'Layouts with it', 'Story states with it',
                          'Times placed', 'Copies per layout', 'Tagged main path', 'Rooms from start: min', 'median', 'max',
                          'Placed without a door link', 'Doors (metadata)', 'Door types (metadata)', 'Doors only in layouts',
                          'Max to place', 'Room attributes', 'Spawn points (metadata)', 'Metadata file'],
-               [24, 34, 18, 14, 52, 10, 10, 22, 11, 11, 11, 10, 10, 10, 9, 9, 11, 9, 34, 10, 9, 36, 10, 36])
+               [24, 34, 18, 14, 52, 10, 10, 22, 90, 11, 11, 11, 10, 10, 10, 9, 9, 11, 9, 34, 10, 9, 36, 10, 36])
     used_rooms = set(room_rows)
     rows = []
     for r in meta:
@@ -449,7 +551,7 @@ def main():
         hmin, hmed, hmax = spread(u['hops']) if u else (None, None, None)
         rows.append([
             biome, r['name'], r['type'], r['theme'], r['map'], 'yes' if u else 'no',
-            'no' if NON_ROOM_TYPES.get(r['type']) else 'yes', NON_ROOM_TYPES.get(r['type'], ''),
+            'no' if NON_ROOM_TYPES.get(r['type']) else 'yes', NON_ROOM_TYPES.get(r['type'], ''), holds(r['name']),
             u['layouts'] if u else 0, len(u['folders']) if u else 0, u['placements'] if u else 0,
             (str(u['min']) if u['min'] == u['max'] else f'{u["min"]}-{u["max"]}') if u else '',
             (u['tags']['mainpath'] / u['placements']) if u else None,
@@ -461,7 +563,7 @@ def main():
     rows.sort(key=lambda x: (x[5] == 'no', order.get(x[0].split(', ')[0], 99), x[0], x[1].lower()))
     for row in rows:
         ws.append(row)
-    finish(ws, {'M': '0%', 'I': '#,##0', 'K': '#,##0', 'Q': '#,##0'})
+    finish(ws, {'N': '0%', 'J': '#,##0', 'L': '#,##0', 'R': '#,##0'})
 
     # Doors
     ws = sheet('Doors', ['Room', 'Door', 'In metadata', 'Door object', 'Door type', 'Door attributes', 'Local x (m)', 'Local y (m)', 'Local z (m)',
@@ -485,6 +587,13 @@ def main():
             ws.append([r['name'], label, 'no', '', '', '', round(v[0] / 100, 2), round(v[1] / 100, 2), round(v[2] / 100, 2), None,
                        s['used'], s['closed'], s['open'], s['unlisted']])
     finish(ws, {c: '#,##0' for c in 'KLMN'})
+
+    # Room contents
+    if content_rows:
+        ws = sheet('Room contents', ['Room', 'Level', 'Variant', 'Kind', 'What it is (from the class name)', 'Class', 'Count'], [34, 40, 12, 16, 34, 44, 8])
+        for row in sorted(content_rows, key=lambda x: (x[0].lower(), x[2] != '', x[2], x[1].lower(), x[3], x[4], x[5])):
+            ws.append(row)
+        finish(ws)
 
     # Links
     ws = sheet('Links', ['Biome', 'Link', 'From room', 'From door', 'Door type', 'To room', 'To door', 'To door type',

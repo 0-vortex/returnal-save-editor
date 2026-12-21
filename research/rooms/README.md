@@ -10,6 +10,7 @@ A biome run loads one of the pre-built layouts the game ships: 327,172 layouts i
 |---|---|---|
 | Read me | topic | What the sheets hold, door names, biome names, confidence labels. |
 | Rooms | room metadata file (497) | Biome, room, type, theme, map; how many layouts and story states place it, copies per layout, rooms from the start; doors and door types; max to place, room attributes. |
+| Room contents | room + level + class (5,188) | What each room's map places, from its levels: hazards (with their variants, e.g. `_Hazards_A`/`_B`), water, grapple points, items, pickups, enemy spawn points, fights, story triggers. The kinds come from class names. The Rooms sheet has a one-line summary per room. |
 | Doors | door of a placed room (1,152) | Door type and attributes, local position and facing; how often it is used, closed, open or not listed. |
 | Links | room + door → room + door (19,616) | Which room connects to which through which doors, and in how many layouts and story states. Kind `door` comes from the layout files. Kind `inferred` (7 rows) links pieces that no door connects (teleporters, eagle nests, the Derelict Citadel boss room) by room type and is untested. |
 | Story states | layout folder (116) | The folder's story flags, its files and layouts, different room sets, rooms per layout, rooms to the boss, first-visit routes, the template sets it uses, variants and files per variant. |
@@ -30,6 +31,7 @@ Door names: `D0`, `D1` … are the doors of the room's metadata file, in order. 
 - **Rooms and doors:** the 497 `META_*` room metadata files of pakchunk1_s6, unpacked into `.claude/tmp/2026-12-21-fmodel/unpacked/`. The asset session's package reader (`.claude/tmp/2026-12-21-fmodel/scripts/uasset.ts`, git-ignored) decodes them ([`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md), "How the assets were read").
 - **Rooms to boss and first-visit routes:** the layout catalog `layouts.ts catalog` (`.claude/tmp/2026-12-21-layouts/catalog-shipped.tsv`). It agrees with `extract.ts` on every layout's room count.
 - **Story flag names:** the reflected `<Biome>LevelGenInfo` structs of the Returnal DLL (`.claude/tmp/2026-12-21-layouts/levelgen-structs.json`).
+- **Room contents:** the room levels (`.umap`, with the `.uexp` of small sublevels) of the 417 rooms. They are copied out of 8 paks into small paks (`minipak.ts`, asset session) and unpacked with u4pakreturnal into `.claude/tmp/2026-12-21-rooms/maps/unpacked/` (git-ignored). `contents.ts` lists each level's actors from its header.
 - **Biome names:** Ben Lincoln's code-name table [reported](https://www.beneaththewaves.net/Projects/Returnal.html).
 
 All numbers are values counted by the scripts; the workbook has no formulas.
@@ -47,7 +49,11 @@ for g in AlienForest Swamp CrimsonDesert_TE IceComplex Citadel UnderwaterRuins T
 ```
 
 ```bash
-uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx
+node_modules/.bin/tsx research/rooms/scripts/contents.ts .claude/tmp/2026-12-21-fmodel/scripts/uasset.ts .claude/tmp/2026-12-21-rooms/maps/unpacked .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv
+```
+
+```bash
+uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx .claude/tmp/2026-12-21-rooms/contents.tsv
 ```
 
 ## What picks a run's layout
@@ -87,7 +93,7 @@ These check the mechanism above one step at a time. Each ends with the slot copi
 | R02 resume: **ran 21 Dec 2026, and a resume does remove a template**. Same layout and seed, but `AFLevelGenTemplates2` went from `[Blob, Mainpath]` to `[Mainpath]`, while the empty `AFLevelGenTemplates1` stayed empty. The code removes templates after a level is made, so the resume load did it, without picking or refilling. Every load of a biome counts, and `predict.ts` and `compare.ts` now count resumes. | Resume the R01 cycle and suspend again at once. | → `saves/R02` | Same `LayoutPath` and `LayoutSeed`, and the decks are unchanged: a resume doesn't pop. |
 | R03 a deck cycle. **R03-1 passed** (21 Dec 2026): the resume emptied both decks, and the next run refilled them with the whole set in a new order, using `Hex` + `Blob` (`x14`, layout 6 of file `3679972453`). The decks became `[Tower, Flat]` and `[Stairs, TinyVista, Prologue, Mainpath]`. **R03-2 passed**: predicted exactly from those decks, after the resume removed `Tower` and `Stairs`. The game loaded `x01` (Flat + TinyVista), layout 23 of file `2135310522`, and the decks ended as `[]` and `[Prologue, Mainpath]`. | Repeat R01 in the same biome and story state until `predict.ts` shows a `?`, then once more. | each run → `saves/R03-n` | Each template comes once before any repeats. After the refill, the deck holds the rest of the set without the template just used. |
 | R04 chosen variant | A copy of the R01-before slot with one change: the deck's first template set to one you pick. Install it with Steam offline. | after → `saves/R04` | The run's variant follows the edited deck. |
-| R05 which rooms shift. **From the files, so far:** each run's suspend file lists its templates' rooms. `x22` has `AF_Tiny_03`, `x14` has `AF_Hex_00` and `AF_Cavern_00`, and `x01` has `AF_Flat_00` and `AF_Tiny_02`. Still to see in play. | Nothing extra. For each run above, the suspend file's per-room data names the run's rooms. | (the R01–R04 copies) | The rooms each template always adds (Templates sheet) are in the run, and you see them when you play it. |
+| R05 which rooms shift. **First room checked in play (21 Dec 2026):** you described `AF_Tiny_02` as lasers on the left, a pool on the right you can't reach until biome 6, and 2 doors (a triangle and a square). Its map has a pool (2 underwater volumes) and two hazard variants, A with 2 beam hazards and B with 4, so you most likely got A. **From the files, so far:** each run's suspend file lists its templates' rooms. `x22` has `AF_Tiny_03`, `x14` has `AF_Hex_00` and `AF_Cavern_00`, and `x01` has `AF_Flat_00` and `AF_Tiny_02`. Still to see in play. | Nothing extra. For each run above, the suspend file's per-room data names the run's rooms. | (the R01–R04 copies) | The rooms each template always adds (Templates sheet) are in the run, and you see them when you play it. |
 
 Checking a run, after the slot was copied before and after:
 
