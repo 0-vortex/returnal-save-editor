@@ -299,6 +299,22 @@ Common to C01–C04:
   - whether the rooms after the start differ from before. The generated layout contains, among others, `AF_ShopHUB_00`, `AF_Altar_BossKey_01`, `AF_TimelessTower_00`, `AF_RewardRabbithole_00`, `AF_House_01` and `AF_Introduction_Sword`;
   - or a normal resume (field ignored), Helios (resume dropped), or a crash.
 
+### CS: suspended cycle on another layout of the same file (21 Dec 2026)
+
+- **File:** `SaveProfile.susres.sav`, from the 02:35 suspended backup (`.claude/tmp/2026-12-20-cut-content/SaveGames-suspended-20261221-0235/`).
+- **Field:** `SuspendAndResumeData.BiomeTransitionData.LayoutSeed`
+- **Value:** `-83836044` becomes `-1218725770`. That moves from layout 19 to layout 25 of the same file, `AlienForest_C/100110010000/x02/1845699595-50.biolayout`. `LayoutPath` is unchanged.
+- **Why:** this tests whether the save can choose a shipped layout. All 50 layouts of that file start in `AF_Start_03`, so the saved spot in the start room stays valid.
+- **How to build:** `node make-experiment.mjs CS BASELINE_DIR OUT_DIR <seed>`. Only that field changes [files].
+- **Main path to the boss** [files, `layouts.ts show`]:
+  - Layout 19: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_17 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_01 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_06 > AF_Prologue_02 > AF_ForestConnector_01 > AF_Mainpath_02 > AF_Flat_00 > AF_House_01 > AF_Mainpath_13 > AF_PreBoss_02 > AF_Boss_01` (19 rooms after the start, about 2.8 km).
+  - Layout 25: `AF_Start_03 > AF_Tiny_03 > AF_Introduction_AltFire > AF_Mainpath_04 > AF_Reward_00 > AF_ExitCitadel_00 > AF_ForestConnector_02 > AF_Mainpath_05 > AF_Reward_opened > AF_ShopHUB_00 > AF_Introduction_Sword > AF_Mainpath_13 > AF_PreBoss_02 > AF_Boss_01` (13 rooms, about 1.8 km).
+- **Look at:**
+  - the fourth room along the path (`AF_Mainpath_04` instead of `AF_Mainpath_17`);
+  - after the sword introduction room, the boss three rooms later instead of nine;
+  - or a normal resume on layout 19 (field ignored), Helios (resume dropped), endless loading or a crash.
+- **Installed 21 Dec 2026, 03:22** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CS-20261221-0322/`. Result pending.
+
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
 - **File:** `SaveProfile.sav` only. As with the editor's `keepCycle: false`, there are no suspend files.
@@ -702,6 +718,35 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
   - So the per-layout values are layout seeds, and (path, seed) picks one shipped layout.
   - It also gives CL a simpler likely cause [untested]: the generated file holds the single value 1, and the seed CL kept (-83836044) is not in it.
   - Positions look relative to the start room: `StartRoomTransform.Translation` is (0, 0, -100000), and the player's `SafeLocation` was a few metres from it. All 50 layouts of `100110010000/x02/1845699595-50` start in `AF_Start_03` [files].
+- **The folder is the story-flag set** [files; 3 of 3 saves]. Each digit of a generator's folder name is one field of its `<Biome>LevelGenInfo` struct, in reflected order, with 1 meaning the flag is in `GameplayFlags`.
+  - The digit counts match: AlienForest 12, CrimsonDesert 3, UnderwaterRuins 2, TimelessTower 2, Swamp, Citadel and IceComplex 1, Nightmare 0. Nine-letter folders are `Challenge`.
+  - AlienForest's twelve, in order: `FirstPlay`, `BladeIntro`, `ActComplete02`, `ChaserIntro`, `FirstTimeSecondPlay`, `AltFireIntroduced`, `SeenMaterializer`, `MistIntroduced`, `ParasiteIntro`, `MistGatePassed`, `CitadelGateVO`, `HouseKeyFound`.
+  - Three saves rebuild their own folder from their flags:
+    - 22:55 → `100110000000`;
+    - 02:32 → `100110010000`;
+    - 02:35 → `100110010000`.
+  - So the editor can tell which layouts a save can get. One story state has 15 variants (`x00`–`x24`) of 50 layouts each, so 750. What picks the variant is still open.
+- **The catalog of all shipped layouts** [files, 21 Dec 2026]: 327,172 layouts decoded with no failures, in under 6 minutes (`layouts.ts catalog`, one process per generator).
+  - The catalog and its summary are local, in `.claude/tmp/2026-12-21-layouts/` (`catalog-shipped.tsv`, `summary-shipped/`).
+  - Min / median / max per layout. Boss rooms count along used doors from the start room:
+
+  | Generator | Layouts | Rooms | Rooms to boss | Walked m to boss | Health pickups | Max-HP pickups |
+  |---|---:|---|---|---|---|---|
+  | AlienForest | 89,559 | 14 / 64 / 81 | 3 / 15 / 29 | 407 / 2,024 / 3,907 | 0 / 13 / 27 | 0 / 5 / 12 |
+  | Swamp | 68,100 | 15 / 41 / 41 | 11 / 11 / 12 | 1,189 / 1,579 / 2,020 | 1 / 12 / 29 | 0 / 9 / 9 |
+  | CrimsonDesert_TE | 40,000 | 22 / 38 / 43 | not linked | | 2 / 19 / 33 | 0 / 10 / 22 |
+  | IceComplex | 39,200 | 21 / 38 / 41 | no boss room | | 1 / 28 / 43 | 0 / 11 / 11 |
+  | Citadel | 32,800 | 14 / 38 / 43 | not linked | | 1 / 17 / 29 | 0 / 11 / 12 |
+  | UnderwaterRuins | 29,600 | 14 / 42 / 48 | 12 / 13 / 14 | 2,452 / 3,151 / 3,951 | 4 / 19 / 33 | 0 / 11 / 12 |
+  | TimelessTower_Phase1 | 9,306 | 13 / 27 / 27 | 10 / 21 / 21 | 1,060 / 2,060 / 2,336 | 0 | 0 |
+  | TimelessTower_Phase2 | 6,606 | 6 / 27 / 27 | 1 | 1,741 | 0 | 0 |
+  | TimelessTower_Phase3 | 12,000 | 27 / 27 / 28 | 1 | 1,741 | 0 | 0 |
+
+  - The 600 layouts per generator without a boss are the `Challenge` files.
+  - "Not linked": the boss room is in the layout but no chain of used doors reaches it from the start room.
+  - IceComplex layouts have no room of type `Boss`.
+
+  Both need a closer look at how those rooms connect, and which room counts as the end there.
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist

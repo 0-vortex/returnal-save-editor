@@ -1,10 +1,12 @@
-// Builds one cut-content experiment (C01-C05, CL in ../README.md) from a copy of a save slot,
+// Builds one cut-content experiment (C01-C05, CL, CS in ../README.md) from a copy of a save slot,
 // with the editor's own library: the baseline plus exactly one change, checked to parse
 // back byte for byte. The site's editor shows the suspend files read-only today, so this
 // is the interim way to make the suspend-file experiments.
 //
 //   node make-experiment.mjs ID BASELINE_DIR OUT_DIR
 //   node make-experiment.mjs CL BASELINE_DIR OUT_DIR LAYOUT_PATH
+//   node make-experiment.mjs CS BASELINE_DIR OUT_DIR LAYOUT_SEED
+//     CS: the suspended cycle's LayoutSeed set to LAYOUT_SEED (signed int32), another layout of the same file
 //     CL: the suspended cycle's LayoutPath set to LAYOUT_PATH, e.g.
 //     ../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/100110000000/x01/3604802648-1.biolayout
 //
@@ -40,6 +42,18 @@ function transition(save: Save): Prop[] {
 }
 
 /** Sets an existing ObjectProperty/StrProperty inside BiomeTransitionData. */
+function setTransitionInt(name: string, value: number) {
+  return (save: Save) => {
+    const props = transition(save)
+    const p = props.find((x) => x.name === name)
+    if (!p) throw new Error(`BiomeTransitionData.${name} is missing from this file`)
+    if (typeof p.value !== 'number') throw new Error(`BiomeTransitionData.${name} is not a number`)
+    const before = String(p.value)
+    p.value = value
+    return { before, after: String(value) }
+  }
+}
+
 function setTransition(name: string, value: string) {
   return (save: Save) => {
     const props = transition(save)
@@ -87,9 +101,14 @@ function main(): void {
     }
     EXPERIMENTS.CL = [{ file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutPath', apply: setTransition('LayoutPath', layout) }]
   }
+  if (id?.toUpperCase() === 'CS') {
+    const seed = Number(layout)
+    if (!layout || !Number.isInteger(seed) || seed < -2147483648 || seed > 4294967295) throw new Error('CS needs LAYOUT_SEED, an integer')
+    EXPERIMENTS.CS = [{ file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutSeed', apply: setTransitionInt('LayoutSeed', seed | 0) }]
+  }
   const changes = id ? EXPERIMENTS[id.toUpperCase()] : undefined
   if (!changes || !from || !to) {
-    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR [LAYOUT_PATH], with ID one of ${[...Object.keys(EXPERIMENTS), 'CL'].join(', ')}`)
+    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR [LAYOUT_PATH], with ID one of ${[...Object.keys(EXPERIMENTS), 'CL', 'CS'].join(', ')}`)
   }
   const out = resolve(to)
   if (existsSync(out)) throw new Error(`${out} exists: give a new folder, so no slot is overwritten`)
