@@ -319,7 +319,8 @@ No file or save writes. Lua blocks balance.
   - its `.uexp`, with `RoomName` changed to `"Theia_Start"`. That is the same length (11 bytes differ), so the package's sizes and offsets stay valid. `StreamInfo` (`BaseFileName`, `LongPackageName`) is untouched.
 - The project's pak reader reads all three back byte-identical to their sources. The shipped `META_NM_Theia_00` files have the same paths and sizes, so the `_P` pak overrides them.
 - **Test once installed:** in Helios, `biome_enter BC_Nightmare`, nothing else.
-  - Expected: the game itself rebases the map at the start transform and teleports the player into the Theia arena, inside the Nightmare biome with its atmosphere. No ending cutscene, since `NM_Start`'s script is not in the layout. Untested.
+  - Expected: the game itself rebases the map at the start transform and teleports the player into the Theia arena, inside the Nightmare biome with its atmosphere. No ending cutscene, since `NM_Start`'s script is not in the layout.
+- **Installed 21 Dec 2026, 12:38**, with the game closed. The previous pak, the layout only, is in `.claude/tmp/2026-12-21-theia/zz_ReturnalTheiaLayout_P.pak.before-1238`. Nothing else changed. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
