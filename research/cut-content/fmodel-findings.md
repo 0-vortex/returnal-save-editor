@@ -386,6 +386,9 @@ No file or save writes. Lua blocks balance.
   - 3 s after death: `TriggerGameOver()`.
   - 5 s later, if no `WBP_GameOver` is up: `OnDismissGameOver(true)`.
   - `theia_end` runs the same by hand, in case the hook doesn't fire. Each step is logged. Lua blocks balance.
+- **Installed 21 Dec 2026, 14:56**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1456/`.
+  - Test: from Helios, `open /Game/Maps/Nightmare/NM_Theia_00`, then `theia_light`, then die.
+  - Expected: the game-over screen, or a restart about 8 s after death. If nothing happens, `theia_end`. Result pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
