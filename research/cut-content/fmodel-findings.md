@@ -445,7 +445,14 @@ No file or save writes. Lua blocks balance.
   - Two deaths. Each gave one `OnDismissGameOver` from the game (0.49 s after the death), one `open` 1.6 s later, a new pawn 2.0 s after that, and one atmosphere load. There was no crash.
 - **Theia beaten, 21 Dec 2026, after 16:44** (user: "won the fight, after failing multiple times"). The user played without a mouse, on W, S, Shift and E only, and called it very hard.
   - Two more deaths before the win, at 16:41 and 16:44, each reloaded once.
-  - The win itself left nothing in `UE4SS.log`: the mod does not watch the boss's death, and no new pawn followed. What the game did after Theia died is not recorded yet.
+  - The win itself left nothing in `UE4SS.log`: the mod does not watch the boss's death, and no new pawn followed.
+  - After the win (user): you can run around, and Theia's body stays where she fell. The user was too far away to see more.
+- **Nothing follows the win in this build** [files: `BT_TheiaBoss`, `BTT_TheiaBoss_ChangeState`, `BP_TheiaController`, `BP_TheiaBoss` decoded]:
+  - The tree's "Zero Health" branch kills all bullets and all spawned enemies first.
+  - With phases left, it teleports Theia, changes the state, and restores health and the health bar for the next phase.
+  - After the last phase it sets the final state and runs a 1,000,000 s wait, so Theia stays in place for good.
+  - `ChangeState` only writes the blackboard `State` and `BP_TheiaBoss.CurrentBossState`. Neither these Blueprints nor the arena's level script (`NM_Theia_00_C`, empty) end the level or move on.
+  - The only post-fight content in the files is `NM_Theia_Cine`: the bridge ending with the astronaut and Theia, then the credits (E06v).
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
