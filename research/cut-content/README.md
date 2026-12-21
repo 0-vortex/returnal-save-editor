@@ -160,6 +160,11 @@ The commands that matter here:
 - Demo audio logs: `Audio/VO/VO_Environment/VO_Env_AudioLogs/VO_Env_AudioLog_Selene_Demos_v2/` (Arrival, Mural, XenoTech var1/var2, WhiteShadow, FreshStart, BiomesLocation) [files].
 - `IsDemoMode`, `IsDLCMode` and `IsArcadeMode` in `TouristGameplayStatics`; the `Tourist.SKUModeOverride` and `Tourist.BetaBuild` CVars above [files].
 - Loadout `BPDA_PlayerLoadout_TimelessTower_Trailer` [files].
+- **How the SKU setting is used** [files: disassembly]:
+  - Code in the game DLL, next to `ATouristGameMode::GetRestartBiomeConfig`, reads `Tourist.SKUModeOverride`.
+  - When the value is 1 it creates the name `DemoMode`, and when it is 2 `KioskMode`. These are likely flags used when a cycle starts [untested]. Layouts are filed by such flag combinations.
+  - The DLL also has `IsDemoMode`, `IsKioskMode` and `IsBetaBuild`, and the engine's `GIsDemoMode`.
+  - The setting is not read-only, so the console can set it at run time. A new cycle should then pick it up without a relaunch [untested].
 
 ### 1.5 Not in the build
 
@@ -561,7 +566,9 @@ You recalled the potion's text mentioning melee kills, so `BP_ColCon_MeleeKillAd
   - E kills all enemies;
   - D, Z and X change damage, sanity and proficiency.
 - **You confirmed on 21 Dec 2026 that you opened the console with F10 before the Theia fight.** That fits the explanation, but does not yet prove the debug keys were live.
-  - A harmless check: in Helios, press F10 once, close the console with `~`, then press U, which the debug keys bind to `ToggleHUD`. If the HUD toggles, the debug keys are live. Press F10 again to turn them off [untested].
+  - A harmless check: in Helios, press F10 once, close the console with `~`, then press U, which the debug keys bind to `ToggleHUD`. If the HUD toggles, the debug keys are live. Press F10 again to turn them off.
+  - **Checked on 21 Dec 2026: U did not toggle the HUD.** F10 opens UE4SS's console, which probably takes the key before the game's own bindings see it. So F10 likely did not switch the debug keys on, and **the cause of the story rewrite and the potion is open again**.
+  - A remaining lead [untested]: something run directly on map load, such as a map or game-mode Blueprint, applies a loadout or the developer flags.
 - Avoid F10. Open the console with `~`, or remove `F10` from `KeysToAdd` in `ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua`.
 
 **Rule from now on:** `open` and cinematics can write progress into the save. Back up `SaveGames/` before exploring, and restore it afterwards with the game closed, before Steam Cloud syncs.
