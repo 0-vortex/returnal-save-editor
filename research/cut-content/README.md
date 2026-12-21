@@ -627,6 +627,19 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
 
 **Generating more:** each biome has its own tool map: `OfflineLevelGen_Standalone_AF`, `_CD`, `_CI`, `_IC`, `_SW`, `_UR`, and the Tower phases `_TTp1`, `_TTp2`, `_TTp3`. Set the amount first with `HMQ.OfflineLevelGenNumMaps <n>`. Each map generates, writes into the game folder, then closes the game.
 
+## 6a++. Choosing a layout (21 Dec 2026)
+
+- **The generated layouts are out of the game folder.** On 21 Dec 2026 they were moved from `Returnal/Content/LevelGen/` (597 files) to `.claude/tmp/2026-12-20-cut-content/generated-LevelGen/` for analysis. The install is back to its shipped layout.
+- **Two settings that choose layouts** [files]:
+  - `HMQ.LevelGenCacheForcedSeed` takes a text value. Its help text says that if it is non-zero, it overrides the random seed with this exact seed when a biome layout loads. It is registered with flags 0 (neither cheat nor read-only), so the console or `Engine.ini` should be able to set it. This is the in-game way to pick a layout on PC [untested].
+  - `HMQ.ForceIdenticalLevelGen` (flags 0, default 0) forces an identical layout per biome [untested].
+- **A layout catalog.** The shipped layouts (about 2,366 files in pakchunk0's `LevelGen/`, each holding 50 or 800 layouts) can be unpacked with the asset session's tooling. Each layout can then be decoded like the generated ones:
+  - rooms, door connections and locators, which give the path length from the start room to the boss and exits;
+  - counts of combat, reward, shop and secret rooms.
+
+  Enemy counts per room would also need each room map. A catalog keyed by seed, combined with the forced-seed setting, would let you pick a layout on PC.
+- **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
+
 ## 6b. Exploration checklist
 
 What the paks hold that we can reach with the console, and what has been visited. ✓ visited, ✗ crashed, ☐ not yet. Map commands are `open /Game/Maps/<path>`. `viewmode unlit` stays on until you relaunch, so re-enter it after each launch.
