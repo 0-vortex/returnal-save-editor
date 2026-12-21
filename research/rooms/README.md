@@ -52,7 +52,7 @@ uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-1
 
 ## What picks a run's layout
 
-Read in the game files on 21 Dec 2026; none of it is checked in game yet. Details and sources are in the Rules sheet.
+Read in the game files on 21 Dec 2026. R01 confirmed steps 2 and 3 in game for one run, apart from the deck refill (see Tests). Details and sources are in the Rules sheet.
 
 1. **Story flags pick the folder.** The generators test only story flags. The test list adds a few debug or demo names and `IceShopDoorUnlocked`, but no xeno-glyph, scout log or datacube flag.
 2. **Templates pick the variant.** Each generator has up to three template sets (Templates sheet), and the flags decide which sets a state uses. The variant folder name has one character per set: the template's digit, or `x`. All 2,379 shipped folder names fit this, so `build.py` stops if one doesn't.
@@ -83,7 +83,7 @@ These check the mechanism above one step at a time. Each ends with the slot copi
 
 | Test | You do | Copy | Pass if |
 |---|---|---|---|
-| R01 next variant | `predict.ts` on the slot names the next variant. Play into that biome and suspend the cycle in its first room. | slot before → `saves/R01-before`, after → `saves/R01-after` | The suspend file's `LayoutPath` has the predicted variant. In `SaveProfile.sav` every deck of that biome lost its first template, and the other biomes' decks are unchanged. |
+| R01 next variant: **passed 21 Dec 2026** (FreshSave: predicted `x22`, got `x22`, layout 15 of file `3074164542`; both Overgrown Ruins decks lost their first template; other decks unchanged; the suspend file's 70 rooms are that layout's) | `predict.ts` on the slot names the next variant. Play into that biome and suspend the cycle in its first room. | slot before → `saves/R01-before`, after → `saves/R01-after` | The suspend file's `LayoutPath` has the predicted variant. In `SaveProfile.sav` every deck of that biome lost its first template, and the other biomes' decks are unchanged. |
 | R02 resume | Resume the R01 cycle and suspend again at once. | → `saves/R02` | Same `LayoutPath` and `LayoutSeed`, and the decks are unchanged: a resume doesn't pop. |
 | R03 a deck cycle | Repeat R01 in the same biome and story state until `predict.ts` shows a `?`, then once more. | each run → `saves/R03-n` | Each template comes once before any repeats. After the refill, the deck holds the rest of the set without the template just used. |
 | R04 chosen variant | A copy of the R01-before slot with one change: the deck's first template set to one you pick. Install it with Steam offline. | after → `saves/R04` | The run's variant follows the edited deck. |
