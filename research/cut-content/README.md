@@ -771,7 +771,13 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
       - folder `00`: 16 / 16 / 20 rooms, against 14 straight to the boss;
       - folder `10`: 14 / 15 / 19, against 12 / 13 / 13;
       - with the visor known (folder `11`): 12 / 13 / 13.
-  - In TimelessTower phases 2 and 3 the boss counts one room from the start, which needs a look at which room is the start there.
+  - **TimelessTower (Tower of Sisyphus)** [reported by the user, 21 Dec 2026]:
+    - it creates random rooms on entry;
+    - its boss has special interactions in phases 1 to 3, because of the story ending and the Find Release mechanic;
+    - that content is tied to the save file and the player's seed, which makes it hard to reach in tower co-op (the "tower co-op bug"). A tower co-op mod tried to fix this.
+
+    So the catalog's Tower numbers (in phases 2 and 3 the boss counts one room from the start) don't describe a run.
+  - **The save holds no tower seed** [files, `schema.json`]. `TouristSaveGame.TimeslessTowerData` (sic) holds only `BestRoom`, `BestPhase`, `BestScore` and `UsedLeaderboardIndex`, which are stats; never edit them.
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist
