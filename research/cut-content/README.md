@@ -747,19 +747,21 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
   |---|---:|---|---|---|---|---|
   | AlienForest | 89,559 | 14 / 64 / 81 | 3 / 15 / 29 | 407 / 2,024 / 3,907 | 0 / 13 / 27 | 0 / 5 / 12 |
   | Swamp | 68,100 | 15 / 41 / 41 | 11 / 11 / 12 | 1,189 / 1,579 / 2,020 | 1 / 12 / 29 | 0 / 9 / 9 |
-  | CrimsonDesert_TE | 40,000 | 22 / 38 / 43 | not linked | | 2 / 19 / 33 | 0 / 10 / 22 |
-  | IceComplex | 39,200 | 21 / 38 / 41 | no boss room | | 1 / 28 / 43 | 0 / 11 / 11 |
-  | Citadel | 32,800 | 14 / 38 / 43 | not linked | | 1 / 17 / 29 | 0 / 11 / 12 |
+  | CrimsonDesert_TE | 40,000 | 22 / 38 / 43 | 16 / 17 / 19 (linked) | 1,719 / 2,196 / 2,991 | 2 / 19 / 33 | 0 / 10 / 22 |
+  | IceComplex | 39,200 | 21 / 38 / 41 | no boss room; three keys, out and back: 46 / 46 / 58 | | 1 / 28 / 43 | 0 / 11 / 11 |
+  | Citadel | 32,800 | 14 / 38 / 43 | 6 / 10 / 11 (linked) | 1,018 / 2,048 / 3,587 | 1 / 17 / 29 | 0 / 11 / 12 |
   | UnderwaterRuins | 29,600 | 14 / 42 / 48 | 12 / 13 / 14 | 2,452 / 3,151 / 3,951 | 4 / 19 / 33 | 0 / 11 / 12 |
   | TimelessTower_Phase1 | 9,306 | 13 / 27 / 27 | 10 / 21 / 21 | 1,060 / 2,060 / 2,336 | 0 | 0 |
   | TimelessTower_Phase2 | 6,606 | 6 / 27 / 27 | 1 | 1,741 | 0 | 0 |
   | TimelessTower_Phase3 | 12,000 | 27 / 27 / 28 | 1 | 1,741 | 0 | 0 |
 
   - The 600 layouts per generator without a boss are the `Challenge` files.
-  - "Not linked": the boss room is in the layout but no chain of used doors reaches it from the start room.
-  - IceComplex layouts have no room of type `Boss`.
-
-  Both need a closer look at how those rooms connect, and which room counts as the end there.
+  - **Three biomes come in pieces that no door connects** [files; every one of the first 3,000 layouts of each has the same shape]. The catalog links them by room type (an inference, untested in game). Each link counts as one room and no walked distance:
+    - **CrimsonDesert:** the start area ends in a `Teleport` room (`CD_Teleporter_01`). A separate area starts in a `TeleportEnd` room (`CD_Teleporter_End_01`) and has its own `Teleport` room (`CD_Teleporter_03`). The `Boss` room (`CD_BossRoom_03`) stands alone. Linked: start-area teleporter to the TeleportEnd area, that area's teleporter to the boss.
+    - **Citadel:** one area holds the start, five `EagleNest` rooms and the `PreBoss` room. The `JudgeBoss` room (`CI_Boss_00`) stands alone. Linked: PreBoss to boss.
+    - **IceComplex:** no boss room. The `BiomeExit` sits next to the start. Each layout has three `BiomeKey` rooms (`IC_Key_Mainpath_00`): two end branches of the start area, and one ends a separate area. Linked: the `EagleNest` rooms of the two areas (`IC_EaglesNestOut_00`, `IC_EaglesNest_Ascending_00`). "Out and back" is twice the sum of the rooms to each key, a rough estimate.
+  - Swamp layouts also have `BiomeKey` rooms; out and back is 60 rooms in every layout.
+  - In TimelessTower phases 2 and 3 the boss counts one room from the start, which needs a look at which room is the start there.
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 
 ## 6b. Exploration checklist

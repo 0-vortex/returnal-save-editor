@@ -38,7 +38,7 @@ def main() -> None:
         by_gen[r['generator']].append(r)
         by_file[(r['generator'], r['flags'], r['variant'], r['file'])].append(r)
 
-    cols = ['generator', 'layouts', 'files', 'no_boss', 'rooms', 'boss_hops', 'boss_m', 'reward_rooms', 'health', 'max_hp']
+    cols = ['generator', 'layouts', 'files', 'no_boss', 'rooms', 'boss_hops', 'boss_m', 'keys_tour', 'reward_rooms', 'health', 'max_hp']
     lines = ['\t'.join(cols)]
     for g in sorted(by_gen, key=lambda g: -len(by_gen[g])):
         rs = by_gen[g]

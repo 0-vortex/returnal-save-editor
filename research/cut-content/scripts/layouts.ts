@@ -2,7 +2,7 @@
 // pakchunk0 under Returnal/Content/LevelGen/ or written by the generator map (README §6a+).
 // Reads files only.
 //
-//   node layouts.mjs show FILE [INDEX]              rooms, doors and spawns of one layout
+//   node layouts.mjs show FILE [INDEX] [TYPES]      rooms, doors and spawns of one layout
 //   node layouts.mjs seed FILE SEED                 is a save's LayoutSeed one of the file's values
 //   node layouts.mjs catalog ROOT OUT.tsv [TYPES]   one row per layout under ROOT
 //
@@ -286,7 +286,41 @@ function spawnsOf(l: Layout): Spawn[] {
 }
 
 /** Breadth-first room hops and walked distance (sum of room-origin gaps, metres) from one room. */
-function walk(l: Layout, start: number): { hops: number[]; metres: number[] } {
+/**
+ * Links between door-connected groups of rooms, which some biomes use instead of doors
+ * (inferred from room types, untested in game):
+ * - Crimson Wastes: a Teleport room in a group without a TeleportEnd leads to the TeleportEnd
+ *   group; a Teleport room in that group leads to the Boss room.
+ * - Derelict Citadel: PreBoss leads to the separate JudgeBoss room.
+ * - Fractured Wastes: an EagleNest room leads to the EagleNest of another group.
+ * Each link counts as one room and no walked distance.
+ */
+function groupLinks(l: Layout, adj: number[][], typeOf: (k: number) => string): [number, number][] {
+  const group = l.rooms.map(() => -1)
+  let g = 0
+  for (let s = 0; s < l.rooms.length; s++) {
+    if (group[s] !== -1) continue
+    const q = [s]
+    group[s] = g
+    for (let i = 0; i < q.length; i++) for (const b of adj[q[i]!]!) if (group[b] === -1) { group[b] = g; q.push(b) }
+    g++
+  }
+  const ofType = (re: RegExp) => l.rooms.map((_, k) => k).filter((k) => re.test(typeOf(k)))
+  const ends = ofType(/^TeleportEnd$/i)
+  const bosses = ofType(/^(Boss|JudgeBoss)$/i)
+  const links: [number, number][] = []
+  const other = (a: number, list: number[]) => list.filter((b) => group[b] !== group[a])
+  for (const t of ofType(/^Teleport$/i)) {
+    const hasEnd = ends.some((e) => group[e] === group[t])
+    for (const b of other(t, hasEnd ? bosses : ends)) links.push([t, b])
+  }
+  for (const p of ofType(/^PreBoss$/i)) for (const b of other(p, bosses)) links.push([p, b])
+  const nests = ofType(/^EagleNest$/i)
+  for (const a of nests) for (const b of other(a, nests)) if (a < b) links.push([a, b])
+  return links
+}
+
+function walk(l: Layout, start: number, typeOf: (k: number) => string = () => ''): { hops: number[]; metres: number[] } {
   const adj = l.rooms.map(() => [] as number[])
   for (const d of doorsOf(l, 'UsedDoors')) {
     if (d.from >= 0 && d.to >= 0 && d.from < adj.length && d.to < adj.length) {
@@ -294,19 +328,25 @@ function walk(l: Layout, start: number): { hops: number[]; metres: number[] } {
       adj[d.to]!.push(d.from)
     }
   }
+  const linked = new Set<string>()
+  for (const [a, b] of groupLinks(l, adj, typeOf)) {
+    adj[a]!.push(b)
+    adj[b]!.push(a)
+    linked.add(`${a}-${b}`).add(`${b}-${a}`)
+  }
   const hops = l.rooms.map(() => -1)
   const metres = l.rooms.map(() => -1)
   hops[start] = 0
   metres[start] = 0
   const queue = [start]
-  while (queue.length) {
-    const a = queue.shift()!
+  for (let i = 0; i < queue.length; i++) {
+    const a = queue[i]!
     for (const b of adj[a]!) {
       if (hops[b] !== -1) continue
       hops[b] = hops[a]! + 1
       const ra = l.rooms[a]!
       const rb = l.rooms[b]!
-      metres[b] = metres[a]! + Math.hypot(rb.x - ra.x, rb.y - ra.y, rb.z - ra.z) / 100
+      metres[b] = metres[a]! + (linked.has(`${a}-${b}`) ? 0 : Math.hypot(rb.x - ra.x, rb.y - ra.y, rb.z - ra.z) / 100)
       queue.push(b)
     }
   }
@@ -334,7 +374,7 @@ function loadTypes(file?: string): Map<string, string> {
 
 const COLUMNS = [
   'generator', 'flags', 'variant', 'file', 'index', 'seed', 'rooms', 'mainpath', 'start',
-  'boss', 'boss_hops', 'boss_m', 'exits', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
+  'boss', 'boss_hops', 'boss_m', 'exits', 'keys', 'keys_tour', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
 ]
 
 // Generation tags are FNames, so case varies (shipped `MainPath`, generated `Mainpath`).
@@ -351,10 +391,11 @@ function startOf(l: Layout, typeOf: (k: number) => string): number {
 function analyse(l: Layout, types: Map<string, string>): Record<string, string | number> {
   const typeOf = (k: number): string => types.get(l.rooms[k]!.name.toLowerCase()) ?? ''
   const start = startOf(l, typeOf)
-  const w = start >= 0 ? walk(l, start) : null
+  const w = start >= 0 ? walk(l, start, typeOf) : null
   const bosses = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'Boss' || /_Boss_/i.test(l.rooms[k]!.name))
   const exits = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeExit' || /_Exit/i.test(l.rooms[k]!.name))
   const boss = bosses[0]
+  const keys = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeKey').map((k) => (w ? w.hops[k]! : -1)).sort((a, b) => a - b)
   const spawns = spawnsOf(l)
   const items = spawns.filter((s) => s.actor)
   return {
@@ -365,6 +406,8 @@ function analyse(l: Layout, types: Map<string, string>): Record<string, string |
     boss_hops: boss !== undefined && w ? w.hops[boss]! : '',
     boss_m: boss !== undefined && w && w.metres[boss]! >= 0 ? Math.round(w.metres[boss]!) : '',
     exits: exits.map((k) => `${l.rooms[k]!.name}@${w ? w.hops[k] : '?'}`).join(' '),
+    keys: keys.join(' '),
+    keys_tour: keys.length && keys.every((h) => h >= 0) ? 2 * keys.reduce((a, b) => a + b, 0) : '',
     reward_rooms: l.rooms.filter((_, k) => /reward/i.test(typeOf(k)) || /_Reward/i.test(l.rooms[k]!.name)).length,
     shops: l.rooms.filter((_, k) => typeOf(k) === 'Shop' || /Shop/i.test(l.rooms[k]!.name)).length,
     locked: doorsOf(l, 'UsedDoors').filter((d) => /Locked/i.test(d.type)).length,
@@ -402,7 +445,9 @@ function main(): void {
     const index = Number(b ?? 0)
     const l = parseLayout(f.payload(index))
     console.log(`file ${f.fileId}, layout ${index} of ${f.seeds.length}, seed ${f.seeds[index]}, ${l.objects.length} objects`)
-    const w = walk(l, Math.max(0, startOf(l, () => '')))
+    const types = loadTypes(c)
+    const typeOf = (k: number): string => types.get(l.rooms[k]!.name.toLowerCase()) ?? ''
+    const w = walk(l, Math.max(0, startOf(l, typeOf)), typeOf)
     l.rooms.forEach((r, k) =>
       console.log(`  [${k}] ${r.name}  hops ${w.hops[k]}  at ${Math.round(r.x / 100)},${Math.round(r.y / 100)},${Math.round(r.z / 100)} m  parent ${r.parent}  ${r.tags.join(',')}`),
     )
