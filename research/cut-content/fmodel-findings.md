@@ -425,7 +425,19 @@ No file or save writes. Lua blocks balance.
   - My bug: the new `OpenArena` ran deferred, through `ExecuteInGameThread`, and still wrote to the console command's `Ar`. That output device exists only while the command runs. `theia_end` had the same bug. No other deferred code in the mod uses `Ar`; a script checks this.
 - **Fixed, prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death4/`. `OpenArena` logs only to `UE4SS.log`. `theia_open` and `theia_end` write to the console before deferring. 19 changed lines.
 - **Installed 21 Dec 2026, 16:08**, with the game closed. The previous mod folder (the 16:02 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1608/`.
-  - Test: `theia_open`, then die. Expected: the arena opens lit, then reloads about 6 s after death. Result pending.
+  - Test: `theia_open`, then die. Expected: the arena opens lit, then reloads about 6 s after death.
+- **Result, 21 Dec 2026, 16:13–16:19** (user; `UE4SS.log`; crash report copied to `.claude/tmp/2026-12-21-theia/crash-1619/`):
+  - `theia_open` worked: the arena loaded and lit up 3 s after the pawn spawned.
+  - **The game skips the game-over screen in the arena.** About 0.5 s after each death it calls `OnDismissGameOver` itself (the hook fired 0.47 s and 0.49 s after `HandlePlayerDeath`). That is why no game-over screen showed. The caller is a Blueprint that is not decoded; the native call in `OnRep_CurrentGameState` is only for LevelComplete.
+  - First death: the hook reloaded the arena, and the new pawn arrived 2.2 s after `open`. **My bug:** the 6 s fallback then reloaded it again, so a second map came 5 s after the first, and both delayed atmosphere loads went into it.
+  - The user saw the boss idle after the first reload and working after a "re-shuffle of the inventory". My reading, to confirm: that was the second reload, which resets the inventory.
+  - Second death: the same reload crashed the game about 3 s into loading, with `LowLevelFatalError` "Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C". This is the engine's package loader (CoreUObject). `BP_DST_FogBoss` is a damage-shape type of the FogBoss weapons that Theia uses.
+  - The cause is not proven. The only difference I can see from the reload that worked is that the map being left held two atmosphere copies.
+- **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death5/`. It does one reload per death:
+  - The reload happens 1.5 s after the game's own `OnDismissGameOver`.
+  - A second request is ignored while a reload runs.
+  - The 6 s fallback runs only if no reload started. A delayed atmosphere load that belongs to an older map is skipped.
+  - `theia_end` forces a reload. The screen logging is removed. Lines 1–395 are unchanged.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
