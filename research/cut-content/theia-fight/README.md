@@ -2,7 +2,7 @@
 
 Returnal's cut boss fight against Theia, playable on PC. The arena (`NM_Theia_00`) and the whole boss are still in the game's files; the game just never takes you there.
 
-The mod opens the arena, lights it, and puts you back in it when you die.
+The mod opens the arena and lights it. When you die there, you go back to base like after any death, and a new cycle starts.
 
 ## Cut consumables
 
@@ -34,20 +34,21 @@ To uninstall, delete the folder.
 2. Press **F7**, or open the console and type `theia`.
 3. The arena loads. The light comes about 3 seconds after you spawn.
 
-- **When you die,** the arena reloads about 4 seconds later and the fight starts over.
-- **When you win,** Theia stays where she fell and nothing else happens. That is everything the game files have after the fight. Press F7 for another round.
+- **When you die,** you go back to base about 2 seconds later and a new cycle starts. Once you have control again, press F7 for another try.
+- **When you win,** Theia stays where she fell and nothing else happens. That is everything the game files have after the fight.
+- F7 does nothing while you are in the arena.
 
 ## What the mod does
 
 - It opens `/Game/Maps/Nightmare/NM_Theia_00`, the same as typing `open /Game/Maps/Nightmare/NM_Theia_00` in the console.
 - It loads `/Game/Maps/Global/AF_WorldAtmosphere` into the arena. That level is the Nightmare biome's sky and light; the arena itself has only three small lights, so without it the fight is dark.
-- In this arena the game skips the game-over screen. About half a second after you die, it starts its own restart. For a map opened this way, that restart reloads the map with a kind of travel that doesn't work in the released game, so nothing happens. The mod reloads the arena itself, once per death, 1.5 seconds after the game's restart call.
+- In this arena the game skips the game-over screen. About half a second after you die, it starts its own restart. For a map opened this way, that restart reloads the map with a kind of travel that doesn't work in the released game, so nothing happens. 1.5 seconds after the game's restart call, the mod opens `/Game/Maps/System/Boot` instead. That is the map the whole game runs in, and the game's own benchmark returns there the same way.
 
 The mod writes no files and changes no save data. The game's own death handling still runs as usual.
 
 ## Known issues
 
-- **Reloading the arena can crash the game.** The engine stops with "Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C" while it loads the arena again. In our tests this happened twice in about ten reloads.
+- **Opening the arena right after another load can crash the game.** The engine stops with "Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C". It happened when the arena was reloaded from inside itself (0.1.0 did that after every death), and when it was opened while a new cycle was still starting. Opened from a base you have been standing in, it worked every time we tried. So wait until you have control in the new cycle before you press F7.
 - The arena also lists a development post-process level, `AF_PostProcess_dev`, which the mod does not load.
 - What happens to your current cycle after you leave the arena (quit to the menu, or restart the game) is untested. Back up your `SaveGames` folder before you play.
 

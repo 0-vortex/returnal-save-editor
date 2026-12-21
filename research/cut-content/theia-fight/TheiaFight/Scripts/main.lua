@@ -5,13 +5,16 @@
 --   * opens /Game/Maps/Nightmare/NM_Theia_00 by its full path, as the console command `open` does;
 --   * 3 s after you spawn, loads /Game/Maps/Global/AF_WorldAtmosphere into it. That is the Nightmare
 --     biome's only global sublevel (BC_Nightmare); the arena alone has two point lights and a spot light;
---   * reloads the arena when you die there. About 0.5 s after a death in this map the game calls
+--   * sends you back to base when you die there, like a normal death: a new cycle starts, and F7
+--     takes you to the arena again. About 0.5 s after a death in this map the game calls
 --     TouristPlayerController.OnDismissGameOver itself (no game-over screen). Its own restart for a
 --     map opened this way, TouristGameMode::ReloadLevel, travels to the short name NM_Theia_00 with
---     seamless travel, which does not happen in the packaged game. The mod opens the arena 1.5 s
---     after that call instead, once per death.
+--     seamless travel, which does not happen in the packaged game. 1.5 s after that call the mod opens
+--     /Game/Maps/System/Boot, the map the whole game runs in (UBenchmarkManager::ReturnToBoot does the
+--     same). Reopening the arena right after another load sometimes crashes the engine's loader, so
+--     F7 does nothing inside the arena.
 -- After you win, Theia stays where she fell: her behaviour tree ends in a 1,000,000 s wait, and
--- nothing in this build follows the fight. Press F7 for another round.
+-- nothing in this build follows the fight.
 -- The mod writes no files and no save data. The game's own death handling still runs as usual.
 
 local UEHelpers = require("UEHelpers")
@@ -61,38 +64,81 @@ local function LoadAtmosphere()
     Out(nil, string.format("LoadLevelInstance(%s) -> ok=%s instance=%s", ATMOSPHERE, tostring(Ok), Valid(Instance) and FullName(Instance) or tostring(Instance)))
 end
 
--- Opening the arena, one load at a time. A load counts as under way from `open` until the new pawn
--- arrives (ClientRestart), at most 20 s. Generation counts the loads, so a delayed step that belongs to
--- an older load does nothing. APlayerController::ConsoleCommand is not reflected, so `open` goes through
+-- Opening a map, one load at a time. A load counts as under way from `open` until the new pawn arrives
+-- (ClientRestart), at most 25 s. Generation counts the loads, so a delayed step that belongs to an older
+-- load does nothing. APlayerController::ConsoleCommand is not reflected, so `open` goes through
 -- UKismetSystemLibrary::ExecuteConsoleCommand on its default object.
+--
+-- Back to base: the whole game runs in the persistent level /Game/Maps/System/Boot (UBiomeManager boot
+-- mode FastBoot = level name starting with "Boot"); Helios and the biomes stream into it. The game's
+-- own way back there is UGameplayStatics::OpenLevel("Boot") (UBenchmarkManager::ReturnToBoot).
+-- The reload crash ("Could not find SuperStruct BP_DST_Generic_C to create BP_DST_FogBoss_C") never
+-- happened when the arena was opened from Helios, only when it was opened from another map (the arena
+-- itself, or an empty map in between). So after a death this goes to base instead of reloading.
+local BOOT_MAP = "/Game/Maps/System/Boot"
 local PendingLight = false
 local LoadStarted = nil
 local Generation = 0
 
-local function OpenArena()
-    if LoadStarted and Now() - LoadStarted < 20 then
-        Out(nil, "the arena is already loading")
-        return
-    end
+local function InTheiaArena()
+    local World = UEHelpers.GetWorld()
+    return Valid(World) and FullName(World):find("NM_Theia_00", 1, true) ~= nil
+end
+
+local function InBase()
+    local World = UEHelpers.GetWorld()
+    return Valid(World) and FullName(World):find("/Game/Maps/System/Boot.Boot", 1, true) ~= nil
+end
+
+local function Open(Map)
     local Controller = UEHelpers.GetPlayerController()
     local Kismet = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
     if not Valid(Controller) or not Valid(Kismet) then
-        Out(nil, "no player controller or KismetSystemLibrary; the arena was not opened")
-        return
+        Out(nil, "no player controller or KismetSystemLibrary; " .. Map .. " was not opened")
+        return false
     end
+    local Ok, Err = pcall(function() Kismet:ExecuteConsoleCommand(Controller, "open " .. Map, Controller) end)
+    Out(nil, "open " .. Map .. ": " .. tostring(Ok) .. (Ok and "" or (" " .. tostring(Err))))
+    return Ok
+end
+
+local function Busy()
+    if LoadStarted and Now() - LoadStarted < 25 then
+        Out(nil, "a map is already loading")
+        return true
+    end
+    return false
+end
+
+local function OpenArena()
+    if Busy() then return end
     Generation = Generation + 1
-    PendingLight = true
     LoadStarted = Now()
-    local Ok, Err = pcall(function() Kismet:ExecuteConsoleCommand(Controller, "open " .. THEIA_MAP, Controller) end)
-    if not Ok then
+    PendingLight = true
+    if not Open(THEIA_MAP) then
         PendingLight = false
         LoadStarted = nil
     end
-    Out(nil, "open " .. THEIA_MAP .. ": " .. tostring(Ok) .. (Ok and "" or (" " .. tostring(Err))))
+end
+
+local function GoToBase()
+    if Busy() then return end
+    Generation = Generation + 1
+    LoadStarted = Now()
+    PendingLight = false
+    if not Open(BOOT_MAP) then LoadStarted = nil end
+end
+
+-- After a death in the arena.
+local function AfterDeath()
+    GoToBase()
 end
 
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(Context, NewPawn)
-    if not PendingLight then return end
+    if not PendingLight then
+        if InBase() then LoadStarted = nil end
+        return
+    end
     PendingLight = false
     LoadStarted = nil
     local Mine = Generation
@@ -105,10 +151,6 @@ RegisterHook("/Script/Engine.PlayerController:ClientRestart", function(Context, 
 end)
 
 -- Death in the arena.
-local function InTheiaArena()
-    local World = UEHelpers.GetWorld()
-    return Valid(World) and FullName(World):find("NM_Theia_00", 1, true) ~= nil
-end
 
 local Dying = false
 
@@ -116,14 +158,14 @@ local function OnDeath()
     if Dying then return end
     Dying = true
     local Mine = Generation
-    Out(nil, "you died in the arena; it reloads after the game's restart call")
+    Out(nil, "you died in the arena")
     -- Fallback, if the game does not call OnDismissGameOver.
     ExecuteWithDelay(6000, function()
         ExecuteInGameThread(function()
             Dying = false
             if Mine ~= Generation or LoadStarted then return end
-            Out(nil, "no restart call from the game 6 s after the death; reloading the arena")
-            OpenArena()
+            Out(nil, "no restart call from the game 6 s after the death; going on")
+            AfterDeath()
         end)
     end)
 end
@@ -140,8 +182,8 @@ local function RegisterGameHooks()
     Out(nil, "hook HandlePlayerDeath: " .. tostring(OkDeath) .. (OkDeath and "" or (" " .. tostring(ErrDeath))))
     local OkDismiss, ErrDismiss = pcall(RegisterHook, "/Script/Returnal.TouristPlayerController:OnDismissGameOver", function(Context, RestartGame)
         if InTheiaArena() then
-            Out(nil, "the game called OnDismissGameOver in the arena; reloading it in 1.5 s")
-            ExecuteWithDelay(1500, function() ExecuteInGameThread(function() OpenArena() end) end)
+            Out(nil, "the game called OnDismissGameOver in the arena; " .. "going to base" .. " in 1.5 s")
+            ExecuteWithDelay(1500, function() ExecuteInGameThread(function() AfterDeath() end) end)
         end
     end)
     Out(nil, "hook OnDismissGameOver: " .. tostring(OkDismiss) .. (OkDismiss and "" or (" " .. tostring(ErrDismiss))))
@@ -153,14 +195,26 @@ end)
 if not OkRestartHook then Out(nil, "hook ClientRestart failed: " .. tostring(ErrRestartHook)) end
 
 -- Start (or restart) the fight.
+local function Start(Ar)
+    if InTheiaArena() then
+        Out(Ar, "you are already in the arena")
+        return
+    end
+    OpenArena()
+end
+
 RegisterConsoleCommandHandler(START_COMMAND, function(FullCommand, Parameters, Ar)
+    if InTheiaArena() then
+        Out(Ar, "you are already in the arena")
+        return true
+    end
     Out(Ar, "opening the Theia arena")
-    ExecuteInGameThread(function() OpenArena() end)
+    ExecuteInGameThread(function() Start(nil) end)
     return true
 end)
 
 RegisterKeyBind(START_KEY, function()
-    ExecuteInGameThread(function() OpenArena() end)
+    ExecuteInGameThread(function() Start(nil) end)
 end)
 
-print(TAG .. " loaded: press F7 or type '" .. START_COMMAND .. "' in the console\n")
+print(TAG .. " 0.2.0 loaded: press F7 or type '" .. START_COMMAND .. "' in the console\n")

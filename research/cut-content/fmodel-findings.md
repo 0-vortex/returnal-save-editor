@@ -516,7 +516,13 @@ No file or save writes. Lua blocks balance.
   - All the crashing loads came soon after a map change or a fight, from a loop or a reload. The safe ones came from a settled base. This points to load activity overlapping the arena's load, but that is not proven.
 - **Prepared:** `.claude/tmp/2026-12-21-theia/TheiaFight-base3/`. The stress loop opens the arena only once 90 s have passed since `open Boot` and there has been no pawn change for 20 s.
 - **Installed 21 Dec 2026, 20:45**, with the game closed. The previous script is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2045/`.
-  - Test: F7, then `theia_stress 10 base` in the arena. Results pending.
+  - Not run: the user stopped long tests so the other sessions can go on.
+- **TheiaFight 0.2.0, prepared, not installed** (`research/cut-content/theia-fight/`; zip `.claude/tmp/2026-12-21-theia/release/TheiaFight-0.2.0.zip`):
+  - A death in the arena goes to base (`open /Game/Maps/System/Boot`, 1.5 s after the game's `OnDismissGameOver`), and a new cycle starts.
+  - F7 and `theia` do nothing inside the arena. The test code is removed.
+  - Confirmed for this flow: death to base twice, and F7 from a settled base once, the session's second arena load. Not confirmed: how often the arena crashes when opened from base. It crashed once when opened 20 s after `Boot`.
+  - The README tells players to wait until they have control in the new cycle before pressing F7.
+  - Still open: the crash's root cause. The best lead is load activity overlapping the arena's own load.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
