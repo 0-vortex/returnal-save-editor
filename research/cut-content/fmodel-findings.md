@@ -517,7 +517,7 @@ No file or save writes. Lua blocks balance.
 - **Prepared:** `.claude/tmp/2026-12-21-theia/TheiaFight-base3/`. The stress loop opens the arena only once 90 s have passed since `open Boot` and there has been no pawn change for 20 s.
 - **Installed 21 Dec 2026, 20:45**, with the game closed. The previous script is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2045/`.
   - Not run: the user stopped long tests so the other sessions can go on.
-- **TheiaFight 0.2.0, prepared, not installed** (`research/cut-content/theia-fight/`; zip `.claude/tmp/2026-12-21-theia/release/TheiaFight-0.2.0.zip`):
+- **TheiaFight 0.2.0** (`research/cut-content/theia-fight/`; zip `.claude/tmp/2026-12-21-theia/release/TheiaFight-0.2.0.zip`). **Installed 21 Dec 2026, 20:56** with the game closed; the previous test build is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2056/`. The game folder now has TheiaFight 0.2.0 on, BiomeSwitchMod off (`enabled.txt.off`) and the layout pak in place:
   - A death in the arena goes to base (`open /Game/Maps/System/Boot`, 1.5 s after the game's `OnDismissGameOver`), and a new cycle starts.
   - F7 and `theia` do nothing inside the arena. The test code is removed.
   - Confirmed for this flow: death to base twice, and F7 from a settled base once, the session's second arena load. Not confirmed: how often the arena crashes when opened from base. It crashed once when opened 20 s after `Boot`.
