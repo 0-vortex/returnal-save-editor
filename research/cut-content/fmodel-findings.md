@@ -223,6 +223,19 @@ What that means [untested]:
 - **Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod/` adds two commands; Lua blocks balance.
   - `theia_rooms` prints whether `META_NM_Theia_00` is in memory, every `LevelGenRoomStreamingActor` with its `RoomIndex`, the `NM_` streaming levels, and the level-gen actor's `AllRoomInfos`.
   - `theia_preload` loads `META_NM_Theia_00` into memory.
+- **After `HMQSetStreamLevelInstanceLoaded/Visible NM_Theia_00 1`, 21 Dec 2026 (user: nothing visible; `UE4SS.log`):**
+  - `theia_info` now finds the Theia level instance `/Game/Maps/Nightmare/NM_Theia_00_LevelInstance_0_b0`, with `PlayerStart_3`, `BP_TheiaBoss_TeleportLocation_2`, `BP_Theia_2` and the chair.
+  - All of them report (0, 0, 0). So the level is loaded but not shown in the world; actors of a hidden streamed level have no world transform yet.
+  - `theia_tp` then moved the player to (0, 0, 150), empty space, and they fell.
+  - Whether the cheat or the time spent in the room loaded it is not settled.
+- **How the cheat works** [files: disassembly of Returnal-HMQGame]:
+  - `UHMQLevelBlueprintLibrary::HMQSetStreamLevelInstanceVisibleByName` takes the first streaming level that `HMQGetStreamingLevelInstance` finds by that name, and calls `ULevelStreaming::SetShouldBeVisible`.
+  - The level-gen streamer decides room visibility too, and may hide the room again [untested].
+- **Next, no install:**
+  1. `TeleportToActor BP_BiomeAnchorActor_2`, back on the box floor.
+  2. `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1` (flags 0: "Level gen streaming never hide rooms").
+  3. `HMQSetStreamLevelInstanceVisible NM_Theia_00 1`.
+  4. `theia_info`. Run `theia_tp` only once the Theia actors report real positions, not (0, 0, 0).
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
