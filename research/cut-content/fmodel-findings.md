@@ -253,7 +253,15 @@ What that means [untested]:
 
   Lua blocks balance. No file or save writes.
 - **Installed 21 Dec 2026, 11:47**, with the game process gone: the prepared `main.lua` replaced the installed one. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1147/`.
-  - Retry: `viewmode unlit`, `biome_enter BC_Nightmare`, `TeleportToActor BP_BiomeAnchorActor_2`, `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`, `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1`, `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1`. Wait a few seconds, then `theia_levels`, `theia_show`, `theia_info`, `theia_tp`. Result pending.
+  - Retry: `viewmode unlit`, `biome_enter BC_Nightmare`, `TeleportToActor BP_BiomeAnchorActor_2`, `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`, `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1`, `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1`. Wait a few seconds, then `theia_levels`, `theia_show`, `theia_info`, `theia_tp`.
+- **Retry result, 21 Dec 2026 (`UE4SS.log`, 09:51 UTC):**
+  - This time the biome went into the upper bin: the anchor is at (-8756, -42524, 108030).
+  - `theia_levels` lists 54 `LevelGenRoomStreamingActor`s with `RoomIndex` 1–53, left over from the Overgrown Ruins layout, plus one with `RoomIndex` 0, the Nightmare room.
+  - The room's streaming level (`/Game/Maps/Nightmare/NM_Theia_00`) has `LevelTransform` (9523, 49962, -7128). That is the layout's room translation with no bin offset, so the room sits about 1 km from the anchor and the player.
+  - It reports loaded false and visible false. `theia_show` set `bShouldBeVisible` true, but it stayed unloaded. Two more `LevelStreamingDynamic`s inside the Theia instance stay unloaded too.
+  - `theia_tp` refused, as designed, since the Theia actors still report (0, 0, 0).
+  - **Reading** [files, untested]: the anchor box is the arrival point while a biome loads. The game then moves the player into the start room: `UBiomeTransitionManager::EnterBiomeWithBin_Async` has `bTeleportPlayerToStartRoom`. `biome_enter` (`EnterBiome_Async`) never does that step, so the room, about 1 km away, never streams in around the player.
+  - That is the biome route. The user chose the `open` route (§2b) for the fight.
 
 ### 2b. Theia lit through `open` (cut-content session, 21 Dec 2026)
 
