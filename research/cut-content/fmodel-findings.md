@@ -418,7 +418,12 @@ No file or save writes. Lua blocks balance.
   - `theia_open` uses the same call, replacing the broken `ConsoleCommand`. Lines 1–374 are unchanged from the installed copy.
 - **Installed 21 Dec 2026, 16:02**, with the game closed. The previous mod folder (the 15:42 version) is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1602/`.
   - Check after launch: `UE4SS.log` shows both hooks `true` after the first spawn.
-  - Test: `theia_open` (or `open` plus `theia_light`), then die. Expected: the arena reloads about 6 s after death, lit. Result pending.
+  - Test: `theia_open` (or `open` plus `theia_light`), then die. Expected: the arena reloads about 6 s after death, lit.
+- **Result, 21 Dec 2026: `theia_open` crashed the game** (user; `UE4SS.log`; the crash report, copied to `.claude/tmp/2026-12-21-theia/crash-1605/`).
+  - The last log line is `open /Game/Maps/Nightmare/NM_Theia_00: true`, so `ExecuteConsoleCommand` returned without an error.
+  - Then came `EXCEPTION_ACCESS_VIOLATION reading address 0x31` in UE4SS.dll, with `rax = 0x29`. That is a virtual call through a stale object: 0x29 + 8 = 0x31.
+  - My bug: the new `OpenArena` ran deferred, through `ExecuteInGameThread`, and still wrote to the console command's `Ar`. That output device exists only while the command runs. `theia_end` had the same bug. No other deferred code in the mod uses `Ar`; a script checks this.
+- **Fixed, prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-death4/`. `OpenArena` logs only to `UE4SS.log`. `theia_open` and `theia_end` write to the console before deferring. 19 changed lines.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
