@@ -508,6 +508,8 @@ No file or save writes. Lua blocks balance.
   - The first pawn in base comes 0.4 s after `open Boot`. More pawn changes follow during the new cycle's scene (at +67, +73 and +82 s in the first round).
   - So the stress loop's "8 s after the first pawn" would open the arena during that scene. Prepared fix, not installed: `.claude/tmp/2026-12-21-theia/TheiaFight-base2/` waits until base has had no pawn change for 20 s.
   - F7 works anywhere in a run, inside or outside the Helios ship; it only opens the map.
+- **Installed 21 Dec 2026, 20:37**, with the game closed: `TheiaFight-base2`. The previous script is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2037/`.
+  - Test: F7, then `theia_stress 10 base` in the arena. Results pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
