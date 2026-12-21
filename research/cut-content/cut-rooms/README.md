@@ -4,7 +4,7 @@ Opens Returnal's cut and test maps that you can actually play in, on PC. They ar
 
 ## Which maps
 
-These are the maps that were opened with the console `open` command during this research, on 20 and 21 Dec 2026, where you spawned and could stand. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06ad, E06q, E06s, E06t and E06ai).
+These are the maps that were opened with the console `open` command during this research, on 20 and 21 Dec 2026, where you spawned and could stand. The notes are what was seen then ([`../README.md`](../README.md), rows E06o, E06ad, E06q, E06s and E06ai).
 
 | # | Map | What it is |
 |---|---|---|
@@ -12,12 +12,12 @@ These are the maps that were opened with the console `open` command during this 
 | 2 | `DM_Corridor_02` | Debug Minimal: a large corridor |
 | 3 | `PS5_TestLevel1_HT` | A PS5 test level you can explore |
 | 4 | `Social_Empty_Sandbox` | The online-features sandbox |
-| 5 | `AF_Benchmark_Boot` | The Overgrown Ruins benchmark level |
-| 6 | `Hospital_Empty` | A small hospital room. The bed plays a cutscene, once |
+| 5 | `Hospital_Empty` | A small hospital room. The bed plays a cutscene, once |
 
 Left out:
 - The Theia arena (`NM_Theia_00`), because [TheiaFight](../theia-fight/) handles it.
 - The endings (`NM_Start`, `NM_Start_Cine`, `NM_Theia_Cine`).
+- The benchmark maps. `AF_Benchmark_Boot` starts the game's benchmark, and leaving it while the benchmark runs crashed the game in `UBenchmarkManager::PopulateData`.
 - Every map where you fell through: room layers, showpieces, and the Fractured Wastes versions of Crimson Wastes rooms.
 
 ## Use
