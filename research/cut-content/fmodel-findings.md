@@ -462,7 +462,13 @@ No file or save writes. Lua blocks balance.
   - `TheiaFight` was copied into `ue4ss/Mods/`, identical to the package.
   - `BiomeSwitchMod` was switched off by renaming its `enabled.txt` to `enabled.txt.off`, so only one mod reloads the arena. To switch it back on, rename the file back.
   - The layout pak stays installed.
-  - Test: F7 from Helios, the `theia` command, one death, F7 inside the arena. Result pending.
+  - Test: F7 from Helios, the `theia` command, one death, F7 inside the arena.
+- **Result, 21 Dec 2026, 17:51–17:54: the package works** (user: "everything works from my perspective"; `UE4SS.log`):
+  - TheiaFight loaded, and both game hooks registered.
+  - F7 from Helios opened the arena, and it lit up 3.1 s after the pawn spawned.
+  - F7 inside the arena and the `theia` command each restarted the fight: one `open`, a new pawn about 2 s later, then the atmosphere.
+  - There was no crash.
+  - The log has no death in this run, so the package's death reload was not exercised here. It is the same code that reloaded the arena after six deaths in BiomeSwitchMod.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
