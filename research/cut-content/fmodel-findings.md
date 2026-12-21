@@ -255,6 +255,25 @@ What that means [untested]:
 - **Installed 21 Dec 2026, 11:47**, with the game process gone: the prepared `main.lua` replaced the installed one. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1147/`.
   - Retry: `viewmode unlit`, `biome_enter BC_Nightmare`, `TeleportToActor BP_BiomeAnchorActor_2`, `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`, `HMQ.LevelGenStreaming_Debug_NeverHideRooms 1`, `HMQSetStreamLevelInstanceLoaded NM_Theia_00 1`. Wait a few seconds, then `theia_levels`, `theia_show`, `theia_info`, `theia_tp`. Result pending.
 
+### 2b. Theia lit through `open` (cut-content session, 21 Dec 2026)
+
+**The user's report:** `open /Game/Maps/Nightmare/NM_Theia_00` gives a working fight (enemies spawn, the boss fights), but without the biome's lighting.
+
+**What the biome adds** [files]:
+- `BC_Nightmare` (`BiomeConfig_MainGame`) has:
+  - `BootLayers` = [`/Game/Maps/Nightmare/NM_Start_BootLayer`, start visible];
+  - `GlobalSublevels` = [`/Game/Maps/Global/AF_WorldAtmosphere`, start visible];
+  - its level generator and level-gen table. Nothing else.
+- `NM_Theia_00` itself has two `PointLightComponent`s and one `SpotLightComponent`. It has no directional light, sky light, fog or post-process volume, and `NM_Start_BootLayer` has no lights. So the arena's main light comes from the global sublevel, which `open` never loads.
+- In code, `UBiomeBootEnvironment::Create(TransitionManager, Config, FTransform, …)` builds a biome's environment. Its methods `HideGlobalSublevels`, `InheritGlobalSublevels`, `CanInheritGlobalSublevels`, `GetAllLevelStreamings` show it streams the boot layers and global sublevels as level instances.
+- The biome route has a call that also moves the player: `UBiomeTransitionManager::EnterBiomeWithBin_Async(Config, Type, BinIndex, StartRoomTransform, bTeleportPlayerToStartRoom, TransitionId, BootEnvironmentId)`. `biome_enter` uses `EnterBiome_Async`, which does not.
+
+**Prepared, not installed:** `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-light/Scripts/main.lua`, the installed script plus:
+- `theia_light [level]` loads `AF_WorldAtmosphere`, or the level given, into the current world with `ULevelStreamingDynamic::LoadLevelInstance` at the origin, where `open` puts the arena.
+- `theia_open` runs `open /Game/Maps/Nightmare/NM_Theia_00`. A `PlayerController:ClientRestart` hook then loads the atmosphere 3 s after the new pawn spawns, so the fight is one command.
+
+No file or save writes. Lua blocks balance. Untested.
+
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
 `Returnal/Content/Gameplay/Game/BP_CheatManager` (pakchunk1_s3) is the player controller's cheat class: `BP_PlayerController` sets `CheatClass = BP_CheatManager_C` [files].
