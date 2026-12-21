@@ -313,7 +313,12 @@ Common to C01–C04:
   - the fourth room along the path (`AF_Mainpath_04` instead of `AF_Mainpath_17`);
   - after the sword introduction room, the boss three rooms later instead of nine;
   - or a normal resume on layout 19 (field ignored), Helios (resume dropped), endless loading or a crash.
-- **Installed 21 Dec 2026, 03:22** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CS-20261221-0322/`. Result pending.
+- **Installed 21 Dec 2026, 03:22** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CS-20261221-0322/`.
+- **Result, 21 Dec 2026: the resume loaded layout 25.** The user resumed normally but couldn't tell the rooms apart by eye. Two checks:
+  - The game's own `ULevelGenCache::GetLastLoadStatus()`, read with the asset session's UE4SS command `biome_cache`, reported `AlienForest_C/100110010000/x02/3076241526`. That is layout 25's seed.
+  - When the game saved again (03:28), it kept `LayoutSeed` -1218725770 and the same `LayoutPath` [files].
+
+  So a suspended cycle at its start room can be moved to another layout of the same file by changing `LayoutSeed` alone. Not checked: a cycle with rooms already explored, a layout from another variant file (`LayoutPath` and `LayoutSeed` together), and PS5.
 
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
@@ -726,6 +731,14 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
     - 02:32 → `100110010000`;
     - 02:35 → `100110010000`.
   - So the editor can tell which layouts a save can get. One story state has 15 variants (`x00`–`x24`) of 50 layouts each, so 750. What picks the variant is still open.
+- **How the game picks a layout** [files: symbol names only, untested]:
+  - `ULevelGenCache::ChooseBiolayoutFile` picks the file.
+  - The helpers `ChooseEvenChanceFilename(files, FRandomStream)`, `ChooseLockSeedFilename(files, FLevelGenParameters)` and `ChooseForceIdenticalFilename(files)` suggest the variant file is drawn at random with even odds, unless a seed is locked or identical generation is forced.
+  - The offline generator gathers `AccumulatingSeeds` (u32) with `AccumulatingLevelDatas`. That matches the per-layout table in each file.
+  - A `UBiolayoutReportCommandlet` (`CatalogBiolayoutCache`, `CatalogLayouts`) was the developers' own layout catalog.
+- **For the 02:35 story state** (`AlienForest_C/100110010000`, 15 files, 750 layouts), the boss is 13 rooms from the start in 91 layouts, 16 in 186, 19 in 336 and 21 in 137 [files].
+  - CS's layout 25 (13 rooms, 1,791 m) is among the quickest.
+  - The shortest walk is `x20` layout 31 (seed 1099430083): 13 rooms, 1,709 m.
 - **The catalog of all shipped layouts** [files, 21 Dec 2026]: 327,172 layouts decoded with no failures, in under 6 minutes (`layouts.ts catalog`, one process per generator).
   - The catalog and its summary are local, in `.claude/tmp/2026-12-21-layouts/` (`catalog-shipped.tsv`, `summary-shipped/`).
   - Min / median / max per layout. Boss rooms count along used doors from the start room:
