@@ -494,6 +494,9 @@ UE4SS's bundled `ConsoleEnablerMod` and `CheatManagerEnablerMod` are on by defau
   - **Generate** cannot be clicked while a run is going.
 
   Within minutes it had written 211 AlienForest layouts into `Returnal/Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/<flags>/xNN/` [files]. Normal runs may pick these up [untested]. That folder did not exist before today and holds only generated files, so **delete `Returnal/Content/LevelGen/` before playing normally**. UE4SS's mod loader also created an empty `Returnal/Content/Paks/LogicMods/`. |
+
+| Id | Console input | Shows |
+|---|---|---|
 | E06an | `HMQ.LevelGenOverlayVisible 1` during a run | **No visible effect, 21 Dec 2026.** Its help text says "the little loading map", and its UI has an "Always show loading overlay" option, so it may only draw while a biome loads [untested]. Undo: `HMQ.LevelGenOverlayVisible 0`. |
 | E06i | In an unlit map: `viewmode unlit` (undo: `viewmode lit`), or `show lighting` | Whether the renderer's unlit view makes the map visible. **Refused, 20 Dec 2026:** "debug viewmodes not allowed", the Engine DLL's `Debug viewmodes not allowed on consoles by default. See AllowDebugViewmodes()`. See E06m. |
 | E06j | In `NM_Start` or `NM_Theia_00`: `StreamLevelIn NM_Start_BootLayer` or `StreamLevelIn NM_Theia_Cine`, or `HMQSetStreamLevelInstanceLoaded NM_Start_BootLayer 1` | Whether loading the boot or cinematic layer brings the lighting in. **20 Dec 2026: none of these lit the map.** |
