@@ -372,6 +372,9 @@ No file or save writes. Lua blocks balance.
 - **Decisive test, no install:** fresh launch, then from Helios `open /Game/Maps/Nightmare/NM_Theia_00` and `theia_light`, without `NM_Start`.
   - If the fight starts, the ending and credits are skipped just by leaving `NM_Start` out.
   - If not, what differs (first person, no weapon, no boss) shows what `NM_Start` sets up.
+- **Confirmed in game, 21 Dec 2026 (user): the direct route works.** A fresh launch, then from Helios `open /Game/Maps/Nightmare/NM_Theia_00` and `theia_light`, without `NM_Start`, gives the lit Theia fight: "it worked, fought a bit". So the ending and credits are skipped by leaving `NM_Start` out.
+  - The user saw a cut potion in the arena this time.
+  - **Open problem: dying doesn't end the run.** The player lies dead on the floor while the enemies keep attacking. The cycle-end flow does not run in a directly opened map [untested why].
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
