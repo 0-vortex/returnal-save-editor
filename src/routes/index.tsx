@@ -86,6 +86,9 @@ function Home() {
         </Guard>
         <Guard name="History">
           <Snapshots />
+          <div className="wrap">
+            <Backup />
+          </div>
         </Guard>
         <Guard name="Reference save">
           <Reference />
@@ -99,7 +102,6 @@ function Home() {
       <footer className="band foot">
         <div className="wrap">
           <p>Saves, snapshots and results stay in this browser: no save data is ever uploaded.</p>
-          <Backup />
         </div>
       </footer>
     </WorkspaceProvider>
