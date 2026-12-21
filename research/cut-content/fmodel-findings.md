@@ -289,6 +289,10 @@ No file or save writes. Lua blocks balance.
   - Its flag was already set, so the hook still loads the atmosphere after the next pawn restart.
   - **Next, no install:** type `open /Game/Maps/Nightmare/NM_Theia_00`. If it is still dark a few seconds after you spawn, run `theia_light`.
   - **Fix prepared, not installed:** `theia_open` now uses `UKismetSystemLibrary::ExecuteConsoleCommand`, a BlueprintCallable static, on its default object (`.claude/tmp/2026-12-21-theia/BiomeSwitchMod-light/`).
+- **Confirmed in game, 21 Dec 2026:** `open /Game/Maps/Nightmare/NM_Theia_00` plus the Nightmare biome's atmosphere level gives a lit, playable Theia fight. The user: "it worked as expected".
+  - `UE4SS.log` (10:15:20 UTC): `LoadLevelInstance(/Game/Maps/Global/AF_WorldAtmosphere) -> ok=true`, an instance inside the `NM_Theia_00` world.
+  - It needs only the `open` command and `theia_light` (or the armed hook). The Theia layout pak and the save are not involved.
+  - **Not needed for this route:** `zz_ReturnalTheiaLayout_P.pak`. While it is installed, the game's real endings load Theia instead of the bridge.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
