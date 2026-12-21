@@ -1,5 +1,6 @@
 // Reads every shipped layout of one generator and writes what the workbook needs: each layout's rooms
-// in order, and per room, door and room pair how often they are used. Reads files only.
+// in order, per room and door how often they are used, the door links summed over the biome, and per
+// story state how many layouts link each pair of rooms. Reads files only.
 //
 //   tsx extract.ts LEVELGEN_ROOT GENERATOR ROOMS_META.json OUTDIR
 //
@@ -192,6 +193,7 @@ function main(): void {
   const folderLayouts = new Counter<string>()
   const folderCombos = new Map<string, Set<string>>()
   const problems = new Counter<string>()
+  const pairs = new Counter<string>() // folder \t room \t room \t door|inferred -> layouts with that pair linked
   let files = 0
   let layouts = 0
 
@@ -268,6 +270,11 @@ function main(): void {
       }
       const { links: inferred, group } = groupLinks(l, typeOf)
       for (const [a, b] of inferred) addLink(['inferred', name(a), '', typeOf(a), name(b), '', typeOf(b)].join('\t'))
+      const linked = new Map<string, string>()
+      const pairKey = (a: number, b: number): string => [name(a), name(b)].sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase())).join('\t')
+      for (const e of (l.map.UsedDoors as Record<string, number>[] | undefined) ?? []) if (e.RoomIndexDest! >= 0) linked.set(pairKey(e.RoomIndex!, e.RoomIndexDest!), 'door')
+      for (const [a, b] of inferred) if (!linked.has(pairKey(a, b))) linked.set(pairKey(a, b), 'inferred')
+      for (const [k, kind] of linked) pairs.add(`${flags}\t${k}\t${kind}`)
 
       // per room
       const start = startOf(l, typeOf)
@@ -317,6 +324,7 @@ function main(): void {
   w('folders', ['generator', 'flags', 'room', 'layouts_with_room', 'placements'],
     [...folderRooms.m].map(([k, c]) => `${generator}\t${k}\t${c}\t${folderPlacements.m.get(k)}`))
   w('combos', ['generator', 'flags', 'layouts', 'distinct_room_sets'], [...folderLayouts.m].map(([fl, c]) => `${generator}\t${fl}\t${c}\t${folderCombos.get(fl)!.size}`))
+  w('pairs', ['generator', 'flags', 'room_a', 'room_b', 'kind', 'layouts'], [...pairs.m].map(([k, c]) => `${generator}\t${k}\t${c}`))
   w('problems', ['generator', 'problem', 'count'], [...problems.m].map(([k, c]) => `${generator}\t${k}\t${c}`))
   console.log(`${generator}: ${files} files, ${layouts} layouts, ${[...problems.m].reduce((a, [, c]) => a + c, 0)} problems`)
 }

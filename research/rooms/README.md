@@ -14,9 +14,13 @@ A biome run loads one of the pre-built layouts the game ships: 327,172 layouts i
 | Links | room + door → room + door (19,616) | Which room connects to which through which doors, and in how many layouts and story states. Kind `door` comes from the layout files. Kind `inferred` (7 rows) links pieces that no door connects (teleporters, eagle nests, the Derelict Citadel boss room) by room type and is untested. |
 | Story states | layout folder (116) | The folder's story flags, its files and layouts, different room sets, rooms per layout, rooms to the boss, first-visit routes, the template sets it uses, variants and files per variant. |
 | Templates | template (58) | Each generator's template sets, when a story state uses them, the save deck that holds them, and the rooms each template always adds. |
-| Rooms by state | story state + room (7,756) | The combinations: which rooms a story state places and in what share of its layouts. |
+| Rooms by state | story state + room | The combinations: which walk-through rooms a story state places and in what share of its layouts. |
+| Rooms by variant | variant folder + room | The same per variant (e.g. `x22` = Tower + Stairs): what a run gets once the save's decks have picked the variant. |
+| Room links by state | story state + room pair | Which walk-through rooms border which, without door numbers, and in how many of the state's layouts. |
 | Layout files | layout file (2,379) | Folder, variant, layouts, room ranges. |
 | Rules | rule (18) | What limits the layouts a run can get, each with confidence and source. |
+
+**Non-rooms:** 17 rooms have the types `ExtDecor` (exterior showpieces), `Wall_L` / `Wall_R` (wall pieces), `Blocker`, `BossBG` (backdrop), `Fake` and `SpecialLevelBlocker`. They're placed in layouts but aren't rooms you walk through. They stay in Rooms, Doors and Links, marked "Walk-through room: no" in Rooms. The combination and room-link sheets leave them out. Rabbit-hole rooms count as rooms. The `CantBeExplored` room attribute isn't the rule, because it also marks Citadel tower floors you walk through.
 
 Door names: `D0`, `D1` … are the doors of the room's metadata file, in order. `X1`, `X2` … are doors found only in the layouts (`TT_Cavern_00`, `UR_Mainpath_Bottom_02`, `UR_Reward_Climb_00`), numbered by height.
 

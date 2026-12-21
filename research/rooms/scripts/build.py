@@ -38,6 +38,13 @@ THEME_BIOME = {
     'icecomplex': 'Fractured Wastes', 'underwater': 'Abyssal Scar', 'timelesstower': 'Tower of Sisyphus',
     'eternaltower': 'Tower of Sisyphus', 'nightmare': 'Nightmare',
 }
+# Room types that are decor, wall pieces, blockers, backdrops or fakes: placed in layouts, but not rooms you
+# walk through (the type names say so; most are also placed without a door link). Rabbit-hole rooms stay rooms.
+NON_ROOM_TYPES = {
+    'ExtDecor': 'decor (exterior showpiece)', 'Wall_L': 'wall piece', 'Wall_R': 'wall piece', 'Blocker': 'blocker',
+    'BossBG': 'backdrop', 'Fake': 'fake room', 'SpecialLevelBlocker': 'level blocker',
+}
+
 # Template sets, flag names and save decks: research/rooms/scripts/templates.json (shared with predict.ts).
 TEMPLATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates.json')
 
@@ -83,7 +90,8 @@ README_ROWS = [
     ('What this is', 'Room data of Returnal on PC (Steam build of 25 Apr 2023), read from the game files on 21 Dec 2026. '
                      'A biome run uses a pre-built layout: {files:,} layout files hold {layouts:,} layouts, and a run loads one of them. '
                      'There are {rooms} room metadata files; {used} of those rooms appear in shipped layouts, the rest are test, debug or unused rooms.'),
-    ('Rooms', 'One row per room metadata file. The usage columns count over all shipped layouts. "Rooms from start" counts rooms from the '
+    ('Rooms', 'One row per room metadata file. "Walk-through room" is no for decor, wall pieces, blockers, backdrops and fakes (see Non-rooms). '
+              'The usage columns count over all shipped layouts. "Rooms from start" counts rooms from the '
               'start room along used doors and the inferred links (see Links). "Placed without a door link": placements with no door and no inferred link, such as blockers and backgrounds.'),
     ('Doors', 'The doors of the rooms that appear in layouts. D0, D1 ... are the doors of the room\'s metadata file, in order. '
               'X1, X2 ... are doors found only in the layouts (TT_Cavern_00, UR_Mainpath_Bottom_02, UR_Reward_Climb_00), numbered by height. '
@@ -93,7 +101,14 @@ README_ROWS = [
               'the Derelict Citadel boss room, Fractured Wastes eagle nests); not checked in game.'),
     ('Story states', 'One row per layout folder. The folder name spells the biome\'s story flags, one digit per flag (1 = set). A run loads a layout '
                      'from the folder that matches the save\'s flags. "Different room sets": layouts that differ in which rooms they place.'),
-    ('Rooms by state', 'The room combinations: which rooms each story state places, and in what share of its layouts.'),
+    ('Rooms by state', 'The room combinations: which walk-through rooms each story state places, and in what share of its layouts.'),
+    ('Rooms by variant', 'The same for each variant folder of a story state (one template per set, e.g. x22 = Tower + Stairs): what a run gets once '
+                         'the save\'s decks pick the variant. "In every layout" rooms come with the variant, the rest vary between its layouts.'),
+    ('Room links by state', 'Which walk-through rooms border which in each story state, without door numbers: in how many of the state\'s layouts '
+                            'the two rooms are linked. "door": a used door; "inferred": pieces no door connects, linked by room type.'),
+    ('Non-rooms', 'Rooms of the types ExtDecor (exterior showpieces), Wall_L / Wall_R (wall pieces), Blocker, BossBG (backdrop), Fake and '
+                  'SpecialLevelBlocker are placed in layouts but are not rooms you walk through. They stay in Rooms, Doors and Links, marked in '
+                  'Rooms, and are left out of the combination and room-link sheets. Rabbit-hole rooms count as rooms.'),
     ('Templates', 'The template sets of each generator. A variant folder name has one character per set: the template\'s digit, or x when the story '
                   'state does not use that set. The save keeps a shuffled deck per set, so a run\'s variant comes from the save. '
                   '"Rooms it always adds": rooms present in every layout with that template and not in every layout with another template of the set.'),
@@ -221,6 +236,11 @@ def main():
             raise SystemExit(f'two metadata files name room {r["name"]}')
         by_name[key] = r
     structs = json.load(open(structs_file))['structs']
+
+    def non_room(name):
+        """Why a room is not one you walk through, or None."""
+        m = by_name.get(name.lower())
+        return NON_ROOM_TYPES.get(m['type']) if m else None
     flag_names = {}
     for g, d in GENERATOR_DATA.items():
         if d['flags'] is None:
@@ -406,11 +426,12 @@ def main():
         ws.auto_filter.ref = ws.dimensions
 
     # Rooms
-    ws = sheet('Rooms', ['Biome', 'Room', 'Room type', 'Theme', 'Map', 'In shipped layouts', 'Layouts with it', 'Story states with it',
+    ws = sheet('Rooms', ['Biome', 'Room', 'Room type', 'Theme', 'Map', 'In shipped layouts', 'Walk-through room', 'If not, what it is',
+                         'Layouts with it', 'Story states with it',
                          'Times placed', 'Copies per layout', 'Tagged main path', 'Rooms from start: min', 'median', 'max',
                          'Placed without a door link', 'Doors (metadata)', 'Door types (metadata)', 'Doors only in layouts',
                          'Max to place', 'Room attributes', 'Spawn points (metadata)', 'Metadata file'],
-               [24, 34, 18, 14, 52, 10, 11, 11, 11, 10, 10, 10, 9, 9, 11, 9, 34, 10, 9, 36, 10, 36])
+               [24, 34, 18, 14, 52, 10, 10, 22, 11, 11, 11, 10, 10, 10, 9, 9, 11, 9, 34, 10, 9, 36, 10, 36])
     used_rooms = set(room_rows)
     rows = []
     for r in meta:
@@ -427,6 +448,7 @@ def main():
         hmin, hmed, hmax = spread(u['hops']) if u else (None, None, None)
         rows.append([
             biome, r['name'], r['type'], r['theme'], r['map'], 'yes' if u else 'no',
+            'no' if NON_ROOM_TYPES.get(r['type']) else 'yes', NON_ROOM_TYPES.get(r['type'], ''),
             u['layouts'] if u else 0, len(u['folders']) if u else 0, u['placements'] if u else 0,
             (str(u['min']) if u['min'] == u['max'] else f'{u["min"]}-{u["max"]}') if u else '',
             (u['tags']['mainpath'] / u['placements']) if u else None,
@@ -438,7 +460,7 @@ def main():
     rows.sort(key=lambda x: (x[5] == 'no', order.get(x[0].split(', ')[0], 99), x[0], x[1].lower()))
     for row in rows:
         ws.append(row)
-    finish(ws, {'K': '0%', 'G': '#,##0', 'I': '#,##0', 'O': '#,##0'})
+    finish(ws, {'M': '0%', 'I': '#,##0', 'K': '#,##0', 'Q': '#,##0'})
 
     # Doors
     ws = sheet('Doors', ['Room', 'Door', 'In metadata', 'Door object', 'Door type', 'Door attributes', 'Local x (m)', 'Local y (m)', 'Local z (m)',
@@ -479,7 +501,7 @@ def main():
     # Story states
     ws = sheet('Story states', ['Biome', 'Generator', 'Folder', 'Story flags set', 'Layout files', 'Layouts', 'Different room sets',
                                 'Rooms: min', 'median', 'max', 'Rooms to boss: min', 'median', 'max',
-                                'First-visit route rooms: min', 'median', 'max', 'Rooms in every layout', 'Rooms in some layouts',
+                                'First-visit route rooms: min', 'median', 'max', 'Walk-through rooms in every layout', 'Walk-through rooms in some layouts',
                                 'Template sets used', 'Variants', 'Files per variant'],
                [26, 22, 15, 60, 9, 9, 10, 8, 8, 8, 9, 8, 8, 10, 8, 8, 10, 10, 60, 9, 9])
     files_per_folder = Counter((g, fl) for (g, fl, _, _) in file_stats)
@@ -487,7 +509,7 @@ def main():
     for (g, flags) in sorted(folder_stats, key=lambda k: (GENERATORS.index(k[0]), k[1] == 'Challenge', k[1])):
         st = folder_stats[(g, flags)]
         n, sets = combos[(g, flags)]
-        rooms_here = folder_rooms[(g, flags)]
+        rooms_here = [x for x in folder_rooms[(g, flags)] if not non_room(x['room'])]
         always = sum(1 for x in rooms_here if int(x['layouts_with_room']) == n)
         route = st['route_hops'] if any(a != b for a, b in zip(st['route_hops'], st['boss_hops'])) else []
         used = [f'{s[0]}: {s[1] if s[1] != "literal" else "set"} ({len(s[2])})' for s in active_sets(g, flags) if s is not None]
@@ -508,7 +530,7 @@ def main():
             for digit, t in enumerate(templates):
                 key = (base, p, set_name, t)
                 tr = template_rooms.get(key)
-                rooms = ', '.join(f'{room} ({c})' for room, c in sorted(tr['rooms'].items(), key=lambda kv: (-kv[1], kv[0]))[:4]) if tr else ''
+                rooms = ', '.join(f'{room} ({c})' for room, c in sorted(((r, c) for r, c in tr['rooms'].items() if not non_room(r)), key=lambda kv: (-kv[1], kv[0]))[:4]) if tr else ''
                 ws.append([biome, 'TimelessTower_Phase1-3' if base == 'TimelessTower' else base, p,
                            set_name if set_name != 'literal' else '(literal in GetTemplateSet)', when, digit, t,
                            f'{DECKS[base]}{p}', template_states.get(key, 0), rooms])
@@ -521,6 +543,8 @@ def main():
     for (g, flags), items in folder_rooms.items():
         n = combos[(g, flags)][0]
         for x in items:
+            if non_room(x['room']):
+                continue
             m = by_name.get(x['room'].lower())
             k = int(x['layouts_with_room'])
             rows.append([BIOME[g], flags or '(one file)', x['room'], m['type'] if m else '', k, k / n, int(x['placements']), 'yes' if k == n else 'no'])
@@ -528,6 +552,37 @@ def main():
     for row in rows:
         ws.append(row)
     finish(ws, {'E': '#,##0', 'F': '0.0%', 'G': '#,##0'})
+
+    # Rooms by variant
+    ws = sheet('Rooms by variant', ['Biome', 'Folder', 'Variant', 'Templates', 'Room', 'Room type', 'Layouts with it',
+                                    'Share of the variant\'s layouts', 'In every layout'],
+               [26, 15, 9, 34, 34, 18, 11, 11, 10])
+    order_key = lambda g: GENERATORS.index(g)
+    for (g, flags, variant) in sorted(variant_layouts, key=lambda k: (order_key(k[0]), k[1] == 'Challenge', k[1], k[2])):
+        n = variant_layouts[(g, flags, variant)]
+        sets = active_sets(g, flags)
+        names = ' + '.join(s[2][int(c)] for c, s in zip(variant, sets) if s is not None and c != 'x') if variant else '(no templates)'
+        items = [(room, c) for room, c in variant_rooms[(g, flags, variant)].items() if not non_room(room)]
+        for room, c in sorted(items, key=lambda rc: (-rc[1], rc[0].lower())):
+            m = by_name.get(room.lower())
+            ws.append([BIOME[g], flags or '(one file)', variant or '-', names, room, m['type'] if m else '', c, c / n, 'yes' if c == n else 'no'])
+    finish(ws, {'G': '#,##0', 'H': '0.0%'})
+
+    # Room links by state
+    ws = sheet('Room links by state', ['Biome', 'Folder', 'Room', 'Other room', 'Link', 'Layouts with it', 'Share of the state\'s layouts'],
+               [26, 15, 34, 34, 9, 11, 11])
+    rows = []
+    for r in read_tsv(os.path.join(extract_dir, 'pairs-*.tsv')):
+        if non_room(r['room_a']) or non_room(r['room_b']):
+            continue
+        g = r['generator']
+        flags = '' if g == 'Nightmare' else r['flags']
+        k = int(r['layouts'])
+        rows.append([BIOME[g], flags or '(one file)', r['room_a'], r['room_b'], r['kind'], k, k / combos[(g, flags)][0]])
+    rows.sort(key=lambda x: (GENERATORS.index(next(g for g, b in BIOME.items() if b == x[0])), x[1] == 'Challenge', x[1], -x[5], x[2].lower(), x[3].lower()))
+    for row in rows:
+        ws.append(row)
+    finish(ws, {'F': '#,##0', 'G': '0.0%'})
 
     # Layout files
     ws = sheet('Layout files', ['Biome', 'Generator', 'Folder', 'Variant', 'File', 'Layouts', 'Rooms: min', 'median', 'max',
