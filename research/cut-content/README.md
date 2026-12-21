@@ -761,6 +761,16 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
     - **Citadel:** one area holds the start, five `EagleNest` rooms and the `PreBoss` room. The `JudgeBoss` room (`CI_Boss_00`) stands alone. Linked: PreBoss to boss.
     - **IceComplex:** no boss room. The `BiomeExit` sits next to the start. Each layout has three `BiomeKey` rooms (`IC_Key_Mainpath_00`): two end branches of the start area, and one ends a separate area. Linked: the `EagleNest` rooms of the two areas (`IC_EaglesNestOut_00`, `IC_EaglesNest_Ascending_00`). "Out and back" is twice the sum of the rooms to each key, a rough estimate.
   - Swamp layouts also have `BiomeKey` rooms; out and back is 60 rooms in every layout.
+  - **First visits** (route rules from the user, 21 Dec 2026; the catalog's `route_hops`, `route_m` and `route_via` columns):
+    - **Citadel, CitadelFirstplay unset (folder `0`, 200 layouts).** The tower is activated at the end of the climb. A teleporter at the top brings you down to the start of the bridge, where four drones wait.
+      - The catalog takes the climb's end to be the main-path room farthest from the start, outside the central tower, e.g. `CI_Climb_Mainpath_04`.
+      - It takes the bridge start to be the room the tower base hangs from (`CI_Connector_00`). Both rooms are inferred.
+      - Route: **14 rooms** in all 200 layouts, 2,775 / 3,163 / 3,757 m.
+      - Later visits (folder `1`, 32,000 layouts) are counted straight to the boss: 8 / 10 / 11 rooms. That assumes the tower stays active, which is not confirmed.
+    - **UnderwaterRuins, EyeOfTruthIntro unset (folders `00` and `10`).** The Delphic Visor first, in `UR_EyeOfTruthPlatform_00`, which is in every layout:
+      - folder `00`: 16 / 16 / 20 rooms, against 14 straight to the boss;
+      - folder `10`: 14 / 15 / 19, against 12 / 13 / 13;
+      - with the visor known (folder `11`): 12 / 13 / 13.
   - In TimelessTower phases 2 and 3 the boss counts one room from the start, which needs a look at which room is the start there.
 - **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
 

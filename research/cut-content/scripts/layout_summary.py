@@ -38,7 +38,7 @@ def main() -> None:
         by_gen[r['generator']].append(r)
         by_file[(r['generator'], r['flags'], r['variant'], r['file'])].append(r)
 
-    cols = ['generator', 'layouts', 'files', 'no_boss', 'rooms', 'boss_hops', 'boss_m', 'keys_tour', 'reward_rooms', 'health', 'max_hp']
+    cols = ['generator', 'layouts', 'files', 'no_boss', 'rooms', 'boss_hops', 'boss_m', 'route_hops', 'keys_tour', 'reward_rooms', 'health', 'max_hp']
     lines = ['\t'.join(cols)]
     for g in sorted(by_gen, key=lambda g: -len(by_gen[g])):
         rs = by_gen[g]
@@ -59,7 +59,7 @@ def main() -> None:
         rs = [r for r in by_file[key] if num(r['boss_hops']) is not None]
         if not rs:
             continue
-        best = min(rs, key=lambda r: (num(r['boss_hops']), num(r['boss_m']) or 0))
+        best = min(rs, key=lambda r: (num(r['route_hops']) if num(r['route_hops']) is not None else num(r['boss_hops']), num(r['route_m']) or num(r['boss_m']) or 0))
         med = statistics.median(num(r['boss_hops']) for r in rs)
         q.append('\t'.join([*key, str(len(by_file[key])), best['index'], best['seed'], best['boss_hops'],
                             best['boss_m'], f'{med:g}', best['rooms'], best['health'], best['max_hp'], best['exits']]))

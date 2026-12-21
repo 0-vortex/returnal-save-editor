@@ -320,7 +320,7 @@ function groupLinks(l: Layout, adj: number[][], typeOf: (k: number) => string): 
   return links
 }
 
-function walk(l: Layout, start: number, typeOf: (k: number) => string = () => ''): { hops: number[]; metres: number[] } {
+export function walk(l: Layout, start: number, typeOf: (k: number) => string = () => ''): { hops: number[]; metres: number[] } {
   const adj = l.rooms.map(() => [] as number[])
   for (const d of doorsOf(l, 'UsedDoors')) {
     if (d.from >= 0 && d.to >= 0 && d.from < adj.length && d.to < adj.length) {
@@ -362,7 +362,7 @@ function countBy<T>(items: T[], key: (t: T) => string): string {
   return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) => `${k}:${n}`).join(' ')
 }
 
-function loadTypes(file?: string): Map<string, string> {
+export function loadTypes(file?: string): Map<string, string> {
   const m = new Map<string, string>()
   if (!file) return m
   for (const line of readFileSync(file, 'utf8').split('\n')) {
@@ -374,27 +374,60 @@ function loadTypes(file?: string): Map<string, string> {
 
 const COLUMNS = [
   'generator', 'flags', 'variant', 'file', 'index', 'seed', 'rooms', 'mainpath', 'start',
-  'boss', 'boss_hops', 'boss_m', 'exits', 'keys', 'keys_tour', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
+  'boss', 'boss_hops', 'boss_m', 'route_hops', 'route_m', 'route_via', 'exits', 'keys', 'keys_tour', 'reward_rooms', 'shops', 'locked', 'spawns', 'health', 'max_hp', 'room_types', 'actors',
 ]
 
 // Generation tags are FNames, so case varies (shipped `MainPath`, generated `Mainpath`).
 const hasTag = (r: Room, tag: string): boolean => r.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
 
 /** The start room: tagged Start, else of room type Start, else the first room (the generator's root). */
-function startOf(l: Layout, typeOf: (k: number) => string): number {
+export function startOf(l: Layout, typeOf: (k: number) => string): number {
   const tagged = l.rooms.findIndex((r) => hasTag(r, 'Start'))
   if (tagged >= 0) return tagged
   const typed = l.rooms.findIndex((_, k) => typeOf(k) === 'Start')
   return typed >= 0 ? typed : l.rooms.length ? 0 : -1
 }
 
-function analyse(l: Layout, types: Map<string, string>): Record<string, string | number> {
+/**
+ * The room a first visit must reach before the boss, from the layout's story flags (the folder),
+ * and the room the run continues from (user reports, 21 Dec 2026):
+ * - Citadel with CitadelFirstplay unset: the tower is activated at the end of the climb, and a
+ *   teleporter at the top brings you down to the start of the bridge. Here the climb's end is the
+ *   main-path room farthest from the start outside the central tower, and the bridge starts in the
+ *   room the central tower's base hangs from (both inferred from the layout). The teleport counts as
+ *   one room and no distance.
+ * - UnderwaterRuins with EyeOfTruthIntro unset: the Delphic Visor first, in
+ *   `UR_EyeOfTruthPlatform_00`; the run walks on from there.
+ */
+function detourOf(l: Layout, generator: string, flags: string, hops: number[], typeOf: (k: number) => string): { via: number; resume: number; teleport: boolean } | null {
+  if (generator === 'Citadel' && flags === '0') {
+    const ends = l.rooms.map((r, k) => ({ r, k })).filter(({ r, k }) => hasTag(r, 'Mainpath') && !r.tags.some((t) => /tower/i.test(t)) && hops[k]! >= 0)
+    const via = ends.sort((a, b) => hops[b.k]! - hops[a.k]!)[0]?.k
+    const base = l.rooms.findIndex((_, k) => typeOf(k) === 'CentralTower')
+    const bridge = base >= 0 ? l.rooms[base]!.parent : -1
+    if (via === undefined) return null
+    return bridge >= 0 ? { via, resume: bridge, teleport: true } : { via, resume: via, teleport: false }
+  }
+  if (generator === 'UnderwaterRuins' && flags.length === 2 && flags[1] === '0') {
+    const via = l.rooms.findIndex((r) => /EyeOfTruthPlatform/i.test(r.name))
+    return via >= 0 ? { via, resume: via, teleport: false } : null
+  }
+  return null
+}
+
+function analyse(l: Layout, types: Map<string, string>, generator = '', flags = ''): Record<string, string | number> {
   const typeOf = (k: number): string => types.get(l.rooms[k]!.name.toLowerCase()) ?? ''
   const start = startOf(l, typeOf)
   const w = start >= 0 ? walk(l, start, typeOf) : null
   const bosses = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'Boss' || /_Boss_/i.test(l.rooms[k]!.name))
   const exits = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeExit' || /_Exit/i.test(l.rooms[k]!.name))
   const boss = bosses[0]
+  const detour = w ? detourOf(l, generator, flags, w.hops, typeOf) : null
+  const way = detour?.via ?? -1
+  const fromWay = detour ? walk(l, detour.resume, typeOf) : null
+  const tp = detour?.teleport ? 1 : 0
+  const routeHops = boss === undefined || !w ? -1 : detour && fromWay ? w.hops[way]! + tp + fromWay.hops[boss]! : w.hops[boss]!
+  const routeM = boss === undefined || !w ? -1 : detour && fromWay ? w.metres[way]! + fromWay.metres[boss]! : w.metres[boss]!
   const keys = l.rooms.map((_, k) => k).filter((k) => typeOf(k) === 'BiomeKey').map((k) => (w ? w.hops[k]! : -1)).sort((a, b) => a - b)
   const spawns = spawnsOf(l)
   const items = spawns.filter((s) => s.actor)
@@ -405,6 +438,9 @@ function analyse(l: Layout, types: Map<string, string>): Record<string, string |
     boss: boss !== undefined ? l.rooms[boss]!.name : '',
     boss_hops: boss !== undefined && w ? w.hops[boss]! : '',
     boss_m: boss !== undefined && w && w.metres[boss]! >= 0 ? Math.round(w.metres[boss]!) : '',
+    route_hops: routeHops >= 0 ? routeHops : '',
+    route_m: routeM >= 0 ? Math.round(routeM) : '',
+    route_via: detour ? `${l.rooms[way]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : '',
     exits: exits.map((k) => `${l.rooms[k]!.name}@${w ? w.hops[k] : '?'}`).join(' '),
     keys: keys.join(' '),
     keys_tour: keys.length && keys.every((h) => h >= 0) ? 2 * keys.reduce((a, b) => a + b, 0) : '',
@@ -482,7 +518,7 @@ function main(): void {
       }
       for (let k = 0; k < f.seeds.length; k++) {
         try {
-          const row = { ...loc, file: f.fileId, index: k, seed: f.seeds[k]!, ...analyse(parseLayout(f.payload(k)), types) }
+          const row = { ...loc, file: f.fileId, index: k, seed: f.seeds[k]!, ...analyse(parseLayout(f.payload(k)), types, loc.generator, loc.flags) }
           rows.push(COLUMNS.map((col) => String((row as Record<string, unknown>)[col] ?? '')).join('\t'))
           layouts++
         } catch (e) {
