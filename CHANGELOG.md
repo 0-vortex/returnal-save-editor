@@ -5,6 +5,23 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.1.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.0.0...v1.1.0) (2026-12-21)
+
+### 🍕 Features
+
+* **research:** build the R04 slot, one deck edit ([8db2529](https://github.com/0-vortex/returnal-save-editor/commit/8db25293d6142a74fa9fd6e47c3027babea5cea2))
+* download and load everything, History included ([66aee2e](https://github.com/0-vortex/returnal-save-editor/commit/66aee2e0dc03d593fb6712897ce005f64e384ad1))
+* Record section with every test tried in game ([e4791c7](https://github.com/0-vortex/returnal-save-editor/commit/e4791c762d89026fe6ba8d19330a333cc1402d7b))
+
+### 🐛 Bug Fixes
+
+* **research:** CutRooms 0.2.0 drops the benchmark map, which crashes when left ([0ca9c78](https://github.com/0-vortex/returnal-save-editor/commit/0ca9c786cd78a170b0fad1c9d4c4a627144f55e5))
+* **research:** CutRooms 0.2.0 opens the six maps that were playable, plain open only ([bd08f33](https://github.com/0-vortex/returnal-save-editor/commit/bd08f33c6042c90455d3f584e8c998c5ae76c1f3))
+
+### 📝 Documentation
+
+* **research:** where the game decides the Act 2 start ([8113f04](https://github.com/0-vortex/returnal-save-editor/commit/8113f0464168a71f96a051dc3f716ce0718cf8af))
+
 ## 1.0.0 (2026-12-21)
 
 ### 🍕 Features

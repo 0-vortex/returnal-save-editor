@@ -1,6 +1,6 @@
 {
   "name": "@0-vortex/returnal-save-editor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Returnal save editor in the browser: inspect, edit, diff and test saves one change at a time",
   "private": true,
   "sideEffects": false,
