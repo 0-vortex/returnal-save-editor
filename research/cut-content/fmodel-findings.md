@@ -209,6 +209,13 @@ What that means [untested]:
     - Level-gen rooms stream around the player: `HMQ.LevelGenStreaming_Debug_Distance` 14,000, heuristic 2. So the Theia room never streamed in.
     - The anchor lies inside the Theia room's bounds (the same bounds as `NM_Start`, z 7,128 to 36,655 map-local).
   - **Next step, no install:** in the same session, `BugItGo -8756 -42524 -91800` (the engine cheat that moves the player to X Y Z; it is in this build). That puts the player 1.7 m above the anchor, inside the room's bounds. Then `theia_info`, then `theia_tp`.
+- **`BugItGo`, 21 Dec 2026 (user; `UE4SS.log`): no effect.** The next `theia_info` had the player at (2012, -1014, -418840): the same X and Y and 516,000 units lower.
+  - So the player had been falling since the switch. The ground they stood on unloaded with the old biome.
+  - `BugItGo` joins the engine cheats that do nothing here (`Ghost`, `Teleport`, `Slomo`). Still no Theia actors.
+- **Next, no install:** `TeleportToActor BP_BiomeAnchorActor_2`, the game's own cheat (`UHMQCheatManager::TeleportToActor(FString ActorName)`, Exec) [files].
+  - `UTouristCheatManager` derives from `UHMQCheatManager`: the Returnal module calls its constructor.
+  - The anchor's object name comes from `theia_info`'s full name.
+  - If it doesn't move the player, the alternative is a mod command doing the same with UE4SS's `K2_TeleportTo`. That needs an install with the game closed.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
