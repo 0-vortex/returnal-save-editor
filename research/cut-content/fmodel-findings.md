@@ -299,6 +299,28 @@ No file or save writes. Lua blocks balance.
   - No console, cheats, unlit view or ini edits. F7 is unbound in the installed mods.
   - Not yet known: whether it works without the console and cheat-manager mods, and what should happen after Theia is beaten.
 
+### 2c. Why the Theia room never became the start room, and the fix (cut-content session, 21 Dec 2026)
+
+**From the code** [files: disassembly of Returnal-Returnal-Win64-Shipping.dll]:
+- `UBiomeTransitionManager::EnterBiome_Async(Config, Type, Id)` (what `biome_enter` calls) is a wrapper. It calls the `EnterBiomeWithBin_Async` implementation with bin -1, a default transform, boot environment -1 and **`bTeleportPlayerToStartRoom = true`**.
+- `ULevelGenCache::LoadLevelGen_Internal` chooses the start room:
+  - If a start-room name is already set, it uses that. Otherwise it takes the first room whose `ULevelGenRoomInfo::RoomName` contains `"Start"` (`FString::Find`, ignoring case).
+  - It then calls `ULevelGenMap::RebaseStartRoom(Name, Location, Rotation)`. That looks the room up by `RoomName` (case-insensitive compare) and moves the map so the room sits at the biome's start transform.
+- `META_NM_Start` has `RoomName = "NM_Start"`; `META_NM_Theia_00` has `RoomName = "NM_Theia_00"`. With the Theia layout, no start room is found, so:
+  - the map is not moved: the room's `LevelTransform` stayed at the raw layout offset (9523, 49962, -7128), about 1 km from the bin's anchor;
+  - and the player is not teleported.
+
+  That is what the earlier runs showed.
+
+**Fix, built and checked, not installed** (`scripts/theia_pak.py`; output in `.claude/tmp/2026-12-21-theia/pak-v2/`):
+- A new `zz_ReturnalTheiaLayout_P.pak` with three stored entries:
+  - the same Theia layout as the installed pak;
+  - `Returnal/Content/Maps/Metadata/META_NM_Theia_00.uasset`, unchanged;
+  - its `.uexp`, with `RoomName` changed to `"Theia_Start"`. That is the same length (11 bytes differ), so the package's sizes and offsets stay valid. `StreamInfo` (`BaseFileName`, `LongPackageName`) is untouched.
+- The project's pak reader reads all three back byte-identical to their sources. The shipped `META_NM_Theia_00` files have the same paths and sizes, so the `_P` pak overrides them.
+- **Test once installed:** in Helios, `biome_enter BC_Nightmare`, nothing else.
+  - Expected: the game itself rebases the map at the start transform and teleports the player into the Theia arena, inside the Nightmare biome with its atmosphere. No ending cutscene, since `NM_Start`'s script is not in the layout. Untested.
+
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
 `Returnal/Content/Gameplay/Game/BP_CheatManager` (pakchunk1_s3) is the player controller's cheat class: `BP_PlayerController` sets `CheatClass = BP_CheatManager_C` [files].
