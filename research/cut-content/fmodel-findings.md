@@ -145,6 +145,9 @@ What that means [untested]:
   - `biome_enter <BC_Name> [type] [id]`: the MegaDebug call, `EnterBiome_Async` with `Teleport` and `None`;
   - `biome_enter_full <BC_Name> [type] [mode]`: the in-world sequence, `RegisterBiomeTransition`, `EnterBiome_Async`, then `TouristGameplayStatics.StartGameTransitionScreen`, without the story-flag write.
   - It warns, but still runs, when the boot mode is not FastBoot.
+- **First run, 21 Dec 2026, in Helios** [reported; UE4SS.log]:
+  - `biome_info`: boot mode 2 (FastBoot), `BiomeTransitionSystem_Version` 2, current biome AlienForest (state 2), transition target AlienForest. The shipping game boots in FastBoot, so the developers' gate is open.
+  - `biome_enter BC_Nightmare`: `EnterBiome_Async(/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare, Teleport, None)` returned 0 (Success). You reported that it worked.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
