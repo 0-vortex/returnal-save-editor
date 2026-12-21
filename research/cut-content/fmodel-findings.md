@@ -483,6 +483,9 @@ No file or save writes. Lua blocks balance.
   - Reloads from inside the arena go through the empty `Test` map first: open it, wait until that world is up, wait 1 s, then open the arena. Opening the arena from elsewhere stays direct.
   - This addresses both hypotheses. The second `LoadMap` starts with `FlushAsyncLoading`, and by then the old arena was collected one full load earlier.
   - `theia_stress [count] [safe|direct] [seconds]` reloads the arena by itself and logs each reload. Planned runs: a `direct` baseline that should crash about once in ten, then a `safe` run.
+- **Installed 21 Dec 2026, 19:12**, with the game closed, in place of the published 0.1.0 script. The backup is `.claude/tmp/2026-12-21-theia/TheiaFight.before-1912/`. BiomeSwitchMod stays off and the pak stays.
+  - The user asked why not go back to Helios instead. Opening Helios's map directly is a bare map without the biome system, and the real Helios needs the game's boot and biome flow, which a directly opened map cannot restart into. The empty map only has to unload the arena, so it should be the quickest and least involved option. That is reasoning, not tested.
+  - Runs: `theia_stress 20 direct`, then `theia_stress 30 safe`. Results pending.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
