@@ -38,16 +38,25 @@ function main(): void {
   const index = f.seeds.indexOf(seed)
   console.log(`suspended cycle: ${gen} story state ${folder}, variant ${variant || '(none)'}, file ${fileId}, layout ${index} of ${f.seeds.length} (seed ${seed})`)
 
-  // a resume: the before slot had this same cycle suspended
+  // the before slot's suspended cycle, if valid, is resumed first: that load removes the first template of every
+  // deck of its biome (R02). Either this run is that resume (same layout), or a new run follows it.
   const beforeSus = join(beforeDir, 'SaveProfile.susres.sav')
-  const resumed = existsSync(beforeSus) && (() => {
+  const beforeValid = join(beforeDir, 'SaveProfile.susresvalid.sav')
+  let resumed = false
+  let resumeGen = ''
+  if (existsSync(beforeSus)) {
     const b = readSave(beforeSus)
-    return String(b.get('LayoutPath') ?? '') === path && Number(b.get('LayoutSeed')) >>> 0 === seed
-  })()
-  if (resumed) console.log('the before slot had this cycle suspended: this run is a resume')
+    const bPath = String(b.get('LayoutPath') ?? '')
+    const valid = existsSync(beforeValid) && Number(readSave(beforeValid).get('bSuspendAndResumeDataValid') ?? 0) !== 0
+    if (bPath === path && Number(b.get('LayoutSeed')) >>> 0 === seed) resumed = true
+    else if (valid) resumeGen = /Default__BP_AngenLevelGen_([^/]+)_C\//.exec(bPath)?.[1] ?? ''
+  }
+  const baseOf = (g: string): string => Object.entries(defs).find(([x, d]) => x === g || (d.phases && g in d.phases))?.[0] ?? g
+  if (resumed) console.log('the before slot had this cycle suspended: this run is its resume')
+  else if (resumeGen) console.log(`the before slot's suspended ${resumeGen} cycle was resumed first, then this run started`)
 
   // predicted against actual
-  const p = predict(root, before, gen!, 1)
+  const p = predict(root, before, gen!, 1, resumeGen && baseOf(resumeGen) === baseOf(gen!) ? 1 : 0)
   const want = p.runs[0]?.code ?? ''
   const fits = want.length === variant.length && [...want].every((c, i) => c === variant[i] || (c === '?' && /\d/.test(variant[i]!)))
   console.log(`predicted from before: story state ${p.folder}, variant ${want || '(none)'}${p.runs[0] ? ` (${p.runs[0].names})` : ''}`)
@@ -55,27 +64,47 @@ function main(): void {
   if (resumed) verdicts.push('PASS resume kept the suspended layout (same file and seed)')
   else verdicts.push(`${fits ? 'PASS' : 'FAIL'} variant: predicted ${want || '(none)'}, got ${variant || '(none)'}`)
 
-  // decks
-  const runBase = Object.entries(defs).find(([g, d]) => g === gen || (d.phases && gen! in d.phases))![0]
-  let othersSame = true
+  // decks: what each should hold now
+  const runBase = baseOf(gen!)
+  const resumeBase = resumeGen ? baseOf(resumeGen) : ''
+  const sameSet = (a: string[], b: string[]): boolean => same([...a].map(lower).sort(), [...b].map(lower).sort())
   for (const [g, d] of Object.entries(defs)) {
     if (!d.deck) continue
     for (let k = 0; k < 4; k++) {
       const b = (before.get(`${d.deck}${k}`) as string[] | undefined) ?? []
       const a = (after.get(`${d.deck}${k}`) as string[] | undefined) ?? []
+      let deck = g === resumeBase ? b.slice(1) : [...b]
+      let expect: string
+      let ok: boolean
       if (g !== runBase) {
-        if (!same(a, b)) {
-          othersSame = false
-          console.log(`  ${d.deck}${k}: [${b.join(', ')}] -> [${a.join(', ')}] (another biome changed)`)
+        ok = same(a, deck)
+        expect = g === resumeBase ? 'first template removed by the resume' : 'unchanged'
+      } else if (resumed) {
+        ok = same(a, deck.slice(1))
+        expect = 'first template removed by the resume'
+      } else {
+        const s = p.active[k]
+        if (!s) {
+          ok = same(a, deck.slice(1))
+          expect = 'first template removed (set not used)'
+        } else {
+          while (deck.length && !s.templates.some((t) => lower(t) === lower(deck[0]!))) deck = deck.slice(1)
+          const used = s.templates[Number(variant[k])] ?? ''
+          if (deck.length) {
+            ok = lower(deck[0]!) === lower(used) && same(a, deck.slice(1))
+            expect = `${deck[0]} used and removed`
+          } else {
+            ok = a.length === s.templates.length - 1 && !a.some((t) => lower(t) === lower(used)) && sameSet([...a, used], s.templates)
+            expect = `refilled with the set, ${used} used and removed`
+          }
         }
-        continue
       }
-      const how = same(a, b) ? 'unchanged' : b.length && same(a, b.slice(1)) ? 'first template removed' : !b.length && a.length ? 'refilled' : 'changed otherwise'
-      console.log(`  ${d.deck}${k}: [${b.join(', ')}] -> [${a.join(', ')}] (${how})`)
-      if (b.length || a.length) verdicts.push(`${how === 'first template removed' ? 'PASS' : 'CHECK'} ${d.deck}${k}: ${how}`)
+      if (b.length || a.length || g === runBase) {
+        console.log(`  ${d.deck}${k}: [${b.join(', ')}] -> [${a.join(', ')}] (expected: ${expect})`)
+        if (b.length || a.length) verdicts.push(`${ok ? 'PASS' : 'FAIL'} ${d.deck}${k}: ${expect}`)
+      }
     }
   }
-  verdicts.push(`${othersSame ? 'PASS' : 'FAIL'} other biomes' decks unchanged`)
 
   // story flags
   const flags = (s: Map<string, unknown>): Set<string> => new Set(((s.get('GameplayFlags') as string[] | undefined) ?? []))
