@@ -468,7 +468,7 @@ No file or save writes. Lua blocks balance.
   - F7 from Helios opened the arena, and it lit up 3.1 s after the pawn spawned.
   - F7 inside the arena and the `theia` command each restarted the fight: one `open`, a new pawn about 2 s later, then the atmosphere.
   - There was no crash.
-  - The log has no death in this run, so the package's death reload was not exercised here. It is the same code that reloaded the arena after six deaths in BiomeSwitchMod.
+  - Deaths at 17:57 and 17:59, after the first read of the log: each gave the game's `OnDismissGameOver` 0.5 s after the death, one `open` 1.6 s later, a new pawn about 2 s after that, and then the atmosphere. There was no crash. The user died more often than that and saw no issue.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
