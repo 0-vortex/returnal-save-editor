@@ -1,63 +1,36 @@
--- CutRooms: open Returnal's cut rooms, maps that are in the PC game's files but that no shipped layout
--- places. UE4SS Lua mod, 0.1.0 (21 Dec 2026), not tested in game yet.
+-- CutRooms: open Returnal's cut and test maps that you can play in, on PC. UE4SS Lua mod, 0.2.0.
 --
--- The list: the rooms workbook (research/rooms/rooms.xlsx, Rooms sheet) has 80 rooms with "In shipped
--- layouts" = no. Only 16 of their maps are in the paks; the other 64 cannot be opened. Of those 16, two
--- are left out: NM_Theia_00 (the Theia fight; use TheiaFight) and DM_Corridor_01 (crashed the game in
--- its travel-failure handler when it was opened during the research). Each room's sublevels come from its META_*
--- file (LOD levels left out), and the light from its biome's global sublevels (BC_* GlobalSublevels).
+-- The list: the maps opened with the console `open` during this project's research on 20-21 Dec 2026
+-- (research/cut-content/README.md, E06o, E06ad, E06q, E06s, E06t, E06ai) where the player spawned and
+-- could stand. Each is opened exactly as `open <map>` does, nothing loaded on top. Maps where the
+-- player fell through (room layers, showpieces, the Fractured Wastes versions of Crimson Wastes rooms)
+-- are left out; so is NM_Theia_00, which TheiaFight handles.
 --
---   F8           next room          Shift+F8   previous room          F9   back to base
---   cutroom      list the rooms     cutroom <number or name>          cutroom base
+--   F8           next map           Shift+F8   previous map           F9   back to base
+--   cutroom      list the maps      cutroom <number or name>          cutroom base
 --
--- Opening a room uses `open <map>` (through UKismetSystemLibrary::ExecuteConsoleCommand). Once the
--- room's world is up, the mod loads the room's sublevels and its biome's sky and atmosphere into it as
--- level instances at the origin. A death in a cut room sends you back to base (`open
--- /Game/Maps/System/Boot`, the map the whole game runs in), as TheiaFight 0.2.0 does: the game's own
--- restart does nothing in a map opened this way. The mod writes no files and changes no save data.
+-- A death in one of these maps sends you back to base (`open /Game/Maps/System/Boot`, the map the whole
+-- game runs in), as TheiaFight 0.2.0 does: the game's own restart does nothing in a map opened this way.
+-- The mod writes no files and changes no save data.
 
 local UEHelpers = require("UEHelpers")
 
 local TAG = "[CutRooms]"
 local BOOT_MAP = "/Game/Maps/System/Boot"
 
--- Global sublevels of the biome configs (BC_AlienForest, BC_IceComplex, BC_CrimsonDesert, BC_Nightmare).
-local LIGHT = {
-    AF = { "/Game/Maps/Global/AF_WorldAtmosphere", "/Game/Maps/AlienForest/AF_Sky" },
-    IC = { "/Game/Maps/Global/IC_WorldAtmosphere" },
-    CD = { "/Game/Maps/Global/CD_WorldAtmosphere" },
-    NM = { "/Game/Maps/Global/AF_WorldAtmosphere" },
-}
-
 local ROOMS = {
-    { Name = "AF_Showpiece_Large_04", Map = "/Game/Maps/AlienForest/SharedSpecials/Setpieces/Showpiece/AF_Showpiece_Large_04", Light = "AF", Levels = { "/Game/Maps/AlienForest/SharedSpecials/Setpieces/Showpiece/AF_Showpiece_Large_04_NeverLOD" },
-      Note = "Overgrown Ruins showpiece: an exterior setpiece the layouts never place" },
-    { Name = "AF_Showpiece_Small_02", Map = "/Game/Maps/AlienForest/SharedSpecials/Setpieces/Showpiece/AF_Showpiece_Small_02", Light = "AF", Levels = {  },
-      Note = "Overgrown Ruins showpiece: an exterior setpiece the layouts never place" },
-    { Name = "AF_Showpiece_Small_04", Map = "/Game/Maps/AlienForest/SharedSpecials/Setpieces/Showpiece/AF_Showpiece_Small_04", Light = "AF", Levels = {  },
-      Note = "Overgrown Ruins showpiece: an exterior setpiece the layouts never place" },
-    { Name = "IC_AscendingEnd_00", Map = "/Game/Maps/IceComplex/CrimsonLevels_IceVersions/IC_AscendingEnd_00", Light = "IC", Levels = {  },
-      Note = "Fractured Wastes version of a Crimson Wastes room (folder CrimsonLevels_IceVersions)" },
-    { Name = "IC_CaveEnd_00", Map = "/Game/Maps/IceComplex/CrimsonLevels_IceVersions/IC_CaveEnd_00", Light = "IC", Levels = {  },
-      Note = "Fractured Wastes version of a Crimson Wastes room (folder CrimsonLevels_IceVersions)" },
-    { Name = "IC_EaglesNest_Cave_00", Map = "/Game/Maps/IceComplex/CrimsonLevels_IceVersions/IC_EaglesNest_Cave_00", Light = "IC", Levels = {  },
-      Note = "Fractured Wastes version of a Crimson Wastes eagle nest (folder CrimsonLevels_IceVersions)" },
-    { Name = "IC_Proto_Branch_Bonus", Map = "/Game/Maps/IceComplex/IC_Proto_Branch_Bonus", Light = "IC", Levels = {  },
-      Note = "Fractured Wastes prototype bonus room" },
-    { Name = "WindTest_MN", Map = "/Game/Maps/PrototypeCD/WindTest_MN", Light = "CD", Levels = {  },
-      Note = "Crimson Wastes prototype: a wind test" },
-    { Name = "DM_Start_01", Map = "/Game/Maps/DebugMinimal/DM_Start_01", Light = nil, Levels = { "/Game/Maps/DebugMinimal/DM_Start_01_BootLayer_01_Transient", "/Game/Maps/DebugMinimal/DM_Start_01_BootLayer_00", "/Game/Maps/DebugMinimal/DM_Start_01_NeverLod" },
-      Note = "Debug Minimal: the test biome's start room" },
-    { Name = "DM_Corridor_02", Map = "/Game/Maps/DebugMinimal/DM_Corridor_02", Light = nil, Levels = { "/Game/Maps/DebugMinimal/DM_Corridor_02_NeverLod" },
-      Note = "Debug Minimal: a test corridor" },
-    { Name = "AF_Vista_06_Benchmark", Map = "/Game/Maps/Benchmark/AF_Vista_06_Benchmark", Light = nil, Levels = { "/Game/Maps/Benchmark/AF_Benchmark_Audio", "/Game/Maps/Benchmark/AF_Benchmark_Camera", "/Game/Maps/Benchmark/AF_Benchmark_Houdini", "/Game/Maps/Benchmark/AF_Benchmark_Lighting", "/Game/Maps/Benchmark/AF_Benchmark_SetDressing", "/Game/Maps/Benchmark/AF_Benchmark_Themes", "/Game/Maps/Benchmark/AF_Benchmark_VFX", "/Game/Maps/AlienForest/AF_Sky", "/Game/Maps/Benchmark/AF_WorldAtmosphere_Benchmark", "/Game/Maps/Benchmark/AF_Benchmark_NeverLOD" },
-      Note = "the PC benchmark's vista scene" },
-    { Name = "AF_Benchmark_Boot", Map = "/Game/Maps/Benchmark/AF_Benchmark_Boot", Light = nil, Levels = {  },
-      Note = "the PC benchmark's boot map" },
-    { Name = "NM_Start_Cine", Map = "/Game/Maps/Nightmare/NM_Start_Cine", Light = "NM", Levels = { "/Game/Maps/Nightmare/NM_Start_BootLayer" },
-      Note = "Nightmare: the ending set (may play the ending and credits)" },
-    { Name = "NM_Theia_Cine", Map = "/Game/Maps/Nightmare/NM_Theia_Cine", Light = "NM", Levels = {  },
-      Note = "Nightmare: the bridge ending with Theia in it (plays the ending and credits)" },
+    { Name = "DM_Start_01", Map = "/Game/Maps/DebugMinimal/DM_Start_01",
+      Note = "Debug Minimal start room: a Reconstructor, an online orb and a door mesh" },
+    { Name = "DM_Corridor_02", Map = "/Game/Maps/DebugMinimal/DM_Corridor_02",
+      Note = "Debug Minimal: a large corridor" },
+    { Name = "PS5_TestLevel1_HT", Map = "/Game/Maps/PS5Tests/PS5_TestLevel1_HT/PS5_TestLevel1_HT",
+      Note = "a PS5 test level you can explore" },
+    { Name = "Social_Empty_Sandbox", Map = "/Game/Maps/Social/Social_Empty_Sandbox",
+      Note = "the online-features sandbox" },
+    { Name = "AF_Benchmark_Boot", Map = "/Game/Maps/Benchmark/AF_Benchmark_Boot",
+      Note = "the Overgrown Ruins benchmark level" },
+    { Name = "Hospital_Empty", Map = "/Game/Maps/Hospital/Hospital_Empty",
+      Note = "a small hospital room; the bed plays a cutscene once" },
 }
 
 for _, R in ipairs(ROOMS) do R.World = "/" .. R.Name .. "." .. R.Name end
@@ -90,34 +63,13 @@ local function WorldName()
     return Valid(World) and FullName(World) or ""
 end
 
--- The cut room you are in, if any.
+-- The listed map you are in, if any.
 local function CurrentRoom()
     local W = WorldName()
     for i, R in ipairs(ROOMS) do
         if W:find(R.World, 1, true) then return i, R end
     end
     return nil, nil
-end
-
-local function LoadLevel(Level)
-    local Controller = UEHelpers.GetPlayerController()
-    local Streaming = StaticFindObject("/Script/Engine.Default__LevelStreamingDynamic")
-    if not Valid(Controller) or not Valid(Streaming) then
-        Out(nil, "no player controller or LevelStreamingDynamic; " .. Level .. " was not loaded")
-        return
-    end
-    local Out1 = {}
-    local Ok, Instance = pcall(function()
-        return Streaming:LoadLevelInstance(Controller, Level, { X = 0, Y = 0, Z = 0 }, { Pitch = 0, Yaw = 0, Roll = 0 }, Out1)
-    end)
-    Out(nil, string.format("LoadLevelInstance(%s) -> ok=%s instance=%s", Level, tostring(Ok), Valid(Instance) and FullName(Instance) or tostring(Instance)))
-end
-
-local function LoadRoomLevels(R)
-    for _, Level in ipairs(R.Levels) do LoadLevel(Level) end
-    if R.Light then
-        for _, Level in ipairs(LIGHT[R.Light]) do LoadLevel(Level) end
-    end
 end
 
 -- One map load at a time. A load counts as under way from `open` until the new world is up (at most
@@ -178,7 +130,7 @@ local function OpenRoom(i)
     Generation = Generation + 1
     LoadStarted = Now()
     local Mine = Generation
-    Out(nil, string.format("room %d of %d: %s, %s", i, #ROOMS, R.Name, R.Note))
+    Out(nil, string.format("map %d of %d: %s, %s", i, #ROOMS, R.Name, R.Note))
     if not Open(R.Map) then
         LoadStarted = nil
         return
@@ -186,12 +138,6 @@ local function OpenRoom(i)
     WaitForWorld(R.World, Mine, 120, function()
         LoadStarted = nil
         LastLoaded = Now()
-        ExecuteWithDelay(3000, function()
-            ExecuteInGameThread(function()
-                if Mine ~= Generation then return end
-                LoadRoomLevels(R)
-            end)
-        end)
     end)
 end
 
@@ -216,7 +162,7 @@ local function Step(Delta)
     OpenRoom(i)
 end
 
--- Death in a cut room: about 0.5 s after it the game calls OnDismissGameOver itself; 1.5 s later the
+-- Death in a listed map: about 0.5 s after it the game calls OnDismissGameOver itself; 1.5 s later the
 -- mod goes to base. A fallback fires 6 s after the death if that call does not come.
 local Dying = false
 
@@ -224,7 +170,7 @@ local function OnDeath()
     if Dying then return end
     Dying = true
     local Mine = Generation
-    Out(nil, "you died in a cut room")
+    Out(nil, "you died in a listed map")
     ExecuteWithDelay(6000, function()
         ExecuteInGameThread(function()
             Dying = false
@@ -247,7 +193,7 @@ local function RegisterGameHooks()
     Out(nil, "hook HandlePlayerDeath: " .. tostring(OkDeath) .. (OkDeath and "" or (" " .. tostring(ErrDeath))))
     local OkDismiss, ErrDismiss = pcall(RegisterHook, "/Script/Returnal.TouristPlayerController:OnDismissGameOver", function(Context, RestartGame)
         if CurrentRoom() then
-            Out(nil, "the game called OnDismissGameOver in a cut room; going to base in 1.5 s")
+            Out(nil, "the game called OnDismissGameOver in a listed map; going to base in 1.5 s")
             ExecuteWithDelay(1500, function() ExecuteInGameThread(function() GoToBase() end) end)
         end
     end)
@@ -277,7 +223,7 @@ RegisterConsoleCommandHandler("cutroom", function(FullCommand, Parameters, Ar)
     end
     if Arg:lower() == "base" then
         if not CurrentRoom() then
-            Out(Ar, "you are not in a cut room")
+            Out(Ar, "you are not in a listed map")
             return true
         end
         Out(Ar, "going back to base")
@@ -286,7 +232,7 @@ RegisterConsoleCommandHandler("cutroom", function(FullCommand, Parameters, Ar)
     end
     local i = FindRoom(Arg)
     if not i then
-        Out(Ar, "no cut room called " .. Arg .. "; type cutroom for the list")
+        Out(Ar, "no map called " .. Arg .. "; type cutroom for the list")
         return true
     end
     Out(Ar, "opening " .. ROOMS[i].Name)
@@ -296,11 +242,11 @@ end)
 
 RegisterKeyBind(Key.F8, function() ExecuteInGameThread(function() Step(1) end) end)
 RegisterKeyBind(Key.F8, { ModifierKey.SHIFT }, function() ExecuteInGameThread(function() Step(-1) end) end)
--- F9 only leaves a cut room: opening Boot during a normal run would restart the game's boot flow.
+-- F9 only leaves a listed map: opening Boot during a normal run would restart the game's boot flow.
 RegisterKeyBind(Key.F9, function()
     ExecuteInGameThread(function()
-        if CurrentRoom() then GoToBase() else Out(nil, "F9: you are not in a cut room") end
+        if CurrentRoom() then GoToBase() else Out(nil, "F9: you are not in a listed map") end
     end)
 end)
 
-print(TAG .. " 0.1.0 loaded: " .. #ROOMS .. " rooms. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")
+print(TAG .. " 0.2.0 loaded: " .. #ROOMS .. " maps. F8 / Shift+F8 step through them, F9 back to base, 'cutroom' lists them\n")
