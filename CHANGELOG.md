@@ -5,6 +5,16 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.2.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.1.0...v1.2.0) (2026-12-21)
+
+### 🍕 Features
+
+* the maintainer's record is the site's default state ([20e9b3e](https://github.com/0-vortex/returnal-save-editor/commit/20e9b3e05b53f3b9a06482d5a80428e0ac392575))
+
+### 🐛 Bug Fixes
+
+* **research:** CutRooms 0.2.1 adds DM_Corridor_01 back; it loaded on retry ([550703f](https://github.com/0-vortex/returnal-save-editor/commit/550703f1215022df66f8c65fea656fb2a6551f66))
+
 ## [1.1.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.0.0...v1.1.0) (2026-12-21)
 
 ### 🍕 Features
