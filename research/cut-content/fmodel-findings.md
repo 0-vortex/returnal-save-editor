@@ -29,7 +29,11 @@ Labels, as in the README:
 - The modifiers themselves are defined in `Returnal/Content/RawData/Artefacts.json`, with sections `Curses` (1,732 entries), `MetaMods` (232) and `Parasites` (1,340).
 - The game reads both at run time: the Returnal DLL contains `Artefacts.json` and `RawData/MetaMods.csv`, and `DefaultGame.ini` stages `RawData` as UFS.
 - `BP_CheatManager.GiveMetaMod` and the MegaDebug MetaModifiers page both list names with `GetAllMetaModifiersOfType` and pass them to `MetaModifierOwnerComponent.SpawnMetaModifier` [files].
-- `SpawnPlayerMetaModifier(MetaModifierName: Name)` checks that your pawn is a `PlayerCharacter` and passes the name to an unexported function [files]. That it expects the same keys is an inference from the two Blueprint routes [untested].
+- `SpawnPlayerMetaModifier(MetaModifierName: Name)` checks that your pawn is a `PlayerCharacter` and passes the name on [files].
+  - The callee has the shape of a generated RPC thunk (`FindFunctionChecked` + `ProcessEvent`).
+  - `MetaModifierOwnerComponent`'s by-name spawn functions are `SpawnMetaModifier(CodeName)` and the server RPC `Server_SpawnMetaModifier(CodeName, …)`.
+  - So the cheat most likely spawns by the same "code name", the `Artefacts.json` key [untested].
+- `GiveMetaMod` sets the `Discovery_<Name>` flag itself before calling `SpawnMetaModifier`. That suggests the spawn function does not set it, so `SpawnPlayerMetaModifier` probably doesn't write that flag [untested].
 
 **The three difficulty modifiers** [files]:
 
@@ -317,6 +321,6 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 | Which loadout each press of 9 applied | The full flag diff of README §6a against the loadout flag lists in sections 3 and 6. |
 | Whether the missing biome-transition registration is the whole story for the Nightmare hang and the Debug_Minimal no-op | The fresh-launch Debug_Minimal test in section 2. |
 | Whether the developers' switch reaches the Nightmare biome | `EnterBiome_Async(BC_Nightmare, Teleport, None)` from a UE4SS Lua mod (section 2). |
-| Whether `SpawnPlayerMetaModifier` writes to the save | The C++ checks the pawn, then calls a function by name (`FindFunctionChecked` + `ProcessEvent`) [files]; which function is not resolved. A test on a copied save, comparing the files in the editor's Your save table, would settle it. |
+| Whether `SpawnPlayerMetaModifier` writes to the save | Probably not the discovery flag (section 1). A test on a copied save, comparing the files in the editor's Your save table, would settle it. |
 
 To read more assets, unpack their folder with the call form at the top, into `unpacked/<pak>/`, and decode them with `uasset.mjs`.
