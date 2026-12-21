@@ -345,7 +345,14 @@ No file or save writes. Lua blocks balance.
   - After 5 s it logs again. If the room is still not shown, it calls the room's own `Show()` and logs once more.
   - Lua blocks balance. Moves the player only.
 - **Installed 21 Dec 2026, 13:02**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1302/`.
-  - Test: fresh launch, in Helios `biome_enter BC_Nightmare`, on the platform `theia_go`. Result pending.
+  - Test: fresh launch, in Helios `biome_enter BC_Nightmare`, on the platform `theia_go`.
+- **Result, 21 Dec 2026 (`UE4SS.log`):** `theia_go` stopped at "no current biome map". The game never made Nightmare the current biome.
+  - In code, the switch that makes a biome current (it shows the global sublevels, shuts the old level gen down, inherits global sublevels, then calls `UBiomeManager::EnterBiome`) runs only from callbacks after the destination boot environment has loaded and become visible.
+- **The user's reading, 21 Dec 2026, which sets the direction:**
+  - The Nightmare biome is the ending stage. Going there puts the player in first person, as the cinematic maps suggest; it is not a fight biome.
+  - The fight appeared when the end-game sequence's triggers had run: `open` of the Nightmare maps plays the ending and credits, then spawns the player in the dome with the models loaded and the fight working. `theia_light` added the missing lighting.
+  - So the biome route can't give the fight, which was predictable. The renamed-room pak stays installed, as the user asked.
+  - The open route is the base. What is left there is the unskippable ending and credits before every fight.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
