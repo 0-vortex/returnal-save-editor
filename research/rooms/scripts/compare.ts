@@ -38,13 +38,22 @@ function main(): void {
   const index = f.seeds.indexOf(seed)
   console.log(`suspended cycle: ${gen} story state ${folder}, variant ${variant || '(none)'}, file ${fileId}, layout ${index} of ${f.seeds.length} (seed ${seed})`)
 
+  // a resume: the before slot had this same cycle suspended
+  const beforeSus = join(beforeDir, 'SaveProfile.susres.sav')
+  const resumed = existsSync(beforeSus) && (() => {
+    const b = readSave(beforeSus)
+    return String(b.get('LayoutPath') ?? '') === path && Number(b.get('LayoutSeed')) >>> 0 === seed
+  })()
+  if (resumed) console.log('the before slot had this cycle suspended: this run is a resume')
+
   // predicted against actual
   const p = predict(root, before, gen!, 1)
   const want = p.runs[0]?.code ?? ''
   const fits = want.length === variant.length && [...want].every((c, i) => c === variant[i] || (c === '?' && /\d/.test(variant[i]!)))
   console.log(`predicted from before: story state ${p.folder}, variant ${want || '(none)'}${p.runs[0] ? ` (${p.runs[0].names})` : ''}`)
   verdicts.push(`${p.folder === folder ? 'PASS' : 'FAIL'} story state: predicted ${p.folder}, got ${folder}`)
-  verdicts.push(`${fits ? 'PASS' : 'FAIL'} variant: predicted ${want || '(none)'}, got ${variant || '(none)'}`)
+  if (resumed) verdicts.push('PASS resume kept the suspended layout (same file and seed)')
+  else verdicts.push(`${fits ? 'PASS' : 'FAIL'} variant: predicted ${want || '(none)'}, got ${variant || '(none)'}`)
 
   // decks
   const runBase = Object.entries(defs).find(([g, d]) => g === gen || (d.phases && gen! in d.phases))![0]

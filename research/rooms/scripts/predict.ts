@@ -13,7 +13,9 @@
 //   one character per set, the template's digit or x;
 // - a run takes each used set's deck head; a head the set does not hold is dropped first; an empty deck
 //   is refilled with the set in shuffled order (unknown here, shown as ?);
-// - after the level is made, the generator pops the head of every deck of the biome, used or not.
+// - after the level is made, the generator pops the head of every deck of the biome, used or not;
+// - resuming a suspended cycle pops every deck of its biome once too, without picking or refilling
+//   (R02, 21 Dec 2026). So a slot with a suspended cycle first resumes it, and its next run comes after.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -65,7 +67,7 @@ export interface Prediction {
 }
 
 /** The next runs of one generator (a Tower phase counts as its own generator), from a profile save. */
-export function predict(root: string, profile: Map<string, unknown>, gen: string, runs: number): Prediction {
+export function predict(root: string, profile: Map<string, unknown>, gen: string, runs: number, resumes = 0): Prediction {
   const base = Object.entries(defs).find(([g, d]) => g === gen || (d.phases && gen in d.phases))
   if (!base) throw new Error(`no template definitions for ${gen}`)
   const d = base[1]
@@ -80,6 +82,7 @@ export function predict(root: string, profile: Map<string, unknown>, gen: string
   )
   const decks: string[][] = Array.from({ length: d.deck ? Math.max(nSets, 4) : 0 }, (_, k) => [...(((profile.get(`${d.deck}${k}`) as string[] | undefined) ?? []))])
   const start = decks.map((x) => [...x])
+  for (let r = 0; r < resumes; r++) for (const deck of decks) deck.shift()
   const unknown = active.map(() => false)
   const out: { code: string; names: string }[] = []
   for (let r = 0; r < runs && d.sets.length; r++) {
@@ -108,16 +111,21 @@ function main(): void {
   const flags = new Set(((profile.get('GameplayFlags') as string[] | undefined) ?? []).map(lower))
   console.log(`save ${dir}`)
   const susres = join(dir, 'SaveProfile.susres.sav')
+  const valid = join(dir, 'SaveProfile.susresvalid.sav')
+  let resumeGen = ''
   if (existsSync(susres)) {
     const s = readSave(susres)
-    if (s.get('LayoutPath')) console.log(`suspended cycle: ${s.get('LayoutPath')} seed ${Number(s.get('LayoutSeed')) >>> 0}`)
+    const ok = existsSync(valid) && Number(readSave(valid).get('bSuspendAndResumeDataValid') ?? 0) !== 0
+    const path = String(s.get('LayoutPath') ?? '')
+    if (path) console.log(`suspended cycle${ok ? '' : ' (not valid, so not resumed)'}: ${path} seed ${Number(s.get('LayoutSeed')) >>> 0}`)
+    if (ok) resumeGen = /Default__BP_AngenLevelGen_([^/]+)_C\//.exec(path)?.[1] ?? ''
   }
 
   const generators: string[] = []
   for (const [g, d] of Object.entries(defs)) generators.push(...(d.phases ? Object.keys(d.phases) : [g]))
   for (const gen of generators) {
     const d = Object.values(defs).find((x) => x === defs[gen] || (x.phases && gen in x.phases))!
-    const p = predict(root, profile, gen, runs)
+    const p = predict(root, profile, gen, runs, gen === resumeGen ? 1 : 0)
     const folderDir = p.folder !== null ? join(root, `Default__BP_AngenLevelGen_${gen}_C`, p.folder) : null
     console.log(`\n${gen}: story state ${p.folder ?? '(flag names not matched)'}${p.folder === null ? '' : p.shipped ? '' : ' - no shipped folder: the game falls back (SetFallbackFlags), not predicted'}`)
     if (!d.sets.length) {
@@ -125,6 +133,7 @@ function main(): void {
       continue
     }
     p.active.forEach((s, k) => console.log(`  set ${k}: ${s ? `${s.name} [${s.templates.join(', ')}]` : 'not used (x)'}; deck ${d.deck}${k} = [${p.decks[k]!.join(', ')}]`))
+    if (gen === resumeGen) console.log('  next load resumes the suspended cycle: it removes the first template of every deck, then the runs below follow')
     p.runs.forEach(({ code, names }, r) => {
       let match = ''
       if (p.shipped && folderDir) {

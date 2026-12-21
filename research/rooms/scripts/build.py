@@ -138,10 +138,10 @@ RULES = [
      'Which variant folders a story state has: 1 to 48 (Story states, Variants).', 'files; R01 matched one case in game',
      'Generator Blueprints, GetTemplateSet and PickTemplateIndex; matches every shipped folder name, and each Overgrown Ruins template adds its rooms (Templates sheet)'),
     ('The save keeps a deck per template set (BP_SaveGame AFLevelGenTemplates0-2, CDLevelGenTemplates0-3, IceLevelGenTemplates0-3, SwampLevelGenTemplates0-3, '
-     'URLevelGenTemplates0-3, TTLevelGenTemplates0-2). A run takes the first template of each deck. An empty deck is refilled with the whole set, shuffled; '
+     'URLevelGenTemplates0-3, TTLevelGenTemplates0-2). A run takes the first template of each deck. Resuming a suspended cycle also removes the first template of every deck of its biome, without picking or refilling (R02). An empty deck is refilled with the whole set, shuffled; '
      'a template the current story state does not use is dropped and the next one taken. After a level is made the generator removes the used template from each deck.',
      'Which variant the next run gets: within a deck, each template comes once before any repeats.', 'confirmed in game (R01); refill untested',
-     'R01, 21 Dec 2026: from FreshSave, predict.ts named x22; the game loaded x22 (layout 15 of file 3074164542) and removed Tower and Stairs from AFLevelGenTemplates1 and 2, other decks unchanged. Code: BP_SaveGame PickLevelGenTemplate / PopLevelGenTemplate / ShuffleLevelGenElements, generator PickTemplateIndex'),
+     'R01, 21 Dec 2026: from FreshSave, predict.ts named x22; the game loaded x22 (layout 15 of file 3074164542) and removed Tower and Stairs from AFLevelGenTemplates1 and 2, other decks unchanged. R02: resuming that cycle kept its layout and removed Blob from AFLevelGenTemplates2; the empty AFLevelGenTemplates1 stayed empty. Code: BP_SaveGame PickLevelGenTemplate / PopLevelGenTemplate / ShuffleLevelGenElements, generator PickTemplateIndex'),
     ('Inside the variant folder a file is drawn with even odds (ChooseEvenChanceFilename). Later story states have several files per variant, e.g. Overgrown Ruins 110111111111: 6 per variant.',
      'Which file of the variant folder a run uses.', 'files, untested', 'DLL symbol names; folder contents (Story states, Files per variant)'),
     ('Which layout of the file a run gets is not established; the file lists one seed per layout, and the save keeps that seed. '
