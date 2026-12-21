@@ -320,7 +320,10 @@ No file or save writes. Lua blocks balance.
 - The project's pak reader reads all three back byte-identical to their sources. The shipped `META_NM_Theia_00` files have the same paths and sizes, so the `_P` pak overrides them.
 - **Test once installed:** in Helios, `biome_enter BC_Nightmare`, nothing else.
   - Expected: the game itself rebases the map at the start transform and teleports the player into the Theia arena, inside the Nightmare biome with its atmosphere. No ending cutscene, since `NM_Start`'s script is not in the layout.
-- **Installed 21 Dec 2026, 12:38**, with the game closed. The previous pak, the layout only, is in `.claude/tmp/2026-12-21-theia/zz_ReturnalTheiaLayout_P.pak.before-1238`. Nothing else changed. Result pending.
+- **Installed 21 Dec 2026, 12:38**, with the game closed. The previous pak, the layout only, is in `.claude/tmp/2026-12-21-theia/zz_ReturnalTheiaLayout_P.pak.before-1238`. Nothing else changed.
+- **First test, 21 Dec 2026 (user; `UE4SS.log` 10:43 UTC):** `biome_enter BC_Nightmare` → Success. The game itself now moved the player to the biome anchor platform, (-8756, -42524, -92025); with the old pak the player stayed in Helios and fell.
+  - The player was not moved into the arena. `theia_info` 43 s later found no Theia actors, so the room had not streamed in.
+  - Not yet known: whether the layout loaded with the renamed room, and where the rebase put the room. `biome_cache` and `theia_levels`, in the same session, answer both.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
