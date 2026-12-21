@@ -335,6 +335,15 @@ No file or save writes. Lua blocks balance.
   - Before the rename there was no start room, which fits the earlier endless Nightmare loading screen.
   - `biome_enter_full` runs that switch (register the transition, `EnterBiome_Async`, `StartGameTransitionScreen`) without the story flags.
 - **Next test, no install:** fresh launch, in Helios `biome_enter_full BC_Nightmare`.
+- **Result, 21 Dec 2026 (user): endless loading screen.** `UE4SS.log` shows the three calls with no errors; the game writes no log of its own.
+  - `BPC_GameTransitionScreen` only clears through `BP_ReadyTransition` (`TeleportPlayerToSuspendLocation`, `SetLoadingScreenState(false)`, `FinishTransition`). That native ready never comes, which fits a start room that never loads.
+- **What the developers used to put a player in a room** [files: `WBP_MegaDebug` TeleportToRoom]:
+  - `UTouristHelperLibrary::GetCurrentBiomeMap(WorldContext)`, then `ULevelGenMapIngame::GetRoomTeleportLocation(RoomIndex, out Location, out Rotation)`, then `TeleportPlayers(Location + (0, 0, 200), Rotation)`.
+  - Rooms have `GetRoomStreamingActorByIndex`, `IsLoaded`, `IsShown`, `GetVisibleCount` and `Show(Context, Reason)`; the player's `LevelGenStreamingFocus` has `IsAddedToStreamer` and `AddToStreamer`. All BlueprintCallable.
+- **Prepared, not installed:** `theia_go` in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod-go/`.
+  - It does that TeleportToRoom for room 0, logging the room's state, the streaming focus and the teleport point.
+  - After 5 s it logs again. If the room is still not shown, it calls the room's own `Show()` and logs once more.
+  - Lua blocks balance. Moves the player only.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
