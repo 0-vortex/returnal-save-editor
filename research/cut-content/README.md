@@ -275,6 +275,18 @@ Common to C01–C04:
 - **Why:** run this only if C01 and C02 each show that the game reads its field. It makes the two agree.
 - `StartRoomTransform`, `LayoutSeed` and `PersistenceBiomeData[0].Biome` stay as they are. If the player spawns out of bounds, the next single change is `PersistenceBiomeData[0].Biome` → `EBiome::Nightmare`.
 
+### CL: suspended cycle on a generated layout (21 Dec 2026)
+
+- **File:** `SaveProfile.susres.sav`, built from the live save after the game is closed.
+- **Field:** `SuspendAndResumeData.BiomeTransitionData.LayoutPath`
+- **Value:** `…/AlienForest_C/100110000000/x01/2135310522-50.biolayout`, the shipped layout of the current cycle, becomes `…/AlienForest_C/100110000000/x01/3604802648-1.biolayout`, made by the generator in E06am. It has the same story flags and the same variant.
+- **Why:** this tests whether resuming honours `LayoutPath`. That would make it the way to play any generated layout.
+- **How to build:** `node make-experiment.mjs CL BASELINE_DIR OUT_DIR <layout path>`. A dry run on a copy changed exactly that one field, and the other two files stayed byte-identical [files].
+- **Keep `Returnal/Content/LevelGen/` in place** while testing, since the layout file lives there.
+- **Look at:**
+  - whether the rooms after the start differ from before. The generated layout contains, among others, `AF_ShopHUB_00`, `AF_Altar_BossKey_01`, `AF_TimelessTower_00`, `AF_RewardRabbithole_00`, `AF_House_01` and `AF_Introduction_Sword`;
+  - or a normal resume (field ignored), Helios (resume dropped), or a crash.
+
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
 - **File:** `SaveProfile.sav` only. As with the editor's `keepCycle: false`, there are no suspend files.

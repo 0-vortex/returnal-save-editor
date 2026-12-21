@@ -1,9 +1,12 @@
-// Builds one cut-content experiment (C01-C05 in ../README.md) from a copy of a save slot,
+// Builds one cut-content experiment (C01-C05, CL in ../README.md) from a copy of a save slot,
 // with the editor's own library: the baseline plus exactly one change, checked to parse
 // back byte for byte. The site's editor shows the suspend files read-only today, so this
 // is the interim way to make the suspend-file experiments.
 //
 //   node make-experiment.mjs ID BASELINE_DIR OUT_DIR
+//   node make-experiment.mjs CL BASELINE_DIR OUT_DIR LAYOUT_PATH
+//     CL: the suspended cycle's LayoutPath set to LAYOUT_PATH, e.g.
+//     ../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/100110000000/x01/3604802648-1.biolayout
 //
 // BASELINE_DIR holds SaveProfile.sav, SaveProfile.susres.sav, SaveProfile.susresvalid.sav
 // (e.g. saves/baseline). OUT_DIR must not exist yet. The script writes the slot there and a
@@ -77,10 +80,16 @@ const EXPERIMENTS: Record<string, Change[]> = {
 const NEW_CYCLE = new Set(['C05'])
 
 function main(): void {
-  const [id, from, to] = process.argv.slice(2)
+  const [id, from, to, layout] = process.argv.slice(2)
+  if (id?.toUpperCase() === 'CL') {
+    if (!layout || !/^\.\.\/\.\.\/Content\/LevelGen\/.+\.biolayout$/.test(layout)) {
+      throw new Error('CL needs LAYOUT_PATH like ../../Content/LevelGen/<generator>/<flags>/<variant>/<id>-<n>.biolayout')
+    }
+    EXPERIMENTS.CL = [{ file: SUSRES, path: 'SuspendAndResumeData.BiomeTransitionData.LayoutPath', apply: setTransition('LayoutPath', layout) }]
+  }
   const changes = id ? EXPERIMENTS[id.toUpperCase()] : undefined
   if (!changes || !from || !to) {
-    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR, with ID one of ${Object.keys(EXPERIMENTS).join(', ')}`)
+    throw new Error(`usage: make-experiment ID BASELINE_DIR OUT_DIR [LAYOUT_PATH], with ID one of ${[...Object.keys(EXPERIMENTS), 'CL'].join(', ')}`)
   }
   const out = resolve(to)
   if (existsSync(out)) throw new Error(`${out} exists: give a new folder, so no slot is overwritten`)
