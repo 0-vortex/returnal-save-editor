@@ -335,7 +335,13 @@ Common to C01–C04:
   - the room right after the start room: `AF_Prologue_05` instead of `AF_Tiny_03`;
   - `biome_cache`, which should name `x20` and `2366290561`;
   - or a resume on layout 20 (fields ignored), Helios, endless loading or a crash.
-- **Installed 21 Dec 2026, 10:35** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before (10:34, layout 26 with progress) is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CF-20261221-1035/`. Result pending.
+- **Installed 21 Dec 2026, 10:35** [files]: profile and validity from the 02:35 backup, and the swapped suspend file, each byte-checked. The live save from before (10:34, layout 26 with progress) is in `.claude/tmp/2026-12-20-cut-content/SaveGames-before-CF-20261221-1035/`.
+- **Result, 21 Dec 2026: the resume loaded `x20` layout 31.** Three checks:
+  - In game, `biome_cache` reported `AlienForest_C/100110010000/x20/2366290561` (user; also in `UE4SS.log`).
+  - After Suspend Cycle (10:39), the game kept the new `LayoutPath` and `LayoutSeed`.
+  - The suspend file's per-room data names exactly the layout's 54 rooms by index and name; room 4 is `AF_Prologue_05` [files]. The save is in `.claude/tmp/2026-12-20-cut-content/SaveGames-after-CF-20261221-1039/`.
+
+  So a cycle suspended in its start room can be moved to any shipped layout of its story state by setting `LayoutPath` and `LayoutSeed` together. Not checked: a cycle suspended away from the start area, other biomes, and PS5.
 
 ### C05: `BiomesEntered` += Nightmare (new cycle)
 
@@ -810,7 +816,7 @@ The direct route is the C02 save edit: point the suspended cycle's `LayoutPath` 
     - **Custom Tethering Settings** ([Nexus 48](https://www.nexusmods.com/returnal/mods/48)) edits `/Game/Gameplay/Player/Data/DA_PlayerTetheringSettings` while playing:
       - The defaults are a trigger at 13,000 horizontal / 10,000 vertical and a warning at 10,000 / 7,500 (UE units, 1 = 1 cm).
       - F2 halves them, F3 sets them to 9,999,999 (no tether), and F4 sets them to 1 (the client is pulled to the host).
-- **For the save editor and PS5:** the suspend file's `LayoutPath` and `LayoutSeed` are read on resume, but swapping them mid-cycle loaded forever (CL). Choosing a layout through the save alone is still open.
+- **For the save editor and PS5:** choosing a layout through the save works on PC for a cycle suspended in its start room. CS changed the seed within a file, and CF changed the file and seed. CL hung because its seed was not in the generated file. Not checked on PS5.
 
 ## 6b. Exploration checklist
 
