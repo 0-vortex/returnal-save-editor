@@ -284,7 +284,11 @@ No file or save writes. Lua blocks balance.
 
 - **Installed 21 Dec 2026, 11:55**, with the game closed. The previous mod folder is in `.claude/tmp/2026-12-21-theia/BiomeSwitchMod.before-1155/`.
   - Test: launch with Steam offline, wait for `[BiomeSwitch] loaded: … theia_light, theia_open`, run `theia_open`.
-  - If the arena is still dark, `UE4SS.log` shows the `LoadLevelInstance` line. `theia_light` retries by hand. Result pending.
+  - If the arena is still dark, `UE4SS.log` shows the `LoadLevelInstance` line. `theia_light` retries by hand.
+- **First run, 21 Dec 2026 (`UE4SS.log`): `theia_open` failed before opening the map.** The error was `attempt to call a TrivialObject value (method 'ConsoleCommand')`: `APlayerController::ConsoleCommand` is not reflected, so Lua can't call it. My bug.
+  - Its flag was already set, so the hook still loads the atmosphere after the next pawn restart.
+  - **Next, no install:** type `open /Game/Maps/Nightmare/NM_Theia_00`. If it is still dark a few seconds after you spawn, run `theia_light`.
+  - **Fix prepared, not installed:** `theia_open` now uses `UKismetSystemLibrary::ExecuteConsoleCommand`, a BlueprintCallable static, on its default object (`.claude/tmp/2026-12-21-theia/BiomeSwitchMod-light/`).
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
