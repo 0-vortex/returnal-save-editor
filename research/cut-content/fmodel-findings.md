@@ -485,7 +485,20 @@ No file or save writes. Lua blocks balance.
   - `theia_stress [count] [safe|direct] [seconds]` reloads the arena by itself and logs each reload. Planned runs: a `direct` baseline that should crash about once in ten, then a `safe` run.
 - **Installed 21 Dec 2026, 19:12**, with the game closed, in place of the published 0.1.0 script. The backup is `.claude/tmp/2026-12-21-theia/TheiaFight.before-1912/`. BiomeSwitchMod stays off and the pak stays.
   - The user asked why not go back to Helios instead. Opening Helios's map directly is a bare map without the biome system, and the real Helios needs the game's boot and biome flow, which a directly opened map cannot restart into. The empty map only has to unload the arena, so it should be the quickest and least involved option. That is reasoning, not tested.
-  - Runs: `theia_stress 20 direct`, then `theia_stress 30 safe`. Results pending.
+  - Runs: `theia_stress 20 direct`, then `theia_stress 30 safe`.
+- **Result, 21 Dec 2026, 19:19 and 19:23: both runs crashed** with the same SuperStruct fatal, during the arena's `LoadMap` → `LoadPackage` (dumps in `.claude/tmp/2026-12-21-theia/crash-stress-*`).
+  - The direct run crashed at about the 3rd or 4th reload (user).
+  - The safe run went through the empty `Test` map every time and crashed on the 5th arena load of the session (`UE4SS.log`).
+  - So the empty map does not help, which rules out both hypotheses above. The empty map also spawns a pawn.
+  - All crash data so far: 4 crashes in about 21 arena loads that came from another map (the arena itself or `Test`). None in about 10 arena loads from Helios, though those were all the first load of a session.
+- **Back to base** [files: Returnal-Returnal-Win64-Shipping.dll]:
+  - `UBiomeManager`'s boot-mode prefixes are `Boot` (FastBoot), `Shelter_` and `FTEST_Shelter_`. So the normal game runs in the persistent level `/Game/Maps/System/Boot`, with Helios and the biomes streamed into it.
+  - `UBenchmarkManager::ReturnToBoot` returns with `UGameplayStatics::OpenLevel("Boot")`.
+  - `TouristGameInstance` has `GetBootMenuState`/`SetBootMenuState` (`EBootMenuState`: None, Inactive, Pending, Active). Whether the Boot map shows the menu again is untested.
+- **Death to base, prepared, not installed** (the user's choice): `.claude/tmp/2026-12-21-theia/TheiaFight-base/`.
+  - After a death in the arena, the game's own `OnDismissGameOver` call is followed 1.5 s later by `open /Game/Maps/System/Boot`; F7 then opens the arena from Helios.
+  - `theia_stress [count] [base|direct] [seconds]` repeats arena → base → arena by itself. It opens the arena only once you have spawned in base, plus 8 s.
+  - This tests whether arena loads from base avoid the crash.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
