@@ -291,7 +291,10 @@ Common to C01–C04:
   - The generated layout has 56 placements, 42 distinct rooms. Among them: `AF_Start_03`, `AF_ShopHUB_00`, `AF_Boss_01`, `AF_Murals_00`, `AF_SecretRoom_01`, `AF_RewardSlotmachine_01`, `AF_RewardGraverobbing_01`, `AF_Reward_Bedroll_00`, `AF_ExitDesert_00`, `AF_ExitCitadel_00`, `AF_TimelessTower_00`.
   - Only the suspend file was replaced; `SaveProfile.sav` and the validity file are unchanged [files].
   - The pre-swap backup is `.claude/tmp/2026-12-20-cut-content/SaveGames-suspended-20261221-0235/`.
-  - Result pending.
+  - **Result, 21 Dec 2026: resuming loads forever.** On the attempt the game wrote `ResumeFailureCount = 1` into `SaveProfile.susresvalid.sav` [files].
+  - So the resume does read `LayoutPath`: an ignored field would have resumed normally.
+  - Likely cause [untested]: the cycle's saved room state (explored rooms, room activation, map locators, player room) belongs to the old layout, so a layout swapped mid-cycle never finishes loading. The generated file itself may also be at fault; this run cannot tell the two apart.
+  - A check needing no game launch [untested]: compare the start rooms of the shipped `100110010000/x02/1845699595-50.biolayout` (Oodle, in pakchunk0, which the asset session can read) and the generated file (`AF_Start_03`).
 - **Look at:**
   - whether the rooms after the start differ from before. The generated layout contains, among others, `AF_ShopHUB_00`, `AF_Altar_BossKey_01`, `AF_TimelessTower_00`, `AF_RewardRabbithole_00`, `AF_House_01` and `AF_Introduction_Sword`;
   - or a normal resume (field ignored), Helios (resume dropped), or a crash.
