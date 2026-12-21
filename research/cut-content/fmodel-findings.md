@@ -109,7 +109,7 @@ How a transition runs:
   - `SetGameTransitionScreenReady 0/1` sets the ready field;
   - `LockGameTransitionScreen` adds 1 to the lock counter, `UnlockGameTransitionScreen` subtracts 1;
   - their only callers are those cheats.
-- **The normal path:** a Blueprint-callable `StartGameTransitionScreen` exists too (thunk at `0x180792b70`) and leads to the same start function. The in-game path is therefore presumably a Blueprint that calls `RegisterBiomeTransition` and then starts the screen [untested]. The likely ones are `Gameplay/Blueprints/BPC_BiomeTransition` and `BP_BiomeTransitionTetherTrigger` (pakchunk1_s2, not unpacked).
+- **The normal path:** a Blueprint-callable `StartGameTransitionScreen` exists too (thunk at `0x180792b70`) and leads to the same start function. `BPC_BiomeTransition` calls it after `RegisterBiomeTransition` and `EnterBiome_Async` (below).
 
 What that means [untested]:
 - **Nightmare:** the cheat starts the screen but registers no biome transition. No biome load starts, so `OnBiomeStateChanged` never comes and the loading screen waits forever.
@@ -117,8 +117,24 @@ What that means [untested]:
   - `UnlockGameTransitionScreen` without a matching `Lock` drives the counter below 0, which would block the finish even after a load.
 - **Debug_Minimal:** "nothing happened" matches the start being ignored because a transition was already active: the Nightmare one, or the boot or resume transition right after launch.
 - **Test:** after a fresh launch, in Helios, make `StartGameTransitionScreen Switch BC_DebugMinimal` the first transition command. If it then shows the same endless loading screen as Nightmare, both cases are the same missing registration.
-- **A switch that loads a biome** needs `RegisterBiomeTransition(Type, Id)` first. That is not a console command. The values the in-world transitions pass are in `BPC_BiomeTransition`, which would need one more unpack.
 - The earlier guesses in this file, a missing `LevelGenInfoTable` and the layout cache, are superseded.
+
+**How the game itself switches biomes** [files: `Gameplay/Blueprints/`, pakchunk1_s2]:
+- **In the world:** `BP_BiomeTrigger` calls `BPC_BiomeTransition.ExecuteTransition(NextBiome, None, 0, 'None')`. With `BiomeManager.BiomeTransitionSystem_Version` 2, `ExecuteTransition` runs these in order:
+  - `GameTransitionScreen.RegisterBiomeTransition(Type, Id)`, when the component's `GameTransitionScreen` is set;
+  - `BiomeManager.GetBiomeTransitionManager().EnterBiome_Async(Config, Type, Id)`;
+  - the story flags for the target (`SetPersistentFlags`);
+  - `StartGameTransitionScreen(self, Switch or Restart, Config)`.
+  - `BP_BiomeEnterTrigger` calls `EnterBiome_Async(NextBiomeConfig, BiomeTransitionType, TransitionId)` directly.
+- **The developers' switch, the MegaDebug biome list:**
+  - It calls `EnterBiome_Async(<config>, 2, 'None')` directly, with no transition screen. `EBiomeTransitionType` is `WalkInDirect` = 0, `WalkInPortal` = 1, `Teleport` = 2.
+  - The list maps AlienForest, Swamp, Citadel, CrimsonDesert, UnderwaterRuins, IceComplex and **Nightmare** to their `BC_*` configs.
+  - CrimsonCity, CitadelPast, ExcavationSite, AF_AprilDemo, **Debug_Minimal** and the Tower have no config there; the Tower has a separate list (`BC_TimelessTower_p1`–`p3`).
+  - In a non-fast-boot mode it prints "Ignoring biome switch, not in fast boot mode."
+- **Why the console can't do this:**
+  - `EnterBiome_Async(BiomeConfig, BiomeTransitionType, BiomeTransitionId)` on `BiomeTransitionManager` is BlueprintCallable, not a console command.
+  - The engine's `ke` / `KISMETEVENT` command, which can call such functions by name, appears to be compiled out: the Engine DLL has no `KISMETEVENT` string.
+- **The remaining route** [untested]: call it from a UE4SS Lua mod. Take the `BiomeManager`, call `GetBiomeTransitionManager()`, then `EnterBiome_Async(/Game/Gameplay/Biomes/BC_Nightmare.BC_Nightmare, 2, None)`. That is the developers' Nightmare switch.
 
 ## 3. BP_CheatManager: BPCheat names and the developer-save events
 
@@ -291,7 +307,7 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 - **Entitlement overrides** [files]: the MegaDebug Entitlements page drives `Tourist.PreOrderOverride` and `Tourist.DigitalDeluxeEditionOverride`, which are absent from the shipping binaries. The `Game.ini` route (X01) stays the only offline lever found. `bPreorderEntitlement` also appears (UTF-16) in `Returnal-OnlineSubsystemSteam-Win64-Shipping.dll` and `Returnal-OnlineSubsystemEpic-Win64-Shipping.dll`, so the online subsystems may write that cache [untested].
 - **Suit switch:**
   - `TouristPlayerController.StartSwitchSuit(ESuitType)` is what the SwitchSuit page calls; it is not a console command [files].
-  - The engine's `ke` command (call a function by name on objects) might reach it, for example `ke * StartSwitchSuit DLC_Prototype` [untested]. It may be compiled out of shipping, and switching may write `PlayerSuitType` to the save.
+  - The engine's `ke` command, which calls functions by name, appears to be compiled out: there is no `KISMETEVENT` string in the Engine DLL. A UE4SS Lua mod could call `StartSwitchSuit` instead [untested]. Switching may write `PlayerSuitType` to the save.
 
 ## Still open, and what would answer it
 
@@ -299,7 +315,8 @@ Both are in `Returnal/Content/Gameplay/Player/AlwaysCook/Loadouts/` (pakchunk1_s
 |---|---|
 | Why the potion seemed to heal and prevent death | Using the item in a normal run and watching the Adrenaline level and its shield. The loadout also set health and max health to 100% each time 9 was pressed. |
 | Which loadout each press of 9 applied | The full flag diff of README §6a against the loadout flag lists in sections 3 and 6. |
-| Whether the missing biome-transition registration is the whole story for the Nightmare hang and the Debug_Minimal no-op | The fresh-launch Debug_Minimal test in section 2. The `RegisterBiomeTransition` type and id values are in `Gameplay/Blueprints/BPC_BiomeTransition` (pakchunk1_s2, not unpacked). |
+| Whether the missing biome-transition registration is the whole story for the Nightmare hang and the Debug_Minimal no-op | The fresh-launch Debug_Minimal test in section 2. |
+| Whether the developers' switch reaches the Nightmare biome | `EnterBiome_Async(BC_Nightmare, Teleport, None)` from a UE4SS Lua mod (section 2). |
 | Whether `SpawnPlayerMetaModifier` writes to the save | The C++ checks the pawn, then calls a function by name (`FindFunctionChecked` + `ProcessEvent`) [files]; which function is not resolved. A test on a copied save, comparing the files in the editor's Your save table, would settle it. |
 
 To read more assets, unpack their folder with the call form at the top, into `unpacked/<pak>/`, and decode them with `uasset.mjs`.
