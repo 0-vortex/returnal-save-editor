@@ -2,6 +2,8 @@
 
 This folder holds every finding read out of the game itself: its binaries, reflection data, Blueprints, configs and assets. One session owns it. The other research folders ([`../cut-content`](../cut-content/README.md), [`../layout-newgame`](../layout-newgame/README.md), [`../rooms`](../rooms/README.md)) run the in-game tests and link here for how the game works.
 
+**Scope now (the user, 22 Dec 2026):** start-up and boot, from the process's launch options to the first biome. The whole game is to be reversed in time; other areas are indexed here as they were found and are not being extended yet.
+
 The aim is to understand the game and use its own mechanisms (console variables, commands, functions as the game and its Blueprints call them), so that a run can be reproduced between sessions, machines and people with as little modification as possible.
 
 **Build:** the Steam install of 16 Dec 2026, binaries built 25 Apr 2023. Addresses below are virtual addresses as `objdump` prints them (image base `0x180000000` for the DLLs, `0x140000000` for the exe). They are valid only for these files:
@@ -59,6 +61,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `pe.py DLL prop NAME` | Reflected properties named `NAME`: type and byte offset in the owner, with the owner's other property names. |
 | `pe.py DLL native NAME` | The exec thunk registered for a UFunction, for classes whose methods are not exported. |
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
+| `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 
 ```bash
 G="$HOME/Library/Application Support/Steam/steamapps/common/Returnal/Returnal/Binaries/Win64"
@@ -114,6 +117,11 @@ New findings of this session (full records below):
 | [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) set aside |
 | [RE-011](#re-011) | The launch flow: resume when the suspend data is valid, otherwise a new cycle with proficiency and weapons reset | read in code |
 | [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | **confirmed in game** for six biomes (22 Dec, layout-newgame §F); `TTBoot=`, Nightmare, Debug_Minimal and the Tower untested |
+| [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | read in code; untested, with a prediction per option |
+| [RE-015](#re-015) | The developer boot menu (quick-start buttons) cannot open: `IsDeveloperMode` and `IsEditorMode` always return false | read in code |
+| [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in Blueprints | read in code; Blueprints not yet unpacked are not covered |
+| [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
+| [RE-018](#re-018) | With the flag `BecomeTheAstronautCinematic` set, a launch waits for the gamepad's bottom button and never resumes | read in code; untested |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
 Earlier findings, indexed with their honest status. The source keeps the detail; "re-read" means this session read the bytes again.
@@ -423,6 +431,68 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Status:** **confirmed in game** for what the function writes. That this set gives a working Act 2 start from a save edit is a hypothesis; the session-only flag cannot be put in a save.
 - **Date:** 22 Dec 2026.
 
+### RE-014
+
+- **Question:** what do the boot options that are still untested do?
+- **Answer** (read in `WBP_BootMenuInternal`: `CmdBootBiome`, `DebugBootBiome`, `DebugBootTT`; and in the level-gen code of RE-004). Nothing here is tested; the last column is a prediction.
+
+  | Launch option | What the boot menu does | Flags it writes | Predicted in game |
+  |---|---|---|---|
+  | `-BootBiome=TimelessTower`, `-BootBiome=TimelessTower_Open`, `-TTBoot=0` | `DebugBootTT(BC_TimelessTower_p1)` | clears `TTSkipToP2`, `TTSkipToP3`; session: `TTPhase0Complete` and `TTPhase1Complete` off, `TTPhaseCount` 0 | the Tower of Sisyphus, phase 1 |
+  | `-TTBoot=1` | `DebugBootTT(BC_TimelessTower_p2)` | sets `TTSkipToP2`, clears `TTSkipToP3`; session: `TTPhase0Complete` on, `TTPhaseCount` 1 | the Tower, phase 2 |
+  | `-TTBoot=2` | `DebugBootTT(BC_TimelessTower_p3)` | sets `TTSkipToP3`, clears `TTSkipToP2`; session: both phase flags on, `TTPhaseCount` 2 | the Tower, phase 3 |
+  | `-BootBiome=Nightmare` | `LaunchBiome(BC_Nightmare, false, true)` | none by the boot menu | the ending stage (RE-040). With the Theia layout pak installed, the biome's only room is the Theia arena instead, and that route ended in an endless loading screen when entered from Helios (fmodel §2c) |
+  | `-BootBiome=Debug_Minimal` | `LaunchBiome(BC_DebugMinimal, false, true)` | none by the boot menu | a crash: no layout ships for its generator, and a failed normal load raises the fatal error "Offline LevelGen" (RE-004) |
+  | the same with `HMQ.LevelGenCacheEnabled=0` in `Engine.ini` | the generator runs live instead of loading a file (`KickoffGeneration`, the branch at `0x1803599f2`) | none by the boot menu | `DM_Start_01` generated at run time. The live generator is untested in the retail game outside the offline tool maps (RE-044) |
+  | `-BootBiome=CrimsonCity`, `CitadelPast`, `ExcavationSite`, `AF_AprilDemo` | `DebugBootBiome` has no case for them and returns; `CmdBootBiome` still reports success, so nothing else starts | none | nothing loads; the game has to be closed |
+  | `-BootBiome=NoBiome` or an unknown name | "Unusable boot biome." / "Invalid boot biome.", then the normal start | none | a normal launch, with the boot screens of the list below skipped |
+
+- **More from the same functions:**
+  - Every Tower value also calls `SetRestartBiomeConfig(BC_TimelessTower_p1)`, and the restart code keeps a Tower override instead of clearing it (`0x1804f10a0`–`0x1804f10a8`). So a death restarts in the Tower.
+  - The developer menu's own Tower and Debug_Minimal buttons first run `HMQ.LevelGenCacheEnabled 0` or set it from a checkbox (`SetOLGState`, `CheckBoxToOLG`). The launch options do not.
+  - **Boot screens** that `IsBootScreensEnabled` guards, in order (`WBP_BootMenu`, `m 8292`–`m 9091`, `m 5766`–`m 6116`, `m 15`–`m 1841`): hardware validation, beta agreement, consent, first-run settings, sign-in, game data, gamma, shader precompilation, graphics and benchmark, controller, resume help. Each shows only while its own "done" field in the profile is unset, or while precompilation is required. A boot option skips them all.
+- **Risks to weigh before a test:** the Tower feeds scores and leaderboards, so Steam offline and a throwaway profile that never syncs; the Nightmare stage plays an ending and may write story flags (the user found the story state changed after `biome_enter BC_Nightmare`, fmodel §2); `Debug_Minimal` without the cache line is a predicted crash; `HMQ.LevelGenCacheEnabled=0` applies to every biome while the line is there.
+- **Status:** read in code; untested.
+- **Date:** 22 Dec 2026.
+
+### RE-015
+
+- **Question:** can the developer boot menu be opened?
+- **Answer:** not through its own gates. `WBP_BootMenu` shows it only when `IsDeveloperMode()` is true (`m 5256`), and in this build `UHMQGameBlueprintLibrary::IsDeveloperMode`, `IsEditorMode` and `IsTrialMode` are one function that returns false (`Returnal-HMQGame-Win64-Shipping.dll`, `0x18002a0b0`: `xor al, al; ret`).
+- **What it holds:** quick-start buttons for Overgrown Ruins, Crimson Wastes, Citadel, Echoing Ruins, Abyssal Scar, Fractured Wastes, Nightmare, Debug_Minimal and the three Tower phases, a resume button, a benchmark button, a main-menu button and a checkbox for `HMQ.LevelGenCacheEnabled`. The biome buttons call the same `DebugBootBiome` the launch option calls, so the launch option reaches everything the buttons do.
+- **Status:** read in code.
+- **Date:** 22 Dec 2026.
+
+### RE-016
+
+- **Question:** which launch options does the game's own code parse?
+- **Answer:** in native code, almost none of its own. `launch-options.py` over the exe, the Returnal DLL and the 16 `HMQ*`, `Tourist*` and `AkHMQAudio` modules finds 90 parser calls:
+  - **the exe** (Unreal's launch code): the engine's standard switches, among them `-FixedSeed`, `-Deterministic`, `-UseFixedTimeStep` (RE-003), `-nohmd`, `-unattended`, `-NoShaderCompile`, the log switches;
+  - **`HMQ*` modules:** `-nullrhi` (25 places) and `-DisableResidencyPriority` (HMQLighting);
+  - **the Returnal DLL:** `-bUseEpicPIE` (`0x180495e0a`), `USERID` (`0x180505e21`), and parsers of vectors and fluid settings that do not read the command line;
+  - **the wrappers** `HasHMQCommandLineOption`, `TryParseHMQCommandLineOption` (HMQGame) and `TryParseLaunchString` (Returnal, `0x180601fb0`), which only Blueprints call.
+- **In Blueprints** (only the packages decoded so far): `BootBiome=` and `TTBoot=` (RE-012), and `-SingleLevelName=` in `BP_AngenLevelGen_TechDebug`, a generator whose maps do not ship.
+- **Status:** read in code. Not covered: Blueprints that are not unpacked, and the engine's own modules.
+- **Reproduce:** `python3 -I scripts/launch-options.py "$G/Returnal-Returnal-Win64-Shipping.dll"`.
+- **Date:** 22 Dec 2026.
+
+### RE-017
+
+- **Question:** what does the demo or kiosk SKU setting do to a save?
+- **Answer:** with `Tourist.SKUModeOverride` not 0, `UTouristGameInstance::RestartGame` with `ManualRestart` true resets or recreates all three save objects: the profile, the suspend data and its validity.
+- **Evidence:** the CVar's value is stored at `0x180f54358` (registration `0x18002f2a0`, help "O=Normal(Game) 1=Demo 2=Kiosk"). `RestartGame` (`0x180513b30`) tests it at `0x180513bfc` only when `ManualRestart` is set, then for each of the game instance's `SaveGame` (`+0x378`), `SusResSaveGame` (`+0x380`) and `SusResValidSaveGame` (`+0x388`) calls a reset function or `CreateSaveGameObject` (`0x180513c51`–`0x180513d51`).
+- **Status:** read in code; untested. It backs the caution in cut-content §4 (E02, E03): a demo or kiosk test needs a throwaway profile and a backup.
+- **Also read:** `IsBetaBuild` (`0x180508680`) returns whether `Tourist.BetaBuild` (`0x180f54370`) is not 0; in the boot menu it only adds the beta agreement screen (`m 5766`).
+- **Date:** 22 Dec 2026.
+
+### RE-018
+
+- **Question:** what is the boot menu's "completion menu"?
+- **Answer:** when the profile has the flag `BecomeTheAstronautCinematic`, `PrepareGame` shows a panel instead of starting (`m 4348`, then `m 4255`). The key handler then starts a new cycle with `StartGame(false)` on `Gamepad_FaceButton_Bottom` only (`OnKeyDown`, `m 0`–`m 182`). A suspended cycle is not resumed on that path.
+- **Status:** read in code; untested. Not read: what sets and clears the flag (no decoded package names it besides the boot menu).
+- **Why it is here:** a Nightmare boot plays the cinematic of that name (RE-040), so a profile that went through it may meet this panel at its next normal launch, and the panel has no keyboard key.
+- **Date:** 22 Dec 2026.
+
 ## Reproducible play: what is known
 
 | Goal | The game's own mechanism | Status | Needs |
@@ -443,7 +513,9 @@ None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/mai
 ## Open
 
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
-- RE-012: `TTBoot=` and what `DebugBootTT` does; `Nightmare` and `Debug_Minimal`; why only the Swamp boot can be suspended.
+- RE-014: the predictions for `TTBoot=`, the Tower values, `Nightmare` and `Debug_Minimal`, in game.
+- RE-012: why only the Swamp boot can be suspended.
+- RE-016: launch options in Blueprints that are not unpacked.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
