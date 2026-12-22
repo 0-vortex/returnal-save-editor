@@ -5,6 +5,31 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.5.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.4.0...v1.5.0) (2026-12-22)
+
+### 🍕 Features
+
+* anonymize and share a save as one zip ([58f181b](https://github.com/0-vortex/returnal-save-editor/commit/58f181bf3e388e35179825759718b7c4fe2c2935))
+* **research:** check room variants against the suspend files ([966c686](https://github.com/0-vortex/returnal-save-editor/commit/966c68661a3e9015b36cc23a2f20bd135a48ee7c))
+* **research:** room variants carry the selector's selection chance ([3f12a9e](https://github.com/0-vortex/returnal-save-editor/commit/3f12a9e8b56daa62d352e16a6796a23997143d8f))
+
+### 📝 Documentation
+
+* **research:** -BootBiome=CrimsonDesert boots a fresh profile into Crimson Wastes ([0aa5326](https://github.com/0-vortex/returnal-save-editor/commit/0aa5326c79b87489f8c4173b6814714e572151c8))
+* **research:** Act 2 start by save edit not found yet; reading unconfirmed ([863719b](https://github.com/0-vortex/returnal-save-editor/commit/863719bce19bdd42b4749bab9f2ba31ab91e975c))
+* **research:** draft call for natural Returnal PC saves at story moments ([2d6cbbf](https://github.com/0-vortex/returnal-save-editor/commit/2d6cbbf29219e6f0d45496dde2a2c66e75adf71f))
+* **research:** flag E2's flag-only profiles as artificial states ([15c4cd4](https://github.com/0-vortex/returnal-save-editor/commit/15c4cd43023bd8ca294e67ec2e6e85fcc06a0a19))
+* **research:** plan R08, is a room's variant a weighted random pick ([4961e94](https://github.com/0-vortex/returnal-save-editor/commit/4961e942e0478c79d52327814766b7cad3d5bbe5))
+* **research:** plan R09, which file of a variant folder a run gets ([82c3c75](https://github.com/0-vortex/returnal-save-editor/commit/82c3c75aa77a4f5283e4d932dab5cedac7573e50))
+* **research:** plan R10, choose a room's variant in the suspend file ([00f4407](https://github.com/0-vortex/returnal-save-editor/commit/00f440776c8bf83af8a956dea359fda15ec5fd27))
+* **research:** R08 in the Rules and Read me sheets ([a15cd43](https://github.com/0-vortex/returnal-save-editor/commit/a15cd43044a2eda8e06a5a650f89691902d9503d))
+* **research:** R08, a room's variant is picked anew each run ([a568bde](https://github.com/0-vortex/returnal-save-editor/commit/a568bde0629f8893ae0a35df96a231963a945dd5))
+* **research:** R09, the file of a variant folder is a new pick each run ([7c62136](https://github.com/0-vortex/returnal-save-editor/commit/7c6213686da496810aefd13515b8ba49f954cf17))
+* **research:** RE-009, the time-travel door is locked until ActComplete02 ([b421e01](https://github.com/0-vortex/returnal-save-editor/commit/b421e0168a883aaef5a48e547e7e4cb3ba3c056e))
+* **research:** RE-010 answered from the boot menu, RE-011 to RE-013 added ([9f8af66](https://github.com/0-vortex/returnal-save-editor/commit/9f8af664edf9579f418038b8f71dd2b306506035))
+* reverse engineering lives in one session, with one findings format ([63af7b8](https://github.com/0-vortex/returnal-save-editor/commit/63af7b86ff43a8351cc81796a6c8fe37f283d77c))
+* **research:** reverse-engineering findings standard, index and RE-001 to RE-010 ([a8eceaf](https://github.com/0-vortex/returnal-save-editor/commit/a8eceaf4c8fefb10efcffe6e919acc485fe0c63d))
+
 ## [1.4.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.3.0...v1.4.0) (2026-12-22)
 
 ### 🍕 Features
