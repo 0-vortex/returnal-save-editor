@@ -92,7 +92,7 @@ Tools that already existed and stay where they are:
 
 **Oodle-compressed assets** need unpacking first. That takes u4pakreturnal 1.1, a third-party Windows program run in the CrossOver bottle `Tools`; this session runs it only with the user's say. On 22 Dec 2026 the user approved, in turn: `Maps/System/` (`Boot`, `BP_BiomeLoader`), `UI/BootMenu/` and `Gameplay/Game/BP_GameInstance`; then `Gameplay/PlayerWeapons/` and `UI/MainMenu/`; then everything ("i would honestly prefer you unpack everything"). It reads the paks and writes only under `.claude/tmp/` (git-ignored):
 
-- `.claude/tmp/2026-12-22-unpacked-all/`: every pak in one tree, laid out as the game mounts it (`Returnal/Content/…`, `Engine/…`), about 100 GB. Made by `unpack-all.sh` in `.claude/tmp/2026-12-22-reverse-engineering/`, three paks at a time; its `_logs/_summary.txt` has one line per pak. `LevelGen` is left out: `.claude/tmp/2026-12-21-layouts/unpacked/` already holds it. `pakchunk0` lists two compression methods, which the tool misreads, so its entries go through a mini pak first (`minipak.mjs` of the asset session).
+- `.claude/tmp/2026-12-22-unpacked-all/`: every pak in one tree, laid out as the game mounts it (`Returnal/Content/…`, `Engine/…`): 243,727 files, 92.6 GB. Made by `unpack-all.sh` in `.claude/tmp/2026-12-22-reverse-engineering/`, three paks at a time, 28 minutes; its `_logs/_summary.txt` has one line per pak. Checked with `verify-unpack.py` there: every path and size matches the pak index, nothing missing, nothing extra (64 paths are in two paks). `LevelGen` (2,379 layout files, no Blueprints) is left out: `.claude/tmp/2026-12-21-layouts/unpacked/` already holds it. `pakchunk0` lists two compression methods, which the tool misreads, so its entries go through a mini pak first (`minipak.mjs` of the asset session).
 - `.claude/tmp/2026-12-22-reverse-engineering/unpacked/`: the earlier, named packages (`unpack.sh`, `unpack2.sh`); their sizes match the pak index.
 
 Search the tree with `/usr/bin/grep -rl --include='*.uasset' NAME`: a package's name table is plain text, so this finds every package that refers to `NAME`. The call form, as in [`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md):
@@ -127,7 +127,7 @@ New findings of this session (full records below):
 | [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | **confirmed in game** for six biomes (22 Dec, layout-newgame §F); `TTBoot=`, Nightmare, Debug_Minimal and the Tower untested |
 | [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | five of eight predictions confirmed in game, one refuted (Debug_Minimal with the cache off), one crash explained, Tower phase 1 open |
 | [RE-015](#re-015) | The developer boot menu (quick-start buttons) cannot open: `IsDeveloperMode` and `IsEditorMode` always return false | read in code |
-| [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in Blueprints | read in code; Blueprints not yet unpacked are not covered |
+| [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in three Blueprints: `BootBiome=`, `TTBoot=`, `-SingleLevelName=` and a dead `-nomedia` | read in code; every package searched |
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
 | [RE-018](#re-018) | With the flag `BecomeTheAstronautCinematic` set, a launch waits for the gamepad's bottom button and never resumes | read in code; untested |
 | [RE-019](#re-019) | Engine launch options in this build: `-saveddirsuffix=` and `-UserDir=` are compiled in; `-ExecCmds=`, `-DPCVars=` and `-ini:` are not, so no launch option sets a console variable | read in code; untested |
@@ -142,6 +142,7 @@ New findings of this session (full records below):
 | [RE-068](#re-068) | What the trait switches do, and how a weapon uses the debug spawner: the next weapon to set itself up takes exactly the listed traits, once, with no roll | read in code; untested |
 | [RE-069](#re-069) | Where a small mod could act on the roll, and the properties that hold the result (`TraitsRuntime`, `TraitsSet`) | path and properties read in code; every route a hypothesis |
 | [RE-070](#re-070) | `WBP_MainMenu` is a developer level list; most of its maps are not shipped, and one button wipes the save | read in code; untested |
+| [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | idle boot screen confirmed in game (RE-014); the call itself untested (mod `BootMenu`, not installed); its main-menu button is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
@@ -507,8 +508,11 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **`HMQ*` modules:** `-nullrhi` (25 places) and `-DisableResidencyPriority` (HMQLighting);
   - **the Returnal DLL:** `-bUseEpicPIE` (`0x180495e0a`), `USERID` (`0x180505e21`), and parsers of vectors and fluid settings that do not read the command line;
   - **the wrappers** `HasHMQCommandLineOption`, `TryParseHMQCommandLineOption` (HMQGame) and `TryParseLaunchString` (Returnal, `0x180601fb0`), which only Blueprints call.
-- **In Blueprints** (only the packages decoded so far): `BootBiome=` and `TTBoot=` (RE-012), and `-SingleLevelName=` in `BP_AngenLevelGen_TechDebug`, a generator whose maps do not ship.
-- **Status:** read in code. Not covered: Blueprints that are not unpacked, and the engine's own modules.
+- **In Blueprints,** all of them: a search of every unpacked package (23 Dec) for the functions that read the command line (`HasHMQCommandLineOption`, `TryParseHMQCommandLineOption`, `GetHMQCommandLine`, `TryParseLaunchString`, the engine's `HasLaunchOption` and `GetCommandLine`) finds three packages:
+  - `UI/BootMenu/WBP_BootMenuInternal`: `BootBiome=` and `TTBoot=` (RE-012);
+  - `Maps/Generators/BP_AngenLevelGen_TechDebug`: `-SingleLevelName=`, a generator whose maps do not ship;
+  - `UI/Media/WBP_MediaPlayer`: `-nomedia` (`ShouldPlayMedia`, `m 93`), asked only when `IsDeveloperMode` is true, which it never is (RE-015). So it does nothing in this build.
+- **Status:** read in code. Not covered: the engine's own modules (RE-019 has their list).
 - **Reproduce:** `python3 -I scripts/launch-options.py "$G/Returnal-Returnal-Win64-Shipping.dll"`.
 - **Date:** 22 Dec 2026.
 
@@ -518,7 +522,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer:** with `Tourist.SKUModeOverride` not 0, `UTouristGameInstance::RestartGame` with `ManualRestart` true resets or recreates all three save objects: the profile, the suspend data and its validity.
 - **Evidence:** the CVar's value is stored at `0x180f54358` (registration `0x18002f2a0`, help "O=Normal(Game) 1=Demo 2=Kiosk"). `RestartGame` (`0x180513b30`) tests it at `0x180513bfc` only when `ManualRestart` is set, then for each of the game instance's `SaveGame` (`+0x378`), `SusResSaveGame` (`+0x380`) and `SusResValidSaveGame` (`+0x388`) calls a reset function or `CreateSaveGameObject` (`0x180513c51`–`0x180513d51`).
 - **Status:** read in code; untested. It backs the caution in cut-content §4 (E02, E03): a demo or kiosk test needs a throwaway profile and a backup.
-- **In game** (the user's report, before this session): setting the mode from the console showed nothing. Where and when the game reads the mode beyond this function is not read.
+- **In game** (the user's report, before this session): setting the mode from the console showed nothing. RE-071 lists who reads the mode and when, which explains it: most readers ask once, at begin play.
 - **Also read:** `IsBetaBuild` (`0x180508680`) returns whether `Tourist.BetaBuild` (`0x180f54370`) is not 0; in the boot menu it only adds the beta agreement screen (`m 5766`).
 - **Date:** 22 Dec 2026.
 
@@ -726,6 +730,29 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Status:** read in code. Untested, and not to be pressed on a live profile: one button wipes it.
 - **Date:** 22 Dec 2026.
 
+### RE-071
+
+- **Question:** where does the game read the demo or kiosk mode, and what does it change? (The user set it from the console before and saw nothing.)
+- **Answer:** the mode is the console variable `Tourist.SKUModeOverride` (0 normal, 1 demo, 2 kiosk; flags 0, so settable). `IsDemoMode` is "the variable is 1" (`0x180508be0`) and `IsKioskMode` is "the variable is 2" (`0x180509520`); both read it at every call. Most readers ask once, when an actor or a level begins play, so a value set in the middle of a run shows nothing until such an actor is created.
+  - **Blueprints that ask** (a search of every unpacked package for the four function names):
+
+    | Package | Asks | What changes |
+    |---|---|---|
+    | `Gameplay/Collectibles/Health/BP_ColHP` | kiosk, at begin play | the health pickup turns off its discoverable component (`m 1277`) |
+    | `Gameplay/Environment/Story/BP_Xenoglyph` | demo | the xenoglyph destroys itself, as it does in challenge mode (`m 2089`) |
+    | `Gameplay/LevelDesign/BP_MistElevatorNode` | demo, at begin play | sets the profile flag `MistIntroduced` (`m 1314`) |
+    | `Maps/AlienForest/MainPath/ForestConnectors/AF_ForestConnector_01`, `_02` | demo | the crystal lizard is always removed; otherwise it stays in about 6 of 101 cases (`m 51`) |
+    | `Maps/AlienForest/SharedSpecials/AF_Start_03` | demo | skips the start room's "initial health decrease" (`m 1683`) |
+    | `Maps/CrimsonDesert/MainPath/Start/CameraSequence/BP_CameraSequence` | demo | the camera sequence runs; otherwise the actor destroys itself (`m 10`) |
+    | `Maps/Generators/BP_AngenLevelGen_CrimsonDesert_TE` | demo or kiosk | the live generator stops two of its steps early (`m 2619`, `m 849`); layouts normally come from the cache, so this needs live generation |
+    | `UI/BootMenu/WBP_BootMenu` | trial, developer | RE-015: both always false |
+
+  - **Native code that asks:** `ASocialLobbyDevice::OnWantsFocus` and `ShouldBeInactive` (demo); the restart function of RE-017 (`0x180513b30`); and six unexported functions that read the variable directly (`0x1804ffa60`, which also holds the strings `NonNormalMode` and `DemoMode`; `0x1805003e0`; `0x180501080`; `0x180509570`; `0x18050f330`; `0x1805159b0`), reached from `UTouristSocialManager::HasUnlockedMultiplayer`, `ShowPingTutorial`, `UPauseMenu::ExitToMainMenu` and others. **What those six do is not read.**
+- **To test it,** the variable has to be set before the level loads. The route that is confirmed in game for another variable is a line under `[ConsoleVariables]` in the user `Engine.ini` (RE-004); for this variable it is a hypothesis. A run in demo mode can wipe the profile on a manual restart (RE-017), so only with `-saveddirsuffix=` (RE-019) or a backed-up save folder.
+- **Status:** read in code. Untested.
+- **Reproduce:** `/usr/bin/grep -rl --include='*.uasset' --include='*.umap' -E 'IsDemoMode|IsKioskMode|IsTrialMode|IsBetaBuild' .` in the unpacked tree; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180508be0 0x50`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -768,10 +795,9 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
 - RE-014: Tower phase 1 by `-BootBiome=TimelessTower`; why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
-- RE-016: launch options in Blueprints that are not unpacked.
 - RE-019: `-saveddirsuffix=` in game.
 - RE-059: `DevShowMenu` in game.
-- RE-017: where the game reads the SKU mode, and why the console setting showed nothing.
+- RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
