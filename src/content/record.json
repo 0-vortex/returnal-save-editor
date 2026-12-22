@@ -1397,7 +1397,7 @@
   "date": null,
   "result": "worked",
   "outcome": "Seen there: Ether Attack Booster, Ether Protection Booster, Ether Salvage Booster, Iridic Extractor, KEYSTOMAXHP.NAME (\"Each Iridic Key held is converted into 100 Obolites.\") and Clarity Bomb, still reading \"CLARITY BOMB NAME\". They use terms the released game doesn't, such as Iridic Keys and Salvage.",
-  "source": "research/cut-content/theia-fight/README.md#Cut consumables"
+  "source": "https://github.com/0-vortex/returnal-mods/blob/main/TheiaFight/README.md#Cut consumables"
  },
  {
   "id": "TH-38",
@@ -1407,7 +1407,7 @@
   "date": null,
   "result": "untested",
   "outcome": "Listed as a known issue: what happens to the current cycle is untested.",
-  "source": "research/cut-content/theia-fight/README.md#Known issues"
+  "source": "https://github.com/0-vortex/returnal-mods/blob/main/TheiaFight/README.md#Known issues"
  },
  {
   "id": "CR-1",
@@ -1417,7 +1417,7 @@
   "date": null,
   "result": "untested",
   "outcome": "No in-game run of the mod itself is recorded; its maps were opened with the console `open` command. Not known: what happens to your current cycle when you leave it for one of these maps.",
-  "source": "research/cut-content/cut-rooms/README.md#CutRooms"
+  "source": "https://github.com/0-vortex/returnal-mods/blob/main/CutRooms/README.md#CutRooms"
  },
  {
   "id": "CR-2",
@@ -1427,7 +1427,7 @@
   "date": null,
   "result": "failed",
   "outcome": "`AF_Benchmark_Boot` starts the game's benchmark; leaving it while the benchmark runs crashed the game in `UBenchmarkManager::PopulateData`. So CutRooms leaves the benchmark maps out.",
-  "source": "research/cut-content/cut-rooms/README.md#Which maps"
+  "source": "https://github.com/0-vortex/returnal-mods/blob/main/CutRooms/README.md#Which maps"
  },
  {
   "id": "CR-3",
@@ -1437,6 +1437,6 @@
   "date": null,
   "result": "failed",
   "outcome": "You fell through in each, so CutRooms leaves them out.",
-  "source": "research/cut-content/cut-rooms/README.md#Which maps"
+  "source": "https://github.com/0-vortex/returnal-mods/blob/main/CutRooms/README.md#Which maps"
  }
 ]

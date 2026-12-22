@@ -41,5 +41,5 @@ const anchor = (heading: string) =>
 
 export function sourceUrl(source: string): string {
   const [file, heading] = source.split('#')
-  return `${REPO}${file}${heading ? `#${anchor(heading)}` : ''}`
+  return `${/^https?:/.test(file!) ? '' : REPO}${file}${heading ? `#${anchor(heading)}` : ''}`
 }

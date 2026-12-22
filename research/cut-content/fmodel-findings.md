@@ -454,7 +454,7 @@ No file or save writes. Lua blocks balance.
   - `ChangeState` only writes the blackboard `State` and `BP_TheiaBoss.CurrentBossState`. Neither these Blueprints nor the arena's level script (`NM_Theia_00_C`, empty) end the level or move on.
   - The only post-fight content in the files is `NM_Theia_Cine`: the bridge ending with the astronaut and Theia, then the credits (E06v).
 - **Post-win death, 21 Dec 2026, 17:05** (user; `UE4SS.log`): dying after killing Theia reloaded the arena once, and the fight started again. That reopen is the case that crashed on 20 Dec at 23:50, with the same SuperStruct error. In all, the arena reopened 8 times on 21 Dec and crashed once.
-- **Package, prepared, not installed:** `research/cut-content/theia-fight/`.
+- **Package, prepared, not installed:** `returnal-mods/TheiaFight/` (moved from this repo).
   - `TheiaFight/` is a standalone UE4SS mod: F7 or the console command `theia` opens the arena; it loads the atmosphere and reloads the arena once per death. It contains only the parts proven above, plus the keybind, which is untested.
   - `README.md` is for players.
   - It needs no pak. On 20 Dec the fight worked through `open` before any pak existed (E06e+). The layout pak would also replace the real ending, so it must not ship.
@@ -517,7 +517,7 @@ No file or save writes. Lua blocks balance.
 - **Prepared:** `.claude/tmp/2026-12-21-theia/TheiaFight-base3/`. The stress loop opens the arena only once 90 s have passed since `open Boot` and there has been no pawn change for 20 s.
 - **Installed 21 Dec 2026, 20:45**, with the game closed. The previous script is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2045/`.
   - Not run: the user stopped long tests so the other sessions can go on.
-- **TheiaFight 0.2.0** (`research/cut-content/theia-fight/`; zip `.claude/tmp/2026-12-21-theia/release/TheiaFight-0.2.0.zip`). **Installed 21 Dec 2026, 20:56** with the game closed; the previous test build is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2056/`. The game folder now has TheiaFight 0.2.0 on, BiomeSwitchMod off (`enabled.txt.off`) and the layout pak in place:
+- **TheiaFight 0.2.0** (`returnal-mods/TheiaFight/` (moved from this repo); zip `.claude/tmp/2026-12-21-theia/release/TheiaFight-0.2.0.zip`). **Installed 21 Dec 2026, 20:56** with the game closed; the previous test build is in `.claude/tmp/2026-12-21-theia/TheiaFight.before-2056/`. The game folder now has TheiaFight 0.2.0 on, BiomeSwitchMod off (`enabled.txt.off`) and the layout pak in place:
   - A death in the arena goes to base (`open /Game/Maps/System/Boot`, 1.5 s after the game's `OnDismissGameOver`), and a new cycle starts.
   - F7 and `theia` do nothing inside the arena. The test code is removed.
   - Confirmed for this flow: death to base twice, and F7 from a settled base once, the session's second arena load. Not confirmed: how often the arena crashes when opened from base. It crashed once when opened 20 s after `Boot`.
