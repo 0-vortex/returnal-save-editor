@@ -224,6 +224,12 @@ RULES = [
     ('Scout logs: 11 room metadata files have an AudioLog spawn point (CD_Asc_Vast_01, CD_Asc_Vast_02, CD_Cave_Connector_01, CD_Cave_Secondary_02, CD_Cave_Small_01, '
      'CD_Connector_Gate_02, CD_Desert_Connector_03, CD_Desert_Vast_01, CD_GateLoop_High_03, IC_Asc_Vast_02 and a test room). No layout assigns an actor to them.',
      'What spawns in those rooms at run time, not which rooms are placed.', 'files', 'Room metadata locators; layout locators (63 assigned actor classes, none a log)'),
+    ('Room variants: each room\'s selector (<Room>_Selector) lists its sublevels. A SingleVariation sublevel is one of a set, AlwaysLoadInAllowedBiomes '
+     'always loads. Each has an AllowedInBiomes mask (bit n = EBiome n: 2 Overgrown Ruins, 4 Echoing Ruins, 8 Derelict Citadel, 16 Crimson Wastes, '
+     '32 Abyssal Scar, 128 Fractured Wastes), required and forbidden gameplay and game-instance flags, and an OccurrenceWeight. Rooms that two biomes share '
+     'carry each biome\'s variants, e.g. AF_Tiny_03\'s five hazard variants load only in Echoing Ruins.',
+     'Which hazards, enemies and rewards a room shows in a run (Room contents).', 'files; R07 consistent',
+     'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice'),
     ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
      'Not which rooms are placed.', 'files (absence); placement open', 'Pak index; LogEntries.json lists them as codex entries (group Murals)'),
 ]
