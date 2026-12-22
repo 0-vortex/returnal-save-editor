@@ -117,7 +117,7 @@ New findings of this session (full records below):
 | [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) set aside |
 | [RE-011](#re-011) | The launch flow: resume when the suspend data is valid, otherwise a new cycle with proficiency and weapons reset | read in code |
 | [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | **confirmed in game** for six biomes (22 Dec, layout-newgame §F); `TTBoot=`, Nightmare, Debug_Minimal and the Tower untested |
-| [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | read in code; untested, with a prediction per option |
+| [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | five of eight predictions confirmed in game, one refuted (Debug_Minimal with the cache off), one crash explained, Tower phase 1 open |
 | [RE-015](#re-015) | The developer boot menu (quick-start buttons) cannot open: `IsDeveloperMode` and `IsEditorMode` always return false | read in code |
 | [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in Blueprints | read in code; Blueprints not yet unpacked are not covered |
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
@@ -452,7 +452,22 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - The developer menu's own Tower and Debug_Minimal buttons first run `HMQ.LevelGenCacheEnabled 0` or set it from a checkbox (`SetOLGState`, `CheckBoxToOLG`). The launch options do not.
   - **Boot screens** that `IsBootScreensEnabled` guards, in order (`WBP_BootMenu`, `m 8292`–`m 9091`, `m 5766`–`m 6116`, `m 15`–`m 1841`): hardware validation, beta agreement, consent, first-run settings, sign-in, game data, gamma, shader precompilation, graphics and benchmark, controller, resume help. Each shows only while its own "done" field in the profile is unset, or while precompilation is required. A boot option skips them all.
 - **Risks to weigh before a test:** the Tower feeds scores and leaderboards, so Steam offline and a throwaway profile that never syncs; the Nightmare stage plays an ending and may write story flags (the user found the story state changed after `biome_enter BC_Nightmare`, fmodel §2); `Debug_Minimal` without the cache line is a predicted crash; `HMQ.LevelGenCacheEnabled=0` applies to every biome while the line is there.
-- **Status:** read in code; untested.
+- **In game** (layout-newgame session with the user, 22 Dec 2026, 20:05–20:36, its README §G; re-checked here in `notproton-run.log`, `UE4SS.log` and the crash report). Each run: the fresh baseline profile and one launch option.
+
+  | Launch option | What happened | Prediction |
+  |---|---|---|
+  | `-TTBoot=1` | biome 14, layout `TimelessTower_Phase2_C/00/x1x/1006554195`; the profile gained `TTSkipToP2`. User: no weapon, and the tower could not be entered | held for the biome and the flag |
+  | `-TTBoot=2` | biome 14, layout `TimelessTower_Phase3_C/00/001/1862378516`; the profile gained `TTSkipToP3` | held |
+  | `-BootBiome=Nightmare`, Theia pak moved out | biome 10, layout `Nightmare_C/2273789153`, `NM_Start` explored, no flag written. The user quit before the cinematic | held for the stage; the cinematic was not seen |
+  | `-BootBiome=Debug_Minimal` | a crash 14 s after start: access violation reading address `0x28` | a crash, but **not** the fatal error predicted |
+  | the same with `HMQ.LevelGenCacheEnabled=0` | biome 12, load status "Loading Generator", endless loading, no crash | **refuted**: the room did not load |
+  | `-BootBiome=CrimsonCity` | biome 0 (NoBiome), state 0, nothing loaded | held |
+  | `-BootBiome=Nope` | a normal start in Overgrown Ruins on an unforced layout | held; the boot screens were not reported |
+  | `-BootBiome=TimelessTower` | unclear: run on another save without the read-out mod | open |
+
+- **The Debug_Minimal crash, read:** the crash report's top frames are `ULevelGenCache::SetFallbackFlags`+0x26 (`0x1803678f6`), called from `LoadLevelGen` (`0x18035a92a`) and `KickoffGeneration`. No layout file is found, `HMQ.LevelGenFlagFallback` is on, and `SetFallbackFlags` reads the row struct of the biome config's `LevelGenInfoTable` (config`+0xc8`, then `+0x28`). `BC_DebugMinimal` has no such table, so the pointer is null and the read at `0x28` faults. The fatal error of RE-004 comes one step later and is never reached.
+- **Not explained:** why the live generator never finishes for Debug_Minimal; and why the Tower boots give no weapon.
+- **Status:** rows 2, 3, 7 and 8 of the first table confirmed in game; the Nightmare stage confirmed up to its start room; the plain Debug_Minimal crash confirmed with a different cause than predicted, now read; the cache-off variant **refuted**; Tower phase 1 open.
 - **Date:** 22 Dec 2026.
 
 ### RE-015
@@ -513,7 +528,7 @@ None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/mai
 ## Open
 
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
-- RE-014: the predictions for `TTBoot=`, the Tower values, `Nightmare` and `Debug_Minimal`, in game.
+- RE-014: Tower phase 1 by `-BootBiome=TimelessTower`; why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
 - RE-016: launch options in Blueprints that are not unpacked.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
