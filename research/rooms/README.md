@@ -11,6 +11,7 @@ A biome run loads one of the pre-built layouts the game ships: 327,172 layouts i
 | Read me | topic | What the sheets hold, door names, biome names, confidence labels. |
 | Rooms | room metadata file (497) | Biome, room, type, theme, map; how many layouts and story states place it, copies per layout, rooms from the start; doors and door types; max to place, room attributes. |
 | Room contents | room + level + class (5,188) | What each room's map places, from its levels: hazards (with their variants, e.g. `_Hazards_A`/`_B`), water, grapple points, items, pickups, enemy spawn points, fights, story triggers. The kinds come from class names. The Rooms sheet has a one-line summary per room. |
+| Room variants | room + sublevel (690, 197 rooms) | From each room's selector: whether a sublevel always loads, is one of a set, or loads alongside the others (Tower phases); the biomes it may load in; the story flags it needs or must not have; Tower phase flags; weight; chance in its set per biome; what it holds. The Rooms summary names each variant's biomes and flags. |
 | Doors | door of a placed room (1,152) | Door type and attributes, local position and facing; how often it is used, closed, open or not listed. |
 | Links | room + door → room + door (19,616) | Which room connects to which through which doors, and in how many layouts and story states. Kind `door` comes from the layout files. Kind `inferred` (7 rows) links pieces that no door connects (teleporters, eagle nests, the Derelict Citadel boss room) by room type and is untested. |
 | Story states | layout folder (116) | The folder's story flags, its files and layouts, different room sets, rooms per layout, rooms to the boss, first-visit routes, the template sets it uses, variants and files per variant. |
@@ -32,6 +33,7 @@ Door names: `D0`, `D1` … are the doors of the room's metadata file, in order. 
 - **Rooms to boss and first-visit routes:** the layout catalog `layouts.ts catalog` (`.claude/tmp/2026-12-21-layouts/catalog-shipped.tsv`). It agrees with `extract.ts` on every layout's room count.
 - **Story flag names:** the reflected `<Biome>LevelGenInfo` structs of the Returnal DLL (`.claude/tmp/2026-12-21-layouts/levelgen-structs.json`).
 - **Room contents:** the room levels (`.umap`, with the `.uexp` of small sublevels) of the 417 rooms. They are copied out of 8 paks into small paks (`minipak.ts`, asset session) and unpacked with u4pakreturnal into `.claude/tmp/2026-12-21-rooms/maps/unpacked/` (git-ignored). `contents.ts` lists each level's actors from its header.
+- **Room variants:** the 199 room selectors (`<Room>_Selector` or `BP_<Room>_Selector`, Blueprints whose defaults list `SublevelDressings`), copied and unpacked the same way into `.claude/tmp/2026-12-21-rooms/maps/selectors/`. `selectors.ts` reads them. `AllowedInBiomes` is a bitmask with bit n = `EBiome` n. Mask 0 is read as no biome limit; it sits almost only on Tower entries.
 - **Biome names:** Ben Lincoln's code-name table [reported](https://www.beneaththewaves.net/Projects/Returnal.html).
 
 All numbers are values counted by the scripts; the workbook has no formulas.
@@ -49,11 +51,15 @@ for g in AlienForest Swamp CrimsonDesert_TE IceComplex Citadel UnderwaterRuins T
 ```
 
 ```bash
+node_modules/.bin/tsx research/rooms/scripts/selectors.ts .claude/tmp/2026-12-21-fmodel/scripts/uasset.ts .claude/tmp/2026-12-21-rooms/maps/selectors .claude/tmp/2026-12-21-rooms/selectors.tsv
+```
+
+```bash
 node_modules/.bin/tsx research/rooms/scripts/contents.ts .claude/tmp/2026-12-21-fmodel/scripts/uasset.ts .claude/tmp/2026-12-21-rooms/maps/unpacked .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv
 ```
 
 ```bash
-uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx .claude/tmp/2026-12-21-rooms/contents.tsv
+uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv
 ```
 
 ## What picks a run's layout

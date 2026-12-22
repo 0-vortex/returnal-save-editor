@@ -92,6 +92,20 @@ SUMMARY_KINDS = ['hazards', 'water', 'getting around', 'items', 'pickups', 'enem
 # Sublevels whose name ends in a letter (or Phase and a number) are variants: a run loads one of each group.
 VARIANT_LEVEL = r'_(Hazards|Variant|Variation|Enemies|Rewards|Phase)_?([A-Z]|\d+)$'
 
+# Biome bits of a room selector's AllowedInBiomes mask: bit n is EBiome n (Returnal DLL enum). Mask 0 has no bit
+# set and is read as no biome limit (it sits almost only on Tower entries, which use Tower-phase flags instead).
+BIOME_BITS = {1: 'Overgrown Ruins', 2: 'Echoing Ruins', 3: 'Derelict Citadel', 4: 'Crimson Wastes', 5: 'Abyssal Scar', 6: 'CrimsonCity',
+              7: 'Fractured Wastes', 8: 'CitadelPast', 9: 'ExcavationSite', 10: 'Nightmare', 11: 'AF_AprilDemo', 12: 'Debug_Minimal',
+              13: 'Tower of Sisyphus', 14: 'Tower of Sisyphus (open)'}
+SELECTOR_TYPES = {'SingleVariation': 'one of a set', 'MultiVariation': 'each allowed one', 'AlwaysLoadInAllowedBiomes': 'always'}
+
+
+def biomes_of(mask):
+    if mask == 0:
+        return 'any biome'
+    return ', '.join(name for bit, name in sorted(BIOME_BITS.items()) if mask & (1 << bit))
+
+
 # Template sets, flag names and save decks: research/rooms/scripts/templates.json (shared with predict.ts).
 TEMPLATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates.json')
 
@@ -143,6 +157,10 @@ README_ROWS = [
     ('Doors', 'The doors of the rooms that appear in layouts. D0, D1 ... are the doors of the room\'s metadata file, in order. '
               'X1, X2 ... are doors found only in the layouts (TT_Cavern_00, UR_Mainpath_Bottom_02, UR_Reward_Climb_00), numbered by height. '
               'Used, Closed, Open and Not listed count room placements; a closed door is one the layout walls off.'),
+    ('Room variants', 'Each room selector\'s sublevels: whether it always loads, is one of a set, or loads with others; the biomes it may load in '
+                      '(from the AllowedInBiomes mask, bit n = EBiome n; mask 0 read as any biome); the story flags it needs or must not have; Tower phase '
+                      'flags; its weight; and its chance in its set when every flag allows it. A shared room carries each biome\'s variants. '
+                      'Which allowed sublevel of a set a run gets is untested (most likely by weight). The suspend file records the pick.'),
     ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
                       'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
                       'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: a run loads one of each group (which one is not established). '
@@ -288,6 +306,7 @@ def cluster_extra_doors(points):
 def main():
     meta_file, extract_dir, catalog_file, structs_file, out_file = sys.argv[1:6]
     contents_file = sys.argv[6] if len(sys.argv) > 6 else None
+    selectors_file = sys.argv[7] if len(sys.argv) > 7 else None
     meta = json.load(open(meta_file))
     by_name = {}
     for r in meta:
@@ -459,11 +478,25 @@ def main():
     if bad:
         raise SystemExit(f'{len(bad)} variant folders do not match the template sets, e.g. {bad[:5]}')
 
+    # ---- room selectors (selectors.ts): which sublevels may load, where and when
+    selector_rows = []
+    level_rule = {}  # sublevel (lowercase) -> (mask, required, forbidden)
+    if selectors_file:
+        for r in read_tsv(selectors_file):
+            # the selector's own name names its room; DefaultLevelName is sometimes a copied default from another room
+            named = r['selector'].removeprefix('BP_').removesuffix('_Selector')
+            room = named if named.lower() in by_name else (r['room_level'] or named)
+            mask = int(r['allowed_in_biomes'] or 0)
+            selector_rows.append({**r, 'room': room, 'mask': mask, 'weight_f': float(r['weight'] or 0)})
+            level_rule[r['sublevel'].lower()] = (mask, r['required_flags'], r['forbidden_flags'])
+
     # ---- what each room's map holds (contents.ts), by level
     import re as _re
     rules = [(_re.compile(rx), k, label) for rx, k, label in CONTENT_RULES]
     variant_re = _re.compile(VARIANT_LEVEL, _re.I)
     content_rows = []  # room, level, variant, kind, what, class, count
+    level_summary = defaultdict(Counter)  # level (lowercase) -> (kind, what) -> count
+    variant_level = {}  # (room, variant) -> level name
     summary = defaultdict(lambda: defaultdict(Counter))  # room -> variant ('' = always) -> what -> count
     if contents_file:
         for r in read_tsv(contents_file):
@@ -482,6 +515,9 @@ def main():
             variant = f'{vm.group(1)} {vm.group(2)}' if vm else ''
             content_rows.append([r['room'], level, variant, kind, what, cls, int(r['count'])])
             summary[r['room'].lower()][variant][(kind, what)] += int(r['count'])
+            level_summary[level.lower()][(kind, what)] += int(r['count'])
+            if variant:
+                variant_level[(r['room'].lower(), variant)] = level
 
     def holds(room):
         """A short summary of what a room's map holds, by kind, then its variant groups."""
@@ -503,7 +539,17 @@ def main():
         groups = defaultdict(list)
         for v in sorted(k for k in s if k):
             g, opt = v.split(' ', 1)
-            groups[g].append((opt, part(s[v]) or 'nothing listed'))
+            rule = level_rule.get(variant_level.get((room.lower(), v), '').lower())
+            where = ''
+            if rule:
+                mask, req, forb = rule
+                bits = [biomes_of(mask)] if mask else []
+                if req:
+                    bits.append(f'needs {req}')
+                if forb:
+                    bits.append(f'not with {forb}')
+                where = f' ({"; ".join(bits)})' if bits else ''
+            groups[g].append((f'{opt}{where}', part(s[v]) or 'nothing listed'))
         for g, opts in groups.items():
             out.append(f'{g.lower()} variants: ' + ' / '.join(f'{o}: {t}' for o, t in opts))
         return ' | '.join(out)
@@ -600,6 +646,39 @@ def main():
         ws = sheet('Room contents', ['Room', 'Level', 'Variant', 'Kind', 'What it is (from the class name)', 'Class', 'Count'], [34, 40, 12, 16, 34, 44, 8])
         for row in sorted(content_rows, key=lambda x: (x[0].lower(), x[2] != '', x[2], x[1].lower(), x[3], x[4], x[5])):
             ws.append(row)
+        finish(ws)
+
+    # Room variants
+    if selector_rows:
+        ws = sheet('Room variants', ['Room', 'Sublevel', 'Loads', 'Allowed in', 'Needs story flags', 'Not with story flags',
+                                     'Tower phase flags', 'Weight', 'Chance in its set, per biome', 'What it holds (Room contents)'],
+                   [30, 40, 14, 30, 34, 30, 30, 8, 34, 70])
+        def bits_of(mask):
+            return [b for b in BIOME_BITS if mask & (1 << b)] if mask else [0]
+        def holds_level(level):
+            c = level_summary.get(level.lower())
+            if not c:
+                return ''
+            out = []
+            for kind in SUMMARY_KINDS:
+                items = sorted(((w, n) for (k, w), n in c.items() if k == kind), key=lambda wn: (-wn[1], wn[0]))
+                if items:
+                    out.append(', '.join(f'{w} x{n}' if n > 1 else w for w, n in items))
+            return '; '.join(out)
+        for r in sorted(selector_rows, key=lambda x: (x['room'].lower(), x['type'] != 'AlwaysLoadInAllowedBiomes', x['sublevel'].lower())):
+            chance = ''
+            if r['type'] == 'SingleVariation':
+                parts = []
+                for b in bits_of(r['mask']):
+                    pool = [x for x in selector_rows if x['room'] == r['room'] and x['type'] == 'SingleVariation' and (b in bits_of(x['mask']) or x['mask'] == 0)]
+                    total = sum(x['weight_f'] for x in pool)
+                    if total > 0:
+                        parts.append(f"{BIOME_BITS.get(b, 'any biome') if b else 'any biome'} {round(100 * r['weight_f'] / total)}%")
+                chance = '; '.join(parts)
+            inst = ' '.join(x for x in [('needs ' + r['required_instance_flags']) if r['required_instance_flags'] else '',
+                                        ('not with ' + r['forbidden_instance_flags']) if r['forbidden_instance_flags'] else ''] if x)
+            ws.append([r['room'], r['sublevel'], SELECTOR_TYPES.get(r['type'], r['type']), biomes_of(r['mask']), r['required_flags'], r['forbidden_flags'],
+                       inst, r['weight_f'], chance, holds_level(r['sublevel'])])
         finish(ws)
 
     # Links
