@@ -11,6 +11,7 @@ import { Guard } from '~/components/Guard'
 import { Reference } from '~/components/Reference'
 import { SaveEditor } from '~/components/SaveEditor'
 import { SaveSource } from '~/components/SaveSource'
+import { ShareSave } from '~/components/ShareSave'
 import { Snapshots } from '~/components/Snapshots'
 import { TestRecord } from '~/components/TestRecord'
 
@@ -68,6 +69,7 @@ function Home() {
 
       <nav className="secnav scroll" aria-label="Sections">
         <a href="#save">Your save</a>
+        <a href="#share">Share</a>
         <a href="#edit">Browse and edit</a>
         <a href="#layout">Layout</a>
         <a href="#experiments">Experiments</a>
@@ -81,6 +83,9 @@ function Home() {
       <main>
         <Guard name="Your save">
           <SaveSource />
+        </Guard>
+        <Guard name="Share">
+          <ShareSave />
         </Guard>
         <Guard name="Browse and edit">
           <SaveEditor />
