@@ -49,6 +49,9 @@ NON_ROOM_TYPES = {
 # game). The first matching rule names the class; unmatched classes (decor, lights, tech) are left out.
 CONTENT_RULES = [
     (r'^BP_AngenRoomDoor_C$', 'doors', 'door slot'),
+    # the first two as seen in play in AF_Tiny_02 (R08): a wall spawner is a ground area of 5 beams, an angle scan one beam in the air
+    (r'^BP_BeamHazardWallSpawner_C$', 'hazards', 'ground beam wall'),
+    (r'^BP_BeamHazardAngleScan(NEW|NEW_Dark)?_C$', 'hazards', 'beam in the air'),
     (r'^BP_(BeamHazard.*|Wall_Laser_Pillar.*|TowerBeam(Wall|Large)|BeamRotatorRoom|CD_PylonBeam)_C$', 'hazards', 'laser or beam'),
     (r'^BP_SpikeGrid_C$', 'hazards', 'spike grid'),
     (r'^BP_ShockwavePulser_C$', 'hazards', 'shockwave pulser'),
