@@ -5,6 +5,33 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.8.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.7.0...v1.8.0) (2026-12-22)
+
+### 📝 Documentation
+
+* **research:** a separate save folder by launch option, and the developer boot menu ([c47d2f1](https://github.com/0-vortex/returnal-save-editor/commit/c47d2f1a1ab548646d036bfe30b4560e1b0406a4))
+* **re:** BootMenu stays in this repo ([20b2bca](https://github.com/0-vortex/returnal-save-editor/commit/20b2bca280bc7cfd763ce3a7d46a14390de11df3))
+* **research:** boss-map buttons wipe the profile's flags (RE-075); run 4 recounted ([20237ea](https://github.com/0-vortex/returnal-save-editor/commit/20237ea48b6b566afd0600f451f7c478fb891a6f))
+* **re:** challenge-mode detection for the trait mod (RE-076), debug settings and launch-option notes ([6e53ca5](https://github.com/0-vortex/returnal-save-editor/commit/6e53ca5ffd34e2249d077b7c6024996821f26a6e))
+* **re:** demo and kiosk mode readers (RE-071), all Blueprint launch options, full unpack verified ([1432609](https://github.com/0-vortex/returnal-save-editor/commit/1432609d225892c6c8431936ecfb86b8ef6461c5))
+* **re:** developer-menu runs 5 and 6: the Ice Complex map button crashes, House 1 loads ([aef1f75](https://github.com/0-vortex/returnal-save-editor/commit/aef1f7535a536c4f3d76a40f1cd44473479cc91a))
+* **research:** developer-menu test sheet follows the RE-075 catalogue ([28f768e](https://github.com/0-vortex/returnal-save-editor/commit/28f768ee4032831fcb71d9722cfe896f8bf96ea3))
+* **re:** four developer-menu buttons confirmed in game; a boss in a directly opened map applies a loadout ([48599d2](https://github.com/0-vortex/returnal-save-editor/commit/48599d26d773c3c7efabb8f79bdc64fe57f504e4))
+* **re:** in-game trait names, and what a trait mod must spell (RE-072 to RE-074) ([4692626](https://github.com/0-vortex/returnal-save-editor/commit/4692626387a3f9ee0bd6c4cb94663377ece99f02))
+* **research:** LayoutCheck moves to the returnal-mods repo as 1.0.0 ([63dfac4](https://github.com/0-vortex/returnal-save-editor/commit/63dfac412539341b195eae0cb5aea8d200cf68fa))
+* **re:** RE-019 and RE-059 confirmed in game, RE-070 seen on screen ([a57e89c](https://github.com/0-vortex/returnal-save-editor/commit/a57e89c5d726bc3664c270a499fb31b5df0d5ca7))
+* **research:** RE-060 to RE-063, the game's own levers for weapon traits ([53d790b](https://github.com/0-vortex/returnal-save-editor/commit/53d790b5cc2e112ffd47f7e5f224ef0facba45b0))
+* **research:** RE-061, cite the confirmed patch-pak override ([b67caac](https://github.com/0-vortex/returnal-save-editor/commit/b67caac936e3fa2d8afff15364690e44b4f80242))
+* **re:** RE-064 when a weapon rolls: as soon as its pickup begins play ([670ba46](https://github.com/0-vortex/returnal-save-editor/commit/670ba46f16e3aae6c107da4cb5b858ba4412b024))
+* **re:** RE-076 say only what is read about the Tower's scoring ([d8cff93](https://github.com/0-vortex/returnal-save-editor/commit/d8cff93f44c15d5ce9f7323c40c46eeb53b43921))
+* **research:** test sheet for the developer menus' buttons ([92513c7](https://github.com/0-vortex/returnal-save-editor/commit/92513c7eb52843f9121450d06bfae9a6a4b66e6f))
+* **research:** test sheet takes in the RE-075 answers (listen-server maps, debug settings, CD demo path) ([16c3db8](https://github.com/0-vortex/returnal-save-editor/commit/16c3db8d52badc80741518e661e5db7047b7a5dd))
+* **research:** the developer menu's Reset Save Game wipes the profile in use ([e98d33c](https://github.com/0-vortex/returnal-save-editor/commit/e98d33c0d74d7dd59c4c66d5bcd30fb453b2ff48))
+* **re:** the developer menus button by button (RE-075) ([eec2aaa](https://github.com/0-vortex/returnal-save-editor/commit/eec2aaa0949ea1f974cece5b934094a6c5348a9c))
+* **research:** the developer menus' core buttons tested one by one (J) ([4cfebb8](https://github.com/0-vortex/returnal-save-editor/commit/4cfebb8934ac0ce60e4ec79d0ed277e3143f93eb))
+* **re:** weapon trait roll, pools, switches and the developer main menu (RE-064 to RE-070) ([b48139f](https://github.com/0-vortex/returnal-save-editor/commit/b48139f4e54adc7b65f923404a4bfb00e2e70e01))
+* **research:** why the Ice Complex button crashes (RE-075) ([78dbf62](https://github.com/0-vortex/returnal-save-editor/commit/78dbf62471d189a0ce2f6e994ca34f72d1d4dee9))
+
 ## [1.7.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.6.0...v1.7.0) (2026-12-22)
 
 ### 🍕 Features
