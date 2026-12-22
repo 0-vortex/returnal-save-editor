@@ -57,8 +57,8 @@ def scan(path):
     exports = {va: name for name, va in p.exports()} if p.dirs[0][0] else {}
     if not slots and not exports:
         return
-    # the module's own wrappers, when it exports them (HMQGame)
-    own = {va: m.group(2) for va, name in exports.items() for m in [PARSERS.search(name)] if m and m.group(2)}
+    # the parsers this module exports itself and calls directly (Core, HMQGame)
+    own = {va: m.group(1) or m.group(2) for va, name in exports.items() for m in [PARSERS.search(name)] if m}
     proc = subprocess.Popen(['objdump', '-d', '--no-show-raw-insn', path], stdout=subprocess.PIPE, text=True, errors='replace')
     start, pad, ended = 0, True, False
     rdx = rcx = None

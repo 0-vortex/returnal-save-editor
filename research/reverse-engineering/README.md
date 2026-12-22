@@ -122,6 +122,8 @@ New findings of this session (full records below):
 | [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in Blueprints | read in code; Blueprints not yet unpacked are not covered |
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
 | [RE-018](#re-018) | With the flag `BecomeTheAstronautCinematic` set, a launch waits for the gamepad's bottom button and never resumes | read in code; untested |
+| [RE-019](#re-019) | Engine launch options in this build: `-saveddirsuffix=` and `-UserDir=` are compiled in; `-ExecCmds=`, `-DPCVars=` and `-ini:` are not, so no launch option sets a console variable | read in code; untested |
+| [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | idle boot screen confirmed in game (RE-014); the call itself untested (mod `BootMenu`, not installed) |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
 Earlier findings, indexed with their honest status. The source keeps the detail; "re-read" means this session read the bytes again.
@@ -474,7 +476,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question:** can the developer boot menu be opened?
 - **Answer:** not through its own gates. `WBP_BootMenu` shows it only when `IsDeveloperMode()` is true (`m 5256`), and in this build `UHMQGameBlueprintLibrary::IsDeveloperMode`, `IsEditorMode` and `IsTrialMode` are one function that returns false (`Returnal-HMQGame-Win64-Shipping.dll`, `0x18002a0b0`: `xor al, al; ret`).
-- **What it holds:** quick-start buttons for Overgrown Ruins, Crimson Wastes, Citadel, Echoing Ruins, Abyssal Scar, Fractured Wastes, Nightmare, Debug_Minimal and the three Tower phases, a resume button, a benchmark button, a main-menu button and a checkbox for `HMQ.LevelGenCacheEnabled`. The biome buttons call the same `DebugBootBiome` the launch option calls, so the launch option reaches everything the buttons do.
+- **What it holds:** quick-start buttons for Overgrown Ruins, Crimson Wastes, Citadel, Echoing Ruins, Abyssal Scar, Fractured Wastes, Nightmare, Debug_Minimal and the three Tower phases, a resume button, a benchmark button, a main-menu button and a checkbox for `HMQ.LevelGenCacheEnabled`. The biome buttons call the same `DebugBootBiome` the launch option calls, so the launch option reaches everything the biome buttons do. RE-059 is the route to the menu itself.
 - **Status:** read in code.
 - **Date:** 22 Dec 2026.
 
@@ -497,6 +499,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer:** with `Tourist.SKUModeOverride` not 0, `UTouristGameInstance::RestartGame` with `ManualRestart` true resets or recreates all three save objects: the profile, the suspend data and its validity.
 - **Evidence:** the CVar's value is stored at `0x180f54358` (registration `0x18002f2a0`, help "O=Normal(Game) 1=Demo 2=Kiosk"). `RestartGame` (`0x180513b30`) tests it at `0x180513bfc` only when `ManualRestart` is set, then for each of the game instance's `SaveGame` (`+0x378`), `SusResSaveGame` (`+0x380`) and `SusResValidSaveGame` (`+0x388`) calls a reset function or `CreateSaveGameObject` (`0x180513c51`–`0x180513d51`).
 - **Status:** read in code; untested. It backs the caution in cut-content §4 (E02, E03): a demo or kiosk test needs a throwaway profile and a backup.
+- **In game** (the user's report, before this session): setting the mode from the console showed nothing. Where and when the game reads the mode beyond this function is not read.
 - **Also read:** `IsBetaBuild` (`0x180508680`) returns whether `Tourist.BetaBuild` (`0x180f54370`) is not 0; in the boot menu it only adds the beta agreement screen (`m 5766`).
 - **Date:** 22 Dec 2026.
 
@@ -506,6 +509,38 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer:** when the profile has the flag `BecomeTheAstronautCinematic`, `PrepareGame` shows a panel instead of starting (`m 4348`, then `m 4255`). The key handler then starts a new cycle with `StartGame(false)` on `Gamepad_FaceButton_Bottom` only (`OnKeyDown`, `m 0`–`m 182`). A suspended cycle is not resumed on that path.
 - **Status:** read in code; untested. Not read: what sets and clears the flag (no decoded package names it besides the boot menu).
 - **Why it is here:** a Nightmare boot plays the cinematic of that name (RE-040), so a profile that went through it may meet this panel at its next normal launch, and the panel has no keyboard key.
+- **Date:** 22 Dec 2026.
+
+### RE-019
+
+- **Question:** which of Unreal's own launch options exist in this build, and can one of them set a console variable?
+- **Answer:** `launch-options.py` over the 226 engine modules and Core finds about 740 parser calls and 420 distinct option texts. For the goal here:
+
+  | Option | In this build | What the code does | Status |
+  |---|---|---|---|
+  | `-ExecCmds=`, `-DPCVars=`, `-cvarsini=` | **no**: the strings are in no Core or Engine binary | | read in code |
+  | `-ini:File:[Section]:Key=Value` | **no**: the only `ini:` readers in Core parse platform-info values (`0x1801a8590`, `0x1801b8a80`) | | read in code |
+  | `-saveddirsuffix=<name>` | yes | the saved-folder helper in Core (`0x1801aeb00`) reads it from the command line, accepts letters, digits and `_`, and returns `<user dir>/Saved_<name>/` instead of `<user dir>/Saved/` | read in code; untested |
+  | `-UserDir=<path>` | yes | `FPaths::CustomUserDirArgument` (`0x1801a82e0`) | read in code; untested |
+  | `-FixedSeed`, `-Deterministic`, `-UseFixedTimeStep` | yes (the exe) | RE-003 | read in code; untested |
+  | `-Windowed`, `-FullScreen`, `-ResX=`, `-ResY=`, `-WinX=`, `-WinY=`, `-nosound`, `-NoGamepad`, `-NOSPLASH`, `-DeviceProfile=`, `-LANGUAGE=`, `-dx11`, `-dx12` | yes | standard engine behaviour, not read | hypothesis |
+
+- **So:** a console variable cannot come from the launch line. The `Engine.ini` line stays the way (RE-034).
+- **Why `-saveddirsuffix=` matters** (hypothesis): the game's user folder is `…/AppData/Local/Returnal/Steam/`, and `Config`, `SaveGames`, `Logs` and `Crashes` all sit in its `Saved` folder. If the save code takes its folder from the same helper, `-saveddirsuffix=Test` gives the game a separate `Saved_Test` with its own profile and its own `Engine.ini`, and leaves the live save and config alone. A test set-up would then be a folder plus launch options.
+- **Would confirm it,** one launch, with the save folder backed up first because an ignored option means a normal launch on the live save: add ` -saveddirsuffix=RETest`, go no further than the first screen, quit. Then look for `…/Returnal/Steam/Saved_RETest/` and check that nothing under `Saved/SaveGames/` changed.
+- **Reproduce:** `python3 -I scripts/launch-options.py "$G/Returnal-Core-Win64-Shipping.dll"`; `sh scripts/fn.sh "$G/Returnal-Core-Win64-Shipping.dll" 0x1801aeb00 0x260`.
+- **Date:** 22 Dec 2026.
+
+### RE-059
+
+- **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
+- **Answer:** two steps.
+  1. Keep the boot screen idle. Normally it starts the game at once, and after that its buttons return without doing anything (`Launching`, `m 6573`). A launch option with a biome the menu has no case for, such as `-BootBiome=CrimsonCity`, makes `ProcessBoot` stop with nothing started. **Confirmed in game** (RE-014: biome 0, nothing loaded, the console still usable).
+  2. Call the screen's own event `DevShowMenu` (`WBP_BootMenu`, `m 9863` → `m 3440`–`m 3908`). It shows `Overlay_DeveloperMenu`, rebuilds the navigation, hides the resume button when there is no valid suspend data, focuses the start button, and pushes `WBP_MainMenu` if `TouristProjectSettings.BootMenuType` is 2. **Untested.** The engine's console command for calling an event by name (`KISMETEVENT`) is not in this build: the string is in neither the Engine nor the Core DLL. So this takes a mod.
+- **The buttons** (their events in the same ubergraph): start (`StartGame(false)`, `m 3088`), resume (`StartGame(true)`, `m 6177`), Overgrown Ruins, Citadel, Crimson Wastes, Echoing Ruins, Fractured Wastes, Abyssal Scar (`DebugBootBiome(1, 3, 4, 2, 7, 5)`, `m 5444`–`m 5529`), Nightmare and Debug_Minimal (`m 6160`, `m 4769`), the Tower phases (`DebugTTBiome`), benchmark (`m 9210`), main menu (`PushScreenByClass(WBP_MainMenu_C)`, `m 9868`). Each biome button first sets `HMQ.LevelGenCacheEnabled` from the checkbox, which starts unticked when the cache is on (`m 6231`).
+- **The mod:** [`mods/BootMenu`](mods/BootMenu/README.md), 0.1.0: the console command `bootmenu` (or F11) finds the live `WBP_BootMenu_C` and calls `DevShowMenu`; `bootmenu_info` only prints. Written, not installed, not tested.
+- **Not known:** whether mouse or gamepad can press the buttons (with a boot option the screen skips its cursor set-up, `m 8337`); what `WBP_MainMenu` is (not unpacked).
+- **Status:** step 1 confirmed in game; step 2 read in code, untested.
 - **Date:** 22 Dec 2026.
 
 ## Reproducible play: what is known
@@ -519,11 +554,16 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | The same room variants (hazards) | unknown: a new pick each run (RE-053); its random source is not read | open | |
 | A launch that starts in Echoing Ruins, from a save | the flag `SwampMode` (RE-010), with `ActComplete01` so a restart agrees (RE-009) | read in code; T1 not run | no mod |
 | A launch that starts in a chosen biome | the launch option `-BootBiome=<biome>` (RE-012) | confirmed in game, six biomes; it writes story flags into the profile | no mod |
+| A separate profile and config for a test, with the live save untouched | the launch option `-saveddirsuffix=<name>` (RE-019) | read in code; untested | no mod |
 | A launch that starts in a chosen biome on a chosen layout | that launch option plus the `Engine.ini` line above (RE-012, RE-004) | confirmed in game, six biomes (F2, F3) | no mod, no save edit |
 
 ## Mods
 
-None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is [`../layout-newgame/LayoutCheck`](../layout-newgame/LayoutCheck) (`biome_cache`, `biome_info`, `biome_enter`).
+| Mod | Does | Status |
+|---|---|---|
+| [`mods/BootMenu`](mods/BootMenu/README.md) 0.1.0 | calls the boot screen's own `DevShowMenu` (RE-059) | written, not installed, not tested |
+
+A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is [`../layout-newgame/LayoutCheck`](../layout-newgame/LayoutCheck) (`biome_cache`, `biome_info`, `biome_enter`).
 
 ## Open
 
@@ -531,6 +571,9 @@ None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/mai
 - RE-014: Tower phase 1 by `-BootBiome=TimelessTower`; why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
 - RE-016: launch options in Blueprints that are not unpacked.
+- RE-019: `-saveddirsuffix=` in game.
+- RE-059: `DevShowMenu` in game; what `WBP_MainMenu` is.
+- RE-017: where the game reads the SKU mode, and why the console setting showed nothing.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
