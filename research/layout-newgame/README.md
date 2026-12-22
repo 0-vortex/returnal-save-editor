@@ -10,6 +10,7 @@
 | D1 | Save edit into another biome: a fresh save set to Crimson Wastes (`BiomeConfig`, `LayoutPath`, `LayoutSeed`) | The chosen layout loads, but the start is broken: on top of the start room, no Suspend Cycle, and the cycle is dropped |
 | D2 | The biome doors' own call: New Game, forced seed, then `EnterBiome_Async(BC_CrimsonDesert)` | Works: the chosen desert layout, the player in its start room, Suspend Cycle normal |
 | F | Launch option `-BootBiome=CrimsonDesert` on the game's own fresh profile, no suspended cycle, no save edit | Works: the cycle started in Crimson Wastes on a random first-visit layout. Only End Cycle was offered, not Suspend |
+| F2 | F plus `HMQ.LevelGenCacheForcedSeed` set at startup in `Engine.ini` | Works: Crimson Wastes on exactly the forced layout |
 | E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
@@ -190,7 +191,24 @@ The reverse-engineering session proposed this (record RE-012 in [`../reverse-eng
 - **User:** Suspend Cycle was not offered, only End Cycle. Accordingly the game wrote a suspend file with no data and no validity file.
 - **Not reported:** whether the boot screens were skipped, the landing spot and the lighting.
 
-**So:** on PC, a launch option starts a new cycle in a chosen biome with no save edit and no mod. Combined with `HMQ.LevelGenCacheForcedSeed` (C), that may also fix the layout [untested]. The cycle can't be suspended, so a run started this way has to be played in one go.
+**F2, the same with a forced seed, 18:45–18:47.** The same state and launch option as F. The one change: two lines appended to the user `Engine.ini`, after the main session's `[SystemSettings]` block, which was untouched. The file was backed up first.
+
+```ini
+[ConsoleVariables]
+HMQ.LevelGenCacheForcedSeed=2513707001
+```
+
+The seed is Crimson Wastes first-visit layout 81 (file `xx0`); F's unforced boot had given `xx1` layout 74.
+- **The argument reached the game:** `notproton-run.log` has `-BootBiome=CrimsonDesert` for this launch [files].
+- **The game's report:** `biome_info` gave CrimsonDesert, state 2. `biome_cache` gave **`CrimsonDesert_TE_C/000/xx0/2513707001`**, exactly the forced layout [files].
+- **The profile:** the same desert-entry flags as F [files].
+- **Cleanup:** the game rewrote `Engine.ini` on exit and kept the two lines. Afterwards the file was put back to its pre-test content, once a comparison showed that only those lines differed.
+
+**So:** on PC, with no save edit and no mod, a launch option plus one startup setting starts a new game in a chosen biome on a chosen layout. That fits reproducible races. Not tested here:
+- whether a seed set in `Engine.ini` also forces later loads in the session, such as the next biome or a restart;
+- how it behaves when it doesn't fit the folder the game picks.
+
+The cycle can't be suspended, so a run started this way has to be played in one go. Remove the setting before normal play.
 
 ## Not tested
 
@@ -217,6 +235,7 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
   - `UE4SS-a2.log`, `UE4SS-launch.log` and `UE4SS-a2b.log`: the logs;
   - `SaveGames-live-20261222-123805/` and `…-162913/`: the user's live save (the 11:43 state), restored after each run, hash-checked.
 - For F: `SaveGames-after-bootbiome-…` (what the game wrote), `UE4SS-bootbiome.log` and `notproton-run-bootbiome.log`. The live save (the 18:22 state) is in `SaveGames-live-20261222-182710/` and was restored, hash-checked.
+- For F2: `SaveGames-after-bootseed-…`, `UE4SS-bootseed.log`, `notproton-run-bootseed.log`, and `Engine.ini.before-bootseed-…` / `Engine.ini.after-bootseed`. The live save is in `SaveGames-live-20261222-184515/`; it and `Engine.ini` were restored, hash-checked.
 
 For section E, `.claude/tmp/2026-12-21-act2/` holds:
 - `unpacked/`: the packages, unpacked with u4pakreturnal 1.1 in CrossOver by `unpack.sh`, which reads the paks and writes only there;
