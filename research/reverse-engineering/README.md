@@ -564,7 +564,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer:** two ways, both the game's own.
   1. **The file.** The game builds the path `<Content>/RawData/Tweakables.xml` and parses entries of the form `<name type="Bool|Int|Float" value="…" />` (loader at `0x1805f9750`; a second user of the path at `0x1805fbc50`). The shipped file is in `pakchunk0` and holds 145 entries; none of the trait or stat-block switches of RE-060 is among them, so those run on their defaults.
   2. **The call.** `UHMQTweakableBlueprintLibrary.SetTweakableValueBool(TweakableName, NewValue, OutState)`, with `Int`, `Float` and vector forms, and matching getters. They are static and Blueprint-callable, so a UE4SS Lua mod can call them. The game has about 780 tweakable names.
-- **Hypotheses:** a patch pak that carries an edited `Tweakables.xml` would set a switch for every run with no code at all; a patch pak overriding a shipped file is confirmed for a layout (RE-041's pak), not for this file. A loose file next to the paks would most likely not win over the packed one. No console command for tweakables was found.
+- **Hypotheses:** a patch pak that carries an edited `Tweakables.xml` would set a switch for every run with no code at all; a patch pak overriding a shipped file is confirmed in game for a layout and a room descriptor (the Theia pak, RE-039), not for this file. A loose file next to the paks would most likely not win over the packed one. No console command for tweakables was found.
 - **Status:** read in code; untested.
 - **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x1805f9750 0x420`; the unpacked `RawData/Tweakables.xml`.
 - **Date:** 22 Dec 2026.
