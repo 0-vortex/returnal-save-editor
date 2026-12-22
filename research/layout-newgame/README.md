@@ -334,6 +334,7 @@ The reverse-engineering session read every button in code (RE-075, [`../reverse-
   - [files] `MalignantKeyMigrated`, first in the base profile's list, is last after both runs. That is what a cleared and rebuilt list would show.
   - The runs had UE4SS's CheatManagerEnabler on: its log line appears as each map loads. Without a cheat manager the loadout is most likely skipped (hypothesis).
   - **On a real profile these two buttons would wipe the story flags.**
+  - Run 5's crash, read from the report's stack: the old persistent map has a layout generator, which reads the current biome's data from the biome manager. With no biome entered that pointer is null, and the read lands on address `0xf0`, the address in the report. Debug_Minimal fails the same way (G run 3a). The boss and house maps have no generator, which is why they loaded.
 
 Afterwards both mods were removed. `Saved_RETest` keeps run 6's profile and the user's copied settings. Its own default settings are kept in `.claude/tmp/2026-12-21-layout-newgame/devmenu/config-before/`.
 
