@@ -5,6 +5,17 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.3.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.2.0...v1.3.0) (2026-12-22)
+
+### 🍕 Features
+
+* **research:** CutRooms 0.3.0 adds a free camera on F5 that you can land ([51510f6](https://github.com/0-vortex/returnal-save-editor/commit/51510f6d123bf80248daf31e72c7461386f42565))
+* **research:** CutRooms 0.3.0 adds the hospital and the six house maps ([dc60d06](https://github.com/0-vortex/returnal-save-editor/commit/dc60d06e7e1c9370843161c8408a6241075c67c9))
+
+### 📝 Documentation
+
+* **research:** CutRooms 0.3.0 works in game ([e3975d2](https://github.com/0-vortex/returnal-save-editor/commit/e3975d2558286df2e75b11ca97a7b12c5ee490dc))
+
 ## [1.2.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.1.0...v1.2.0) (2026-12-21)
 
 ### 🍕 Features
