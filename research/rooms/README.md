@@ -11,7 +11,7 @@ A biome run loads one of the pre-built layouts the game ships: 327,172 layouts i
 | Read me | topic | What the sheets hold, door names, biome names, confidence labels. |
 | Rooms | room metadata file (497) | Biome, room, type, theme, map; how many layouts and story states place it, copies per layout, rooms from the start; doors and door types; max to place, room attributes. |
 | Room contents | room + level + class (5,188) | What each room's map places, from its levels: hazards (with their variants, e.g. `_Hazards_A`/`_B`), water, grapple points, items, pickups, enemy spawn points, fights, story triggers. The kinds come from class names. The Rooms sheet has a one-line summary per room. |
-| Room variants | room + sublevel (690, 197 rooms) | From each room's selector: whether a sublevel always loads, is one of a set, or loads alongside the others (Tower phases); the biomes it may load in; the story flags it needs or must not have; Tower phase flags; weight; chance in its set per biome; what it holds. The Rooms summary names each variant's biomes and flags. |
+| Room variants | room + sublevel (690, 197 rooms) | From each room's selector: whether a sublevel always loads, is one of a set, or loads alongside the others (Tower phases); the biomes it may load in; the story flags it needs or must not have; Tower phase flags; weight; the chance that the room loads one of the set at all (`DressingSelectionChance`); the chance of each one per biome; what it holds. The Rooms summary names each variant's biomes and flags. |
 | Doors | door of a placed room (1,152) | Door type and attributes, local position and facing; how often it is used, closed, open or not listed. |
 | Links | room + door → room + door (19,616) | Which room connects to which through which doors, and in how many layouts and story states. Kind `door` comes from the layout files. Kind `inferred` (7 rows) links pieces that no door connects (teleporters, eagle nests, the Derelict Citadel boss room) by room type and is untested. |
 | Story states | layout folder (116) | The folder's story flags, its files and layouts, different room sets, rooms per layout, rooms to the boss, first-visit routes, the template sets it uses, variants and files per variant. |
@@ -20,7 +20,7 @@ A biome run loads one of the pre-built layouts the game ships: 327,172 layouts i
 | Rooms by variant | variant folder + room | The same per variant (e.g. `x22` = Tower + Stairs): what a run gets once the save's decks have picked the variant. |
 | Room links by state | story state + room pair | Which walk-through rooms border which, without door numbers, and in how many of the state's layouts. |
 | Layout files | layout file (2,379) | Folder, variant, layouts, room ranges. |
-| Rules | rule (18) | What limits the layouts a run can get, each with confidence and source. |
+| Rules | rule (19) | What limits the layouts a run can get, each with confidence and source. |
 
 **Non-rooms:** 17 rooms have the types `ExtDecor` (exterior showpieces), `Wall_L` / `Wall_R` (wall pieces), `Blocker`, `BossBG` (backdrop), `Fake` and `SpecialLevelBlocker`. They're placed in layouts but aren't rooms you walk through. They stay in Rooms, Doors and Links, marked "Walk-through room: no" in Rooms. The combination and room-link sheets leave them out. Rabbit-hole rooms count as rooms. The `CantBeExplored` room attribute isn't the rule, because it also marks Citadel tower floors you walk through.
 
@@ -69,7 +69,7 @@ Read in the game files on 21 Dec 2026. R01–R04 confirmed steps 2 and 3 in game
 1. **Story flags pick the folder.** The generators test only story flags. The test list adds a few debug or demo names and `IceShopDoorUnlocked`, but no xeno-glyph, scout log or datacube flag.
 2. **Templates pick the variant.** Each generator has up to three template sets (Templates sheet), and the flags decide which sets a state uses. The variant folder name has one character per set: the template's digit, or `x`. All 2,379 shipped folder names fit this, so `build.py` stops if one doesn't.
 3. **The save holds the template decks** (a resume removes one too, R02). `BP_SaveGame` keeps a deck per set (`AFLevelGenTemplates0–2` …). A run takes each deck's first template. An empty deck refills with the whole set in shuffled order, and the used template is removed after the level is made. So the next variant comes from the save, and each template comes once before a set repeats.
-4. **A file, then a layout.** A file is drawn from the variant folder with even odds (from DLL symbol names only). How the layout inside it is picked is not established.
+4. **A file, then a layout, both new picks each run** (R09, R06). The file most likely has even odds (from DLL symbol names only). How the layout inside it is picked is not established.
 
 The other unlocks don't choose rooms. Datacubes gate 18 loot items (`Loot.json`), scout logs spawn at `AudioLog` points in 11 rooms, and xeno-glyphs are in no layout or room metadata.
 
@@ -124,5 +124,5 @@ It prints:
 - **Reachable story states.** Not every flag combination with a folder may happen in normal play (Overgrown Ruins alone has 86 folders, plus Challenge).
 - **How the game picks the layout inside the variant file.** It doesn't come from the save (R06): the same save gave layouts 18 and 43. What decides the pick is unknown.
 - **Story-flag gates work both ways.** Your own save (`saves/live-before-R01`, which has `MistGatePassed`) loaded `AF_Reward_opened_Enemies_D`, a variant that needs that flag. Its base loaded none of its five extras: they need `BladeIntro` and load only 10% of the time (`DressingSelectionChance`).
-- **Which room variant a run loads** (`_Hazards_A`/`_B`, `_Variant_*` …). Each room's selector says which sublevels may load in which biome and story state (R07). Which allowed `SingleVariation` entry gets picked is untested, most likely by weight. The suspend file records the pick: each room's `SublevelFingerprint`, which `compare.ts` prints.
+- **The odds of a room variant** (`_Hazards_A`/`_B`, `_Variant_*` …). Each room's selector says which sublevels may load in which biome and story state (R07), and the pick is new each run (R08). Whether the odds follow `OccurrenceWeight` is untested: `AF_Tiny_02`'s two entries both weigh 1. The suspend file records the pick: each room's `SublevelFingerprint`, which `compare.ts` prints.
 - **The Tower of Sisyphus folders.** Its two flags (`TTPersistentStage1` or `2`, and `TT_Trailer_Run`) aren't matched to the phases, so `predict.ts` gives only the Tower's variant, not its folder.

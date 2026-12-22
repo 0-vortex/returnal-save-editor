@@ -164,10 +164,10 @@ README_ROWS = [
                       '(from the AllowedInBiomes mask, bit n = EBiome n; mask 0 read as any biome); the story flags it needs or must not have; Tower phase '
                       'flags; its weight; the chance that the room loads one of its set at all (DressingSelectionChance, read as a percent; 100% where the selector leaves it out); '
                       'and the chance of this one when every flag allows it. A shared room carries each biome\'s variants. '
-                      'Which allowed sublevel of a set a run gets is untested (most likely by weight). The suspend file records the pick.'),
+                      'Which allowed sublevel of a set a run gets is a new pick each run (R08); whether the odds follow the weights is untested. The suspend file records the pick.'),
     ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
                       'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
-                      'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: a run loads one of each group (which one is not established). '
+                      'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: the room\'s selector decides which may load (Room variants), and the pick is new each run (R08). '
                       'Placed pickups include story items that only some story states show. The Rooms sheet sums this up per room.'),
     ('Links', 'Which room connects to which, through which doors, summed over all layouts. "door": a used door of the layout file, '
               'from the room placed first. "inferred": pieces that no door connects, linked by room type (Crimson Wastes teleporters, '
@@ -208,8 +208,9 @@ RULES = [
      'Flag combinations without a folder.', 'files, untested', 'README 6a++, "How a cycle picks one" (CVar help text)'),
     ('The variant folder (x01, 0x1 ...) is one template per template set: each character is the template\'s place in its set, x when the story state '
      'does not use that set (Templates sheet). Which sets a state uses depends on its flags, e.g. Overgrown Ruins swaps its variety set at BladeIntro.',
-     'Which variant folders a story state has: 1 to 48 (Story states, Variants).', 'files; R01 matched one case in game',
-     'Generator Blueprints, GetTemplateSet and PickTemplateIndex; matches every shipped folder name, and each Overgrown Ruins template adds its rooms (Templates sheet)'),
+     'Which variant folders a story state has: 1 to 48 (Story states, Variants).', 'confirmed in game (R01-R04, R09)',
+     'Generator Blueprints, GetTemplateSet and PickTemplateIndex; matches every shipped folder name, and each Overgrown Ruins template adds its rooms (Templates sheet). '
+     'In game each run loaded the variant predict.ts named from the decks: x22 (R01), x01 (R03-2), x02 (R04), x21 (R08) in Overgrown Ruins; 00?, as 000 or 001, in Echoing Ruins (R09)'),
     ('The save keeps a deck per template set (BP_SaveGame AFLevelGenTemplates0-2, CDLevelGenTemplates0-3, IceLevelGenTemplates0-3, SwampLevelGenTemplates0-3, '
      'URLevelGenTemplates0-3, TTLevelGenTemplates0-2). A run takes the first template of each deck. Resuming a suspended cycle also removes the first template of every deck of its biome, without picking or refilling (R02). An empty deck is refilled with the whole set, shuffled; '
      'a template the current story state does not use is dropped and the next one taken. After a level is made the generator removes the used template from each deck.',
@@ -251,9 +252,11 @@ RULES = [
      'always loads. Each has an AllowedInBiomes mask (bit n = EBiome n: 2 Overgrown Ruins, 4 Echoing Ruins, 8 Derelict Citadel, 16 Crimson Wastes, '
      '32 Abyssal Scar, 128 Fractured Wastes), required and forbidden gameplay and game-instance flags, and an OccurrenceWeight. Rooms that two biomes share '
      'carry each biome\'s variants, e.g. AF_Tiny_03\'s five hazard variants load only in Echoing Ruins. Some selectors give a chance that one of the set loads '
-     'at all (DressingSelectionChance, percent): AF_Start_03\'s base extras load 10% of the time, which fits your save\'s base having none of them.',
-     'Which hazards, enemies and rewards a room shows in a run (Room contents).', 'files; R07 consistent',
-     'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice'),
+     'at all (DressingSelectionChance, percent): AF_Start_03\'s base extras load 10% of the time, which fits your save\'s base having none of them. '
+     'Which allowed sublevel of a set loads is a new pick each run (R08); whether the odds follow OccurrenceWeight is untested.',
+     'Which hazards, enemies and rewards a room shows in a run (Room contents).', 'files; R07 consistent; new pick each run confirmed in game (R08), odds untested',
+     'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice; R08, 22 Dec 2026: from the same save AF_Tiny_02 loaded Hazards_B '
+     '(you saw beams in the air), then Hazards_A (beam walls on the ground)'),
     ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
      'Not which rooms are placed.', 'files (absence); placement open', 'Pak index; LogEntries.json lists them as codex entries (group Murals)'),
 ]
