@@ -9,9 +9,11 @@
 | C | No save edit: `HMQ.LevelGenCacheForcedSeed <seed>` in the console at the title, then New Game | Works. The seed picks both the file and the layout (two runs out of two). |
 | D1 | Save edit into another biome: a fresh save set to Crimson Wastes (`BiomeConfig`, `LayoutPath`, `LayoutSeed`) | The chosen layout loads, but the start is broken: on top of the start room, no Suspend Cycle, and the cycle is dropped |
 | D2 | The biome doors' own call: New Game, forced seed, then `EnterBiome_Async(BC_CrimsonDesert)` | Works: the chosen desert layout, the player in its start room, Suspend Cycle normal |
-| E2 | Save edit for an Act 2 start: a fresh profile with `ActComplete01` (then also `FirstPlay`), no suspended cycle | Not found yet: both runs started in Overgrown Ruins. The user's late-game profile without its suspended cycle did start in Echoing Ruins |
+| E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
+
+**Every save edit here is a state that normal play doesn't produce.** A result shows what the game does with that exact file, and anything normal play would have written along the way is an unconfirmed variable. A, B and D1 change one choice in the game's own fresh save. E2's runs 1 and 3 add story flags out of their natural order (see the caveat there).
 
 Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]** checked in the game's or the save's files, **[untested]** a guess. "New game" means a brand-new save (the user's choice), not a new cycle in a save with story progress.
 
@@ -110,7 +112,7 @@ Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]**
 
 The user's lead: a switch inside biome 3 after killing Nemesis, which plays like the Helios switcher between biomes 1 and 4. All of the following was read from the unpacked assets and the Returnal DLL [files].
 
-**Status, 22 Dec 2026: the restart-biome reading below is unconfirmed.** The in-game runs in E2 contradict it: a fresh save with `ActComplete01` started in Overgrown Ruins. The code question has moved to the reverse-engineering session, and this session no longer reads the game's code. The asset findings (the switch, the cinematic, the Helios switcher) are as read; none has been tested in game.
+**Status, 22 Dec 2026: the restart-biome reading below is unconfirmed.** E2's runs 1 and 3 seem to contradict it, but they used artificial profiles, so they settle nothing either way. The code question has moved to the reverse-engineering session, and this session no longer reads the game's code. The asset findings (the switch, the cinematic, the Helios switcher) are as read; none has been tested in game.
 
 **The switch after Nemesis:**
 - `Maps/Citadel/Boss/CI_PreBoss_00.umap`, the pre-boss room, places `BP_Interactable_FailedEscape`, an instance of `/Game/Gameplay/BP_Interactable`.
@@ -126,7 +128,7 @@ The user's lead: a switch inside biome 3 after killing Nemesis, which plays like
 
 Act 2 → 3 follows the same pattern in `BP_Cinematic_XaosEscape` (`PersistentFlag` `ActComplete02`): it sets `SwampMode`, `ActStart03` and `EndGameTransitionScreen`, then calls `RestartGame(true, 2, BC_Swamp)`.
 
-**How later cycles pick their start biome (a reading, unconfirmed; E2 contradicts it for a fresh save):** `UBiomeManager::GetRestartBiome()` in the Returnal DLL is the only code that reads the name `SwampMode`.
+**How later cycles pick their start biome (a reading, unconfirmed):** `UBiomeManager::GetRestartBiome()` in the Returnal DLL is the only code that reads the name `SwampMode`.
 - If the biome manager holds a restart biome set during the session (`SetRestartBiome`), it returns that one. `ATouristGameMode::GetRestartBiome` clears it after use, except for the Tower.
 - Otherwise, as read, it decides from three persistent flags:
 
@@ -147,6 +149,12 @@ Act 2 → 3 follows the same pattern in `BP_Cinematic_XaosEscape` (`PersistentFl
 
 Each run used a profile with no suspend files, so the game started a new cycle at launch. The profiles were built with [`flag-experiment.ts`](flag-experiment.ts), which adds flags to `GameplayFlags`, checks that the file parses back byte for byte, and writes only `SaveProfile.sav`. Each was installed with the game closed and Steam offline, and the user's live save was restored after each run. "Suspend Cycle" here is the menu's Suspend (suspend and resume); the menu also has End Cycle, and both quit the game (user).
 
+**Caveat: runs 1 and 3 used artificial states with unconfirmed variables.**
+- In normal play the first cycle runs in a special prologue biome until the first death. Reaching and killing Nemesis writes a great deal along with the failed-escape cinematic (user, 22 Dec 2026). Speedrunners skip things but still progress through that flow.
+- A fresh profile with one or two act flags added has none of that. So these runs only show what the game does with these exact files, not how it reaches Act 2.
+- Only run 2 used a profile the game itself produced.
+- These runs were first presented to the user as tests of the game's Act 2 logic, without this caveat. It was added after the user pointed it out.
+
 | Run | Profile | Start (`biome_info`, `biome_cache`, the suspend file) |
 |---|---|---|
 | 1 | baseline + `ActComplete01` | **Overgrown Ruins**: AlienForest, `AlienForest_C/000000000000/x0x/4162166773`, `BC_AlienForest` |
@@ -160,9 +168,9 @@ Each run used a profile with no suspend files, so the game started a new cycle a
   - So a launch with no suspended cycle does start a later-act save in Echoing Ruins.
 - **Run 3** (16:29–16:33). The game played the first-death wake-up at the ship instead of the prologue.
   - It added `ChaserIntro`, `A1_AF_095_FirstDeath`, `ShipStart`, `ShipIntroDateTime`, the tutorials `MultiplayerTutorial` and `ship_tutorial`, the `PistolMaster` activity, and the deck `AFLevelGenTemplates1` `["Hex","Flat"]` [files].
-- **Built, not run:** the run 3 profile plus `SwampMode` (`.claude/tmp/2026-12-21-layout-newgame/a2c-install/`).
+- **Withdrawn, not run:** the run 3 profile plus `SwampMode` (`.claude/tmp/2026-12-21-layout-newgame/a2c-install/`) is the same kind of artificial state.
 
-**So far:** what makes a launch start in Echoing Ruins is in the late-game profile but not in `ActComplete01`, nor in `ActComplete01` + `FirstPlay`. No save edit for a new game in Act 2 has been found yet.
+**So far:** a naturally progressed late-game profile with no suspended cycle starts the next launch in Echoing Ruins (run 2). Runs 1 and 3 don't show how Act 2 starts in normal play. An Act 2 start for the editor would have to come from a profile that natural play wrote around the Nemesis kill, or from a full list of what the kill and the cinematic write, not from single flags.
 
 ## Not tested
 
@@ -171,7 +179,7 @@ Each run used a profile with no suspend files, so the game started a new cycle a
 - `HMQ.LevelGenCacheForcedSeed` set in `Engine.ini` instead of the console, or with a seed from another story state's folder.
 - D1 with `PersistenceBiomeData[0].Biome` changed too.
 - Section E's asset findings in game: the failed-escape switch and the Helios switcher.
-- A save edit that starts a new game in Act 2 (E2): the `SwampMode` variant is built but not run.
+- How Act 2 starts in normal play, and any save edit that reproduces it (E2). The runs so far used artificial profiles.
 
 ## Files
 
