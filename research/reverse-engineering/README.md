@@ -127,7 +127,7 @@ New findings of this session (full records below):
 | [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) set aside |
 | [RE-011](#re-011) | The launch flow: resume when the suspend data is valid, otherwise a new cycle with proficiency and weapons reset | read in code |
 | [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | **confirmed in game** for six biomes (22 Dec, layout-newgame §F); `TTBoot=`, Nightmare, Debug_Minimal and the Tower untested |
-| [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | five of eight predictions confirmed in game, one refuted (Debug_Minimal with the cache off), one crash explained, Tower phase 1 open |
+| [RE-014](#re-014) | What the untested boot options do: `BootBiome=Nightmare`, `Debug_Minimal`, the Tower values, and `TTBoot=` | five of eight predictions confirmed in game, one refuted (Debug_Minimal with the cache off), one crash explained; Tower phase 1 **confirmed in game** through the developer menu's button (23 Dec), not yet by its launch options |
 | [RE-015](#re-015) | The developer boot menu (quick-start buttons) cannot open: `IsDeveloperMode` and `IsEditorMode` always return false | read in code |
 | [RE-016](#re-016) | The game's own native code parses no boot option besides the engine's standard ones; the game-specific ones are in three Blueprints: `BootBiome=`, `TTBoot=`, `-SingleLevelName=` and a dead `-nomedia` | read in code; every package searched |
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
@@ -148,7 +148,7 @@ New findings of this session (full records below):
 | [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
 | [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
 | [RE-076](#re-076) | The daily challenge's loadout is drawn from the trait table when the challenge states refresh (on connect, on request, at a period change), before a challenge starts; the checks and hooks a mod has for challenge mode and the Tower | read in code; untested |
-| [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; Start from Clipboard is empty; Play Single Room cannot work | read in code; no button tested one by one. In [`developer-menus.md`](developer-menus.md) |
+| [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; four buttons **confirmed in game** (Swamp, Timeless Tower, Reaper Boss, Theia Prototype). In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -271,7 +271,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Evidence for the CVars** (their registrations): `HMQ.LevelGenCacheForcedSeed` → `0x180f4ee50` (stub `0x18001c4b0`, a string read with `_wtoi64` and used as 32 bits); `HMQ.LevelGenCacheEnabled` → `0x180f4ee38` (default 1); `HMQ.ForceIdenticalLevelGen` → `0x180f4ea70` (default 0); `HMQ.LevelGenFlagFallback` → `0x180f4ea88` (default 1).
 - **On failure:** if the normal load fails the game raises the fatal error "Offline LevelGen: %s" (`0x180359976`). If `LoadSpecificLayout` or `LoadSpecificSeed` fails it returns without `OnGenerationCompleted` (`0x1803599b8`): the load never finishes. That fits CL's endless loading; that CL failed for this reason is a hypothesis.
 - **Not found:** where a resume copies the save's `LayoutPath` and `LayoutSeed` into the actor. The only native writer of `+0x340`/`+0x350` read so far is `LoadLevelGen_Internal`.
-- **Reproduce in game** (the layout-newgame session's test C): with the UE4SS console, type `HMQ.LevelGenCacheForcedSeed <seed>` at the title, start a new game, then `biome_cache` (mod `../layout-newgame/LayoutCheck`) prints `<generator>/<folder>/<variant>/<seed>`.
+- **Reproduce in game** (the layout-newgame session's test C): with the UE4SS console, type `HMQ.LevelGenCacheForcedSeed <seed>` at the title, start a new game, then `biome_cache` (mod LayoutCheck, now in its own repository: `returnal-mods/LayoutCheck`, 1.0.0) prints `<generator>/<folder>/<variant>/<seed>`.
 - **Without a console** (F2, F3, confirmed in game 22 Dec 2026): append `[ConsoleVariables]` and `HMQ.LevelGenCacheForcedSeed=<seed>` to the user `Engine.ini`; the game keeps the lines when it rewrites the file on exit, so remove them afterwards.
 - **Date:** 22 Dec 2026.
 
@@ -496,7 +496,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **The Debug_Minimal crash, read:** the crash report's top frames are `ULevelGenCache::SetFallbackFlags`+0x26 (`0x1803678f6`), called from `LoadLevelGen` (`0x18035a92a`) and `KickoffGeneration`. No layout file is found, `HMQ.LevelGenFlagFallback` is on, and `SetFallbackFlags` reads the row struct of the biome config's `LevelGenInfoTable` (config`+0xc8`, then `+0x28`). `BC_DebugMinimal` has no such table, so the pointer is null and the read at `0x28` faults. The fatal error of RE-004 comes one step later and is never reached.
 - **Not explained:** why the live generator never finishes for Debug_Minimal; and why the Tower boots give no weapon.
-- **Status:** rows 2, 3, 7 and 8 of the first table confirmed in game; the Nightmare stage confirmed up to its start room; the plain Debug_Minimal crash confirmed with a different cause than predicted, now read; the cache-off variant **refuted**; Tower phase 1 open.
+- **Status:** rows 2, 3, 7 and 8 of the first table confirmed in game; the Nightmare stage confirmed up to its start room; the plain Debug_Minimal crash confirmed with a different cause than predicted, now read; the cache-off variant **refuted**; Tower phase 1 **confirmed in game** on 23 Dec through the developer boot menu's "Timeless Tower" button, which makes the same `DebugBootTT(BC_TimelessTower_p1)` call (biome 13, layout `TimelessTower_Phase1_C/00/x0x/645814981`; RE-075). The launch options for it are still not run.
 - **Date:** 22 Dec 2026.
 
 ### RE-015
@@ -846,8 +846,12 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   7. **Disable OLG** is `HMQ.LevelGenCacheEnabled`, sent before each biome button. The **Phase 2 and Phase 3** buttons turn the cache off themselves; the `-TTBoot=` option does not. **Timeless Tower** is itself a button: phase 1. **Resume** without valid suspend data starts a new cycle.
   8. **Reset Save Game** is the only button that resets the profile, keeping settings (`ResetSaveGame(self, false)`). That matches the test profile's end state of 22 Dec.
 - **Correction to RE-070:** its list was keyed by handler function names, and several handlers carry an older widget name (the handler named `Button_Overgrown` belongs to the button labelled "Swamp"). The catalogue uses the class's real bindings; the maps and the warnings in RE-070 stand.
+- **In game** (22–23 Dec 2026, the layout session's `devmenu` runs, checked here in their saves and logs):
+  - Swamp (run 1) and Timeless Tower (run 2) did what the rows say: the Swamp button wrote exactly the flags of `-BootBiome=Swamp` and arrived with a valid suspended cycle; the Timeless Tower button loaded biome 13 with layout `TimelessTower_Phase1_C/00/x0x/645814981`, the phase 1 that RE-014 had open.
+  - Reaper Boss (run 3) and Theia Prototype (run 4) opened their maps in boot mode 0 with no biome, as read. **But the profile gained 16 and 45 flags, which my reading of the buttons did not predict.** The buttons write none; the boss in the opened map does. Read after the runs: every `BP_BossBase` that finds itself in boot mode 0 calls the cheat manager's `ApplyLoadout` with its own `PlayerLoadout` (`m 6488` → `ApplyPlayerPreset`). The base loadout clears all gameplay flags first (`ClearAllGameplayFlags`, `SaveGame.ClearAllFlags()`), then sets its flag list and the eight flags of `UTouristSaveGame::SetAllTutorialFlag` (the list at `0x180e83a60`), and gives a weapon, items and Clarity. The numbers fit: Reaper's loadout has the base list of 12 flags plus 4 tutorial flags not in it; Theia's is the Citadel loadout with 21, plus the same 4, plus the discovery and collected flags of the items it gives.
+  - So on a real profile these two buttons would wipe the story flags. The runs were in `Saved_RETest`; the live save and Steam's stats file did not change. The Theia run moved an achievement counter in that test profile (`GainClarity`).
 - **Not explained:** why Resume showed without suspend data; what the game does when a button's map is missing (the new boot screen object of 21:26:44 would fit a fall back to the boot map: hypothesis).
-- **Status:** read in code. The menus are confirmed on screen (RE-059); no button is tested one by one.
+- **Status:** read in code; four buttons **confirmed in game**, two of them with an effect the first reading missed and the second explains. The other buttons are not tested.
 - **Reproduce:** `python3 -I scripts/bp-trace.py WBP_MainMenu.txt` and `… WBP_BootMenu.txt` on the dumps; the bindings are the `ComponentDelegateBinding` export in the reader's JSON output.
 - **Date:** 23 Dec 2026.
 
@@ -909,12 +913,12 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 |---|---|---|
 | [`mods/BootMenu`](mods/BootMenu/README.md) 0.1.0 | calls the boot screen's own `DevShowMenu` (RE-059) | works in game (22 Dec 2026, layout-newgame §I); installed for that test and removed after it |
 
-A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is [`../layout-newgame/LayoutCheck`](../layout-newgame/LayoutCheck) (`biome_cache`, `biome_info`, `biome_enter`).
+A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one.
 
 ## Open
 
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
-- RE-014: Tower phase 1 by `-BootBiome=TimelessTower`; why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
+- RE-014: Tower phase 1 by its launch options (the button is confirmed); why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
 - RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
