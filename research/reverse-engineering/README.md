@@ -611,7 +611,10 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question** (SpeedrunKit Q1): which function gives a new weapon its alt-fire and traits, from which inputs, and how many?
 - **Answer:** `FindTraits(Player)` of `Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits`, the parent of every player weapon. Each weapon rolls for itself when it is set up, so the roll is the same for a chest, a drop, a shop or a reward: the source only reaches it as the pickup's `SpawnProfile` name. In order:
-  1. **When.** The event `SetupWeaponForPlayer(Player)` runs `FindTraits(Player)` and then `SetupWeaponInternal(Player)` (ubergraph `m 5736` → `m 4085`). Only with authority, and once per weapon: it sets `TraitsFound` (`m 1196`). Native code raises the event through `APlayerWeapon::MulticastSetupWeaponForPlayer` (`0x18071b3d0`) from three places: `AWeaponCollectible::SpawnWeaponObjectForPlayer` (`0x1801744a0`), where a pickup creates its weapon actor and owns it, and two unexported functions (`0x1803c96f0`, `0x1803c9a90`).
+  1. **When: as soon as the pickup exists, not when it is picked up.** `AWeaponCollectible::BeginPlay` (`0x1801510a0`) sends the request `AServerRelay.ServerTrySpawnWeaponObject(pickup, player)` (stub `0x18073a860`), and so does the pickup gaining a player's focus (`OnCollectibleGainFocus_Implementation`, `0x18016ab50`). On the server it runs `AWeaponCollectible::TrySpawnWeaponObject` (`0x180178410`) → `SpawnWeaponObjectForPlayer` (`0x1801744a0`), which creates the weapon actor, owned by the pickup, and raises the weapon's event through `APlayerWeapon::MulticastSetupWeaponForPlayer` (`0x18071b3d0`). The event `SetupWeaponForPlayer(Player)` runs `FindTraits(Player)` and then `SetupWeaponInternal(Player)` (ubergraph `m 5736` → `m 4085`). Only with authority, and once per weapon: it sets `TraitsFound` (`m 1196`).
+     - The event's native part only stores the player in the weapon's `HasBeenSetupForPlayer` (`0x180589d80`).
+     - Two unexported functions raise the same event. `0x1803c9a90` puts an existing weapon in the player's hand and raises the event only if the weapon was never set up for a player, or that player is gone. The collect path (`AWeaponCollectible::OnCollected_Implementation` → `0x1803c8dc0`), the resume path (`USuspendAndResume::HandlePlayerDataLoad` → `0x1803d4120`) and the player's spawn (`0x1803cf7c0`) go through it. `0x1803c96f0` creates a weapon on the player with no pickup and always raises the event; `0x1803c8dc0` and an exec thunk reach it. So a pickup's weapon that was set up when the pickup appeared is not rolled again when it is collected.
+     - **One second roll exists, for co-op.** `AWeaponCollectible::SecondaryInteract` (`0x180171b30`) destroys the pickup's weapon and creates a new one, once (`bHasBeenRerolled`), when the player interacting is not the player the weapon was set up for.
   2. **Gate.** Without the profile flag `AltFireUnlocked` nothing is rolled at all (`m 1152`).
   3. **Weapon level.** The player's proficiency level at that moment. A pickup with `SpawnProfile` `Improved` adds 1 (85%) or 2 (15%); `Shop` adds 3; both capped at the maximum level (`m 1445`–`m 7385`).
   4. **Alt-fire: one.** Without the flag `AltFireIntroduced` it is always `AltFire_HomingBarrage` level 1 (`m 8316`). Otherwise it is drawn from the weapon's alt-fire pool, filtered by the profile (RE-066).
@@ -625,8 +628,8 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - `saves/Returnal_Save_File-77-1-0-1697894435`: a level-25 ShellCaster with types 67, 6, 38, 68 in slot 1, one from each of its four tiers, all unlocked; its alt-fire is type 16 at level 3 with goal 100, one above the profile's level 2; stat blocks 6 + 11 + 8 = 25.
   - `R09-1`, `R09-2`, `R09-3`: the level-15 starting pistol has an alt-fire and no trait; stat blocks sum to 15 each time (9+3+3, 6+6+3, 2+8+5).
   - `R07-2`: pistol Ricochet level 1 with goal 15 while the profile has it at level 0.
-  - `R02` and the other profiles without `AltFireUnlocked`: the pistol has no trait, no alt-fire, and all stat blocks at 0.
-- **Not read:** who calls `AWeaponCollectible::TrySpawnWeaponObject` (the one caller found is a virtual function at `0x180474d50` of an unidentified class), so the moment a pickup creates its weapon is open. The two unexported callers are not named.
+  - `R01-after` and `R02`, profiles without `AltFireUnlocked`: the pistol has no trait, no alt-fire, and all stat blocks at 0.
+- **Not read:** the condition function of the co-op re-roll (`0x18053c140`); when the collect path creates a weapon itself (`0x1803c8dc0` → `0x1803c96f0`).
 - **Status:** read in code; the tier count, goals, default-weapon rule and stat-block sum match game-written saves. No roll was watched in game.
 - **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits` on the dump of that package (also `GiveWeightedRandomGrindableTrait`, `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel`, `GetGatedMaxLevel`, `HasAnyTraitUnlocked`); the gate values in `Gameplay/Data/DA_ProficiencySettings`.
 - **Date:** 22 Dec 2026.
@@ -691,7 +694,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     - one or more `NextTraits`: the weapon gets exactly those, each by `GiveTrait(Type, max(Level, 1), Slot, locked if Level ≤ 0)`, and no roll. Then `ClearTraits()`. **Used once, by the next weapon that sets itself up.**
     - `NextStatBlockLevels`: copied to the stat blocks in order, then cleared.
   - `GiveTrait` needs trait data for the type: an alt-fire must have a row in `AltFireDataTable`, any other type an entry in that weapon's `WeaponTraitsData`. Otherwise the trait is dropped.
-  - In this path `TraitsFound` stays false. Should the same weapon be set up a second time, it would then roll on top. Whether that happens is not known.
+  - In this path `TraitsFound` stays false. Should the same weapon be set up a second time, it would then roll on top. Collecting the pickup does not set it up again (RE-064); `HandleDeserialize` does, and is not followed further.
 - **Status:** read in code. Untested.
 - **Date:** 22 Dec 2026.
 
@@ -699,13 +702,13 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question** (SpeedrunKit Q5): where could a small Lua mod act, and which properties hold the result?
 - **Answer:**
-  - **Path:** pickup creates its weapon (`AWeaponCollectible::SpawnWeaponObjectForPlayer`, native) → `SetupWeaponForPlayer(Player)` (event, reflected) → `FindTraits(Player)` → per draw `GiveWeightedRandomGrindableTrait(Traits, LevelGates, AltFire, AllowLocked, Player)` → `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel` → `GiveTrait(Trait, Level, Slot, Locked, Player)` → `UpdateTraitsSet()`. All but the first are Blueprint functions of `BP_PlayerWeaponWithTraits_C`.
+  - **Path:** the pickup begins play and asks for its weapon (`AServerRelay.ServerTrySpawnWeaponObject`, reflected) → `AWeaponCollectible::SpawnWeaponObjectForPlayer` (native) → `SetupWeaponForPlayer(Player)` (event, reflected) → `FindTraits(Player)` → per draw `GiveWeightedRandomGrindableTrait(Traits, LevelGates, AltFire, AllowLocked, Player)` → `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel` → `GiveTrait(Trait, Level, Slot, Locked, Player)` → `UpdateTraitsSet()`. All but the first are Blueprint functions of `BP_PlayerWeaponWithTraits_C`.
   - **Properties on the weapon actor** (the same object on the pickup and in the hand; the pickup holds it in `WeaponObject`):
     - `TraitsRuntime`: array of `GunTrait_RunTimeData` (`TraitType`, `Slot`, `IsNew`, `Level`, `UnlockGoal`, `UnlockProgress`, texts, icon). Replicated; `OnRep_TraitsRuntime` calls `UpdateTraitsSet`.
     - `TraitsSet`: map of trait type to level, the traits in effect; pushed into the firing scripts by `UpdateTraitsSet`.
     - `WeaponProficiencyLevel`, `StatBlocks`, `ReplicatedStatBlockLevels`, `TraitsFound`.
   - **Routes, least change first. All hypotheses until run in game:**
-    1. **Set the next weapon's traits with the game's own override** (RE-068): add `BPC_DebugWeaponSpawner_C` to the game state once, and call `AddTrait` before the weapon sets itself up. A pre-hook on `FindTraits` knows the weapon class (`self`) and can fill the component for that weapon only. No roll happens, so the result does not depend on the profile, the seed or the machine.
+    1. **Set the next weapon's traits with the game's own override** (RE-068): add `BPC_DebugWeaponSpawner_C` to the game state once, and call `AddTrait` before the weapon sets itself up, which is when its pickup appears (RE-064). A pre-hook on `FindTraits` knows the weapon class (`self`) and can fill the component for that weapon only. No roll happens, so the result does not depend on the profile, the seed or the machine.
     2. **Open the pools:** `SetTweakableValueBool('tourist__weapons__traits__disable_locked_traits', true)`, optionally `force_trait_level`. One call, but the draw stays random.
     3. **Change the odds in data:** a patch pak with an edited `GunTraitSpawnDataTable`. `Chance` 0 removes an entry (the draw needs `Chance > 0`), other values weight it. No code, same on every machine; the draw stays random. A patch pak overriding a shipped file is confirmed in game for other files only (RE-039).
   - Whether UE4SS can pre-hook a Blueprint function that is called from Blueprint bytecode in this build is not tested here.
@@ -769,7 +772,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-019: `-saveddirsuffix=` in game.
 - RE-059: `DevShowMenu` in game.
 - RE-017: where the game reads the SKU mode, and why the console setting showed nothing.
-- RE-064: what calls `AWeaponCollectible::TrySpawnWeaponObject`, so when a pickup creates its weapon and rolls; whether a weapon is ever set up twice.
+- RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
 - RE-069: whether UE4SS can pre-hook `FindTraits` in this build.
