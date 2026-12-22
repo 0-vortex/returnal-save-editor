@@ -6,7 +6,7 @@ This sheet tests the developer menus' buttons one at a time, one button per laun
 
 ## Setup, done 23 Dec
 
-- BootMenu 0.1.0 and LayoutCheck are in `ue4ss/Mods/`.
+- BootMenu 0.1.0 and LayoutCheck are in `ue4ss/Mods/`. From run 6 on, LayoutCheck is version 1.0.0 from the `returnal-mods` repo. Runs 1–5 had the copy that used to be in this folder, which has the same commands.
 - The base profile is a reset profile with the settings wizard done and only `MalignantKeyMigrated` among its flags. Before each run I put it back (or another run's end state, where a run says so). Only `Saved_RETest` is written, never `Saved/`.
 - Your `Engine.ini` and `GameUserSettings.ini` are copied into `Saved_RETest/Config`, so the tests run with your performance settings.
 - Steam offline. Every map button opens its map as a listen server, so offline matters.

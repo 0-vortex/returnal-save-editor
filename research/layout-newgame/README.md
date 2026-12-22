@@ -35,7 +35,7 @@ Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]**
   - The boss is 21 rooms from the start in 20 of them, 24 in 37, 27 in 65 and 29 in 28.
 - **The prologue is the same in all the fresh-save layouts compared** (two shipped, three generated) [files]. Rooms 0–14, from `AF_Start_03` through `AF_Introduction_Pistol`, `AF_Brute_01` and `AF_Introduction_AltFire`, have the same indices, names and positions relative to the start room, within the decoder's 1 m rounding. The layouts first differ at room 15, so a spot saved in the prologue stays valid.
 - **The game was set up as the other sessions left it:** UE4SS with TheiaFight on and BiomeSwitchMod off, the Theia patch pak installed, and the main session's low graphics settings in `Engine.ini`. Steam was in offline mode throughout. The user's live save was backed up before each install and restored at the end.
-- **`LayoutCheck`** ([`LayoutCheck/Scripts/main.lua`](LayoutCheck/Scripts/main.lua)) was installed for the runs. It is a UE4SS mod with three of BiomeSwitchMod's console commands, unchanged: `biome_cache`, `biome_info` and `biome_enter`. It has no hooks and no keys; BiomeSwitchMod itself stays off while TheiaFight is on, because both would handle a death.
+- **`LayoutCheck`** was installed for the runs. It now lives in its own repo, `returnal-mods` (`LayoutCheck/`, version 1.0.0, commit ef82064), with the same commands; the only change is that the load line names the version. It is a UE4SS mod with three of BiomeSwitchMod's console commands, unchanged: `biome_cache`, `biome_info` and `biome_enter`. It has no hooks and no keys; BiomeSwitchMod itself stays off while TheiaFight is on, because both would handle a death.
 
 ## A. Another shipped layout, by save edit
 
@@ -354,7 +354,7 @@ node_modules/.bin/esbuild research/cut-content/scripts/make-experiment.ts --bund
 node .claude/tmp/2026-12-21-layout-newgame/make-experiment.mjs CF saves/baseline .claude/tmp/2026-12-21-layout-newgame/ng-install "../../Content/LevelGen/Default__BP_AngenLevelGen_AlienForest_C/000000000000/x2x/2055692206-50.biolayout" 1011824799
 ```
 
-For the console commands, copy `research/layout-newgame/LayoutCheck/` into `Returnal/Binaries/Win64/ue4ss/Mods/` while the game is closed. C and D2 are typed in the console: `HMQ.LevelGenCacheForcedSeed <seed>` at the title, then `biome_cache`, `biome_enter BC_CrimsonDesert` and `biome_info`.
+For the console commands, copy `LayoutCheck/` from the `returnal-mods` repo (1.0.0) into `Returnal/Binaries/Win64/ue4ss/Mods/` while the game is closed. C and D2 are typed in the console: `HMQ.LevelGenCacheForcedSeed <seed>` at the title, then `biome_cache`, `biome_enter BC_CrimsonDesert` and `biome_info`.
 
 After a run, list the rooms the suspend file names and compare them with `layouts.ts show FILE INDEX`. The shipped `.biolayout` files are Oodle-compressed in `pakchunk0`, so `show` needs the unpacked copy from the asset session.
 
