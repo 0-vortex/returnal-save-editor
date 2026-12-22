@@ -33,6 +33,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The site reads uploads and offers downloads, nothing else. It never reaches into the user's game folder, and it doesn't tell people what to do with their files.
 - Every capability is a single-change experiment from the pinned baseline. Rely on it only once the user confirms it in game.
 - Ask the user how the game plays (story gates, where things unlock, how to reach a test spot) instead of inferring it from save data. They know Returnal in depth.
+- Reverse engineering (reading the game's binaries, Blueprints and assets) happens only in the reverse-engineering session, never as background jobs in other sessions. Its findings live in `research/reverse-engineering/README.md` in one format: id, question, answer, evidence, method, status (`hypothesis`, `read in code`, `confirmed in game` or `refuted`), how to reproduce, date. Only `confirmed in game` findings go into the editor. Prefer the game's own functions and console variables; where a mod is needed, keep it a minimal, versioned UE4SS plugin with exact install steps, so play is reproducible on other machines.
 - Names not confirmed by a save the game wrote are labelled as candidates. Facts carry a confidence and a source link.
 - Never edit `Stats`, challenge submissions or achievements. Changes inside `SocialPlayerState` are tested with Steam offline.
 - Format changes must keep the baseline saves byte-exact. The Your save table shows this for any loaded file.
