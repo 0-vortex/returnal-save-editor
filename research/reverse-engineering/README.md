@@ -915,7 +915,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 |---|---|---|
 | [`mods/BootMenu`](mods/BootMenu/README.md) 0.1.0 | calls the boot screen's own `DevShowMenu` (RE-059) | works in game (22 Dec 2026, layout-newgame §I); installed for that test and removed after it |
 
-A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one.
+A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one. BootMenu stays here, next to the findings it serves (the user's decision, 23 Dec 2026).
 
 ## Open
 
