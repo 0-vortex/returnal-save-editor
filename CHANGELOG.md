@@ -5,6 +5,23 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.7.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.6.0...v1.7.0) (2026-12-22)
+
+### 🍕 Features
+
+* **research:** BootMenu mod and RE-019, RE-059 on launch options and the developer boot menu ([c71618a](https://github.com/0-vortex/returnal-save-editor/commit/c71618a9ef8e4ccaa35a5f0b61202fb73b757a91))
+* choose room variants of a suspended cycle ([f051888](https://github.com/0-vortex/returnal-save-editor/commit/f05188890aaae54f8ee854d80a704bd58f3ca423))
+
+### 📝 Documentation
+
+* **research:** plan R10-2, a rare pick set in the suspend file ([a4a4f3f](https://github.com/0-vortex/returnal-save-editor/commit/a4a4f3f0a9e4c2368c0e30576bef05bd8466d13b))
+* **research:** R10-2, a rare pick set in the suspend file loads ([fd12bcb](https://github.com/0-vortex/returnal-save-editor/commit/fd12bcb6c9d7ffe64d2dc9a09a02d3c1e8546456))
+* **research:** RE-014 results, and the Debug_Minimal crash read from its report ([f65173d](https://github.com/0-vortex/returnal-save-editor/commit/f65173dead8f0379b2f4f00f24ac88a4e556b9a9))
+
+### 🧑‍💻 Code Refactoring
+
+* the TheiaFight and CutRooms mods move to returnal-mods ([9d7d32c](https://github.com/0-vortex/returnal-save-editor/commit/9d7d32c553e11f78d4f1ca0ac6f6ce33488a3ace))
+
 ## [1.6.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 ### 📝 Documentation
