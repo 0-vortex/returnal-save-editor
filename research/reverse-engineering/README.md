@@ -148,6 +148,7 @@ New findings of this session (full records below):
 | [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
 | [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
 | [RE-076](#re-076) | The daily challenge's loadout is drawn from the trait table when the challenge states refresh (on connect, on request, at a period change), before a challenge starts; the checks and hooks a mod has for challenge mode and the Tower | read in code; untested |
+| [RE-077](#re-077) | With `disable_locked_traits` on, the alt-fire draw still leaves out the alt-fires whose biome was never entered: the biome filter runs before the draw and reads no switch | read in code; untested |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -693,7 +694,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
   | Tweakable | Read in | Effect |
   |---|---|---|
-  | `tourist__weapons__traits__disable_locked_traits` (bool) | `GetWeightedRandomTrait` `m 114`, `GiveTrait` `m 750` | every pool entry is a candidate whatever the profile says, and no trait comes out locked. The level cap still follows the profile, so a never-unlocked trait comes at level 1. |
+  | `tourist__weapons__traits__disable_locked_traits` (bool) | `GetWeightedRandomTrait` `m 114`, `GiveTrait` `m 750` | every pool entry is a candidate whatever the profile says, and no trait comes out locked. The level cap still follows the profile, so a never-unlocked trait comes at level 1. The alt-fire list is filtered by biome before the draw, and the switch does not undo that (RE-077). |
   | `tourist__weapons__traits__force_trait_level` (int, -1 = off) | `GiveTrait` `m 204` | every trait and alt-fire given gets this level |
   | `tourist__weapons__traits__one_kill_level_up` (bool) | `GetTraitUnlockProgressGoalImpl` `m 279` | a locked trait's goal is 1 kill |
   | `tourist__weapons__stat_blocks__override_stat_blocks` (bool), `…stat_block_value_1`, `_2`, `_3` (int) | `FindTraits` `m 4900`, `m 6223` | the three stat blocks get these levels instead of random points |
@@ -875,6 +876,25 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/xref.py returnal.asm 0x1804712c0`; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180466020 0x20`.
 - **Date:** 23 Dec 2026.
 
+### RE-077
+
+- **Question** (SpeedrunKit F8): with `tourist__weapons__traits__disable_locked_traits` on, does the alt-fire draw still leave out the alt-fires whose biome has not been entered?
+- **Answer: yes. The switch does not widen the alt-fire draw.**
+  - **The filter runs first, and nothing switches it off.** `FindTraits` calls `FilterTraitsByAltFireUnlocks(Player, row.AltFire)` and draws from its result (`m 7852`, `m 8176`). The only condition on that branch is the flag `AltFireIntroduced` (`m 7804`). It is the filter's only call in the game's packages.
+  - **The filter reads no tweakable** (`m 0`–`m 1408`). An entry stays if its `AltFireDataTable` row has `LockedUntilBiome` `NoBiome`, or if the profile has it at `UnlockedLevel` 1 or more (`m 516`, `m 1029`–`m 1300`). BreakShot also needs the melee ability (`m 629`–`m 781`). An entry with no row in `AltFireDataTable` is dropped (`m 506`).
+  - **The switch is read in two places only:** `GetWeightedRandomTrait` (`m 114`), where it makes every entry of the list it is given a candidate (`m 536`–`m 612`), and `GiveTrait` (`m 750`), where it removes the lock (`m 884`–`m 951`). No native code reads it (RE-060).
+  - **For the alt-fire the first of these changes nothing.** `GiveWeightedRandomGrindableTrait` passes "locked allowed" to the draw as `AltFire OR AllowLocked` (`m 0`–`m 38`), and the alt-fire call has `AltFire` true (`m 8176`). So every entry of the filtered list is a candidate with the switch on or off.
+  - **So until another biome is entered, the candidates are the four `NoBiome` alt-fires of the pools:** Grenade (11), Lightning (12), HomingBarrage (74) and HorizontalBlast (75); in game Blast Shell, Shockstream, Trackerswarm and Horizontal Barrage (RE-072).
+  - **When the others join.** `BPC_PlayerWeaponProgressManager`, a component of `BP_GameState`, binds to `BiomeManager.OnBiomeChanged` at begin play (`m 542`–`m 646`). On each change to a biome other than `NoBiome`, and not on a multiplayer client, it walks `AltFireDataTable` and calls `BPL_PlayerWeaponUtils.UnlockAltFireTraitGlobally` for every row whose `LockedUntilBiome` equals the new biome (`m 688`–`m 827`, `m 15`–`m 241`). That sets the profile's `UnlockedLevel` to 1 if it was 0 (`UnlockAltFireTraitGlobally` `m 182`–`m 376`). Equal, not "up to": a biome that is never entered unlocks nothing. The entry is in the profile, so it holds for every later cycle on that save.
+  - **What the switch does change for an alt-fire:** it never comes locked. The level draw is the same, so the weapon's one "locked allowed" draw (RE-064 step 9) can still land one level above the profile, and with the switch on it carries no unlock goal, so it works at that level at once instead of one level lower.
+  - **Not changed by the switch either:** without `AltFireIntroduced` the alt-fire is HomingBarrage level 1, given directly and not drawn from the table (`m 8316`).
+- **Evidence:** `Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits` (the functions and offsets above), `BPC_PlayerWeaponProgressManager`, `BPL_PlayerWeaponUtils`, `TraitData/AltFireDataTable` (its rows are in [`weapon-traits.md`](weapon-traits.md)). Across all 112,793 unpacked package headers (`.uasset`, `.umap`) the switch's name is in two packages (`BP_CheatManager`, which sets it, and the weapon class), the filter's name in one, and `UnlockAltFireTraitGlobally` in two (the library and the component). The eleven `BP_Player_*_WithTraits` weapon classes have no bytecode that names the roll, the filter or the switch.
+- **Method:** bytecode read from the asset dumps; a byte search of the unpacked package headers.
+- **Not read:** the native side of `OnBiomeChanged`, so whether it fires before or after the first pickups of the new biome set themselves up is open.
+- **Status:** read in code. Not watched in game.
+- **Reproduce:** `sh scripts/bp.sh <dump of BP_PlayerWeaponWithTraits> FilterTraitsByAltFireUnlocks`, and the same for `GetWeightedRandomTrait`, `GiveWeightedRandomGrindableTrait`, `GiveTrait` and `FindTraits`; `sh scripts/bp.sh <dump of BPC_PlayerWeaponProgressManager> ExecuteUbergraph_BPC_PlayerWeaponProgressManager`; `sh scripts/bp.sh <dump of BPL_PlayerWeaponUtils> UnlockAltFireTraitGlobally`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -907,7 +927,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | A launch that starts in a chosen biome on a chosen layout | that launch option plus the `Engine.ini` line above (RE-012, RE-004) | confirmed in game, six biomes (F2, F3) | no mod, no save edit |
 | The same traits on a picked-up weapon | not from a seed (RE-067). The game's own override: list the traits on `BPC_DebugWeaponSpawner` before the weapon sets itself up (RE-068) | read in code; untested | a mod that adds the component and calls `AddTrait` (RE-069) |
 | The same traits on the weapon in hand, from a save | the suspend file's `PlayerWeapon.Traits`, restored without a roll (RE-066) | read in code; untested | no mod |
-| Every trait of a weapon available, none locked | the tweakable `tourist__weapons__traits__disable_locked_traits` (RE-068, RE-061) | read in code; untested | one call from a mod, or an edited `Tweakables.xml` in a patch pak (hypothesis) |
+| Every trait of a weapon available, none locked (alt-fires still wait for their biome, RE-077) | the tweakable `tourist__weapons__traits__disable_locked_traits` (RE-068, RE-061) | read in code; untested | one call from a mod, or an edited `Tweakables.xml` in a patch pak (hypothesis) |
 
 ## Mods
 
@@ -925,6 +945,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
+- RE-077: when `OnBiomeChanged` fires relative to the new biome's first pickups.
 - RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
 - RE-073, RE-074: none of the names or hook points is tried from a mod yet.
