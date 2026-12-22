@@ -13,6 +13,8 @@
 | F2 | F plus `HMQ.LevelGenCacheForcedSeed` set at startup in `Engine.ini` | Works: Crimson Wastes on exactly the forced layout |
 | F3 | F2's recipe for each of the other five biomes, one launch each | Works: all five landed on exactly the forced layout, so six of six biomes |
 | G | The remaining boot options (Nightmare, Debug_Minimal, `-TTBoot`, unknown names) on the fresh profile | Mixed: see G; none gives a playable start beyond F's six biomes |
+| H | Launch option `-saveddirsuffix=RETest`, no save edit | Works: the game used its own `Saved_RETest/` folder (profile and config) and left the live save byte-identical |
+| I | The developer boot menu: the BootMenu mod on an idle boot screen (`-BootBiome=CrimsonCity`), in H's folder | Works: "Developer Boot Menu" and its "Debug Start Menu" show and take mouse clicks. Their buttons weren't tested one by one |
 | E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
@@ -262,15 +264,47 @@ The reverse-engineering session proposed these (record RE-014 in [`../reverse-en
 
 After the rounds, `Engine.ini` and the Theia pak are as before and LayoutCheck is removed. The save slot is left for the user to choose: `boot-rounds/live` is the rooms session's R10 leftover, and the user's own save is the 18:22 state in `saves/live-2026-12-22-1822/`.
 
+## H. A separate save folder from a launch option (22 Dec 2026, 23:14)
+
+The reverse-engineering session proposed this (RE-019 in [`../reverse-engineering/README.md`](../reverse-engineering/README.md)): the engine reads `-saveddirsuffix=<name>` from the command line and uses `Saved_<name>/` instead of `Saved/`.
+- **State:** the user's own save in the slot (the 18:22 state, also in `saves/live-2026-12-22-1822/`), Steam offline, launch options `-fullscreen -saveddirsuffix=RETest` (`notproton-run.log`). This session wrote nothing. The user went no further than the first screen, then quit.
+- **What the game wrote [files]:** a new folder `…/AppData/Local/Returnal/Steam/Saved_RETest/` with its own `Config/WindowsNoEditor/` (a full set of default ini files), `SaveGames/` (a new `SaveProfile.sav` and an empty `SaveProfile.susres.sav`), an empty `Logs/`, `ImGui/` and a shader cache.
+- **The live save [files]:** the three `SaveProfile` files and `steam_autocloud.vdf` in `Saved/SaveGames/` had the same SHA-256 before and after. Steam rewrote `steam_autocloud.vdf` at launch with the same content. Nothing else under `Saved/` changed, checked again after I.
+- **The user:** with this folder the game opened the first-run settings wizard, as for a save never started.
+- **So:** works. With `-saveddirsuffix=<name>` the game keeps a separate profile and config in `Saved_<name>/` and leaves the live save alone, so a test can run there instead of swapping saves in and out of the shared slot. The folder starts with default settings: the performance settings in the live `Engine.ini` don't apply there unless copied in.
+
+## I. The developer boot menu (22 Dec 2026, 23:16–23:27)
+
+The reverse-engineering session wrote a mod for this (RE-059; [`../reverse-engineering/mods/BootMenu/`](../reverse-engineering/mods/BootMenu/) 0.1.0). The boot screen holds a developer menu that the retail build never shows. The mod calls the screen's own event `DevShowMenu`, with no hooks and no writes of its own.
+- **State:** BootMenu 0.1.0 and LayoutCheck in `ue4ss/Mods/`, Steam offline, and H's folder (`-saveddirsuffix=RETest`), so the live save stayed out of it. No save edit.
+- **First launch:** the launch line had only `-saveddirsuffix=RETest`, without `-BootBiome`. The settings wizard covered the screen. `bootmenu_info` found the boot screen (`Launching = false`, boot menu state 0, `None`) and `bootmenu` logged `DevShowMenu called`, but the user couldn't see whether anything appeared.
+- **Second launch:** `-fullscreen -BootBiome=CrimsonCity -saveddirsuffix=RETest`. The boot screen stayed idle (`Launching = false`), as in G run 6b. `bootmenu` showed a panel titled "Developer Boot Menu" ([screenshot](bootmenu/developer-boot-menu.webp)):
+  - START GAME;
+  - Alien Forest, Crimson Desert, Citadel, Swamp, Ice Complex, Underwater Ruins, and Timeless Tower with Phase 2 and Phase 3;
+  - a "Disable OLG" checkbox;
+  - Debug Start Menu, Debug Biome, Nightmare, Benchmark and Resume.
+- **Debug Start Menu** ([screenshot](bootmenu/debug-start-menu.webp)):
+  - columns: Act 1 (Alien Forest, Crimson Desert, Citadel), Act 2 (Swamp, Ice Complex, Underwater), a third (Fog Boss, Citadel Boss, Reaper Boss, Guardian Prototype, Theia Prototype, Musician Boss) and a fourth (House 1 to 6); the performance overlay hides the last headers;
+  - buttons: Reset Save Game, Start from Clipboard, VFX Test Level, VFX Showcase 2, Crimson Desert Combat, Citadel Time Travel, Alienforest Combat Testing, Collectibles Testing, Social Sandbox, Join Game (with an address field holding `127.0.0.1`), Multiplayer test, Settings, Player Abilities Test, Weapon Showcase, April Demo, Play Single Room (with two drop-downs), Mural Test, CD Demo and Credits.
+- **Input:** the mouse works; the user clicked through both menus. Keyboard and gamepad weren't tried.
+- **Resume:** shown, although the reverse-engineering session expected it hidden without suspend data. At that point the folder held H's empty suspend file and no validity file.
+- **The clicks:** the user pressed several buttons and the game ended up "fully messed up" (their words). Which buttons, and what each did, isn't recorded. At 21:26:44 UTC `bootmenu` found a new boot screen object (the first one was gone) and showed the menu again.
+- **What the game wrote by the end [files]:** `SaveProfile.sav` with only `MalignantKeyMigrated` among the flags, the settings wizard marked done and `Stats.PlayTimeSeconds` 1 (2,992 bytes, against 8,901 after H); an empty suspend file; a validity file with only `SusResSaveVersion`. The live save and everything else under `Saved/` are unchanged.
+- **So:** works. The mod shows the game's own developer boot menu on an idle boot screen, and the mouse can use it. Its buttons weren't tested one by one.
+
+Afterwards both mods were removed from `ue4ss/Mods/`, after checking they were identical to their sources. `Saved_RETest/` is kept as a test folder.
+
 ## Not tested
 
 - PS5.
 - Playing any of these cycles past the start area.
-- `HMQ.LevelGenCacheForcedSeed` set in `Engine.ini` instead of the console, or with a seed from another story state's folder.
+- `HMQ.LevelGenCacheForcedSeed` with a seed from another story state's folder.
 - D1 with `PersistenceBiomeData[0].Biome` changed too.
 - Section E's asset findings in game: the failed-escape switch and the Helios switcher.
 - How Act 2 starts in normal play, and any save edit that reproduces it (E2). The runs so far used artificial profiles.
-- `-BootBiome` with other biomes or another spelling (such as `EBiome::CrimsonDesert`), and together with a forced seed (F).
+- `-BootBiome` with another spelling (such as `EBiome::CrimsonDesert`).
+- A profile and an `Engine.ini` seed line in `Saved_<name>/`, with `-BootBiome` (H).
+- The developer boot menu's buttons one by one, and keyboard or gamepad on it (I).
 
 ## Files
 
@@ -291,12 +325,16 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
 - For G: `boot-rounds/`, with one folder per run (save files, UE4SS.log, notproton-run.log, Engine.ini after the run; for 3a also `crash/`), plus `pak.SHA256` and `Engine.ini.before-rounds`. `boot-rounds/live` is the R10 leftover found in the slot, not the user's save. Made by `rounds.sh`.
 - For F3: `series/`, with the live save (`live/`), `Engine.ini.before-series` and one folder per run (save files, UE4SS.log, notproton-run.log, Engine.ini after the run), made by `series.sh`. Everything was restored by `series.sh finish`, hash-checked.
 
+- For H and I:
+  - `saveddir-test/`: the listings of `…/Returnal/Steam/` and the `Saved/SaveGames` hashes before and after H, a list and a copy of `Saved_RETest` after H, and `notproton-run.log`;
+  - `bootmenu-test/`: both screenshots (also in `bootmenu/` here), `UE4SS.log`, `notproton-run.log`, and copies of `Saved_RETest` during and after I (`Saved_RETest-now/`, `Saved_RETest-final/`).
+
 For section E, `.claude/tmp/2026-12-21-act2/` holds:
 - `unpacked/`: the packages, unpacked with u4pakreturnal 1.1 in CrossOver by `unpack.sh`, which reads the paks and writes only there;
 - `dump/`: their dumps from the asset session's `uasset.mjs --bytecode`;
 - `swampmode-refs.txt`: the one code reference to `SwampMode`.
 
-At the end the game folder is as found: no `Content/LevelGen`, `LayoutCheck` removed, BiomeSwitchMod off, TheiaFight on.
+At the end the game folder is as found: no `Content/LevelGen`, `LayoutCheck` and `BootMenu` removed, BiomeSwitchMod off, TheiaFight on. Outside it, H's `Saved_RETest/` is kept as a test folder.
 
 ## Reproduce
 
