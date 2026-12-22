@@ -84,7 +84,17 @@ Tools that already existed and stay where they are:
 - the asset reader `uasset.mjs` and its dumps in `.claude/tmp/2026-12-21-fmodel/` (git-ignored);
 - `src/lib/game/pak.ts` (pak index).
 
-**What cannot be read yet:** assets that are Oodle-compressed and not yet unpacked. Unpacking needs u4pakreturnal, a third-party Windows program that this session does not run without the user's say. `Maps/System/Boot`, `UI/BootMenu/WBP_BootMenu` and `Gameplay/Game/BP_GameInstance` are in that state and matter for RE-010.
+**Oodle-compressed assets** need unpacking first. That takes u4pakreturnal 1.1, a third-party Windows program run in the CrossOver bottle `Tools`; this session runs it only with the user's say, for named packages. On 22 Dec 2026 the user approved `Maps/System/` (`Boot`, `BP_BiomeLoader`), `UI/BootMenu/` and `Gameplay/Game/BP_GameInstance`. It reads the paks and writes only under `.claude/tmp/2026-12-22-reverse-engineering/unpacked/` (script `unpack.sh` there); the unpacked sizes match the pak index. The call form, as in [`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md):
+
+```bash
+/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle Tools "$HOME/Downloads/u4pakreturnal-1.1/u4pakreturnal.exe" unpack -t 1 -o OUT "$PAKS/pakchunk1_s7-WindowsNoEditor.pak" Content/UI/BootMenu
+```
+
+```bash
+node .claude/tmp/2026-12-21-fmodel/scripts/uasset.mjs OUT/Content/UI/BootMenu/WBP_BootMenu.uasset --bytecode > WBP_BootMenu.txt
+```
+
+Blueprint evidence below cites the asset, the function and the bytecode offset the dump prints (`m 3118` is offset 3118 of that function's script in memory).
 
 ## Index
 
@@ -101,7 +111,10 @@ New findings of this session (full records below):
 | [RE-007](#re-007) | `UBiomeManager::GetRestartBiome` decides from `ActComplete01`, `ActComplete02` and `SwampMode` in the profile's `GameplayFlags` | read in code |
 | [RE-008](#re-008) | In native code that rule is used only when a cycle restarts inside a session | read in code |
 | [RE-009](#re-009) | Adding `ActComplete01` to a fresh save makes its next cycle start in Echoing Ruins | **refuted** in game (launch); the restart case untested |
-| [RE-010](#re-010) | The start biome at launch is chosen by a Blueprint of the boot flow, not by native code | read in code (no native caller); the rule itself: open |
+| [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) not run |
+| [RE-011](#re-011) | The launch flow: resume when the suspend data is valid, otherwise a new cycle with proficiency and weapons reset | read in code |
+| [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | read in code; untested |
+| [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | read in code; untested |
 
 Earlier findings, indexed with their honest status. The source keeps the detail; "re-read" means this session read the bytes again.
 
@@ -306,26 +319,93 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
   In all three the edited flag was still in `GameState.GameplayFlags` afterwards, and the profiles hold no `InitialGameState` (checked in the files the game wrote).
 - **Status:** **refuted** for a launch. For a restart inside a session it is untested.
-- **Why the test and the reading disagree:** the reading is right about the function (RE-007) and wrong about where it applies. The function is on the restart path (RE-008); the test exercised a launch, where a Blueprint chooses (RE-010). The two rules agree in every state normal play reaches, because the game sets `SwampMode` together with `ActComplete01` (RE-055), so nothing in the game's own data shows the difference. The edit made a state the game never makes: `ActComplete01` without `SwampMode`.
-- **Two tests that would settle it**, each one change and one launch, for the layout-newgame session:
+- **Why the test and the reading disagree** (read in code): the reading is right about the function (RE-007) and wrong about where it applies. The game has two rules for the start biome:
 
-  | Test | Change | If it starts in Echoing Ruins | If it starts in Overgrown Ruins |
+  | `ActComplete01` | `ActComplete02` | `SwampMode` | At launch (RE-010) | At a restart in a session (RE-007) |
+  |---|---|---|---|---|
+  | not set | any | not set | Overgrown Ruins | Overgrown Ruins |
+  | set | not set | set | Echoing Ruins | Echoing Ruins |
+  | set | set | set | Echoing Ruins | Echoing Ruins |
+  | set | set | not set | Overgrown Ruins | Overgrown Ruins |
+  | **set** | not set | **not set** | **Overgrown Ruins** | **Echoing Ruins** |
+  | not set | any | set | Echoing Ruins | Overgrown Ruins |
+
+  In the first four rows the two rules agree. As far as the assets show, the game sets `SwampMode` together with `ActComplete01` (RE-055), so play stays in those rows and the game's own data never shows the difference. The test made the fifth row and exercised the launch. Whether play can reach the fifth row (the ship's device clearing `SwampMode` during Act 2) is a question for the user, not something read here.
+- **Two tests that would confirm the explanation**, each one change and one launch, for the layout-newgame session:
+
+  | Test | Change | Predicted | If not |
   |---|---|---|---|
-  | T1 | Run 3's profile + `SwampMode` (already built as `a2c-install`) | the launch rule follows `SwampMode` | the launch rule needs more than these flags (RE-010 stays open) |
-  | T2 | Run 1's profile, unchanged: launch, then die once | the restart path uses RE-007 as read | the reading of the restart path is wrong, or an override is set |
+  | T1 | Run 3's profile + `SwampMode` (already built as `a2c-install`) | starts in Echoing Ruins (RE-010) | the reading of the boot menu is wrong or incomplete |
+  | T2 | Run 1's profile, unchanged: launch, then die once | wakes in Echoing Ruins (RE-007, RE-008) | the reading of the restart path is wrong, or an override is set |
 
 - **Date:** 22 Dec 2026.
 
 ### RE-010
 
 - **Question:** what chooses the start biome at launch?
-- **Answer so far:** a Blueprint in the boot flow. Which rule it applies is not read.
-- **Evidence:** no native code starts the launch's biome (RE-008). The loading screen's start function (`0x1801a9ac0`) has four native callers: the restart chain (mode 1), the cheat, the client's replication handler, and the Blueprint-callable static (`0x180517eb0`, thunk `0x180792b70`). `BPC_GameTransitionScreen` handles a mode 0 (Boot) and refers to `WBP_BootMenu`, so the boot screen is started from a Blueprint with a config that Blueprint picks.
-- **Status:** read in code for "not native"; the rule is **open**.
-- **Hypotheses:**
-  - H-A: the boot flow picks Echoing Ruins when `SwampMode` is set, whatever `ActComplete01` says. It fits runs 1–3. T1 tests it.
-  - H-B: it calls `BiomeManager.GetRestartBiomeConfig()` before the profile is loaded. Run 2 contradicts this.
-- **What would answer it without a test:** reading `Maps/System/Boot` (level script), `UI/BootMenu/WBP_BootMenu` and `Gameplay/Game/BP_GameInstance`. All three are Oodle-compressed and not unpacked (see Tools).
+- **Answer:** the boot menu Blueprint, from one flag: Echoing Ruins if `SwampMode` is in the profile's `GameplayFlags`, Overgrown Ruins otherwise. `ActComplete01` and `ActComplete02` are not asked.
+- **Evidence:**
+  - `UI/BootMenu/WBP_BootMenu` (pakchunk1_s7), event `StartGame(ResumeSave)`, ubergraph `m 3104`–`m 3370`: `GetPersistentGameplayFlag(self, 'SwampMode')`, then `LaunchBiome(flag ? BC_Swamp : BC_AlienForest, ResumeSave, true)`, once for each value of `ResumeSave` (`m 3118`/`m 3209` and `m 3279`/`m 3370`). `ReturnFromBenchmark` picks the same way at `m 9969`.
+  - `GetPersistentGameplayFlag` is native: its thunk (`0x180789fd0`) calls `0x1804fd4a0`, the same lookup `GetRestartBiome` uses (RE-007). So it reads `GameState.GameplayFlags`, the list a save edit writes.
+  - No native code starts the launch's biome (RE-008). The loading screen's start function (`0x1801a9ac0`) is reached at launch through the Blueprint-callable static (`0x180517eb0`, thunk `0x180792b70`).
+  - `Maps/System/Boot`, `BP_BiomeLoader` and `Gameplay/Game/BP_GameInstance` were unpacked and decoded too; none of them names a biome flag or a restart call.
+- **In game:** it fits runs 1–3 of RE-009 (no `SwampMode`: Overgrown Ruins twice; `SwampMode`: Echoing Ruins). Those runs were not made to test it, and run 2's profile differs in hundreds of flags.
+- **Status:** read in code. T1 of RE-009 is its single-change test.
+- **For the editor (hypothesis until T1):** the save-only way to start a launch in Echoing Ruins is `SwampMode`, with `ActComplete01` added so that a restart agrees (RE-009's table). RE-013 lists what the developers set with it.
+- **Reproduce:** unpack and decode `WBP_BootMenu` as under Tools, then read `StartGame` (export 31 enters the ubergraph at 3104). SHA-256 of the unpacked `WBP_BootMenu.uexp`: `10e5a38754380b482ef936906bdcfbe869008dc6d598af56bf80a0b1c1386b61`.
+- **Date:** 22 Dec 2026.
+
+### RE-011
+
+- **Question:** what does the boot menu do between the title and the first biome?
+- **Answer** (steps 1–4 in `WBP_BootMenu`'s ubergraph):
+  0. The level script of `Maps/System/Boot` calls `TouristGameMode.OnBootLevelReady(WBP_BootMenu_C)` 0.1 s after it begins play (`m 303`, `m 172`); the native function (`0x18050d630`) pushes that screen.
+  1. `ProcessBoot` (`m 10430`) first tries the launch options of RE-012 (`m 10370`). If none applies and `TouristProjectSettings.AutoBootMode` is 0, it goes on to `PrepareGame` (`m 5131`–`m 5383`); when `IsDeveloperMode()` is true a developer menu comes first.
+  2. `PrepareGame` (`m 4348`–`m 4750`): with the flag `BecomeTheAstronautCinematic` set it shows a completion menu instead. Otherwise it calls `StartGame(ResumeSave)` with `ResumeSave` = the CVar `SuspendAndResume.AutoResume` and `SusResValidSaveGame.bSuspendAndResumeDataValid`; with no validity object, or with a pending invite, `StartGame(false)`.
+  3. `StartGame` picks the biome config (RE-010) and calls `LaunchBiome(config, ResumeSave, ResetPlayerBiomeConfig = true)`.
+  4. `LaunchBiome` (`m 9369`, then `m 3909`) stores the config and branches:
+     - **Resume** (`m 4025`–`m 4117`, then `m 2303`–`m 2484`): `SuspendAndResume.ResumeStarted()`, `LoadPlayerSuspendData`, two frames later `EnterBiomeFromBiomeTransitionSaveData_Async` and `StartGameTransitionScreen(self, 3, None)`. The biome and layout come from the suspend file, not from the config picked in step 3.
+     - **New cycle** (`m 4172`–`m 4200`, then `m 2874`–`m 3011`): `Reset Player Biome Config` (it resets proficiency and gives the default weapons), two frames later `EnterBiome_Async(config, 2, 'None')` and `StartGameTransitionScreen(self, 0, config)`.
+- **Status:** read in code. The new-cycle branch is the path of runs 1–3 and of the R-series runs that start without suspend files.
+- **Notes:** mode 0 is Boot and 3 is Resume (`EGameTransitionMode`); type 2 is Teleport, the type `biome_enter` uses (RE-037).
+- **Date:** 22 Dec 2026.
+
+### RE-012
+
+- **Question:** does the game have its own way to start in a chosen biome, without a console or a mod?
+- **Answer:** the code is there. The boot menu parses two launch options and, if one is present, skips the boot screens and boots into that biome. Whether the retail game honours them is untested.
+- **Evidence:**
+  - `UI/BootMenu/WBP_BootMenuInternal`, function `CmdBootBiome` (`m 0`–`m 958`): `TryParseHMQCommandLineOption("TTBoot=", …)` selects Tower phase 2 for the value 1, phase 3 for 2 and phase 1 for anything else; `TryParseHMQCommandLineOption("BootBiome=", …)` turns the text into an `EBiome` value (`StringToEnum("EBiome", …)`) and calls `DebugBootBiome(biome)`. An unknown name prints "Invalid boot biome.".
+  - `WBP_BootMenu.ProcessBoot` calls it first, with no developer-mode or editor check between the two (`m 10430` → `m 10370`). The steps from the screen's entry to `ProcessBoot` (`m 1127`) were not traced in full.
+  - `IsBootScreensEnabled` (same asset) returns false when either option is present (`m 132`–`m 244`).
+  - The parser is real code in the shipping build: `UHMQGameBlueprintLibrary::TryParseHMQCommandLineOption` (`Returnal-HMQGame-Win64-Shipping.dll`, `0x18003e630`) appends `=` if missing and calls `FParse::Value(FCommandLine::Get(), option, out)`.
+  - `DebugBootBiome` (`WBP_BootMenuInternal`, `m 0`–`m 1234`), per biome:
+
+    | `EBiome` | Flags written to the profile | Restart biome set | Launches |
+    |---|---|---|---|
+    | `AlienForest` (1) | clears `SwampMode` | Overgrown Ruins | `BC_AlienForest` |
+    | `Swamp` (2) | `SetSwampFlags` (RE-013) | Echoing Ruins | `BC_Swamp` |
+    | `Citadel` (3) | clears `SwampMode` | Overgrown Ruins | `BC_Citadel` |
+    | `CrimsonDesert` (4) | clears `SwampMode` | Overgrown Ruins | `BC_CrimsonDesert` |
+    | `UnderwaterRuins` (5) | sets `SwampMode` | Echoing Ruins | `BC_UnderwaterRuins` |
+    | `IceComplex` (7) | sets `SwampMode` | Echoing Ruins | `BC_IceComplex` |
+    | `Nightmare` (10) | none | unchanged | `BC_Nightmare` |
+    | `Debug_Minimal` (12) | none | unchanged | `BC_DebugMinimal` |
+    | `TimelessTower` (13, 14) | (`DebugBootTT`, not read in full) | Tower phase 1 | `BC_TimelessTower_p1` |
+
+    Each of the first eight ends in `LaunchBiome(config, ResumeSave = false, true)`: a new cycle, as in RE-011.
+- **Status:** read in code; **untested**. Hypotheses, not read: that the launch options reach `FCommandLine` unchanged through Steam and `Launcher.exe` (the Core DLL exports no command-line whitelist, and `-fullscreen` is passed this way today); the exact spelling `StringToEnum` accepts (`Swamp` or `EBiome::Swamp`); what happens to a suspended cycle that is on disk.
+- **It writes story progress.** `SwampMode` is cleared or set and `SetSwampFlags` adds Act 2 and house flags, through `SetPersistentGameplayFlag(…, true, true)`. A first entry into a biome also writes what entering it writes (layout-newgame §D). Test only on a throwaway profile, with the save folder backed up and Steam offline.
+- **Would confirm it** (for the layout-newgame session, one change): the fresh baseline profile, no suspend files, and ` -BootBiome=CrimsonDesert` added to the Steam launch options after `%command%`. Predicted: no boot screens, the cycle starts in Crimson Wastes, `biome_info` names CrimsonDesert. Nothing else differs from run 1 of RE-009 except the flag.
+- **Why it matters:** with RE-004 this would give "a chosen biome on a chosen layout" from launch options and one console variable, with no save edit and no mod beyond the console.
+- **Reproduce:** decode `WBP_BootMenuInternal` (SHA-256 of the unpacked `.uexp`: `6d586eecc7f11514a1ded103ecef738100c70a9f22ad056d5f2544a6e3c0a481`) and read `CmdBootBiome` and `DebugBootBiome`; `sh scripts/fn.sh "$G/Returnal-HMQGame-Win64-Shipping.dll" '?TryParseHMQCommandLineOption@UHMQGameBlueprintLibrary@@SA_NVFString@@AEAV2@@Z'`.
+- **Date:** 22 Dec 2026.
+
+### RE-013
+
+- **Question:** which flags do the developers themselves set for a start in Echoing Ruins?
+- **Answer:** `SetSwampFlags` in `WBP_BootMenuInternal` (`m 0`–`m 276`) sets the persistent flags `SwampMode`, `HouseKeyFound`, `HouseComplete01`, `HouseComplete02`, `HouseComplete03` and `ActComplete01`. If `FirstPlayInSwamp` is not yet set it also sets the session-only flag `ActStart02`, which the start-of-act cinematic selector reads (`BP_AFSWCinematicSelector`, not re-read).
+- **Status:** read in code. That this set gives a working Act 2 start from a save edit is a hypothesis; the session-only flag cannot be put in a save.
 - **Date:** 22 Dec 2026.
 
 ## Reproducible play: what is known
@@ -337,6 +417,8 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | The same variant folder | the template decks in `SaveProfile.sav` (RE-048) | confirmed in game | no mod |
 | The same file and layout from the profile alone | not possible (RE-006) | read in code | |
 | The same room variants (hazards) | unknown: a new pick each run (RE-053); its random source is not read | open | |
+| A launch that starts in Echoing Ruins, from a save | the flag `SwampMode` (RE-010), with `ActComplete01` so a restart agrees (RE-009) | read in code; T1 not run | no mod |
+| A launch that starts in a chosen biome | the launch option `BootBiome=<biome>` (RE-012) | read in code; untested; writes story flags | no mod |
 
 ## Mods
 
@@ -344,8 +426,9 @@ None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/mai
 
 ## Open
 
-- RE-010: the launch rule (needs the boot Blueprints, or T1).
+- RE-010: T1 in game (the launch follows `SwampMode`).
 - RE-009 T2: the restart path in game.
+- RE-012: whether the retail game honours `BootBiome=` and `TTBoot=`; what `DebugBootTT` does.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: the forced seed and the decks in game; what a leftover forced seed does at the next biome.
