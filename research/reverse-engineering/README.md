@@ -62,6 +62,9 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `pe.py DLL native NAME` | The exec thunk registered for a UFunction, for classes whose methods are not exported. |
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
+| `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
+| `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
+| `weapon.ts` (bundle with esbuild, then `node weapon.mjs saves/*`) | The player's weapon in each suspend file (level, traits, stat blocks) and its trait progress in the profile. |
 
 ```bash
 G="$HOME/Library/Application Support/Steam/steamapps/common/Returnal/Returnal/Binaries/Win64"
@@ -87,7 +90,12 @@ Tools that already existed and stay where they are:
 - the asset reader `uasset.mjs` and its dumps in `.claude/tmp/2026-12-21-fmodel/` (git-ignored);
 - `src/lib/game/pak.ts` (pak index).
 
-**Oodle-compressed assets** need unpacking first. That takes u4pakreturnal 1.1, a third-party Windows program run in the CrossOver bottle `Tools`; this session runs it only with the user's say, for named packages. On 22 Dec 2026 the user approved `Maps/System/` (`Boot`, `BP_BiomeLoader`), `UI/BootMenu/` and `Gameplay/Game/BP_GameInstance`. It reads the paks and writes only under `.claude/tmp/2026-12-22-reverse-engineering/unpacked/` (script `unpack.sh` there); the unpacked sizes match the pak index. The call form, as in [`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md):
+**Oodle-compressed assets** need unpacking first. That takes u4pakreturnal 1.1, a third-party Windows program run in the CrossOver bottle `Tools`; this session runs it only with the user's say. On 22 Dec 2026 the user approved, in turn: `Maps/System/` (`Boot`, `BP_BiomeLoader`), `UI/BootMenu/` and `Gameplay/Game/BP_GameInstance`; then `Gameplay/PlayerWeapons/` and `UI/MainMenu/`; then everything ("i would honestly prefer you unpack everything"). It reads the paks and writes only under `.claude/tmp/` (git-ignored):
+
+- `.claude/tmp/2026-12-22-unpacked-all/`: every pak in one tree, laid out as the game mounts it (`Returnal/Content/…`, `Engine/…`), about 100 GB. Made by `unpack-all.sh` in `.claude/tmp/2026-12-22-reverse-engineering/`, three paks at a time; its `_logs/_summary.txt` has one line per pak. `LevelGen` is left out: `.claude/tmp/2026-12-21-layouts/unpacked/` already holds it. `pakchunk0` lists two compression methods, which the tool misreads, so its entries go through a mini pak first (`minipak.mjs` of the asset session).
+- `.claude/tmp/2026-12-22-reverse-engineering/unpacked/`: the earlier, named packages (`unpack.sh`, `unpack2.sh`); their sizes match the pak index.
+
+Search the tree with `/usr/bin/grep -rl --include='*.uasset' NAME`: a package's name table is plain text, so this finds every package that refers to `NAME`. The call form, as in [`../cut-content/fmodel-findings.md`](../cut-content/fmodel-findings.md):
 
 ```bash
 /Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle Tools "$HOME/Downloads/u4pakreturnal-1.1/u4pakreturnal.exe" unpack -t 1 -o OUT "$PAKS/pakchunk1_s7-WindowsNoEditor.pak" Content/UI/BootMenu
@@ -123,11 +131,18 @@ New findings of this session (full records below):
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
 | [RE-018](#re-018) | With the flag `BecomeTheAstronautCinematic` set, a launch waits for the gamepad's bottom button and never resumes | read in code; untested |
 | [RE-019](#re-019) | Engine launch options in this build: `-saveddirsuffix=` and `-UserDir=` are compiled in; `-ExecCmds=`, `-DPCVars=` and `-ini:` are not, so no launch option sets a console variable | read in code; untested |
-| [RE-060](#re-060) | The game has its own switches for weapon traits: three "tweakables" (disable locked traits, force trait level, one-kill level up) and four for stat blocks; `DisableLockedTraits` of a loadout only sets the first | read in code; what they do to a roll is not read |
+| [RE-060](#re-060) | The game has its own switches for weapon traits: three "tweakables" (disable locked traits, force trait level, one-kill level up) and four for stat blocks; `DisableLockedTraits` of a loadout only sets the first | read in code; what they do is in RE-068 |
 | [RE-061](#re-061) | Tweakables are loaded from `Content/RawData/Tweakables.xml`, and any code can set one with `SetTweakableValueBool/Int/Float` | read in code; untested |
-| [RE-062](#re-062) | The MegaDebug Weapon Spawner sets the next weapon's traits through a game-state component, `BPC_DebugWeaponSpawner`, then collects or spawns the weapon | read in code; how the weapon consumes it is not read |
-| [RE-063](#re-063) | `EGunTraitSlot`: 0 AlwaysUnlocked, 1 Grindable, 2 AltFire. The trait roll, pools and weights are in Blueprints and tables that are not unpacked | read in code |
-| [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | idle boot screen confirmed in game (RE-014); the call itself untested (mod `BootMenu`, not installed) |
+| [RE-062](#re-062) | The MegaDebug Weapon Spawner sets the next weapon's traits through a game-state component, `BPC_DebugWeaponSpawner`, then collects or spawns the weapon | read in code; how the weapon uses it is in RE-068 |
+| [RE-063](#re-063) | `EGunTraitSlot`: 0 AlwaysUnlocked, 1 Grindable, 2 AltFire | read in code; slots 1 and 2 match game-written saves |
+| [RE-064](#re-064) | A weapon rolls its own traits in `FindTraits` when it is set up: one alt-fire, and one trait per tier its level reaches (tiers at level 5, 15, 25); at most one result is locked | read in code; tier count, unlock goals, default-weapon rule and stat-block sum match game-written saves |
+| [RE-065](#re-065) | The trait types (83 values), the per-weapon pools (ten weapons, every weight 1) and the profile's names for them (`<weapon class>.<trait>`, `AltFire.<alt-fire>`); the `None` entries are alt-fire progress | read in code; matches game-written saves. Data in [`weapon-traits.md`](weapon-traits.md) |
+| [RE-066](#re-066) | The profile limits the roll: only unlocked traits are candidates, the unlocked level caps the level, seven alt-fires wait for their biome, two flags gate everything. A weapon restored from a save is not rolled | read in code; untested |
+| [RE-067](#re-067) | The roll draws from the C runtime's `rand()`; a forced layout seed does not fix it, and `-FixedSeed` most likely does not either | read in code; untested |
+| [RE-068](#re-068) | What the trait switches do, and how a weapon uses the debug spawner: the next weapon to set itself up takes exactly the listed traits, once, with no roll | read in code; untested |
+| [RE-069](#re-069) | Where a small mod could act on the roll, and the properties that hold the result (`TraitsRuntime`, `TraitsSet`) | path and properties read in code; every route a hypothesis |
+| [RE-070](#re-070) | `WBP_MainMenu` is a developer level list; most of its maps are not shipped, and one button wipes the save | read in code; untested |
+| [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | idle boot screen confirmed in game (RE-014); the call itself untested (mod `BootMenu`, not installed); its main-menu button is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
 Earlier findings, indexed with their honest status. The source keeps the detail; "re-read" means this session read the bytes again.
@@ -550,7 +565,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     | `tourist__weapons__stat_blocks__override_stat_blocks` | bool, false | `0x180033520` |
     | `tourist__weapons__stat_blocks__stat_block_value_1`, `_2`, `_3` | (not read) | next to the one above |
 
-  - No native code reads their values directly, so the readers are Blueprints that ask by name. Those Blueprints are not unpacked: **what each switch does to a roll is a hypothesis from its name.**
+  - No native code reads their values directly; the readers are Blueprints that ask by name. **What each switch does is in RE-068.**
   - `ApplyLoadout` also has `DontGiveTraits`: it sets `NextOnlyAllowAltFire` on the debug spawner component (RE-062) before it switches the weapon (`m 2831`–`m 3143`).
   - **Cheats** (the 143 exec functions): `SwitchPlayerWeapon(WeaponClassName)`, `SpawnCollectible()`, `SpawnLoot(LootGroup, bFlyOut)`, `ModifyProficiency(Points)`, `ResetProficiency()`. None takes a trait or an alt-fire. `BPCheat` reaches only parameterless functions (RE-028).
   - **CVars:** `Tourist.Proficiency.OverrideMaxLevel` (flags 0) and `Tourist.SaveGame.FakeClientTraitProgress` (cheat-flagged). None names trait odds.
@@ -576,7 +591,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - Both first run `ApplySettings` (`m 0`–`m 1549`). It takes the component `BPC_DebugWeaponSpawner` from the game state, adding it if it is missing, and calls `Clear()`. It sets the player's proficiency (`ProficiencyComponent.SetLevel`). With the traits box ticked it calls `AddTrait(TraitType, Level, Slot)` five times: the alt-fire with slot 2, and four traits with slot 1. With the stat-blocks box ticked it fills the component's `NextStatBlockLevels` with three levels.
   - **Create & Equip** (`m 569`): `TouristGameplayStatics.PlayerCollectActorOfClass(player, weapon class)`.
   - **Spawn on Ground** (`m 708`): spawns an actor of the weapon class's `CollectibleClass` at the player's position.
-- **So** the override is not passed to the weapon. It waits on the game state, and the next weapon that sets itself up is expected to take it. How and when the weapon reads the component (`Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits`, `BPC_DebugWeaponSpawner`), and whether it is used once or stays, is **not read**: those packages are not unpacked.
+- **So** the override is not passed to the weapon. It waits on the game state, and the next weapon that sets itself up takes it, once (RE-068).
 - **For a mod:** every call above is a reflected function, so a UE4SS Lua mod can make them. The MegaDebug menu itself cannot be opened (RE-027).
 - **Status:** read in code; untested.
 - **Date:** 22 Dec 2026.
@@ -586,11 +601,126 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Question** (SpeedrunKit Q2, Q6): what are the slot values, and where do the roll, the pools and the weights live?
 - **Answer:**
   - `EGunTraitSlot` (`Gameplay/PlayerWeapons/TraitData/EGunTraitSlot`, stored uncompressed, read with this repo's own pak and asset readers): **0 AlwaysUnlocked, 1 Grindable, 2 AltFire.** So in a suspend file's `Traits`, slot 2 is the alt-fire and slot 1 is a trait that kills unlock, which fits its `UnlockGoal` and `UnlockProgress`.
-  - `EGunTraitType` (the `Type` byte), the per-weapon table `GunTraitSpawnDataTable`, `AltFireDataTable`, and the logic in `BP_PlayerWeaponWithTraits`, `BPL_PlayerWeaponUtils` and `BPC_PlayerWeaponProgressManager` are all in `Gameplay/PlayerWeapons/` of `pakchunk1_s3`: 708 files, 9.8 MB, Oodle-compressed, **not unpacked**. The trait system is Blueprint code: the native `PlayerGun` only declares events such as `GetTraitCount` and `GetAltFireTraitType`.
-  - `RawData/WeaponVariations.json` (already unpacked) is a different, older table: mod counts and upgrade slots per weapon class.
-- **The random source of the roll (Q6) is open.** Two leads, neither a finding: `ApplyLoadout` picks its weapon with `RandomIntegerInRange`, the engine's global random; and the native weapon has `GetRandomSeed` and `MutateRandomSeed`, a seed of its own. Which one the trait roll uses is in the Blueprint.
-- **Status:** read in code for the slot values and the locations; the roll is unread.
-- **What would answer Q1, Q2, Q3, Q5 and Q6:** unpacking `Gameplay/PlayerWeapons/`, which needs the user's say.
+  - Both slots match game-written saves: slot 2 holds alt-fire types only, slot 1 the tier traits (RE-064).
+  - `RawData/WeaponVariations.json` is a different, older table: mod counts and upgrade slots per weapon class.
+- **The rest of Q1 to Q6** was answered after `Gameplay/PlayerWeapons/` was unpacked: the roll RE-064, the data RE-065, the profile RE-066, the random source RE-067, the switches and the debug spawner RE-068, hook points RE-069.
+- **Status:** read in code.
+- **Date:** 22 Dec 2026.
+
+### RE-064
+
+- **Question** (SpeedrunKit Q1): which function gives a new weapon its alt-fire and traits, from which inputs, and how many?
+- **Answer:** `FindTraits(Player)` of `Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits`, the parent of every player weapon. Each weapon rolls for itself when it is set up, so the roll is the same for a chest, a drop, a shop or a reward: the source only reaches it as the pickup's `SpawnProfile` name. In order:
+  1. **When.** The event `SetupWeaponForPlayer(Player)` runs `FindTraits(Player)` and then `SetupWeaponInternal(Player)` (ubergraph `m 5736` → `m 4085`). Only with authority, and once per weapon: it sets `TraitsFound` (`m 1196`). Native code raises the event through `APlayerWeapon::MulticastSetupWeaponForPlayer` (`0x18071b3d0`) from three places: `AWeaponCollectible::SpawnWeaponObjectForPlayer` (`0x1801744a0`), where a pickup creates its weapon actor and owns it, and two unexported functions (`0x1803c96f0`, `0x1803c9a90`).
+  2. **Gate.** Without the profile flag `AltFireUnlocked` nothing is rolled at all (`m 1152`).
+  3. **Weapon level.** The player's proficiency level at that moment. A pickup with `SpawnProfile` `Improved` adds 1 (85%) or 2 (15%); `Shop` adds 3; both capped at the maximum level (`m 1445`–`m 7385`).
+  4. **Alt-fire: one.** Without the flag `AltFireIntroduced` it is always `AltFire_HomingBarrage` level 1 (`m 8316`). Otherwise it is drawn from the weapon's alt-fire pool, filtered by the profile (RE-066).
+  5. **Traits: one per tier the level reaches.** Tier 1 always, tier 2 from weapon level 5, tier 3 from 15, tier 4 from 25 (`ProficiencyTraitTierGates` = 5, 15, 25). So a weapon has 1 to 4 traits and 1 alt-fire. The default weapon (`bIsDefaultWeapon`) gets the alt-fire only (`m 81`, `m 8454`).
+  6. **Which trait** (`GetWeightedRandomTrait`). The candidates are the pool entries the profile has unlocked (level above 0). When "locked allowed" is on for that draw, every entry is a candidate. The draw is weighted by the entry's `Chance`; every `Chance` in the table is 1, so it is uniform. With no candidate the tier gives nothing.
+  7. **Which level** (`GetWeightedRandomTraitLevel`). The cap is the profile's unlocked level of that trait, plus 1 when "locked allowed" is on, but at most 1, 2 or 3 for a weapon level under 10, under 20, or from 20 (`UnlockableTraitLevelGates` and `AltFireLevelGates` = 0, 10, 20), and at least 1. The level is drawn from 1 to the cap with weights 0.2, 0.3, 0.5 (the table's own `LevelChances` are empty in every row): cap 2 gives 40% and 60%, cap 3 gives 20%, 30% and 50%.
+  8. **Locked.** A result above the profile's unlocked level is locked: it carries `UnlockGoal` = 15 kills for level 1, 45 for level 2, 100 for level 3 (`KillsToUnlockTraitLevel` = 15, 15, 45, 100 in the parent class, indexed by level). A locked trait does nothing until it is unlocked; a locked alt-fire works one level lower (`UpdateTraitsSet`).
+  9. **When "locked allowed" is on.** At most one result per weapon comes out locked. The draws run alt-fire, tier 1, 2, 3, 4. With T tiers reached, the alt-fire and tier 1 each get it with chance 1/T, tier 2 with 1/(T−1), tier 3 with 1/(T−2), tier 4 always, each only while no earlier draw came out locked. One exception: the first reached tier in which the profile has nothing unlocked always gets it, and then no other draw does (`TierToAllowLocked`, `m 10866`–`m 12007`).
+  10. **Stat blocks.** As many points as the weapon level, each to a random block that is below 15.
+- **Evidence beyond the code**, from saves the game wrote (`scripts/weapon.ts`, read-only):
+  - `saves/Returnal_Save_File-77-1-0-1697894435`: a level-25 ShellCaster with types 67, 6, 38, 68 in slot 1, one from each of its four tiers, all unlocked; its alt-fire is type 16 at level 3 with goal 100, one above the profile's level 2; stat blocks 6 + 11 + 8 = 25.
+  - `R09-1`, `R09-2`, `R09-3`: the level-15 starting pistol has an alt-fire and no trait; stat blocks sum to 15 each time (9+3+3, 6+6+3, 2+8+5).
+  - `R07-2`: pistol Ricochet level 1 with goal 15 while the profile has it at level 0.
+  - `R02` and the other profiles without `AltFireUnlocked`: the pistol has no trait, no alt-fire, and all stat blocks at 0.
+- **Not read:** who calls `AWeaponCollectible::TrySpawnWeaponObject` (the one caller found is a virtual function at `0x180474d50` of an unidentified class), so the moment a pickup creates its weapon is open. The two unexported callers are not named.
+- **Status:** read in code; the tier count, goals, default-weapon rule and stat-block sum match game-written saves. No roll was watched in game.
+- **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits` on the dump of that package (also `GiveWeightedRandomGrindableTrait`, `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel`, `GetGatedMaxLevel`, `HasAnyTraitUnlocked`); the gate values in `Gameplay/Data/DA_ProficiencySettings`.
+- **Date:** 22 Dec 2026.
+
+### RE-065
+
+- **Question** (SpeedrunKit Q2): what are the trait type values, which assets hold the pools, and how does a type map to the names in the profile?
+- **Answer:**
+  - **`EGunTraitType`** is a user-defined enum with 83 entries, value 0 `NONE`. The value is the `Type` byte of a saved trait and what the bytecode compares (`GiveTrait(74, 1, 2, …)` is the forced `AltFire_HomingBarrage`). The full list is in [`weapon-traits.md`](weapon-traits.md). The enumerator's own name (`NewEnumerator79`) is not the value (74).
+  - **Pools:** `TraitData/GunTraitSpawnDataTable`, one row per weapon class, looked up by the weapon's class name. Ten rows: Pistol, BionicShotgun, GooGun, KineticRifle, PinPointer, ShellCaster, PylonLauncher, RocketLauncher, DiscLauncher, CrystalGun. Each row has `AltFire` (the same 11 in every row), `Tier1` (3 entries) and `Tier2` to `Tier4` (2 each). Every entry is `Type`, `Chance` 1 and empty `LevelChances`. A weapon class without a row gets no traits (`BP_Player_MarksmanRifle_WithTraits` has none).
+  - **Alt-fires:** `TraitData/AltFireDataTable`, 14 rows with `LockedUntilBiome` (in `weapon-traits.md`).
+  - **Other values:** `Gameplay/Data/DA_ProficiencySettings` (the gates, maximum level 30, start level 15 for a start in Echoing Ruins); each weapon's own `WeaponTraitsData` (names, texts, icons), `StatBlocks` and `KillsToUnlockTraitLevel`.
+  - **Names in the profile** (`GetTraitSaveId` of `BPL_PlayerWeaponUtils`): an alt-fire is `AltFire.<name>`, for example `AltFire.AltFire_Sniper`, shared by all weapons; any other trait is `<weapon class>.<name>`, for example `BP_Player_Pistol_WithTraits_C.Ricochet`. `<name>` is the enum entry's display name. These are the names in `WeaponTraits` of the profile's inventory data (`Name`, `UnlockedLevel`, `NextLevelProgress` in kills).
+  - **`WeaponTraitsProgress`** is a second copy for display. The save game's native `CacheWeaponTraitsProgress` (`0x18052f3d0`) stores, under the weapon, the id with the weapon's name and the dot cut off the front, and the progress as kills divided by the goal. **The `None` entries are alt-fire progress:** an id `AltFire.…` is shorter than the weapon's name, so nothing is left of it.
+- **Evidence beyond the code:** the profile of `R10-2` holds 90 such names, all `AltFire.AltFire_<x>` or `<one of the ten row names>.<a trait of that row>`. `R07-2`: type 2 with progress 6 of 15, inventory `…Pistol….Ricochet` 6 kills, `WeaponTraitsProgress` `Ricochet` 0.4. The ShellCaster save: `None` level 2 at 0.14, and `AltFire.AltFire_Sniper` level 2 with 14 kills, goal 100.
+- **Status:** read in code; the mapping matches game-written saves.
+- **Reproduce:** `python3 -I scripts/traits.py EGunTraitType.txt GunTraitSpawnDataTable.txt AltFireDataTable.txt` on the dumps; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x18052f3d0 0x130`.
+- **Date:** 22 Dec 2026.
+
+### RE-066
+
+- **Question** (SpeedrunKit Q3): what does the profile limit?
+- **Answer:**
+  - **A trait at level 0, or missing from the profile, cannot roll unlocked.** It is not a candidate at all unless that draw has "locked allowed" on, and then it comes at level 1, locked (RE-064 steps 6 to 9).
+  - **`UnlockedLevel` caps the level:** a trait rolls at most at its unlocked level, or one above it as the weapon's one locked result, and never above what the weapon level allows.
+  - **Alt-fires:** an alt-fire always counts as level 1 at least, so the pool is not limited by kills. It is limited by `LockedUntilBiome`: BreakShot and BeamGun (CrimsonDesert), TentacleGun (Swamp), Sniper and VerticalBlast (Citadel), WaveGun (UnderwaterRuins) and LandMine (IceComplex) join only once the profile has `AltFire.<name>` at level 1. `BPC_PlayerWeaponProgressManager` writes that when the biome is entered (`UnlockAltFireTraitGlobally`). BreakShot also needs the melee ability (`FilterTraitsByAltFireUnlocks`, `m 629`).
+  - **Flags:** `AltFireUnlocked` (no traits at all without it) and `AltFireIntroduced` (HomingBarrage only without it).
+  - **Proficiency** sets the weapon level, and with it the tier count and level caps.
+  - **Unlocking** (`AdvanceTraitProgress`, on each kill with the weapon): every trait with a goal gains one kill in the profile; at the goal its `UnlockedLevel` rises by one. Native guard: only the player the weapon was set up for (`APlayerGun::CanAdvanceTraits`, `0x180566ac0`).
+- **A weapon restored from a save is not rolled.** `SerializeWeaponData` rebuilds the traits from the saved `Type`, `Slot`, `Level`, `UnlockGoal` and `UnlockProgress`, sets the weapon level and stat blocks, and sets `TraitsFound` (`m 641`–`m 1774`). A saved trait the weapon class has no data for is dropped ("Save loading error: Couldn't find trait!").
+- **Status:** read in code. Untested; nothing here goes into the editor before a test in game.
+- **Date:** 22 Dec 2026.
+
+### RE-067
+
+- **Question** (SpeedrunKit Q6): what random source does the roll use, and would a forced layout seed or `-FixedSeed` repeat it?
+- **Answer:** every draw in RE-064 is `RandomInteger` or `RandomFloat` of the engine's `KismetMathLibrary`. Both call the C runtime's `rand()` and scale it by 1/32767 (`Returnal-Engine` `0x180775940` and `0x180775790`, import `rand` at `0x180d9c100`). There is no `FRandomStream`, no seed property and no use of the weapon's `GetRandomSeed` in the trait code.
+  - It is the same generator as the layout draw (RE-001), seeded once per launch (RE-003), and shared with everything else that calls `rand()`.
+  - **A forced layout seed does not fix the traits.** It replaces the layout draw by a lookup (RE-005) and touches nothing else.
+  - **`-FixedSeed`** fixes the start value only. The traits would repeat only if the same number of `rand()` calls came before each roll, which real-time play does not promise. **Hypothesis; untested.**
+- **So** the same pickups with the same traits on every machine cannot come from a seed. It needs the traits to be set, not drawn (RE-068, RE-069).
+- **Status:** read in code. Untested.
+- **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Engine-Win64-Shipping.dll" 0x180775940 0x50`.
+- **Date:** 22 Dec 2026.
+
+### RE-068
+
+- **Question** (SpeedrunKit Q4, the part RE-060 and RE-062 left open): what do the trait switches do, and how is the debug spawner used?
+- **Answer:**
+
+  | Tweakable | Read in | Effect |
+  |---|---|---|
+  | `tourist__weapons__traits__disable_locked_traits` (bool) | `GetWeightedRandomTrait` `m 114`, `GiveTrait` `m 750` | every pool entry is a candidate whatever the profile says, and no trait comes out locked. The level cap still follows the profile, so a never-unlocked trait comes at level 1. |
+  | `tourist__weapons__traits__force_trait_level` (int, -1 = off) | `GiveTrait` `m 204` | every trait and alt-fire given gets this level |
+  | `tourist__weapons__traits__one_kill_level_up` (bool) | `GetTraitUnlockProgressGoalImpl` `m 279` | a locked trait's goal is 1 kill |
+  | `tourist__weapons__stat_blocks__override_stat_blocks` (bool), `…stat_block_value_1`, `_2`, `_3` (int) | `FindTraits` `m 4900`, `m 6223` | the three stat blocks get these levels instead of random points |
+
+  - The getter's `OutState` is `EHMQTweakableBPState` (0 `Success`, 1 `Failed`). All four readers go on in both states.
+  - **`BPC_DebugWeaponSpawner`** is not part of the game state. Whoever wants it adds it: `TouristHelperLibrary.AddInstanceComponentFromClass(BPC_DebugWeaponSpawner_C, GameState)` (`BP_CheatManager.ApplyLoadout` `m 3105`). It holds `NextTraits`, `NextTraitLevels`, `NextTraitSlots`, `NextStatBlockLevels` and `NextOnlyAllowAltFire`, with `AddTrait(Type, Level, Slot)`, `Clear()` and `ClearTraits()`.
+  - **How a weapon uses it** (`FindTraits` `m 129`–`m 1151`, `m 2503`–`m 3636`), before anything else and before the `AltFireUnlocked` gate:
+    - `NextOnlyAllowAltFire`: this weapon gets no tier traits; the switch turns itself off.
+    - one or more `NextTraits`: the weapon gets exactly those, each by `GiveTrait(Type, max(Level, 1), Slot, locked if Level ≤ 0)`, and no roll. Then `ClearTraits()`. **Used once, by the next weapon that sets itself up.**
+    - `NextStatBlockLevels`: copied to the stat blocks in order, then cleared.
+  - `GiveTrait` needs trait data for the type: an alt-fire must have a row in `AltFireDataTable`, any other type an entry in that weapon's `WeaponTraitsData`. Otherwise the trait is dropped.
+  - In this path `TraitsFound` stays false. Should the same weapon be set up a second time, it would then roll on top. Whether that happens is not known.
+- **Status:** read in code. Untested.
+- **Date:** 22 Dec 2026.
+
+### RE-069
+
+- **Question** (SpeedrunKit Q5): where could a small Lua mod act, and which properties hold the result?
+- **Answer:**
+  - **Path:** pickup creates its weapon (`AWeaponCollectible::SpawnWeaponObjectForPlayer`, native) → `SetupWeaponForPlayer(Player)` (event, reflected) → `FindTraits(Player)` → per draw `GiveWeightedRandomGrindableTrait(Traits, LevelGates, AltFire, AllowLocked, Player)` → `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel` → `GiveTrait(Trait, Level, Slot, Locked, Player)` → `UpdateTraitsSet()`. All but the first are Blueprint functions of `BP_PlayerWeaponWithTraits_C`.
+  - **Properties on the weapon actor** (the same object on the pickup and in the hand; the pickup holds it in `WeaponObject`):
+    - `TraitsRuntime`: array of `GunTrait_RunTimeData` (`TraitType`, `Slot`, `IsNew`, `Level`, `UnlockGoal`, `UnlockProgress`, texts, icon). Replicated; `OnRep_TraitsRuntime` calls `UpdateTraitsSet`.
+    - `TraitsSet`: map of trait type to level, the traits in effect; pushed into the firing scripts by `UpdateTraitsSet`.
+    - `WeaponProficiencyLevel`, `StatBlocks`, `ReplicatedStatBlockLevels`, `TraitsFound`.
+  - **Routes, least change first. All hypotheses until run in game:**
+    1. **Set the next weapon's traits with the game's own override** (RE-068): add `BPC_DebugWeaponSpawner_C` to the game state once, and call `AddTrait` before the weapon sets itself up. A pre-hook on `FindTraits` knows the weapon class (`self`) and can fill the component for that weapon only. No roll happens, so the result does not depend on the profile, the seed or the machine.
+    2. **Open the pools:** `SetTweakableValueBool('tourist__weapons__traits__disable_locked_traits', true)`, optionally `force_trait_level`. One call, but the draw stays random.
+    3. **Change the odds in data:** a patch pak with an edited `GunTraitSpawnDataTable`. `Chance` 0 removes an entry (the draw needs `Chance > 0`), other values weight it. No code, same on every machine; the draw stays random. A patch pak overriding a shipped file is confirmed in game for other files only (RE-039).
+  - Whether UE4SS can pre-hook a Blueprint function that is called from Blueprint bytecode in this build is not tested here.
+- **Status:** the path and properties are read in code; every route is a hypothesis.
+- **Date:** 22 Dec 2026.
+
+### RE-070
+
+- **Question:** what is `WBP_MainMenu`, the screen the developer boot menu's main-menu button pushes (RE-059)?
+- **Answer** (`UI/MainMenu/WBP_MainMenu`): a developer level list. Each button shows a loading screen and opens a map by name.
+  - **Maps that are in the paks:** House 1 to 6 (`AF_House_01` with `HouseEnabled=1?HouseConditions=1?HouseIndex=<n>`), `Social_Empty_Sandbox`, `CD_BossRoom_03`, `NM_Theia_00`, `Shelter_IceComplex_AngenContent`, and back to `Boot`.
+  - **Maps that are not shipped,** so those buttons cannot work: every other `Shelter_*` map (`Shelter_AlienForest`, `Shelter_Swamp`, `Shelter_Citadel`, `Shelter_CrimsonCity`, `Shelter_SingleLevel`, `Shelter_SpawnAllRooms`, …), `AF_VisualTarget`, `GrassBox`, `vfx_test_level`, `vfx_showcase_03`, `EmptySandbox_AllCollectibles`, `EmptySandbox_Multiplayer`, `PlayerAbilityTest`, `CI_WeaponShowcase`, `TheGuardian_Prototype`, `Swamp_Boss_Arena`, `Underwater_VisualTarget`. The level and biome boxes (`GetLevelList`, `SingleLevelName`, `SingleLevelBiome`) and the two boss buttons that go through `Shelter_SingleLevel` depend on it too.
+  - **Buttons that write the profile:** `Button_ResetSave` calls `ResetSaveGame` and `StoreSaveGame` at once, with no question (`m 28593`). The House buttons set `HouseComplete01` up to the house before the chosen one and clear the rest (`SetupHouseFlags`). `Button_CDDemo` sets the flag `CDDemo`.
+  - **Others:** options opens `WBP_DebugSettingsMenu`; clipboard calls `DebugImportMapFromClipboard`; a text box opens whatever address is typed (`OpenLevel`); credits.
+- **Status:** read in code. Untested, and not to be pressed on a live profile: one button wipes it.
 - **Date:** 22 Dec 2026.
 
 ### RE-059
@@ -601,7 +731,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   2. Call the screen's own event `DevShowMenu` (`WBP_BootMenu`, `m 9863` → `m 3440`–`m 3908`). It shows `Overlay_DeveloperMenu`, rebuilds the navigation, hides the resume button when there is no valid suspend data, focuses the start button, and pushes `WBP_MainMenu` if `TouristProjectSettings.BootMenuType` is 2. **Untested.** The engine's console command for calling an event by name (`KISMETEVENT`) is not in this build: the string is in neither the Engine nor the Core DLL. So this takes a mod.
 - **The buttons** (their events in the same ubergraph): start (`StartGame(false)`, `m 3088`), resume (`StartGame(true)`, `m 6177`), Overgrown Ruins, Citadel, Crimson Wastes, Echoing Ruins, Fractured Wastes, Abyssal Scar (`DebugBootBiome(1, 3, 4, 2, 7, 5)`, `m 5444`–`m 5529`), Nightmare and Debug_Minimal (`m 6160`, `m 4769`), the Tower phases (`DebugTTBiome`), benchmark (`m 9210`), main menu (`PushScreenByClass(WBP_MainMenu_C)`, `m 9868`). Each biome button first sets `HMQ.LevelGenCacheEnabled` from the checkbox, which starts unticked when the cache is on (`m 6231`).
 - **The mod:** [`mods/BootMenu`](mods/BootMenu/README.md), 0.1.0: the console command `bootmenu` (or F11) finds the live `WBP_BootMenu_C` and calls `DevShowMenu`; `bootmenu_info` only prints. Written, not installed, not tested.
-- **Not known:** whether mouse or gamepad can press the buttons (with a boot option the screen skips its cursor set-up, `m 8337`); what `WBP_MainMenu` is (not unpacked).
+- **Not known:** whether mouse or gamepad can press the buttons (with a boot option the screen skips its cursor set-up, `m 8337`). `WBP_MainMenu` is RE-070: a developer level list with a button that wipes the save.
 - **Status:** step 1 confirmed in game; step 2 read in code, untested.
 - **Date:** 22 Dec 2026.
 
@@ -618,6 +748,9 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | A launch that starts in a chosen biome | the launch option `-BootBiome=<biome>` (RE-012) | confirmed in game, six biomes; it writes story flags into the profile | no mod |
 | A separate profile and config for a test, with the live save untouched | the launch option `-saveddirsuffix=<name>` (RE-019) | read in code; untested | no mod |
 | A launch that starts in a chosen biome on a chosen layout | that launch option plus the `Engine.ini` line above (RE-012, RE-004) | confirmed in game, six biomes (F2, F3) | no mod, no save edit |
+| The same traits on a picked-up weapon | not from a seed (RE-067). The game's own override: list the traits on `BPC_DebugWeaponSpawner` before the weapon sets itself up (RE-068) | read in code; untested | a mod that adds the component and calls `AddTrait` (RE-069) |
+| The same traits on the weapon in hand, from a save | the suspend file's `PlayerWeapon.Traits`, restored without a roll (RE-066) | read in code; untested | no mod |
+| Every trait of a weapon available, none locked | the tweakable `tourist__weapons__traits__disable_locked_traits` (RE-068, RE-061) | read in code; untested | one call from a mod, or an edited `Tweakables.xml` in a patch pak (hypothesis) |
 
 ## Mods
 
@@ -634,9 +767,12 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-012: why only the Swamp boot can be suspended.
 - RE-016: launch options in Blueprints that are not unpacked.
 - RE-019: `-saveddirsuffix=` in game.
-- RE-059: `DevShowMenu` in game; what `WBP_MainMenu` is.
+- RE-059: `DevShowMenu` in game.
 - RE-017: where the game reads the SKU mode, and why the console setting showed nothing.
-- RE-060 to RE-063: what the trait switches do, how the debug spawner component is consumed, the trait roll and its random source. All need `Gameplay/PlayerWeapons/` unpacked.
+- RE-064: what calls `AWeaponCollectible::TrySpawnWeaponObject`, so when a pickup creates its weapon and rolls; whether a weapon is ever set up twice.
+- RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
+- RE-067: whether `-FixedSeed` repeats trait rolls.
+- RE-069: whether UE4SS can pre-hook `FindTraits` in this build.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
