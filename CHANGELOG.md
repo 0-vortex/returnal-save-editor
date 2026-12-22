@@ -5,6 +5,18 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.6.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.5.0...v1.6.0) (2026-12-22)
+
+### 📝 Documentation
+
+* **research:** -BootBiome with a forced seed starts a chosen biome on a chosen layout ([6cbd0e5](https://github.com/0-vortex/returnal-save-editor/commit/6cbd0e5df2b77214a681de2d976d8f922542f11f))
+* **research:** forced seeds hit in all six biomes via -BootBiome ([a7f7cbd](https://github.com/0-vortex/returnal-save-editor/commit/a7f7cbd97a8850a0dd18a52c66395ccf0f84e9de))
+* **research:** R10, a suspend-file edit picks a room's variant ([f85b004](https://github.com/0-vortex/returnal-save-editor/commit/f85b00499622cb94ad8f0b1d632392b9232a5637))
+* **research:** RE-012 and RE-013 confirmed in game, RE-005 deck skip confirmed ([f138ffe](https://github.com/0-vortex/returnal-save-editor/commit/f138ffed486f41d69fc9771b76c347aa29237c79))
+* **research:** RE-014 to RE-018, the untested boot options and what gates the boot ([779d4b2](https://github.com/0-vortex/returnal-save-editor/commit/779d4b25460cbaf89746359297daa4fbf54c8821))
+* **research:** remaining boot options, eight launches ([bbdd513](https://github.com/0-vortex/returnal-save-editor/commit/bbdd513c2219c00049c03620324baa707a7fe0c5))
+* **research:** seed sheet, five first-visit layouts per biome ([0fdf556](https://github.com/0-vortex/returnal-save-editor/commit/0fdf556d07375069e1bc804f310f3535ba6068a6))
+
 ## [1.5.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.4.0...v1.5.0) (2026-12-22)
 
 ### 🍕 Features
