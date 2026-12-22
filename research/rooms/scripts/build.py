@@ -162,7 +162,8 @@ README_ROWS = [
               'Used, Closed, Open and Not listed count room placements; a closed door is one the layout walls off.'),
     ('Room variants', 'Each room selector\'s sublevels: whether it always loads, is one of a set, or loads with others; the biomes it may load in '
                       '(from the AllowedInBiomes mask, bit n = EBiome n; mask 0 read as any biome); the story flags it needs or must not have; Tower phase '
-                      'flags; its weight; and its chance in its set when every flag allows it. A shared room carries each biome\'s variants. '
+                      'flags; its weight; the chance that the room loads one of its set at all (DressingSelectionChance, read as a percent; 100% where the selector leaves it out); '
+                      'and the chance of this one when every flag allows it. A shared room carries each biome\'s variants. '
                       'Which allowed sublevel of a set a run gets is untested (most likely by weight). The suspend file records the pick.'),
     ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
                       'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
@@ -249,7 +250,8 @@ RULES = [
     ('Room variants: each room\'s selector (<Room>_Selector) lists its sublevels. A SingleVariation sublevel is one of a set, AlwaysLoadInAllowedBiomes '
      'always loads. Each has an AllowedInBiomes mask (bit n = EBiome n: 2 Overgrown Ruins, 4 Echoing Ruins, 8 Derelict Citadel, 16 Crimson Wastes, '
      '32 Abyssal Scar, 128 Fractured Wastes), required and forbidden gameplay and game-instance flags, and an OccurrenceWeight. Rooms that two biomes share '
-     'carry each biome\'s variants, e.g. AF_Tiny_03\'s five hazard variants load only in Echoing Ruins.',
+     'carry each biome\'s variants, e.g. AF_Tiny_03\'s five hazard variants load only in Echoing Ruins. Some selectors give a chance that one of the set loads '
+     'at all (DressingSelectionChance, percent): AF_Start_03\'s base extras load 10% of the time, which fits your save\'s base having none of them.',
      'Which hazards, enemies and rewards a room shows in a run (Room contents).', 'files; R07 consistent',
      'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice'),
     ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
@@ -655,8 +657,8 @@ def main():
     # Room variants
     if selector_rows:
         ws = sheet('Room variants', ['Room', 'Sublevel', 'Loads', 'Allowed in', 'Needs story flags', 'Not with story flags',
-                                     'Tower phase flags', 'Weight', 'Chance in its set, per biome', 'What it holds (Room contents)'],
-                   [30, 40, 14, 30, 34, 30, 30, 8, 34, 70])
+                                     'Tower phase flags', 'Weight', 'Chance the set loads at all', 'Chance of this one, per biome', 'What it holds (Room contents)'],
+                   [30, 40, 14, 30, 34, 30, 30, 8, 14, 34, 70])
         def bits_of(mask):
             return [b for b in BIOME_BITS if mask & (1 << b)] if mask else [0]
         def holds_level(level):
@@ -671,18 +673,22 @@ def main():
             return '; '.join(out)
         for r in sorted(selector_rows, key=lambda x: (x['room'].lower(), x['type'] != 'AlwaysLoadInAllowedBiomes', x['sublevel'].lower())):
             chance = ''
+            sc = r.get('selection_chance') or ''
+            at_all = (float(sc) / 100 if sc else 1.0) if r['type'] == 'SingleVariation' else None
+            at_all_text = '' if at_all is None else (f'{sc}%' if sc else '100% (default)')
             if r['type'] == 'SingleVariation':
                 parts = []
                 for b in bits_of(r['mask']):
                     pool = [x for x in selector_rows if x['room'] == r['room'] and x['type'] == 'SingleVariation' and (b in bits_of(x['mask']) or x['mask'] == 0)]
                     total = sum(x['weight_f'] for x in pool)
                     if total > 0:
-                        parts.append(f"{BIOME_BITS.get(b, 'any biome') if b else 'any biome'} {round(100 * r['weight_f'] / total)}%")
+                        pct = 100 * at_all * r['weight_f'] / total
+                        parts.append(f"{BIOME_BITS.get(b, 'any biome') if b else 'any biome'} {pct:.1f}%".replace('.0%', '%'))
                 chance = '; '.join(parts)
             inst = ' '.join(x for x in [('needs ' + r['required_instance_flags']) if r['required_instance_flags'] else '',
                                         ('not with ' + r['forbidden_instance_flags']) if r['forbidden_instance_flags'] else ''] if x)
             ws.append([r['room'], r['sublevel'], SELECTOR_TYPES.get(r['type'], r['type']), biomes_of(r['mask']), r['required_flags'], r['forbidden_flags'],
-                       inst, r['weight_f'], chance, holds_level(r['sublevel'])])
+                       inst, r['weight_f'], at_all_text, chance, holds_level(r['sublevel'])])
         finish(ws)
 
     # Links

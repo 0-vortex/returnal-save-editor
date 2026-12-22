@@ -37,7 +37,7 @@ async function main(): Promise<void> {
   const { readPackage } = (await import(pathToFileURL(resolve(reader)).href)) as {
     readPackage: (file: string, bytecode: boolean) => { exports: ExportData[] }
   }
-  const head = ['selector', 'room_level', 'sublevel', 'type', 'allowed_in_biomes', 'required_flags', 'forbidden_flags', 'required_instance_flags', 'forbidden_instance_flags', 'weight']
+  const head = ['selector', 'room_level', 'selection_chance', 'sublevel', 'type', 'allowed_in_biomes', 'required_flags', 'forbidden_flags', 'required_instance_flags', 'forbidden_instance_flags', 'weight']
   const rows: string[] = [head.join('\t')]
   let selectors = 0
   const odd: string[] = []
@@ -46,6 +46,10 @@ async function main(): Promise<void> {
     const cdo = exports.find((e) => e.isCDO || e.name.startsWith('Default__'))
     const props = cdo?.properties ?? []
     const room = String(props.find((p) => p.name === 'DefaultLevelName')?.value ?? '')
+    // DressingSelectionChance (percent): set on some selectors only; empty when the selector leaves it at its default
+    const chance = props.find((p) => p.name === 'DressingSelectionChance')?.value
+    const other = props.filter((p) => !['DefaultLevelName', 'SublevelDressings', 'DressingSelectionChance'].includes(p.name)).map((p) => p.name)
+    if (other.length) odd.push(`${file.slice(file.lastIndexOf('/') + 1)}: other defaults ${other.join(', ')}`)
     const entries = props.find((p) => p.name === 'SublevelDressings')?.value as { props: Prop[] }[] | { items?: { props: Prop[] }[] } | undefined
     const items = Array.isArray(entries) ? entries : (entries?.items ?? [])
     selectors++
@@ -53,7 +57,7 @@ async function main(): Promise<void> {
     for (const it of items) {
       const f = (n: string): unknown => it.props.find((p) => p.name === n)?.value
       rows.push([
-        file.slice(file.lastIndexOf('/') + 1, -'.uasset'.length), room, String(f('LevelName') ?? ''),
+        file.slice(file.lastIndexOf('/') + 1, -'.uasset'.length), room, chance === undefined ? '' : String(chance), String(f('LevelName') ?? ''),
         String(f('DressingType') ?? '').replace(/^EDressingType::/, ''), String(f('AllowedInBiomes') ?? ''),
         list(f('RequiredGameplayFlags')), list(f('ForbiddenGameplayFlags')),
         list(f('RequiredGameInstanceFlags')), list(f('ForbiddenGameInstanceFlags')), String(f('OccurrenceWeight') ?? ''),

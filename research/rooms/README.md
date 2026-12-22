@@ -123,5 +123,6 @@ It prints:
 
 - **Reachable story states.** Not every flag combination with a folder may happen in normal play (Overgrown Ruins alone has 86 folders, plus Challenge).
 - **How the game picks the layout inside the variant file.** It doesn't come from the save (R06): the same save gave layouts 18 and 43. What decides the pick is unknown.
+- **Story-flag gates work both ways.** Your own save (`saves/live-before-R01`, which has `MistGatePassed`) loaded `AF_Reward_opened_Enemies_D`, a variant that needs that flag. Its base loaded none of its five extras: they need `BladeIntro` and load only 10% of the time (`DressingSelectionChance`).
 - **Which room variant a run loads** (`_Hazards_A`/`_B`, `_Variant_*` …). Each room's selector says which sublevels may load in which biome and story state (R07). Which allowed `SingleVariation` entry gets picked is untested, most likely by weight. The suspend file records the pick: each room's `SublevelFingerprint`, which `compare.ts` prints.
 - **The Tower of Sisyphus folders.** Its two flags (`TTPersistentStage1` or `2`, and `TT_Trailer_Run`) aren't matched to the phases, so `predict.ts` gives only the Tower's variant, not its folder.
