@@ -195,9 +195,10 @@ RULES = [
      'R01, 21 Dec 2026: from FreshSave, predict.ts named x22; the game loaded x22 (layout 15 of file 3074164542) and removed Tower and Stairs from AFLevelGenTemplates1 and 2, other decks unchanged. R02: resuming that cycle kept its layout and removed Blob from AFLevelGenTemplates2; the empty AFLevelGenTemplates1 stayed empty. R03-1: after a resume emptied both decks, the next run refilled them with the whole set in a new order and used Hex and Blob (x14): decks [Tower, Flat] and [Stairs, TinyVista, Prologue, Mainpath]. R03-2: predicted exactly from those decks (the resume removes Tower and Stairs, the run takes Flat and TinyVista): the game loaded x01, file 2135310522. R04: editing one deck (AFLevelGenTemplates1 [Tower, Flat] -> [Flat, Tower]) changed the next run from x22 to x02, as predicted. Code: BP_SaveGame PickLevelGenTemplate / PopLevelGenTemplate / ShuffleLevelGenElements, generator PickTemplateIndex'),
     ('Inside the variant folder a file is drawn with even odds (ChooseEvenChanceFilename). Later story states have several files per variant, e.g. Overgrown Ruins 110111111111: 6 per variant.',
      'Which file of the variant folder a run uses.', 'files, untested', 'DLL symbol names; folder contents (Story states, Files per variant)'),
-    ('Which layout of the file a run gets is not established; the file lists one seed per layout, and the save keeps that seed. '
-     'Seen so far in 100110000000/x22/3074164542: layouts 39 (save of 20 Dec, 22:55) and 15 (R01).',
-     'Open.', 'open', 'README 6a++, "The save names one exact layout"; R01'),
+    ('Which layout of the file a run gets is not decided by the save: the identical save gave layout 18 (R04) and layout 43 (R06) of file '
+     '100110000000/x02/2802697024. So within a variant the layout, and with it most of the rooms, is a new pick each run; how the game picks it is not known. '
+     'The Rooms by variant sheet gives the share of the variant\'s layouts that place each room.',
+     'Which of the variant file\'s layouts (50 here) a run gets.', 'confirmed in game (R04, R06)', 'R04 and R06, 22 Dec 2026'),
     ('The save names one layout: LayoutPath (the file) and LayoutSeed (the layout in it). Changing them loads that layout.',
      'Which layout a suspended cycle resumes in.', 'confirmed in game', 'README 3, experiments CS and CF (21 Dec 2026)'),
     ('Room counts per layout (MaximumToPlace, room attributes, room and door types) were applied when the layouts were generated offline.',
