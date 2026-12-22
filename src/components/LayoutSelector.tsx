@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { download } from '~/lib/download'
 import { BIOMES, type Catalog, type Layout, currentLayout, loadCatalog, toBoss, toLayout, withLayout } from '~/lib/layouts'
 import { encode } from '~/lib/save/files'
+import type { LoadedFile } from '~/lib/save/files'
+import { type RoomPick, roomPicks, withVariants } from '~/lib/variants'
 import { useWorkspace } from '~/lib/workspace'
 
 type SortKey = 'boss' | 'metres' | 'rewards' | 'health' | 'maxHp' | 'spawns'
@@ -106,6 +108,7 @@ export function LayoutSelector() {
               as they are.
             </p>
             {msg && <p className="small">{msg}</p>}
+            {susres.save && <RoomVariants susres={susres} />}
             {!cat ? (
               !msg && <p className="small">Loading the layouts…</p>
             ) : (
@@ -188,5 +191,76 @@ export function LayoutSelector() {
         )}
       </div>
     </section>
+  )
+}
+
+const short = (room: string, sublevel: string) => (sublevel.toLowerCase().startsWith(`${room.toLowerCase()}_`) ? sublevel.slice(room.length + 1) : sublevel)
+
+function RoomVariants({ susres }: { susres: LoadedFile }) {
+  const w = useWorkspace()
+  const picks = useMemo<RoomPick[]>(() => (susres.save ? roomPicks(susres.save) : []), [susres])
+  const [choice, setChoice] = useState<Record<number, string>>({})
+  const [msg, setMsg] = useState('')
+  useEffect(() => setChoice({}), [susres])
+  if (!picks.length) return null
+  const changed = picks.filter((p) => choice[p.index] && choice[p.index] !== p.pick)
+
+  const save = async () => {
+    try {
+      const bytes = encode(withVariants(susres.save!, new Map(changed.map((p) => [p.index, choice[p.index]!]))))
+      const files = new Map(w.files.map((f) => [f.name, f.bytes] as const))
+      files.set('SaveProfile.susres.sav', bytes)
+      const label = changed.map((p) => `${p.room} ${short(p.room, choice[p.index]!)}`).join(', ')
+      await w.record(`variants ${label}`, 'layout selector', files)
+      download('SaveProfile.susres.sav', bytes)
+      setMsg(`Downloaded SaveProfile.susres.sav with ${label}. It is also in History.`)
+    } catch (e) {
+      setMsg(`Could not write the suspend file: ${(e as Error).message}`)
+    }
+  }
+
+  return (
+    <>
+      <h3>Room variants</h3>
+      <p className="small">
+        The rooms whose variant your cycle has already picked, which are the ones near where you suspended. Choose another and download:
+        the game loads the chosen variant when the cycle resumes (rooms tests R10 and R10-2 in the Record, confirmed in game). The
+        percentages are the game&rsquo;s own odds for a new roll in this biome.
+      </p>
+      <table className="stack">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Variant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {picks.map((p) => (
+            <tr key={p.index}>
+              <td>
+                <code>{p.room}</code> <span className="small">#{p.index}</span>
+              </td>
+              <td>
+                <select value={choice[p.index] ?? p.pick} onChange={(e) => setChoice((c) => ({ ...c, [p.index]: e.target.value }))}>
+                  {p.options.map((o) => (
+                    <option key={o.sublevel} value={o.sublevel}>
+                      {short(p.room, o.sublevel)} ({Math.round(o.chance * 100)}%){o.required ? `, needs ${o.required}` : ''}
+                      {o.forbidden ? `, not with ${o.forbidden}` : ''}
+                      {o.sublevel.toLowerCase() === p.pick.toLowerCase() ? ', yours' : ''}
+                    </option>
+                  ))}
+                </select>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="tbtns">
+        <button type="button" disabled={!changed.length} onClick={() => void save()}>
+          Download with these variants
+        </button>
+      </div>
+      {msg && <p className="small">{msg}</p>}
+    </>
   )
 }
