@@ -165,7 +165,7 @@ README_ROWS = [
                       'flags; its weight; the chance that the room loads one of its set at all (DressingSelectionChance, read as a percent; 100% where the selector leaves it out); '
                       'and the chance of this one when every flag allows it. A shared room carries each biome\'s variants. '
                       'Which allowed sublevel of a set a run gets is a new pick each run (R08); whether the odds follow the weights is untested. The suspend file records '
-                      'the pick for each room whose selector has run (SublevelSelectorData), and a resume keeps it.'),
+                      'the pick for each room whose selector has run (SublevelSelectorData), a resume keeps it, and editing it there picks the room\'s variant (R10).'),
     ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
                       'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
                       'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: the room\'s selector decides which may load (Room variants), and the pick is new each run (R08). '
@@ -256,11 +256,13 @@ RULES = [
      'at all (DressingSelectionChance, percent): AF_Start_03\'s base extras load 10% of the time, which fits your save\'s base having none of them. '
      'Which allowed sublevel of a set loads is a new pick each run (R08); whether the odds follow OccurrenceWeight is untested. '
      'In 15 suspended cycles no entry loaded outside its biome (0 of 102) and no set entry with its story flags unmet (0 of 82). The one always-entry seen '
-     'with an unmet flag, AF_Prologue_Mood_02_Dressing (needs FirstPlayInSwamp), loaded anyway, so always-entries may ignore story flags.',
+     'with an unmet flag, AF_Prologue_Mood_02_Dressing (needs FirstPlayInSwamp), loaded anyway, so always-entries may ignore story flags. '
+     'The suspend file keeps each room\'s pick (SublevelSelectorData), and editing it there chooses the room\'s variant when the cycle resumes (R10).',
      'Which hazards, enemies and rewards a room shows in a run (Room contents).',
-     'files; consistent with 15 suspended cycles; new pick each run confirmed in game (R08), odds untested',
+     'files; consistent with 15 suspended cycles; new pick each run confirmed in game (R08); suspend-file pick confirmed in game (R10); odds untested',
      'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice; R08, 22 Dec 2026: from the same save AF_Tiny_02 loaded Hazards_B '
-     '(you saw beams in the air), then Hazards_A (beam walls on the ground); variants.ts over the suspend files of R01-R09, baseline, save 77 and your save (22 Dec 2026)'),
+     '(you saw beams in the air), then Hazards_A (beam walls on the ground); variants.ts over the suspend files of R01-R09, baseline, save 77 and your save (22 Dec 2026); '
+     'R10, 22 Dec 2026: R08-1\'s cycle with the pool room\'s record edited from Hazards_B to Hazards_A loaded Hazards_A (you saw the ground beam walls)'),
     ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
      'Not which rooms are placed.', 'files (absence); placement open', 'Pak index; LogEntries.json lists them as codex entries (group Murals)'),
 ]
