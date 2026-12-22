@@ -105,16 +105,16 @@ New findings of this session (full records below):
 | [RE-001](#re-001) | The layout inside a file is a uniform random index drawn from the C runtime's `rand()` at each biome load | read in code; "a new pick each run" confirmed in game (R06) |
 | [RE-002](#re-002) | The file inside a variant folder is drawn weighted by its layout count, so every layout of the folder is equally likely | read in code; "a new pick each run" confirmed in game (R09); the weighting untested |
 | [RE-003](#re-003) | `rand()` is seeded once per launch from the performance counter; `-FixedSeed` makes it `srand(0)` | read in code; which thread, and whether `-FixedSeed` repeats layouts: hypothesis |
-| [RE-004](#re-004) | Three things pin a layout: the suspend file, `HMQ.LevelGenCacheForcedSeed`, `HMQ.ForceIdenticalLevelGen` | read in code; the first two confirmed in game (CS, CF, A, B; C, D2) |
-| [RE-005](#re-005) | A forced seed skips the template decks and searches the whole story-state folder; it applies to every biome load while set | read in code; file search confirmed in game (C); the rest untested |
+| [RE-004](#re-004) | Three things pin a layout: the suspend file, `HMQ.LevelGenCacheForcedSeed`, `HMQ.ForceIdenticalLevelGen` | read in code; the first two confirmed in game (CS, CF, A, B; C, D2, F2, F3) |
+| [RE-005](#re-005) | A forced seed skips the template decks and searches the whole story-state folder; it applies to every biome load while set | read in code; the deck skip and the file search confirmed in game (F2; C, F3); a leftover seed at the next biome untested |
 | [RE-006](#re-006) | Nothing in `SaveProfile.sav` feeds the file or layout draw | read in code; consistent with R06 |
 | [RE-007](#re-007) | `UBiomeManager::GetRestartBiome` decides from `ActComplete01`, `ActComplete02` and `SwampMode` in the profile's `GameplayFlags` | read in code |
 | [RE-008](#re-008) | In native code that rule is used only when a cycle restarts inside a session | read in code |
 | [RE-009](#re-009) | Adding `ActComplete01` to a fresh save makes its next cycle start in Echoing Ruins | **refuted** in game (launch); the restart case untested |
-| [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) not run |
+| [RE-010](#re-010) | At launch the boot menu starts Echoing Ruins if `SwampMode` is set and Overgrown Ruins otherwise; no other flag is asked | read in code; fits runs 1–3; its own test (T1) set aside |
 | [RE-011](#re-011) | The launch flow: resume when the suspend data is valid, otherwise a new cycle with proficiency and weapons reset | read in code |
-| [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | read in code; untested |
-| [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | read in code; untested |
+| [RE-012](#re-012) | The boot menu reads the launch options `BootBiome=<biome>` and `TTBoot=<0-2>` and boots straight into that biome, writing story flags as it does | **confirmed in game** for six biomes (22 Dec, layout-newgame §F); `TTBoot=`, Nightmare, Debug_Minimal and the Tower untested |
+| [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
 Earlier findings, indexed with their honest status. The source keeps the detail; "re-read" means this session read the bytes again.
 
@@ -134,7 +134,7 @@ Earlier findings, indexed with their honest status. The source keeps the detail;
 | RE-031 | "The debug keys are live once UE4SS creates the cheat manager" | hypothesis | cut-content §6a |
 | RE-032 | `SetDeveloperSaveGame` writes the seven `DeveloperFlags` into the save | hypothesis (the array's identity is inferred from layout and naming) | fmodel §3 |
 | RE-033 | The CVar list with flags and defaults (`cvars.ts`) | read in code; four re-read here (RE-004). `HMQ.LevelGenCacheForcedSeed` confirmed in game; `HMQ.LevelGenOverlayVisible` showed nothing during a run (E06an); the others untested | cut-content §1.3, §6a++ |
-| RE-034 | User `Engine.ini` `[ConsoleVariables]` lines apply non-cheat game CVars (E01–E03) | hypothesis (never run) | cut-content §4 |
+| RE-034 | User `Engine.ini` `[ConsoleVariables]` lines apply non-cheat game CVars | confirmed in game for `HMQ.LevelGenCacheForcedSeed` (F2, F3: the line alone forced the layout); E01–E03 themselves never run | cut-content §4, layout-newgame §F |
 | RE-035 | Offline, `IsDigitalDeluxeEdition()` returns `[Entitlement] bPreorderEntitlement` from `Game.ini` | read in code (`0x1802cdd20`), not re-read; the effect in game untested (X01) | cut-content §5 |
 | RE-036 | The MegaDebug Entitlements CVars are in no shipping binary | read in code; not re-read | fmodel §4 |
 | RE-037 | `BiomeTransitionManager.EnterBiome_Async(Config, Teleport, None)` from a UE4SS Lua mod switches biome | confirmed in game (`biome_enter`: Nightmare 21 Dec; Crimson Wastes D2) | fmodel §2, layout-newgame §D |
@@ -235,6 +235,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **On failure:** if the normal load fails the game raises the fatal error "Offline LevelGen: %s" (`0x180359976`). If `LoadSpecificLayout` or `LoadSpecificSeed` fails it returns without `OnGenerationCompleted` (`0x1803599b8`): the load never finishes. That fits CL's endless loading; that CL failed for this reason is a hypothesis.
 - **Not found:** where a resume copies the save's `LayoutPath` and `LayoutSeed` into the actor. The only native writer of `+0x340`/`+0x350` read so far is `LoadLevelGen_Internal`.
 - **Reproduce in game** (the layout-newgame session's test C): with the UE4SS console, type `HMQ.LevelGenCacheForcedSeed <seed>` at the title, start a new game, then `biome_cache` (mod `../layout-newgame/LayoutCheck`) prints `<generator>/<folder>/<variant>/<seed>`.
+- **Without a console** (F2, F3, confirmed in game 22 Dec 2026): append `[ConsoleVariables]` and `HMQ.LevelGenCacheForcedSeed=<seed>` to the user `Engine.ini`; the game keeps the lines when it rewrites the file on exit, so remove them afterwards.
 - **Date:** 22 Dec 2026.
 
 ### RE-005
@@ -244,14 +245,14 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
   | Claim | Evidence | Status |
   |---|---|---|
-  | With `LockToSeed` the template decks are not read: `PickTemplateIndex` runs only when it is 0 | `ChooseBiolayoutFile`: `testb %r13b` at `0x180344fe7` jumps to the loop at `0x18034501a`–`0x180345080` only when it is 0 | read in code; untested |
-  | The file is then searched for in the whole story-state folder: the folder path is built with an empty template list, and `ChooseLockSeedFilename` (`0x1803452ef`) takes the file whose seed table holds the seed | the listing call at `0x1803451fe` with `*.biolayout` and its flag arguments (1, 0, 1), which fits a recursive listing | read in code; confirmed in game: the same fresh save got `x2x` for one seed and `x0x` for another (C) |
+  | With `LockToSeed` the template decks are not read: `PickTemplateIndex` runs only when it is 0 | `ChooseBiolayoutFile`: `testb %r13b` at `0x180344fe7` jumps to the loop at `0x18034501a`–`0x180345080` only when it is 0 | read in code; **confirmed in game** (F2, below) |
+  | The file is then searched for in the whole story-state folder: the folder path is built with an empty template list, and `ChooseLockSeedFilename` (`0x1803452ef`) takes the file whose seed table holds the seed | the listing call at `0x1803451fe` with `*.biolayout` and its flag arguments (1, 0, 1), which fits a recursive listing | read in code; confirmed in game: the same fresh save got `x2x` for one seed and `x0x` for another (C), and six forced seeds each landed in their own variant folder (F2, F3) |
   | The decks are still popped after the load | `PopAllTemplateSets` at `0x18035b1ff` is unconditional | read in code; untested under a forced seed |
   | The setting is read at every biome load, not once | `KickoffGeneration` reads it each time (`0x18035989e`) | read in code |
   | So a seed left set makes the next biome's load look for the same seed, fail and never finish | follows from the row above and RE-004's failure path | hypothesis |
 
 - **For reproducible play:** set the seed, start the cycle, then set `HMQ.LevelGenCacheForcedSeed 0` (or the next biome's seed) before the next biome door. D2 did set a new seed before entering Crimson Wastes.
-- **Would confirm row 1:** a save whose decks predict one variant, with a forced seed from another variant of the same story state (the rooms session's R08 save predicts `x21`; seed 1277562725 is `x02` layout 18). One change, one launch.
+- **In game, row 1** (layout-newgame's runs of 22 Dec 2026, 18:29 and 18:45; checked here in the profiles the game wrote): the same fresh profile was booted twice with `-BootBiome=CrimsonDesert`, and the only difference was the forced seed. Without it the profile gained `CDLevelGenTemplates2 = ["Ascend 1"]`, a deck refilled and used. With it the profile has no deck variable at all. The five forced boots of F3 have none either.
 - **Date:** 22 Dec 2026.
 
 ### RE-006
@@ -331,7 +332,8 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   | not set | any | set | Echoing Ruins | Overgrown Ruins |
 
   In the first four rows the two rules agree. As far as the assets show, the game sets `SwampMode` together with `ActComplete01` (RE-055), so play stays in those rows and the game's own data never shows the difference. The test made the fifth row and exercised the launch. Play most likely cannot reach the fifth row: in both ship interiors (`AF_ShipInterior_01_BootLayer`, `SW_ShipInterior_01_BootLayer`) the door named `BP_SpaceShip_Door_A_TimeTravel` is placed with `Locked = true` and `UnlockedPersistentFlag = "ActComplete02"` (read in the dumps of `.claude/tmp/2026-12-21-act2/`), so the device that toggles `SwampMode` (RE-055) would be behind a door that opens only after Act 2. The door Blueprint's own logic is not read, so "only after Act 2" is a hypothesis; the user can confirm it from play.
-- **Two tests that would confirm the explanation**, each one change and one launch, for the layout-newgame session:
+- **Scope of the evidence:** runs 1 and 3 used profiles made by an edit, in a state natural play does not write. They refute the editor claim above, which is about exactly such an edit. They say nothing about how Act 2 starts in normal play, where both rules give the same biome; only run 2 is a naturally played save (layout-newgame's correction, 22 Dec 2026, 17:00).
+- **Two tests that would confirm the explanation**, each one change and one launch. Neither is run: both need edited profiles again, and the layout-newgame session set them aside with the user in favour of naturally played saves. They stay here as the only tests that can tell the two rules apart:
 
   | Test | Change | Predicted | If not |
   |---|---|---|---|
@@ -373,7 +375,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 ### RE-012
 
 - **Question:** does the game have its own way to start in a chosen biome, without a console or a mod?
-- **Answer:** the code is there. The boot menu parses two launch options and, if one is present, skips the boot screens and boots into that biome. Whether the retail game honours them is untested.
+- **Answer:** yes. The boot menu parses two launch options and, if one is present, boots into that biome. `-BootBiome=<biome>` is confirmed in the retail game for six biomes.
 - **Evidence:**
   - `UI/BootMenu/WBP_BootMenuInternal`, function `CmdBootBiome` (`m 0`–`m 958`): `TryParseHMQCommandLineOption("TTBoot=", …)` selects Tower phase 2 for the value 1, phase 3 for 2 and phase 1 for anything else; `TryParseHMQCommandLineOption("BootBiome=", …)` turns the text into an `EBiome` value (`StringToEnum("EBiome", …)`) and calls `DebugBootBiome(biome)`. An unknown name prints "Invalid boot biome.".
   - `WBP_BootMenu.ProcessBoot` calls it first, with no developer-mode or editor check between the two (`m 10430` → `m 10370`). The steps from the screen's entry to `ProcessBoot` (`m 1127`) were not traced in full.
@@ -394,10 +396,22 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     | `TimelessTower` (13, 14) | (`DebugBootTT`, not read in full) | Tower phase 1 | `BC_TimelessTower_p1` |
 
     Each of the first eight ends in `LaunchBiome(config, ResumeSave = false, true)`: a new cycle, as in RE-011.
-- **Status:** read in code; **untested**. Hypotheses, not read: that the launch options reach `FCommandLine` unchanged through Steam and `Launcher.exe` (the Core DLL exports no command-line whitelist, and `-fullscreen` is passed this way today); the exact spelling `StringToEnum` accepts (`Swamp` or `EBiome::Swamp`); what happens to a suspended cycle that is on disk.
+- **In game** (layout-newgame session with the user, 22 Dec 2026, 18:29–19:37, its README §F; re-checked here in `notproton-run.log`, `UE4SS.log` and the profiles the game wrote). Each run: the fresh baseline profile, no suspend files, no save edit, one launch option after `-fullscreen`.
+
+  | Launch option | `biome_info` | Flags the boot added to the profile |
+  |---|---|---|
+  | `-BootBiome=CrimsonDesert` | 4, CrimsonDesert | the desert-entry flags (`AF_Complete`, `FirstTimeSecondPlay` …); no `SwampMode` |
+  | `-BootBiome=Swamp` | 2, Swamp | `SwampMode`, `HouseKeyFound`, `HouseComplete01`–`03`, `ActComplete01`, then `A2_SW_000_WakeUp` |
+  | `-BootBiome=Citadel` | 3, Citadel | `CD_Complete` |
+  | `-BootBiome=IceComplex` | 7, IceComplex | `SwampMode` |
+  | `-BootBiome=UnderwaterRuins` | 5, UnderwaterRuins | `SwampMode`, `A1_UR_101_URVista` |
+  | `-BootBiome=AlienForest` | 1, AlienForest | none |
+
+  The `SwampMode` column matches the table above in every row. The plain enum name is the spelling that works.
+- **Status:** **confirmed in game** for these six biomes. Untested: `TTBoot=`, `Nightmare`, `Debug_Minimal`, the Tower values, a profile with progress, a suspended cycle on disk, PS5.
+- **Seen in those runs, not explained:** only the Swamp boot left a full suspend file and a validity file; after the Crimson Wastes boot the user was offered End Cycle but no Suspend Cycle. Whether the boot screens were skipped was not reported.
 - **It writes story progress.** `SwampMode` is cleared or set and `SetSwampFlags` adds Act 2 and house flags, through `SetPersistentGameplayFlag(…, true, true)`. A first entry into a biome also writes what entering it writes (layout-newgame §D). Test only on a throwaway profile, with the save folder backed up and Steam offline.
-- **Would confirm it** (for the layout-newgame session, one change): the fresh baseline profile, no suspend files, and ` -BootBiome=CrimsonDesert` added to the Steam launch options after `%command%`. Predicted: no boot screens, the cycle starts in Crimson Wastes, `biome_info` names CrimsonDesert. Nothing else differs from run 1 of RE-009 except the flag.
-- **Why it matters:** with RE-004 this would give "a chosen biome on a chosen layout" from launch options and one console variable, with no save edit and no mod beyond the console.
+- **With a forced seed** (F2, F3): the same boots with `[ConsoleVariables]` and `HMQ.LevelGenCacheForcedSeed=<seed>` appended to the user `Engine.ini` loaded exactly that layout in all six biomes (`biome_cache`: `CrimsonDesert_TE_C/000/xx0/2513707001`, `Swamp_C/0/x01/1848330459`, `Citadel_C/0/1139245447`, `IceComplex_C/0/00/1499394565`, `UnderwaterRuins_C/00/x/118583376`, `AlienForest_C/000000000000/x2x/1011824799`). So a chosen biome on a chosen layout needs one launch option and one ini line: no save edit, no console, no mod. The read-out mod was only there to observe.
 - **Reproduce:** decode `WBP_BootMenuInternal` (SHA-256 of the unpacked `.uexp`: `6d586eecc7f11514a1ded103ecef738100c70a9f22ad056d5f2544a6e3c0a481`) and read `CmdBootBiome` and `DebugBootBiome`; `sh scripts/fn.sh "$G/Returnal-HMQGame-Win64-Shipping.dll" '?TryParseHMQCommandLineOption@UHMQGameBlueprintLibrary@@SA_NVFString@@AEAV2@@Z'`.
 - **Date:** 22 Dec 2026.
 
@@ -405,20 +419,22 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question:** which flags do the developers themselves set for a start in Echoing Ruins?
 - **Answer:** `SetSwampFlags` in `WBP_BootMenuInternal` (`m 0`–`m 276`) sets the persistent flags `SwampMode`, `HouseKeyFound`, `HouseComplete01`, `HouseComplete02`, `HouseComplete03` and `ActComplete01`. If `FirstPlayInSwamp` is not yet set it also sets the session-only flag `ActStart02`, which the start-of-act cinematic selector reads (`BP_AFSWCinematicSelector`, not re-read).
-- **Status:** read in code. That this set gives a working Act 2 start from a save edit is a hypothesis; the session-only flag cannot be put in a save.
+- **In game:** the `-BootBiome=Swamp` run (F3, 22 Dec 2026) added `SwampMode`, `HouseKeyFound`, `HouseComplete01`, `HouseComplete02`, `HouseComplete03`, `ActComplete01` to the fresh profile, in that order, then `A2_SW_000_WakeUp` (checked here in the profile the game wrote).
+- **Status:** **confirmed in game** for what the function writes. That this set gives a working Act 2 start from a save edit is a hypothesis; the session-only flag cannot be put in a save.
 - **Date:** 22 Dec 2026.
 
 ## Reproducible play: what is known
 
 | Goal | The game's own mechanism | Status | Needs |
 |---|---|---|---|
-| The same layout for a new cycle | `HMQ.LevelGenCacheForcedSeed <seed>` before the cycle starts (RE-004, RE-005) | confirmed in game (C, D2) | a console: UE4SS with its bundled ConsoleEnabler (RE-020). Setting it in `Engine.ini` is untested (RE-034). |
+| The same layout for a new cycle | `HMQ.LevelGenCacheForcedSeed <seed>` before the cycle starts (RE-004, RE-005) | confirmed in game (C, D2) | either a console (UE4SS, RE-020) or one line in the user `Engine.ini`: `[ConsoleVariables]` `HMQ.LevelGenCacheForcedSeed=<seed>` (F2, F3). While the line is there it applies to every biome load (RE-005). |
 | The same layout from a save | the suspend file's `LayoutPath` + `LayoutSeed`, for a cycle suspended in its start room (RE-046) | confirmed in game | no mod; PS5 untested |
 | The same variant folder | the template decks in `SaveProfile.sav` (RE-048) | confirmed in game | no mod |
 | The same file and layout from the profile alone | not possible (RE-006) | read in code | |
 | The same room variants (hazards) | unknown: a new pick each run (RE-053); its random source is not read | open | |
 | A launch that starts in Echoing Ruins, from a save | the flag `SwampMode` (RE-010), with `ActComplete01` so a restart agrees (RE-009) | read in code; T1 not run | no mod |
-| A launch that starts in a chosen biome | the launch option `BootBiome=<biome>` (RE-012) | read in code; untested; writes story flags | no mod |
+| A launch that starts in a chosen biome | the launch option `-BootBiome=<biome>` (RE-012) | confirmed in game, six biomes; it writes story flags into the profile | no mod |
+| A launch that starts in a chosen biome on a chosen layout | that launch option plus the `Engine.ini` line above (RE-012, RE-004) | confirmed in game, six biomes (F2, F3) | no mod, no save edit |
 
 ## Mods
 
@@ -426,11 +442,10 @@ None yet. A mod added for a finding goes in `mods/<Name>/` with its `Scripts/mai
 
 ## Open
 
-- RE-010: T1 in game (the launch follows `SwampMode`).
-- RE-009 T2: the restart path in game.
-- RE-012: whether the retail game honours `BootBiome=` and `TTBoot=`; what `DebugBootTT` does.
+- RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
+- RE-012: `TTBoot=` and what `DebugBootTT` does; `Nightmare` and `Debug_Minimal`; why only the Swamp boot can be suspended.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
-- RE-005: the forced seed and the decks in game; what a leftover forced seed does at the next biome.
+- RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
 - RE-053: what draws a room's sublevel variant.
 - PS5: none of this is checked there.
