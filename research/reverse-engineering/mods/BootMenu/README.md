@@ -2,7 +2,7 @@
 
 A UE4SS Lua mod for Returnal PC that shows the developer boot menu the game ships with. It calls one function of the game's own boot screen, `DevShowMenu`, and nothing else: no hooks, no files, no save or flag writes of its own.
 
-**Status: written, not installed, not tested.** The reading it rests on is in [`../../README.md`](../../README.md), records RE-014, RE-015 and RE-059.
+**Status: works in game** (22 Dec 2026, Steam build of 25 Apr 2023, UE4SS 4.0.0; record in [`../../../layout-newgame/README.md`](../../../layout-newgame/README.md) §I). It was installed for that test and removed after it. Use it with a separate profile (`-saveddirsuffix=<name>`): the menu it shows has a button that wipes the save (RE-070). The reading it rests on is in [`../../README.md`](../../README.md), records RE-014, RE-015 and RE-059.
 
 ## Why a mod is needed
 
