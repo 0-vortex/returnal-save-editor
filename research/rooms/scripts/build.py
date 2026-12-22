@@ -164,7 +164,8 @@ README_ROWS = [
                       '(from the AllowedInBiomes mask, bit n = EBiome n; mask 0 read as any biome); the story flags it needs or must not have; Tower phase '
                       'flags; its weight; the chance that the room loads one of its set at all (DressingSelectionChance, read as a percent; 100% where the selector leaves it out); '
                       'and the chance of this one when every flag allows it. A shared room carries each biome\'s variants. '
-                      'Which allowed sublevel of a set a run gets is a new pick each run (R08); whether the odds follow the weights is untested. The suspend file records the pick.'),
+                      'Which allowed sublevel of a set a run gets is a new pick each run (R08); whether the odds follow the weights is untested. The suspend file records '
+                      'the pick for each room whose selector has run (SublevelSelectorData), and a resume keeps it.'),
     ('Room contents', 'What each room\'s map places, read from its levels (the main level and its sublevels): hazards, water, grapple points, '
                       'items, pickups, enemy spawn points, fights and story triggers. The kinds come from the class names, so check them in game. '
                       'Sublevels named _Hazards_A, _Variant_B, _Enemies_C ... are variants: the room\'s selector decides which may load (Room variants), and the pick is new each run (R08). '
@@ -253,10 +254,13 @@ RULES = [
      '32 Abyssal Scar, 128 Fractured Wastes), required and forbidden gameplay and game-instance flags, and an OccurrenceWeight. Rooms that two biomes share '
      'carry each biome\'s variants, e.g. AF_Tiny_03\'s five hazard variants load only in Echoing Ruins. Some selectors give a chance that one of the set loads '
      'at all (DressingSelectionChance, percent): AF_Start_03\'s base extras load 10% of the time, which fits your save\'s base having none of them. '
-     'Which allowed sublevel of a set loads is a new pick each run (R08); whether the odds follow OccurrenceWeight is untested.',
-     'Which hazards, enemies and rewards a room shows in a run (Room contents).', 'files; R07 consistent; new pick each run confirmed in game (R08), odds untested',
+     'Which allowed sublevel of a set loads is a new pick each run (R08); whether the odds follow OccurrenceWeight is untested. '
+     'In 15 suspended cycles no entry loaded outside its biome (0 of 102) and no set entry with its story flags unmet (0 of 82). The one always-entry seen '
+     'with an unmet flag, AF_Prologue_Mood_02_Dressing (needs FirstPlayInSwamp), loaded anyway, so always-entries may ignore story flags.',
+     'Which hazards, enemies and rewards a room shows in a run (Room contents).',
+     'files; consistent with 15 suspended cycles; new pick each run confirmed in game (R08), odds untested',
      'Room selector assets; R07: AF_Tiny_03 loaded no hazards in Overgrown Ruins twice; R08, 22 Dec 2026: from the same save AF_Tiny_02 loaded Hazards_B '
-     '(you saw beams in the air), then Hazards_A (beam walls on the ground)'),
+     '(you saw beams in the air), then Hazards_A (beam walls on the ground); variants.ts over the suspend files of R01-R09, baseline, save 77 and your save (22 Dec 2026)'),
     ('Xeno-glyphs are in neither the layout data nor the room metadata; their actor is BP_Xenoglyph (Gameplay/Environment/Story), most likely placed in the room maps.',
      'Not which rooms are placed.', 'files (absence); placement open', 'Pak index; LogEntries.json lists them as codex entries (group Murals)'),
 ]

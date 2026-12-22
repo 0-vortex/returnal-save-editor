@@ -119,10 +119,27 @@ It prints:
 - whether the suspend file's rooms are that layout's rooms;
 - a PASS, FAIL or CHECK line per R01 criterion.
 
+## Checking room variants
+
+The suspend file keeps the selector's choice for each room it has run on so far (`SublevelSelectorData`): the variant it picked (`SelectedSublevelDressing`) and every sublevel it set to load (`SavedSelectedLevels`). These are the rooms near where the cycle was suspended, 1 to 9 per cycle here. `variants.ts` checks them against the room selectors (Room variants sheet), the run's biome and the profile's story flags:
+
+```bash
+node_modules/.bin/tsx research/rooms/scripts/variants.ts .claude/tmp/2026-12-21-rooms/selectors.tsv saves/R01-after saves/R03-1 saves/R03-2 saves/R04-after saves/R06-after saves/R07-1 saves/R07-2 saves/R08-1 saves/R08-2 saves/R09-1 saves/R09-2 saves/R09-3 saves/Returnal_Save_File-77-1-0-1697894435 saves/baseline saves/live-before-R01
+```
+
+Those are 15 cycles. The moved-aside copies are byte-identical to the copy taken before them, and R02 is R01's cycle resumed, so they're left out. Results (22 Dec 2026), over 62 rooms whose selector had run, 38 of them with a set:
+- No entry loaded outside its biome: 0 of 102.
+- No set entry loaded with its story flags unmet: 0 of 82. That covers "needs" (`BladeIntro`, `GunIntro`, `MistGatePassed`, `MistIntroduced`, `AFBossKeyUsed`, `SeenMaterializer`) and "not with" (`MistGatePassed`, `BladeIntro`, `HouseKeyFound`).
+- Each set loaded at most one entry, always the recorded pick, and every set with allowed entries and no `DressingSelectionChance` had a pick.
+- Every "always" entry without limits loaded: 40 of 40.
+- One exception: in `saves/baseline` (a brand-new save) `AF_Prologue_Mood_02_Dressing`, an "always" entry that needs `FirstPlayInSwamp`, loaded without that flag. It's the only "always" entry with an unmet flag in these cycles.
+- A resume keeps the choices: R02 restored R01's three rooms exactly.
+- The picks are too few to test the odds, e.g. `AF_Tiny_02` gave B, B, A.
+
 ## Open
 
 - **Reachable story states.** Not every flag combination with a folder may happen in normal play (Overgrown Ruins alone has 86 folders, plus Challenge).
 - **How the game picks the layout inside the variant file.** It doesn't come from the save (R06): the same save gave layouts 18 and 43. What decides the pick is unknown.
-- **Story-flag gates work both ways.** Your own save (`saves/live-before-R01`, which has `MistGatePassed`) loaded `AF_Reward_opened_Enemies_D`, a variant that needs that flag. Its base loaded none of its five extras: they need `BladeIntro` and load only 10% of the time (`DressingSelectionChance`).
-- **The odds of a room variant** (`_Hazards_A`/`_B`, `_Variant_*` …). Each room's selector says which sublevels may load in which biome and story state (R07), and the pick is new each run (R08). Whether the odds follow `OccurrenceWeight` is untested: `AF_Tiny_02`'s two entries both weigh 1. The suspend file records the pick: each room's `SublevelFingerprint`, which `compare.ts` prints.
+- **Story flags on "always" entries.** For set entries the flag gates held both ways in every suspended cycle (Checking room variants). For example, your own save (`saves/live-before-R01`, which has `MistGatePassed`) loaded `AF_Reward_opened_Enemies_D`, which needs that flag, and not `Onboarding`, which must not have it. The one "always" entry seen with an unmet flag, `AF_Prologue_Mood_02_Dressing` (needs `FirstPlayInSwamp`), loaded anyway. So "always" entries may ignore story flags. 8 of them carry flags, e.g. `AF_Introduction_Pistol_Dressing` (not with `BladeIntro`).
+- **The odds of a room variant** (`_Hazards_A`/`_B`, `_Variant_*` …). Each room's selector says which sublevels may load in which biome and story state (R07), and the pick is new each run (R08). Whether the odds follow `OccurrenceWeight` is untested: `AF_Tiny_02`'s two entries both weigh 1, and the suspend files so far hold 1 to 9 rooms' picks per cycle, too few to tell. The suspend file records the pick: each room's `SublevelFingerprint`, which `compare.ts` prints.
 - **The Tower of Sisyphus folders.** Its two flags (`TTPersistentStage1` or `2`, and `TT_Trailer_Run`) aren't matched to the phases, so `predict.ts` gives only the Tower's variant, not its folder.
