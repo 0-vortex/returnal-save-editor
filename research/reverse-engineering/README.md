@@ -147,6 +147,7 @@ New findings of this session (full records below):
 | [RE-072](#re-072) | The in-game English names and descriptions of every weapon, trait and alt-fire; the enum names often do not match, and a type's name differs per weapon | read in the game's data. In [`weapon-traits-names.md`](weapon-traits-names.md) |
 | [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
 | [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
+| [RE-076](#re-076) | The daily challenge's loadout is drawn from the trait table when the challenge states refresh (on connect, on request, at a period change), before a challenge starts; the checks and hooks a mod has for challenge mode and the Tower | read in code; untested |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; Start from Clipboard is empty; Play Single Room cannot work | read in code; no button tested one by one. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -817,7 +818,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer:**
   - **The table is read at every roll, with no cache.** `FindTraits` calls `GetDataTableRowFromName(GunTraitSpawnDataTable, <weapon class name>, OutRow)` each time (`m 1701`); the row is copied into a local and the draws read that copy. So a change to a row in memory applies from the next roll.
   - **It is loaded with the weapon class, not at the first roll.** The table is a hard import of `BP_PlayerWeaponWithTraits` (as are `AltFireDataTable` and the debug spawner class), so it exists whenever any weapon class is loaded. Whether that is already true on the boot screen is not read: a mod should look the table up when it first needs it, not at start-up.
-  - **Three other readers of the same rows:** `WBP_DataBankCollectibleDetails.FindTraitTier` (the databank page), `WBP_MegaDebugWeaponSpawner`, and **`BP_SocialChallengeManager.GenerateLoadout`, which builds the daily challenge's weapon from the same tiers** with a seeded stream. An edited table would change challenge loadouts too. The project rule is to leave challenge submissions alone, so a table edit must not be active in challenge mode.
+  - **Three other readers of the same rows (when the challenge reads them: RE-076):** `WBP_DataBankCollectibleDetails.FindTraitTier` (the databank page), `WBP_MegaDebugWeaponSpawner`, and **`BP_SocialChallengeManager.GenerateLoadout`, which builds the daily challenge's weapon from the same tiers** with a seeded stream. An edited table would change challenge loadouts too. The project rule is to leave challenge submissions alone, so a table edit must not be active in challenge mode.
   - **Reflected native functions before the roll** (each has an exec thunk, so it is a real `UFunction`):
     - `/Script/Returnal.PlayerWeapon:MulticastSetupWeaponForPlayer(Player)`: `Native`, `Event`, `NetMulticast`. Every set-up goes through it: the pickup path and the weapon created straight on the player (RE-064). Its implementation calls `SetupWeaponForPlayer`, whose Blueprint side is `FindTraits`. `self` is the weapon, so its class is known, and its owner is the pickup. **This is the one point that sits before every roll.**
     - `/Script/Returnal.ServerRelay:ServerTrySpawnWeaponObject(WeaponCollectible, DiscoveredPlayer)`: `Native`, `Event`, `NetServer`. Earlier still, for pickups only: the weapon actor does not exist yet, the pickup's `WeaponClass` and `SpawnProfile` do.
@@ -848,6 +849,24 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Not explained:** why Resume showed without suspend data; what the game does when a button's map is missing (the new boot screen object of 21:26:44 would fit a fall back to the boot map: hypothesis).
 - **Status:** read in code. The menus are confirmed on screen (RE-059); no button is tested one by one.
 - **Reproduce:** `python3 -I scripts/bp-trace.py WBP_MainMenu.txt` and `… WBP_BootMenu.txt` on the dumps; the bindings are the `ComponentDelegateBinding` export in the reader's JSON output.
+- **Date:** 23 Dec 2026.
+
+### RE-076
+
+- **Question** (SpeedrunKit F7): how can a mod tell that a daily challenge is starting or running, before the challenge reads the trait table? Does the Tower read the table?
+- **Answer:**
+  - **The challenge reads the table earlier than its start.** `GenerateLoadout(Seed)` is a Blueprint event raised from native `USocialChallengeManager::GenerateStateFromSeed` (`0x18045ebd0`), and that runs in `RefreshChallengeStates` (`0x1804712c0`) for every active challenge of the social config. `RefreshChallengeStates` is called from `OnConnected` (when the game connects to its servers), from `RequestRefresh`, from the manager's tick when a challenge period begins, and from two debug paths. The loadout is then kept in the challenge state; `StartChallenge` applies it. **So a table edit that is in memory at a refresh ends up in the loadout, however early the mod restores at the start.**
+  - **What a mod can ask or hook** (all reflected, native):
+    - `/Script/Returnal.TouristGameplayStatics:IsChallengeMode(WorldContextObject) → bool`, static.
+    - `/Script/Returnal.SocialChallengeManager:IsChallengeModeActive() → bool` (an active challenge game mode, or a start in progress).
+    - `/Script/Returnal.SocialChallengeManager:StartChallenge(Challenge, bDoScreenFade)`, `:OnConnected()`, `:RequestRefresh()`.
+    - `/Script/Returnal.TouristSocialManager:IsConnectedToServers() → bool`.
+    - The challenge manager always exists (the boot screen reads it on every launch), so its creation says nothing.
+  - **The Tower:** nothing Tower-specific reads the table. The table has four readers in all: every weapon's own roll (`FindTraits`), the challenge loadout, the databank page and the developers' spawner. Tower weapons are ordinary weapons, so their rolls read it like any other. The Tower is a ranked mode (`TimelessTowerManager`, a `TouristArcadeManager`, which has the score requests and submissions). Reflected: `/Script/Returnal.TimelessTowerManager:BeginTimelessTower`, `:EndTimelessTower`, `:GetPhase`; the biome is `TimelessTower` (13) or `TimelessTower_Open` (14) from `BiomeManager.GetCurrentBiome()`.
+- **What follows for a mod** (a recommendation from the code, untested): do not keep the table edited. Change the chances only inside a roll, in the callback before `MulticastSetupWeaponForPlayer` (RE-074), and put them back in the callback after it. The roll is synchronous, so a refresh can never see the edited table. Skip the change when `IsChallengeMode` is true or the biome is the Tower. The same holds for the trait tweakables.
+- **Not read:** whether a challenge can be listed or started with Steam offline (the list comes from the social config, which was not followed); where the Tower submits its score.
+- **Status:** read in code. Untested.
+- **Reproduce:** `python3 -I scripts/xref.py returnal.asm 0x1804712c0`; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180466020 0x20`.
 - **Date:** 23 Dec 2026.
 
 ### RE-059

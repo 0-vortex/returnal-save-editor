@@ -100,7 +100,7 @@ paks: they are the developers' old persistent maps (`Shelter_*`) and test maps.
 | Weapon Showcase | `Button_WeaponShowcase`, 31304 | `CI_WeaponShowcase` | | no |
 | April Demo | `Button_AprilDemo`, 31339 | `Shelter_AlienForest_AprilDemo` | | no |
 | Mural Test | `Button_MuralTest`, 31329 | `AF_ExitIce` | | no |
-| CD Demo | `Button_CDDemo`, 31399 | `Shelter_CrimsonDesert_AngenContent` | **writes the profile flag `CDDemo`** first | no |
+| CD Demo | `Button_CDDemo`, 31399 | `Shelter_CrimsonDesert_AngenContent` | **writes the profile flag `CDDemo`** first. Its one reader is the live Crimson Desert generator (`BP_AngenLevelGen_CrimsonDesert_TE`, `Desert` and `DesertSecondary`): with the flag it builds a fixed demo path starting with the room `CD_Desert_Vast_01`, then clears the flag. That only runs with the layout cache off | no |
 
 The other buttons:
 
@@ -112,10 +112,38 @@ The other buttons:
 | its first drop-down | `ComboBox_LevelNames`, 30375 | `TouristGameplayStatics.GetLevelList(false)`: every map under `/Game/Maps`, without the `_LOD`, `_Lights` and `_Audio` sublevels | a list of map names, not of room variants |
 | its second drop-down | `ComboBox_Biomes`, 31232 | `BiomeManager.GetAllBiomes()`, as numbers | |
 | Join Game, with the address box | `Button_JoinGame`, 28426; `JoinAddress` | `OpenLevel(self, <the text>, true, "")` | **network:** travels to the typed address as a client (`127.0.0.1` by default) |
-| Settings | `Button_Settings`, 28617 | adds `UI/DebugUI/WBP_DebugSettingsMenu` to the screen, or closes it | tick boxes for aiming, movement and capture mode, volumes, a test voice line. Not read further. **Test** (look only) |
+| Settings | `Button_Settings`, 28617 | adds `UI/DebugUI/WBP_DebugSettingsMenu` to the screen, or closes it | see "The debug settings" below. **Test** (look only) |
 | Credits | `Button_Credits`, 31495 | `PushScreenByClass(WBP_PushableCreditsScreen_C)` | |
 | To Boot Menu | `Button_ToBootMenu`, 31430 | `HMQOpenLevel(/Game/Maps/System/Boot)` | hidden while the current level is the boot level |
 | not shown | `Button_CrimsonCity`, `Button_FloraTest`, `Button_Spawnallrooms`, `Button_VisualTarget`, `Button_UnderwaterVisualTarget` | maps `Shelter_CrimsonCity`, `GrassBox`, `Shelter_SpawnAllRooms`, `AF_VisualTarget`, `Underwater_VisualTarget` | collapsed in the widget; none of the maps ships |
+
+## The debug settings
+
+`UI/DebugUI/WBP_DebugSettingsMenu`, opened by "Settings". Most of it sets tweakables (RE-061) at once, when a box is
+ticked; only the last row waits for Apply or OK.
+
+| Section | Control | Does |
+|---|---|---|
+| Aiming Input | Use Aim Profile Override | `tourist__player__aiming__use_override_profile` |
+| | Show Debug Aim Input | console: `showdebug` and `HMQDrawDebug.PlayerAimInput 1` or `0` |
+| Focus Aim | Use override | `tourist__player__focus_aim__override__active` |
+| Player Movement | Climber Mode | `tourist__player__movement__climber_mode__enabled`, and applies its floor angle and step height to the player |
+| | Sticky Ledges | `tourist__player__movement__ledges__disallow_fall_in_focus_aim`, `…ledges__activate_new_style`, `tourist__player__movement__perch_radius_threshold` |
+| Levelgen | a text box for a number | `SetTweakableValueInt('tourist__levelgen_fixed_seed', n)`. The live generator's base class reads it and calls `SetRandomSeed(n)` when it is not 0 (`BP_AngenLevelGen`, `m 266`). **The name is not among the tweakables the DLL registers**, so the read most likely fails and nothing happens: hypothesis. It could only matter with the layout cache off |
+| Testing | Capture Mode (hide player) | `tourist__toggle_capture_mode` |
+| | Hide God Mode | `tourist__player__hide_god_mode` |
+| | Optimized Player Mesh Collisions | the player mesh's overlap events and two collision responses |
+| | Camera Probe uses Aim Channel | the camera arm's probe channel, 17 or 4 |
+| Settings | Trigger Test VO | plays the voice sequence `A1_AF_010_Abandon1` |
+| | Rumble, three volumes, voice language | on Apply or OK: `SetRumbleEnabled`, `SetVolumeEffects`, `SetVolumeVO`, `SetVolumeMusic` on the profile, and the audio language |
+
+## The launch option and the buttons
+
+The boot screen reads `-BootBiome=` and `-TTBoot=` in one place, `CmdBootBiome`, called from `ProcessBoot`
+(`m 10370`) each time the boot screen is entered. No button reads them: `StartGame` asks only for the flag
+`SwampMode`, and `DebugBootBiome` takes the biome it is given. So `-BootBiome=CrimsonCity` on the launch line does
+not change what a button does. It does make every new entry of the boot screen idle again instead of starting
+the game.
 
 ## Risky, in one place
 
