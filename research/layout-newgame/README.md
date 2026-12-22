@@ -291,6 +291,12 @@ The reverse-engineering session wrote a mod for this (RE-059; [`../reverse-engin
 - **The clicks:** the user pressed several buttons and the game ended up "fully messed up" (their words). Which buttons, and what each did, isn't recorded. At 21:26:44 UTC `bootmenu` found a new boot screen object (the first one was gone) and showed the menu again.
 - **What the game wrote by the end [files]:** `SaveProfile.sav` with only `MalignantKeyMigrated` among the flags, the settings wizard marked done and `Stats.PlayTimeSeconds` 1 (2,992 bytes, against 8,901 after H); an empty suspend file; a validity file with only `SusResSaveVersion`. The live save and everything else under `Saved/` are unchanged.
 - **So:** works. The mod shows the game's own developer boot menu on an idle boot screen, and the mouse can use it. Its buttons weren't tested one by one.
+- **Read in code since the test (RE-070 and RE-059, not tested in game):**
+  - The Debug Start Menu is `WBP_MainMenu`.
+  - **Reset Save Game resets and stores the save at once, without asking.** It would wipe whatever profile the game is using, so open these menus only with `-saveddirsuffix`. The 2,992-byte profile fits it, but which button the user pressed isn't recorded.
+  - The House buttons set and clear `HouseComplete01`–`06`, and CD Demo sets `CDDemo`. Most of the menu's maps don't ship.
+  - Disable OLG, when ticked, sends `HMQ.LevelGenCacheEnabled 0` (the setting G run 3b used) before each start button.
+  - The code hides Resume unless `bSuspendAndResumeDataValid` is set, so the Resume seen here is unexplained.
 
 Afterwards both mods were removed from `ue4ss/Mods/`, after checking they were identical to their sources. `Saved_RETest/` is kept as a test folder.
 
