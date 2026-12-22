@@ -12,6 +12,7 @@
 | F | Launch option `-BootBiome=CrimsonDesert` on the game's own fresh profile, no suspended cycle, no save edit | Works: the cycle started in Crimson Wastes on a random first-visit layout. Only End Cycle was offered, not Suspend |
 | F2 | F plus `HMQ.LevelGenCacheForcedSeed` set at startup in `Engine.ini` | Works: Crimson Wastes on exactly the forced layout |
 | F3 | F2's recipe for each of the other five biomes, one launch each | Works: all five landed on exactly the forced layout, so six of six biomes |
+| G | The remaining boot options (Nightmare, Debug_Minimal, `-TTBoot`, unknown names) on the fresh profile | Mixed: see G; none gives a playable start beyond F's six biomes |
 | E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
@@ -234,6 +235,33 @@ For each run, `notproton-run.log` shows the launch option, and `biome_info` name
 
 **So:** a launch option and one startup setting start a new game in any of the six biomes on a chosen first-visit layout, with no save edit and no mod. Not tested: seeds from later story folders, the Tower, and whether the setting also forces the layout after the next biome transition or a restart.
 
+## G. The remaining boot options (22 Dec 2026, 20:05–20:36)
+
+The reverse-engineering session proposed these (record RE-014 in [`../reverse-engineering/README.md`](../reverse-engineering/README.md)). The user chose the order and three options.
+- **State:** each run used the fresh baseline profile alone and one launch option, with no save edit, Steam offline, and LayoutCheck for the readouts. `rounds.sh` reset the profile before each run and checked first that the slot held only the previous run's files.
+- **Leaving:** the user left each run with the console `quit`, or closed the game.
+- **Every run:** wrote an empty suspend file and no validity file.
+- **Not reported unless stated:** whether the boot screens showed and whether Suspend was offered.
+
+| Run | Launch option | `biome_info` | `biome_cache` | Profile gained [files] | Notes |
+|---|---|---|---|---|---|
+| 1 | `-BootBiome=TimelessTower` | – | – | – | **Unclear.** The user ran it on their own, before the rounds and without LayoutCheck, with the rooms session's R10 test save in the slot (not the fresh profile). `notproton-run.log` shows the option; that slot afterwards held `TTHospitalOpen`, `TTFirstRestartCinematic` and the deck `TTLevelGenTemplates1` `["Arena"]`, which can't be attributed to the boot alone |
+| 2 | `-BootBiome=Nightmare`, Theia pak moved out for this run | 10 (Nightmare), state 2 | `Nightmare_C/2273789153`, the shipped one-room layout | no flags (`BecomeTheAstronautCinematic` not set); `NM_Start` recorded as explored | The user quit before the cinematic. The pak was put back afterwards, hash-checked |
+| 3a | `-BootBiome=Debug_Minimal` | – | – | none | **Crash at boot**: `EXCEPTION_ACCESS_VIOLATION reading address 0x00000028`, not the predicted "Offline LevelGen" fatal error. Report and minidump kept |
+| 3b | 3a plus `HMQ.LevelGenCacheEnabled=0` in `Engine.ini` | 12 (Debug_Minimal), state 2 | `Loading Generator` | none | Endless loading screen; the console worked; no crash. The line was removed right after |
+| 4 | `-TTBoot=1` | 14 (TimelessTower_Open), state 2 | `TimelessTower_Phase2_C/00/x1x/1006554195` | `TTSkipToP2`, `TT_300_PhaseThreeA`; deck `TTLevelGenTemplates1` | User: no weapon, and the tower couldn't be entered |
+| 5 | `-TTBoot=2` | 14 (TimelessTower_Open), state 2 | `TimelessTower_Phase3_C/00/001/1862378516` | `TTSkipToP3`, `TT_290_PhaseTwoA`; decks `TTLevelGenTemplates0`–`2` | – |
+| 6a | `-BootBiome=Nope` | 1 (AlienForest), state 2 | `AlienForest_C/000000000000/x2x/1359283699` (not forced) | no flags; decks `AFLevelGenTemplates1`, `TTLevelGenTemplates1` | An ordinary fresh-save start |
+| 6b | `-BootBiome=CrimsonCity` | 0 (NoBiome), state 0 | (empty) | none | Nothing loaded |
+
+**So:**
+- `-TTBoot=1` and `-TTBoot=2` load Tower phase 2 and phase 3 layouts and write their skip flags, but from a fresh profile the Tower can't be entered.
+- Nightmare boots into its one-room layout.
+- Debug_Minimal crashes with the layout cache on, and with it off the live generator never finishes.
+- An unknown name gives a normal start; a biome with no config loads nothing.
+
+After the rounds, `Engine.ini` and the Theia pak are as before and LayoutCheck is removed. The save slot is left for the user to choose: `boot-rounds/live` is the rooms session's R10 leftover, and the user's own save is the 18:22 state in `saves/live-2026-12-22-1822/`.
+
 ## Not tested
 
 - PS5.
@@ -260,6 +288,7 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
   - `SaveGames-live-20261222-123805/` and `…-162913/`: the user's live save (the 11:43 state), restored after each run, hash-checked.
 - For F: `SaveGames-after-bootbiome-…` (what the game wrote), `UE4SS-bootbiome.log` and `notproton-run-bootbiome.log`. The live save (the 18:22 state) is in `SaveGames-live-20261222-182710/` and was restored, hash-checked.
 - For F2: `SaveGames-after-bootseed-…`, `UE4SS-bootseed.log`, `notproton-run-bootseed.log`, and `Engine.ini.before-bootseed-…` / `Engine.ini.after-bootseed`. The live save is in `SaveGames-live-20261222-184515/`; it and `Engine.ini` were restored, hash-checked.
+- For G: `boot-rounds/`, with one folder per run (save files, UE4SS.log, notproton-run.log, Engine.ini after the run; for 3a also `crash/`), plus `pak.SHA256` and `Engine.ini.before-rounds`. `boot-rounds/live` is the R10 leftover found in the slot, not the user's save. Made by `rounds.sh`.
 - For F3: `series/`, with the live save (`live/`), `Engine.ini.before-series` and one folder per run (save files, UE4SS.log, notproton-run.log, Engine.ini after the run), made by `series.sh`. Everything was restored by `series.sh finish`, hash-checked.
 
 For section E, `.claude/tmp/2026-12-21-act2/` holds:
