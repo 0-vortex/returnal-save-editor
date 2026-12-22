@@ -3,7 +3,7 @@
 What each button of the two developer menus calls. Read from the packages of the Steam build of 25 Apr 2023; findings
 RE-059, RE-070 and RE-075 in [`README.md`](README.md). **Status of every row: read in code**, unless a row says a
 test confirmed it. The menus themselves were seen in game on 22 Dec 2026 (layout-newgame §I); four buttons were run
-on 22–23 Dec (the layout session's `devmenu` runs 1 to 4, checked here in their saves and logs).
+on 22–23 Dec (the layout session's `devmenu` runs 1 to 6, checked here in their saves, logs and crash report).
 
 How it was read: the widget tree gives each button's label; the class's `ComponentDelegateBinding` gives the function
 bound to each button (several functions still carry an older widget name, so the function name is not the button);
@@ -55,7 +55,7 @@ the same thing.
 | Swamp | `Button_QuickStart_SW`, `m 9205` | `DebugBootBiome(2)`: `SetSwampFlags()`, restart biome `BC_Swamp`, launch `BC_Swamp` | `SwampMode`, `HouseKeyFound`, `HouseComplete01`–`03`, `ActComplete01`; and, when `FirstPlayInSwamp` is not set, the session flag `ActStart02` | **confirmed in game for the button** (run 1): biome 2, layout `Swamp_C/0/x11/3668802828`, exactly these flags plus the game's own `A2_SW_000_WakeUp`, and a valid suspended cycle, as `-BootBiome=Swamp` |
 | Ice Complex | `Button_QuickStart_IC`, `m 5546` | `DebugBootBiome(7)`: restart biome `BC_Swamp`, launch `BC_IceComplex` | **`SwampMode` only** | as RE-012 |
 | Underwater Ruins | `Button_QuickStart_UR`, `m 5717` | `DebugBootBiome(5)`: restart biome `BC_Swamp`, launch `BC_UnderwaterRuins` | **`SwampMode` only** | as RE-012 |
-| Timeless Tower | `Button_QuickStart_TT`, `m 6193` | `CheckBoxToOLG()`, `DebugTTBiome(BC_TimelessTower_p1)`: restart biome `BC_TimelessTower_p1`, launch it | clears `TTSkipToP2`, `TTSkipToP3`; session flags `TTPhase0Complete`, `TTPhase1Complete` off, counter `TTPhaseCount` 0 | **Tower phase 1, confirmed in game** (run 2): biome 13 (`TimelessTower`), layout `TimelessTower_Phase1_C/00/x0x/645814981`, no flag added to a fresh profile. The same call as `-TTBoot=0` and `-BootBiome=TimelessTower` |
+| Timeless Tower | `Button_QuickStart_TT`, `m 6193` | `CheckBoxToOLG()`, `DebugTTBiome(BC_TimelessTower_p1)`: restart biome `BC_TimelessTower_p1`, launch it | clears `TTSkipToP2`, `TTSkipToP3`; session flags `TTPhase0Complete`, `TTPhase1Complete` off, counter `TTPhaseCount` 0 | **Tower phase 1, confirmed in game** (run 2): biome 13 (`TimelessTower`), layout `TimelessTower_Phase1_C/00/x0x/645814981`, no flag added to a fresh profile, no suspended cycle on arrival. The same call as `-TTBoot=0` and `-BootBiome=TimelessTower` |
 | Phase 2 | `Button_TT_Phase2`, `m 10160` | `SetOLGState(false)`, `DebugTTBiome(BC_TimelessTower_p2)`: restart biome `BC_TimelessTower_p1`, launch phase 2 | `TTSkipToP2` set, `TTSkipToP3` cleared; session flag `TTPhase0Complete` on, `TTPhaseCount` 1 | **turns the layout cache off** (`HMQ.LevelGenCacheEnabled 0`) whatever the checkbox says; `-TTBoot=1` does not |
 | Phase 3 | `Button_TT_Phase3`, `m 10221` | `SetOLGState(false)`, `DebugTTBiome(BC_TimelessTower_p3)` | `TTSkipToP3` set, `TTSkipToP2` cleared; session flags `TTPhase0Complete`, `TTPhase1Complete` on, `TTPhaseCount` 2 | cache off, as above |
 | Disable OLG | `OLGBox`, a checkbox | read by `CheckBoxToOLG()` before each biome button: ticked sends `HMQ.LevelGenCacheEnabled 0`, unticked sends `1` | the console variable, for the session | starts ticked when the variable is 0. Ticked means live generation, not the cached layouts (RE-004). **Test** with one biome |
@@ -90,7 +90,7 @@ that on (RE-020), and the runs had it. Without one the loadout is most likely sk
 | Crimson Desert | `Button_CrimsonDesert`, 31269 | `Shelter_CrimsonDesert_AngenContent` | | no |
 | Citadel | `Button_Citadel`, 30106 | `Shelter_Citadel` | | no |
 | **Act 2** Swamp | `Button_Swamp`, 29363 | `Shelter_Swamp` | | no |
-| Ice Complex | `Button_IceComplex`, 31334 | `Shelter_IceComplex_AngenContent` | | **yes. Test** |
+| Ice Complex | `Button_IceComplex`, 31334 | `Shelter_IceComplex_AngenContent` | | yes, and **it crashes** (run 5, in game): access violation reading `0xf0` about 2 s into the load. Read from the report's stack: the map's generator sets up room streaming (`ALevelGenBaseActor::OnAssetsLoaded` → `ActivateStreamingBehavior` → `ALevelGenRoomStreamingActor::Setup` → `SetupLevelChunk`), and `SetupLevelChunk` copies a string from an object the biome manager holds at `+0x180` (`0x18036967a`–`0x180369693`). No biome was entered, so that pointer is null |
 | Underwater | `Button_Underwater`, 31227 | `Shelter_UnderwaterRuins` | | no |
 | Fog Boss | `Button_FogBoss`, 31222 | `Shelter_SingleLevel` | sets the game instance's `SingleLevelName` to `AF_Boss_01` and `SingleLevelBiome` | no (the boss map ships, the loader map does not) |
 | Citadel Boss | `Button_CitadelBoss`, 31289 | `Shelter_SingleLevel` | `SingleLevelName` `CI_PreBoss_00` | no |
@@ -98,7 +98,7 @@ that on (RE-020), and the runs had it. Without one the loadout is most likely sk
 | Guardian Prototype | `Button_GuardianBoss`, 31349 | `TheGuardian_Prototype` | | no |
 | Theia Prototype | `Button_Theia`, 31475 | `NM_Theia_00` | the boss's loadout is `BPDA_PlayerLoadout_Citadel` | yes. **Confirmed in game** (run 4): boot mode 0, no biome; 45 new flags (the Citadel list, the tutorial flags, and discovery and collected flags of the items given), CrystalGun trait records, Clarity 3, and the profile's achievement counter `GainClarity` 1 |
 | Musician Boss | `Button_MusicianBoss`, 31490 | `Swamp_Boss_Arena` | | no |
-| House 1 to 6 | `Button_House1`…`6`, 31279, 31319, 31324, 31284, 31354, 31359 | `AF_House_01`, with `listen?HouseEnabled=1?HouseConditions=1?HouseIndex=<n>` | `SetupHouseFlags(n)` first: **writes the profile**, `HouseComplete01`…`06` set below `n` and cleared from `n` up. The house map's own script reads the options | **yes. Test** House 1 |
+| House 1 to 6 | `Button_House1`…`6`, 31279, 31319, 31324, 31284, 31354, 31359 | `AF_House_01`, with `listen?HouseEnabled=1?HouseConditions=1?HouseIndex=<n>` | `SetupHouseFlags(n)` first: **writes the profile**, `HouseComplete01`…`06` set below `n` and cleared from `n` up. The house map's own script reads the options | yes. **Confirmed in game** for House 1 (run 6): the house map loads in boot mode 0 with no biome; the profile gained `A1_AF_135_HouseA`, the house's own flag. The base profile had no `HouseComplete` flag to clear |
 | Crimson Desert Combat | `CrimsonDesertCombat`, 31149 | `Shelter_CrimsonDesert_Combat` | | no |
 | Citadel Time Travel | `CitadelTimeTravel`, 31217 | `Shelter_Citadel_Past` | | no |
 | Alienforest Combat Testing | `AlienforestCombatTesting`, 30360 | `Shelter_LevelType` | | no |
@@ -163,8 +163,9 @@ the game.
   House 1 to 6 (`HouseComplete` flags); CD Demo (`CDDemo`); the boot menu's biome and Tower buttons (the flags in
   their rows).
 - **Network:** Join Game connects to an address; every map button opens its map as a listen server.
-- **Leaves the game stuck:** Start from Clipboard (a loading screen with nothing behind it); Debug Biome (crash or
-  endless loading); very likely every button whose map does not ship.
+- **Crashes or leaves the game stuck:** Ice Complex of the Debug Start Menu (crash, run 5); Debug Biome (crash or
+  endless loading); Start from Clipboard (a loading screen with nothing behind it); very likely every button whose
+  map does not ship.
 - **Changes the session:** Phase 2 and Phase 3 turn the layout cache off, and it stays off for later biome loads
   until a biome button with the box unticked turns it back on.
 - **Looks harmless and is not:** Resume without suspend data starts a new cycle; Benchmark may start the game by
@@ -178,8 +179,8 @@ One button per short launch, in `Saved_RETest`, with `-BootBiome=CrimsonCity` an
 2. Benchmark: does it run, and where does the export land.
 3. Resume, once without suspend data and once with it.
 4. Disable OLG ticked, then Alien Forest: live generation.
-5. Debug Start Menu: Reaper Boss and Theia Prototype are done (runs 3 and 4). Left: Ice Complex, House 1, Social
-   Sandbox. Each opens a shipped map on its own; whether it is playable is unknown.
+5. Debug Start Menu: Reaper Boss, Theia Prototype, Ice Complex and House 1 are done (runs 3 to 6). Left: Social
+   Sandbox.
 6. One button with a missing map (Alien Forest of Act 1), to see what a missing map does.
 7. Reset Save Game, then compare the profile with the 2,992-byte one.
 8. Start from Clipboard, to confirm the stuck loading screen.
