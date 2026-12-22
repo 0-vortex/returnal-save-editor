@@ -4,6 +4,8 @@ This sheet tests the developer menus' buttons one at a time, one button per laun
 
 **Every run is a developer path, not normal play.** A run shows what a button does to a fresh profile, not what normal play would have written.
 
+**Results:** core runs 1–6 were run on 23 Dec 2026; see [§J](../README.md#j-the-developer-menus-button-by-button-23-dec-2026-00400110). The optional runs weren't done.
+
 ## Setup, done 23 Dec
 
 - BootMenu 0.1.0 and LayoutCheck are in `ue4ss/Mods/`. From run 6 on, LayoutCheck is version 1.0.0 from the `returnal-mods` repo. Runs 1–5 had the copy that used to be in this folder, which has the same commands.

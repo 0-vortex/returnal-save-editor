@@ -15,6 +15,7 @@
 | G | The remaining boot options (Nightmare, Debug_Minimal, `-TTBoot`, unknown names) on the fresh profile | Mixed: see G; none gives a playable start beyond F's six biomes |
 | H | Launch option `-saveddirsuffix=RETest`, no save edit | Works: the game used its own `Saved_RETest/` folder (profile and config) and left the live save byte-identical |
 | I | The developer boot menu: the BootMenu mod on an idle boot screen (`-BootBiome=CrimsonCity`), in H's folder | Works: "Developer Boot Menu" and its "Debug Start Menu" show and take mouse clicks. Their buttons weren't tested one by one |
+| J | The developer menus' buttons, one per launch (the six core runs of the test sheet), in H's folder | The Swamp button matches `-BootBiome=Swamp`; the Timeless Tower button loads Tower phase 1. Two map buttons load their maps in a single-room mode without a biome, each writing its own starter kit into the profile; Ice Complex crashes the game |
 | E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
@@ -300,6 +301,36 @@ The reverse-engineering session wrote a mod for this (RE-059; [`../reverse-engin
 
 Afterwards both mods were removed from `ue4ss/Mods/`, after checking they were identical to their sources. `Saved_RETest/` is kept as a test folder.
 
+## J. The developer menus, button by button (23 Dec 2026, 00:40–01:10)
+
+The reverse-engineering session read every button in code (RE-075, [`../reverse-engineering/developer-menus.md`](../reverse-engineering/developer-menus.md)). The runs follow [`bootmenu/test-sheet.md`](bootmenu/test-sheet.md); the user ran its six core runs and chose to stop there.
+- **State:**
+  - every run used H's folder `Saved_RETest`, starting from the same base profile: reset, settings wizard done, only `MalignantKeyMigrated`;
+  - the user's `Engine.ini` and `GameUserSettings.ini` were copied into that folder;
+  - launch options `-fullscreen -BootBiome=CrimsonCity -saveddirsuffix=RETest`, Steam offline;
+  - mods BootMenu 0.1.0 and LayoutCheck. Runs 1–5 used the copy that used to be in this folder; run 6 used 1.0.0 from `returnal-mods`.
+  - `devmenu.sh` put the base profile back before each run and checked the live save each time; the live save never changed.
+- **Every run is a developer path, not normal play.**
+
+| Run | Menu → button | Calls (RE-075) | Readouts [files] | Profile gained [files] | Notes |
+|---|---|---|---|---|---|
+| 1 | Boot menu → Swamp | `DebugBootBiome(2)`, the same as `-BootBiome=Swamp` | biome 2 (Swamp), state 2, boot mode 2 `FastBoot`; `Swamp_C/0/x11/3668802828` | `SwampMode`, `HouseKeyFound`, `HouseComplete01`–`03`, `ActComplete01`, `A2_SW_000_WakeUp`. A valid suspended cycle, written on arrival: `BC_Swamp`, `x11/2937889094-50`, seed 3668802828 | The same seven flags as F3's `-BootBiome=Swamp`. RE-075 reads that the button doesn't write `A2_SW_000_WakeUp`, so something after the start does. The user left with `quit`, after the suspended cycle was written |
+| 2 | Boot menu → Timeless Tower | `DebugTTBiome(BC_TimelessTower_p1)` | biome 13 (TimelessTower), state 2, `FastBoot`; `TimelessTower_Phase1_C/00/x0x/645814981` | No flags; the deck `TTLevelGenTemplates1` `["Pylons","Arena"]`; no suspended cycle | Tower phase 1, which no earlier test reached (RE-014) |
+| 3 | Debug Start Menu → Reaper Boss | `OpenLevel` on `CD_BossRoom_03`, as a listen server | biome 0 (NoBiome), state 0, boot mode 0 `SingleRoomPIE`; no layout | 16 flags (`FirstPlay`, `BladeIntro`, `GunIntro`, `PistolIntro`, `MistIntroduced`, `AltFireIntroduced`, `HouseKeyFound`, `ParasiteIntro`, `ChaserIntro`, `MistGatePassed`, `FirstTimeSecondPlay`, `CitadelGateVO`, `LockOnEnabled`, `CombatEnabled`, `StartWithWeaponProficiency`, `AltFireUnlocked`); abilities; alt-fire Grenade and `BP_Player_GooGun_WithTraits_C` traits; Clarity 2 | RE-075 reads no flag writes in the button, so the map or the single-room mode writes them (not read) |
+| 4 | Debug Start Menu → Theia Prototype | `OpenLevel` on `NM_Theia_00`, as a listen server | as run 3 | Run 3's 16 flags plus 30 more: `UnlockedCitadel`, `CitadelFirstplay`, seven enemy introductions, 18 artefact and parasite discoveries, 3 consumables. Also alt-fire Lightning and `BP_Player_CrystalGun_WithTraits_C` traits, Clarity 3, and `AchievementsCompletion` `GainClarity` 1 | Steam's own stats file for the game didn't change (last written 20 Dec) |
+| 5 | Debug Start Menu → Ice Complex | `OpenLevel` on `Shelter_IceComplex_AngenContent`, as a listen server | none: **the game crashed** about two seconds into the load | No flags | `EXCEPTION_ACCESS_VIOLATION reading address 0x000000f0`, stack offsets `0x369699`, `0x368bc8`, `0x33cd6a`, `0x35d216` in the game DLL (Core `0x20f67`). Report and minidump kept |
+| 6 | Debug Start Menu → Settings, then House 1 | Settings shows `WBP_DebugSettingsMenu`; House 1 runs `SetupHouseFlags(1)` and opens `AF_House_01` with `HouseIndex=1` | as run 3 | `A1_AF_135_HouseA`; the base had no `HouseComplete` flags to clear | No screenshot of the Settings panel was taken |
+
+- **The user's observations:** after run 3 the user answered "yes/no". Two pairs of questions were open at that point: run 2's "a weapon? into the tower?" and run 3's "a weapon? a boss or enemies?". Which pair it answers isn't recorded, so it isn't used here. Beyond that the user reported "done" for each run, and "something broke" for run 5.
+- **So:**
+  - The boot menu's biome buttons do what the launch options do, as read in code; run 1 checked this against F3.
+  - The Timeless Tower button loads Tower phase 1.
+  - The Debug Start Menu's map buttons open their maps in a single-room mode (boot mode 0), without entering a biome.
+  - Two of the three maps tried loaded, and each wrote a different starter kit into the profile: flags, abilities and a weapon's traits. Ice Complex crashes the game on load.
+  - The sheet's optional runs weren't done.
+
+Afterwards both mods were removed. `Saved_RETest` keeps run 6's profile and the user's copied settings. Its own default settings are kept in `.claude/tmp/2026-12-21-layout-newgame/devmenu/config-before/`.
+
 ## Not tested
 
 - PS5.
@@ -310,7 +341,7 @@ Afterwards both mods were removed from `ue4ss/Mods/`, after checking they were i
 - How Act 2 starts in normal play, and any save edit that reproduces it (E2). The runs so far used artificial profiles.
 - `-BootBiome` with another spelling (such as `EBiome::CrimsonDesert`).
 - A profile and an `Engine.ini` seed line in `Saved_<name>/`, with `-BootBiome` (H).
-- The developer boot menu's buttons one by one, and keyboard or gamepad on it (I).
+- Keyboard or gamepad on the developer menus (I), and the test sheet's optional runs (J): Resume, Benchmark, Disable OLG, Tower phases 2 and 3 from the menu, a button whose map doesn't ship, Reset Save Game, Start from Clipboard, Social Sandbox, Houses 2–6, and the CD demo path.
 
 ## Files
 
@@ -334,6 +365,10 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
 - For H and I:
   - `saveddir-test/`: the listings of `…/Returnal/Steam/` and the `Saved/SaveGames` hashes before and after H, a list and a copy of `Saved_RETest` after H, and `notproton-run.log`;
   - `bootmenu-test/`: both screenshots (also in `bootmenu/` here), `UE4SS.log`, `notproton-run.log`, and copies of `Saved_RETest` during and after I (`Saved_RETest-now/`, `Saved_RETest-final/`).
+
+- For J: `devmenu/`, made by `devmenu.sh`. It holds:
+  - `base/` (the base profile), `config-before/` (`Saved_RETest`'s own settings) and `live-SaveGames.SHA256`;
+  - one folder per run, with the save files, `UE4SS.log` and `notproton-run.log`; run 5's also has `crash/`.
 
 For section E, `.claude/tmp/2026-12-21-act2/` holds:
 - `unpacked/`: the packages, unpacked with u4pakreturnal 1.1 in CrossOver by `unpack.sh`, which reads the paks and writes only there;
