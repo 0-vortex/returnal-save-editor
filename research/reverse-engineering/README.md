@@ -330,7 +330,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   | **set** | not set | **not set** | **Overgrown Ruins** | **Echoing Ruins** |
   | not set | any | set | Echoing Ruins | Overgrown Ruins |
 
-  In the first four rows the two rules agree. As far as the assets show, the game sets `SwampMode` together with `ActComplete01` (RE-055), so play stays in those rows and the game's own data never shows the difference. The test made the fifth row and exercised the launch. Whether play can reach the fifth row (the ship's device clearing `SwampMode` during Act 2) is a question for the user, not something read here.
+  In the first four rows the two rules agree. As far as the assets show, the game sets `SwampMode` together with `ActComplete01` (RE-055), so play stays in those rows and the game's own data never shows the difference. The test made the fifth row and exercised the launch. Play most likely cannot reach the fifth row: in both ship interiors (`AF_ShipInterior_01_BootLayer`, `SW_ShipInterior_01_BootLayer`) the door named `BP_SpaceShip_Door_A_TimeTravel` is placed with `Locked = true` and `UnlockedPersistentFlag = "ActComplete02"` (read in the dumps of `.claude/tmp/2026-12-21-act2/`), so the device that toggles `SwampMode` (RE-055) would be behind a door that opens only after Act 2. The door Blueprint's own logic is not read, so "only after Act 2" is a hypothesis; the user can confirm it from play.
 - **Two tests that would confirm the explanation**, each one change and one launch, for the layout-newgame session:
 
   | Test | Change | Predicted | If not |
