@@ -6,6 +6,7 @@ import { Backup } from '~/components/Backup'
 import { Experiments, useCustomExperiments, useExperimentLog } from '~/components/Experiments'
 import { Facts } from '~/components/Facts'
 import { GameData } from '~/components/GameData'
+import { LayoutSelector } from '~/components/LayoutSelector'
 import { Guard } from '~/components/Guard'
 import { Reference } from '~/components/Reference'
 import { SaveEditor } from '~/components/SaveEditor'
@@ -68,6 +69,7 @@ function Home() {
       <nav className="secnav scroll" aria-label="Sections">
         <a href="#save">Your save</a>
         <a href="#edit">Browse and edit</a>
+        <a href="#layout">Layout</a>
         <a href="#experiments">Experiments</a>
         <a href="#record">Record</a>
         <a href="#history">History</a>
@@ -82,6 +84,9 @@ function Home() {
         </Guard>
         <Guard name="Browse and edit">
           <SaveEditor />
+        </Guard>
+        <Guard name="Layout">
+          <LayoutSelector />
         </Guard>
         <Guard name="Experiments">
           <Experiments />
