@@ -63,6 +63,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
+| `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
 | `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
 | `trait-names.py JSON_DIR LOCRES_DIR` | Builds [`weapon-traits-names.md`](weapon-traits-names.md): the in-game English names and descriptions, from the asset reader's JSON output and the English localisation. |
 | `weapon.ts` (bundle with esbuild, then `node weapon.mjs saves/*`) | The player's weapon in each suspend file (level, traits, stat blocks) and its trait progress in the profile. |
@@ -146,6 +147,7 @@ New findings of this session (full records below):
 | [RE-072](#re-072) | The in-game English names and descriptions of every weapon, trait and alt-fire; the enum names often do not match, and a type's name differs per weapon | read in the game's data. In [`weapon-traits-names.md`](weapon-traits-names.md) |
 | [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
 | [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
+| [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; Start from Clipboard is empty; Play Single Room cannot work | read in code; no button tested one by one. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -727,6 +729,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question:** what is `WBP_MainMenu`, the screen the developer boot menu's main-menu button pushes (RE-059)?
 - **Answer** (`UI/MainMenu/WBP_MainMenu`): a developer level list. Each button shows a loading screen and opens a map by name.
+  - **Per button, with the real widget-to-handler bindings: RE-075 and [`developer-menus.md`](developer-menus.md).** The list below was keyed by handler names, some of which are older than the buttons they serve.
   - **Maps that are in the paks:** House 1 to 6 (`AF_House_01` with `HouseEnabled=1?HouseConditions=1?HouseIndex=<n>`), `Social_Empty_Sandbox`, `CD_BossRoom_03`, `NM_Theia_00`, `Shelter_IceComplex_AngenContent`, and back to `Boot`.
   - **Maps that are not shipped,** so those buttons cannot work: every other `Shelter_*` map (`Shelter_AlienForest`, `Shelter_Swamp`, `Shelter_Citadel`, `Shelter_CrimsonCity`, `Shelter_SingleLevel`, `Shelter_SpawnAllRooms`, …), `AF_VisualTarget`, `GrassBox`, `vfx_test_level`, `vfx_showcase_03`, `EmptySandbox_AllCollectibles`, `EmptySandbox_Multiplayer`, `PlayerAbilityTest`, `CI_WeaponShowcase`, `TheGuardian_Prototype`, `Swamp_Boss_Arena`, `Underwater_VisualTarget`. The level and biome boxes (`GetLevelList`, `SingleLevelName`, `SingleLevelBiome`) and the two boss buttons that go through `Shelter_SingleLevel` depend on it too.
   - **Buttons that write the profile:** `Button_ResetSave` calls `ResetSaveGame` and `StoreSaveGame` at once, with no question (`m 28593`). The House buttons set `HouseComplete01` up to the house before the chosen one and clear the rest (`SetupHouseFlags`). `Button_CDDemo` sets the flag `CDDemo`.
@@ -829,6 +832,24 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits`; the import table of that package; `functions.json` of `../cut-content/scripts/functions.ts` for the flags and parameters.
 - **Date:** 23 Dec 2026.
 
+### RE-075
+
+- **Question** (layout-newgame, for the user): what does each button of the two developer menus call, what does it write, and does its map ship?
+- **Answer:** [`developer-menus.md`](developer-menus.md), one row per button: the widget and event, the calls with their arguments, the flags written, whether the map is in the paks, and which buttons are worth a test. The main points:
+  1. **Boot menu biome buttons are the launch option.** Each runs `DebugBootBiome(<biome>)`, the function `-BootBiome=` runs (RE-012): flags, `SetRestartBiomeConfig`, then `LaunchBiome(config, false, true)`, which resets proficiency, gives the default weapons and calls `EnterBiome_Async(config, 2, 'None')`. Swamp writes the full set of RE-013; **Ice Complex and Underwater Ruins write `SwampMode` only** and set the restart biome to Swamp.
+  2. **The Debug Start Menu's "Act" buttons are not that.** Every map button there does `OpenLevel(<map>, true, "listen")` on a map by name, with no biome, generator or flag. Its Swamp, Underwater and Citadel Time Travel maps do not ship. Six targets do: `Shelter_IceComplex_AngenContent`, `CD_BossRoom_03`, `NM_Theia_00`, `AF_House_01` (House 1 to 6), `Social_Empty_Sandbox` and `Boot`.
+  3. **Start from Clipboard parses nothing.** `DebugImportMapFromClipboard` is empty in this build: its thunk (`0x18065d280`) calls a bare `ret` (`0x180088090`), as do 16 other debug functions, among them `DebugExportMapToClipboard`, `DebugSpawnCollectible` and `DebugSpawnEnemy`. The button leaves a loading screen up.
+  4. **Play Single Room cannot work.** Its first box lists every map under `/Game/Maps` (`GetLevelList`), its second the biome numbers. The button stores both in the game instance and opens `Shelter_SingleLevel`, which does not ship; the only reader of the two values is the generator `BP_AngenLevelGen_TechDebug`, used by no shipped map. It lists maps, not room variants.
+  5. **House 1 to 6** write `HouseComplete01`…`06` (set below the chosen house, cleared from it up) and open the house map with `HouseEnabled=1?HouseConditions=1?HouseIndex=<n>`. Fog Boss and Citadel Boss go through `Shelter_SingleLevel` and cannot work; Reaper Boss and Theia Prototype open shipped maps directly.
+  6. **Benchmark** is the game's regular PC benchmark (`BenchmarkManager.StartBenchmark`, map `AF_Benchmark_Boot`). The result screen can export a dated `.csv` to `<Documents>/My Games/Returnal/BenchmarkResults/` (`FPaths::BenchmarkResultsDir`, Core `0x1801a2620`).
+  7. **Disable OLG** is `HMQ.LevelGenCacheEnabled`, sent before each biome button. The **Phase 2 and Phase 3** buttons turn the cache off themselves; the `-TTBoot=` option does not. **Timeless Tower** is itself a button: phase 1. **Resume** without valid suspend data starts a new cycle.
+  8. **Reset Save Game** is the only button that resets the profile, keeping settings (`ResetSaveGame(self, false)`). That matches the test profile's end state of 22 Dec.
+- **Correction to RE-070:** its list was keyed by handler function names, and several handlers carry an older widget name (the handler named `Button_Overgrown` belongs to the button labelled "Swamp"). The catalogue uses the class's real bindings; the maps and the warnings in RE-070 stand.
+- **Not explained:** why Resume showed without suspend data; what the game does when a button's map is missing (the new boot screen object of 21:26:44 would fit a fall back to the boot map: hypothesis).
+- **Status:** read in code. The menus are confirmed on screen (RE-059); no button is tested one by one.
+- **Reproduce:** `python3 -I scripts/bp-trace.py WBP_MainMenu.txt` and `… WBP_BootMenu.txt` on the dumps; the bindings are the `ComponentDelegateBinding` export in the reader's JSON output.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -876,7 +897,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
 - RE-014: Tower phase 1 by `-BootBiome=TimelessTower`; why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
-- RE-059, RE-070: the developer menus' buttons one by one, on a separate profile; why Resume is shown without suspend data.
+- RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
