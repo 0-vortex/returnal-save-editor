@@ -64,6 +64,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
+| `trait-names.py JSON_DIR LOCRES_DIR` | Builds [`weapon-traits-names.md`](weapon-traits-names.md): the in-game English names and descriptions, from the asset reader's JSON output and the English localisation. |
 | `weapon.ts` (bundle with esbuild, then `node weapon.mjs saves/*`) | The player's weapon in each suspend file (level, traits, stat blocks) and its trait progress in the profile. |
 
 ```bash
@@ -142,6 +143,9 @@ New findings of this session (full records below):
 | [RE-068](#re-068) | What the trait switches do, and how a weapon uses the debug spawner: the next weapon to set itself up takes exactly the listed traits, once, with no roll | read in code; untested |
 | [RE-069](#re-069) | Where a small mod could act on the roll, and the properties that hold the result (`TraitsRuntime`, `TraitsSet`) | path and properties read in code; every route a hypothesis |
 | [RE-070](#re-070) | `WBP_MainMenu` ("Debug Start Menu") is a developer level list; most of its maps are not shipped, and one button wipes the save | the screen and its buttons **confirmed in game** (layout-newgame §I); what each button does read in code |
+| [RE-072](#re-072) | The in-game English names and descriptions of every weapon, trait and alt-fire; the enum names often do not match, and a type's name differs per weapon | read in the game's data. In [`weapon-traits-names.md`](weapon-traits-names.md) |
+| [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
+| [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -712,10 +716,10 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     - `TraitsSet`: map of trait type to level, the traits in effect; pushed into the firing scripts by `UpdateTraitsSet`.
     - `WeaponProficiencyLevel`, `StatBlocks`, `ReplicatedStatBlockLevels`, `TraitsFound`.
   - **Routes, least change first. All hypotheses until run in game:**
-    1. **Set the next weapon's traits with the game's own override** (RE-068): add `BPC_DebugWeaponSpawner_C` to the game state once, and call `AddTrait` before the weapon sets itself up, which is when its pickup appears (RE-064). A pre-hook on `FindTraits` knows the weapon class (`self`) and can fill the component for that weapon only. No roll happens, so the result does not depend on the profile, the seed or the machine.
+    1. **Set the next weapon's traits with the game's own override** (RE-068): add `BPC_DebugWeaponSpawner_C` to the game state once, call `ClearTraits()`, and call `AddTrait` before the weapon sets itself up, which is when its pickup appears (RE-064). The place to do it is before the native `MulticastSetupWeaponForPlayer`, where `self` is the weapon and its class is known (RE-074). `FindTraits` itself is a Blueprint function; SpeedrunKit reports from UE4SS's documentation that a hook on a Blueprint function only runs after it. No roll happens, so the result does not depend on the profile, the seed or the machine.
     2. **Open the pools:** `SetTweakableValueBool('tourist__weapons__traits__disable_locked_traits', true)`, optionally `force_trait_level`. One call, but the draw stays random.
-    3. **Change the odds in data:** a patch pak with an edited `GunTraitSpawnDataTable`. `Chance` 0 removes an entry (the draw needs `Chance > 0`), other values weight it. No code, same on every machine; the draw stays random. A patch pak overriding a shipped file is confirmed in game for other files only (RE-039).
-  - Whether UE4SS can pre-hook a Blueprint function that is called from Blueprint bytecode in this build is not tested here.
+    3. **Change the odds in data:** `Chance` 0 removes an entry (the draw needs `Chance > 0`), other values weight it; the draw stays random. Either a patch pak with an edited `GunTraitSpawnDataTable` (no code; a patch pak overriding a shipped file is confirmed in game for other files only, RE-039), or an edit of the loaded table in memory (SpeedrunKit reports that UE4SS 4.0.0 can; the rows are read at every roll, RE-074). The daily challenge reads the same table (RE-074).
+  - The names all of this needs are in RE-073.
 - **Status:** the path and properties are read in code; every route is a hypothesis.
 - **Date:** 22 Dec 2026.
 
@@ -752,6 +756,77 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **To test it,** the variable has to be set before the level loads. The route that is confirmed in game for another variable is a line under `[ConsoleVariables]` in the user `Engine.ini` (RE-004); for this variable it is a hypothesis. A run in demo mode can wipe the profile on a manual restart (RE-017), so only with `-saveddirsuffix=` (RE-019) or a backed-up save folder.
 - **Status:** read in code. Untested.
 - **Reproduce:** `/usr/bin/grep -rl --include='*.uasset' --include='*.umap' -E 'IsDemoMode|IsKioskMode|IsTrialMode|IsBetaBuild' .` in the unpacked tree; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180508be0 0x50`.
+- **Date:** 23 Dec 2026.
+
+### RE-072
+
+- **Question** (SpeedrunKit F5): what are the weapons, traits and alt-fires called in game, and what do their descriptions say?
+- **Answer:** [`weapon-traits-names.md`](weapon-traits-names.md): for each of the ten weapons its in-game name, and for every tier entry the type value, the developers' enum name, the in-game name and the description; then the 14 alt-fires.
+  - The enum names are developers' labels and often do not match. The same type has a different name on each weapon: type 21 `Payload` is "Acid Clouds" on the Spitmaw Blaster, "Payload Rounds" on the Tachyomatic Carbine, "Thermite Rockets" on the Thermogenic Launcher and "Shattering Discs" on the Coilspine Shredder. So a rule has to name the weapon and the type together.
+  - Where the text comes from: each weapon class has its own `WeaponTraitsData` (type → name, description, icon). A text is a namespace and key, such as `Weapons.PistolTraits` / `HomingRocket.Name`, and the game shows the entry of `Localization/Game/en/Game.locres` for it. The weapon's own name is on its pickup class (`Gameplay/Collectibles/Weapons/BP_ColWpn_<Weapon>_WithTraits`, `DisplayName`).
+  - One name and one description per trait, nothing per level.
+  - Three alt-fire rows have no localisation entry and are in no pool: `AltFire_CriticalShot_DEPRECATED`, `AltFire_BugGun`, `AltFire_CurvingShots`.
+  - `en-US` changes none of these texts; `en-GB` changes 5.
+- **Evidence beyond the code:** none taken in game here. The names are the shipped English texts; the user knows them from play and can check the file at a glance.
+- **Status:** read in the game's data.
+- **Reproduce:** `node uasset-re.mjs PACKAGE.uasset --json OUT.json --quiet` for the packages `scripts/trait-names.py` lists, then `python3 -I scripts/trait-names.py JSON_DIR .../Localization/Game`. `uasset-re.mjs` is this session's copy of the asset reader with one fix: a map keyed by an enum byte, which is how `WeaponTraitsData` is stored.
+- **Date:** 23 Dec 2026.
+
+### RE-073
+
+- **Question** (SpeedrunKit F1, F4, F6): what exactly must a Lua mod spell?
+- **Answer:** all read from the packages and the DLL's reflection data. A Blueprint struct's members carry a number and a GUID; these are the full names.
+  - **The trait table:** `/Game/Gameplay/PlayerWeapons/TraitData/GunTraitSpawnDataTable.GunTraitSpawnDataTable`. Row names are the weapon class names (`BP_Player_Pistol_WithTraits_C`, and so on, as in `weapon-traits-names.md`).
+  - **Row struct** `/Game/Gameplay/PlayerWeapons/TraitData/GunTraitSpawnDataCollection.GunTraitSpawnDataCollection`, five arrays of the entry struct:
+    - `AltFire_54_E5FC4CA44A9A1C1F2479A3993B2BCB2D`
+    - `Tier1_60_2B91BA78473475FC7DDF28A28DCF51F9`
+    - `Tier2_61_A065DCD74178C53C12DB08932F3CE03B`
+    - `Tier3_62_C1E698914E58844FA60019AE38E25F0F`
+    - `Tier4_63_7E7108A14440B92E3D548B87598E0EB7`
+  - **Entry struct** `/Game/Gameplay/PlayerWeapons/TraitData/GunTraitSpawnData.GunTraitSpawnData`:
+    - `Type_29_2B91BA78473475FC7DDF28A28DCF51F9` (byte, `EGunTraitType`)
+    - `Chance_30_5B4338324767B2AE38D7448AF4982353` (float)
+    - `LevelChances_34_0789A50A4C7C7395C5E218807B3EF1B4` (array of float)
+  - **The alt-fire table:** `/Game/Gameplay/PlayerWeapons/TraitData/AltFireDataTable.AltFireDataTable`, rows of `GunTraitData`: `TraitType_13_2B91BA78473475FC7DDF28A28DCF51F9`, `DisplayName_8_6CA96A0C40A9ADFFD28580ADC65FA8E6`, `DisplayDescription_10_9090DC394BAFBC73179222B8EBCAE0F0`, `DisplayIcon2D_27_9F744F9F4B84F83F15AD31874DB27BD9`, `LockedUntilBiome_34_AF082E7242AEE30E3A0F3288300039CA`.
+  - **The result on a weapon** (`BP_PlayerWeaponWithTraits_C`): `TraitsRuntime`, an array of `/Game/Gameplay/PlayerWeapons/TraitData/GunTrait_RunTimeData.GunTrait_RunTimeData`:
+    - `TraitType_7_998D77C74288F868908BB094AC1CCB1A` (byte)
+    - `Slot_15_DB6BB1F34B25472F20A608947CA61696` (byte, `EGunTraitSlot`)
+    - `IsNew_23_A470BDEB4197191028BFCF97A175167C` (bool)
+    - `Level_10_D9E7A39B447E7DE780005CACAD5C037A` (int)
+    - `UnlockGoal_36_4F22F7454D7CC9107555F6888A15AFDB` (int; above 0 means locked)
+    - `UnlockProgress_37_6E4F6CD44F1D0BEC63F798B250115592` (int)
+    - `DisplayName_29_79C475EE465D9F66B418BF919B640214`, `DisplayDescription_31_90AC7387409AACD52B6F76B1C3490108` (text), `DisplayIcon2D_35_0CD978A746D4BC67BFEACD8DCD95C942`
+    - Also on the weapon: `TraitsSet` (map of type to level, the traits in effect), `WeaponProficiencyLevel` (int), `StatBlocks`, `TraitsFound` (bool), and the native `HasBeenSetupForPlayer`.
+  - **From the player to the weapon** (`/Script/Returnal.PlayerCharacter`): `GetSelectedGun()` returns the gun in hand; `GetCurrentWeapon(InCategory)` takes `EWeaponCategory` (`MainWeapon`, `MeleeWeapon`, `SuperWeapon`); the properties behind them are `CurrentGun`, `CurrentMeleeWeapon`, `CurrentSuperWeapon`. The player: `/Script/Returnal.TouristGameplayStatics:GetLocalPlayerCharacter(WorldContextObject, PlayerIndex)`. On a pickup (`/Script/Returnal.WeaponCollectible`): `WeaponObject`, `WeaponClass`, `SpawnProfile`.
+  - **Tweakables:** class `/Script/Returnal.HMQTweakableBlueprintLibrary`, default object `/Script/Returnal.Default__HMQTweakableBlueprintLibrary`. Static functions:
+    - `SetTweakableValueBool(TweakableName: FName, NewValue: bool, OutState: out EHMQTweakableBPState) → bool`
+    - `GetTweakableValueBool(TweakableName: FName, DefaultValue: bool, OutState: out EHMQTweakableBPState) → bool`
+    - `SetTweakableValueInt(TweakableName: FName, NewValue: int32, OutState: out EHMQTweakableBPState) → int32`
+    - `GetTweakableValueInt(TweakableName: FName, DefaultValue: int32, OutState: out EHMQTweakableBPState) → int32`
+    - The name is an `FName`. `OutState` is an out parameter after the value: 0 `Success`, 1 `Failed`. The reflection data also lists a byte called `UnderlyingType` before `OutState`; it is the enum property's inner byte, not a parameter (the Blueprint calls pass three arguments).
+  - **The debug spawner** (RE-068): class `/Game/Gameplay/PlayerWeapons/BPC_DebugWeaponSpawner.BPC_DebugWeaponSpawner_C`; add it with `/Script/Returnal.TouristHelperLibrary:AddInstanceComponentFromClass(Class, TargetActor) → component`, target the game state; then `ClearTraits()`, `AddTrait(TraitType: byte, Level: int, TraitSlot: byte)`, `Clear()`, `GetNumTraits(out Num)`; properties `NextTraits`, `NextTraitLevels`, `NextTraitSlots`, `NextStatBlockLevels`, `NextOnlyAllowAltFire`.
+- **Status:** read in code. No name here was tried from a mod.
+- **Date:** 23 Dec 2026.
+
+### RE-074
+
+- **Question** (SpeedrunKit F2, F3): when is the trait table read, and where can a mod act before a roll?
+- **Answer:**
+  - **The table is read at every roll, with no cache.** `FindTraits` calls `GetDataTableRowFromName(GunTraitSpawnDataTable, <weapon class name>, OutRow)` each time (`m 1701`); the row is copied into a local and the draws read that copy. So a change to a row in memory applies from the next roll.
+  - **It is loaded with the weapon class, not at the first roll.** The table is a hard import of `BP_PlayerWeaponWithTraits` (as are `AltFireDataTable` and the debug spawner class), so it exists whenever any weapon class is loaded. Whether that is already true on the boot screen is not read: a mod should look the table up when it first needs it, not at start-up.
+  - **Three other readers of the same rows:** `WBP_DataBankCollectibleDetails.FindTraitTier` (the databank page), `WBP_MegaDebugWeaponSpawner`, and **`BP_SocialChallengeManager.GenerateLoadout`, which builds the daily challenge's weapon from the same tiers** with a seeded stream. An edited table would change challenge loadouts too. The project rule is to leave challenge submissions alone, so a table edit must not be active in challenge mode.
+  - **Reflected native functions before the roll** (each has an exec thunk, so it is a real `UFunction`):
+    - `/Script/Returnal.PlayerWeapon:MulticastSetupWeaponForPlayer(Player)`: `Native`, `Event`, `NetMulticast`. Every set-up goes through it: the pickup path and the weapon created straight on the player (RE-064). Its implementation calls `SetupWeaponForPlayer`, whose Blueprint side is `FindTraits`. `self` is the weapon, so its class is known, and its owner is the pickup. **This is the one point that sits before every roll.**
+    - `/Script/Returnal.ServerRelay:ServerTrySpawnWeaponObject(WeaponCollectible, DiscoveredPlayer)`: `Native`, `Event`, `NetServer`. Earlier still, for pickups only: the weapon actor does not exist yet, the pickup's `WeaponClass` and `SpawnProfile` do.
+    - `/Script/Returnal.PlayerWeapon:SetupWeaponForPlayer(Player)` is `Native` and `BlueprintEvent`; the weapon Blueprint overrides it, so what runs is a Blueprint function.
+    - `AWeaponCollectible::SpawnWeaponObjectForPlayer` and `TrySpawnWeaponObject` are plain C++ with no reflection: not hookable by name.
+  - **A pickup creates its weapon when it appears**, not when it is collected (RE-064, step 1).
+- **Three cautions for a mod:**
+  1. **Call `ClearTraits()` once after adding the debug spawner.** Its class defaults hold one stray element in `NextTraitLevels` (0) and in `NextTraitSlots` (slot 0) and none in `NextTraits`. Without the clear, the first `AddTrait` list is read one place off: each entry takes the level and slot of the entry before it, and the first takes level 0 and slot 0. An entry read with the wrong slot is dropped, because an alt-fire's data is looked up in the alt-fire table and a trait's on the weapon (`FindTraitData`). After a weapon has used the list it clears all three arrays, so only the first use needs it. The developers' own spawner calls `Clear()` first (RE-062).
+  2. **`Chance` 0 can leave a tier empty.** A draw only picks among entries the profile has unlocked, unless that draw has "locked allowed" on. If every unlocked entry of a tier has `Chance` 0, the tier gives no trait at all (RE-064 step 6).
+  3. **Levels still follow the profile** with a table edit or `disable_locked_traits`. Only the debug spawner and `force_trait_level` set a level.
+- **Status:** read in code. Untested.
+- **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits`; the import table of that package; `functions.json` of `../cut-content/scripts/functions.ts` for the flags and parameters.
 - **Date:** 23 Dec 2026.
 
 ### RE-059
@@ -806,7 +881,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
-- RE-069: whether UE4SS can pre-hook `FindTraits` in this build.
+- RE-073, RE-074: none of the names or hook points is tried from a mod yet.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
