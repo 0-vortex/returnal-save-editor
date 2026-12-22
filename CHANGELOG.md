@@ -5,6 +5,22 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.4.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.3.0...v1.4.0) (2026-12-22)
+
+### 🍕 Features
+
+* layout selector for a suspended cycle ([4738d3e](https://github.com/0-vortex/returnal-save-editor/commit/4738d3e236d41fef65655e8e797be7970438e442))
+* **research:** Room variants sheet from the room selectors ([bc3ba0b](https://github.com/0-vortex/returnal-save-editor/commit/bc3ba0b0e02a5e4bc3f5e28016e80369614603c0))
+
+### 📝 Documentation
+
+* **research:** plan R06, does the same save give the same layout ([e1d7226](https://github.com/0-vortex/returnal-save-editor/commit/e1d722636afd9deb2b6169d3332fa5d06e5e1ef4))
+* **research:** plan R07, does the same save give the same room variant ([06da50b](https://github.com/0-vortex/returnal-save-editor/commit/06da50bf65d53863630585ef7d952262211cbbd2))
+* **research:** R04 passed, a deck edit picks the next variant ([7f12ee5](https://github.com/0-vortex/returnal-save-editor/commit/7f12ee5893a573070ffbcec32f162edadede2b02))
+* **research:** R06, the layout inside a variant file is a new pick each run ([234c03e](https://github.com/0-vortex/returnal-save-editor/commit/234c03e24ab9108ed8f7386b7d814251024b61f2))
+* **research:** R07 run 1, AF_Tiny_03 loaded no hazard variant ([8a40a28](https://github.com/0-vortex/returnal-save-editor/commit/8a40a28c74183e7de528e9e31e52e821c84acb9a))
+* **research:** R07, room variants follow each room's selector ([1615bfb](https://github.com/0-vortex/returnal-save-editor/commit/1615bfb44051a8912ec6e55beda154d7e629c07d))
+
 ## [1.3.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.2.0...v1.3.0) (2026-12-22)
 
 ### 🍕 Features
