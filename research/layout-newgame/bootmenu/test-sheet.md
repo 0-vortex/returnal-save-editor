@@ -28,10 +28,10 @@ I then save the logs and what the game wrote, and compare them with what the cod
 |---|---|---|---|---|
 | 1 | Developer Boot Menu → "Swamp" | `DebugBootBiome(2)`, the same code as `-BootBiome=Swamp` | `SwampMode`, `HouseKeyFound`, `HouseComplete01`–`03`, `ActComplete01`; Echoing Ruins; Suspend offered as in F3. `A2_SW_000_WakeUp` isn't written by the button | The developers' own Act 2 start, against the launch option. **If Suspend Cycle is offered, leave with it instead of `quit`:** that gives run 8 a real suspended cycle |
 | 2 | Developer Boot Menu → "Timeless Tower" | `DebugTTBiome(BC_TimelessTower_p1)`, Tower phase 1 | Clears `TTSkipToP2`, `TTSkipToP3` | Tower phase 1 has not been seen yet (RE-014) |
-| 3 | Debug Start Menu → "Reaper Boss" | opens `CD_BossRoom_03` (ships) | Unknown: whether it's playable | Straight to a boss room: practice for the speedrunners |
-| 4 | Debug Start Menu → "Theia Prototype" | opens `NM_Theia_00` (ships) | Unknown | The same |
-| 5 | Debug Start Menu → "Ice Complex" | opens `Shelter_IceComplex_AngenContent` (ships) | Unknown | The only Act-column map that ships |
-| 6 | Debug Start Menu → "Settings" (screenshot, then close it), then "House 1" | Settings shows `WBP_DebugSettingsMenu`. House 1 runs `SetupHouseFlags(1)`, then opens `AF_House_01` with `HouseIndex=1` | Settings has tick boxes for aiming, movement and capture mode, volumes and a test voice line. House 1 clears `HouseComplete01`–`06` | What the debug settings offer; a house started from the menu |
+| 3 | Debug Start Menu → "Reaper Boss" | `OpenLevel` on `CD_BossRoom_03` (ships), as a listen server | No biome entered, no flag written. Whether it's playable is unknown | Straight to a boss room: practice for the speedrunners |
+| 4 | Debug Start Menu → "Theia Prototype" | `OpenLevel` on `NM_Theia_00` (ships), as a listen server | The same | The same |
+| 5 | Debug Start Menu → "Ice Complex" | `OpenLevel` on `Shelter_IceComplex_AngenContent` (ships), as a listen server | The same | The only Act-column map that ships |
+| 6 | Debug Start Menu → "Settings" (screenshot, then close it), then "House 1" | Settings shows `WBP_DebugSettingsMenu`. House 1 runs `SetupHouseFlags(1)`, then opens `AF_House_01` with `HouseIndex=1` | Settings:<br>- tick boxes that set tweakables at once: aim profile override, focus-aim override, climber mode, sticky ledges, capture mode, hide god mode;<br>- aim-input display, mesh collision and camera probe switches, and a test voice line;<br>- rumble, volumes and voice language on Apply or OK, which write the profile's settings;<br>- a "Levelgen" seed box that most likely does nothing.<br>House 1 clears `HouseComplete01`–`06` | What the debug settings offer; a house started from the menu |
 
 ## Optional runs
 
@@ -40,14 +40,15 @@ I then save the logs and what the game wrote, and compare them with what the cod
 | 7 | Developer Boot Menu → "Resume", without suspend data | `StartGame(true)` | A new cycle. The button should be hidden without a valid suspended cycle, but it showed (open) |
 | 8 | Developer Boot Menu → "Resume", from run 1's suspended cycle | the same | Resumes run 1's cycle |
 | 9 | Developer Boot Menu → "START GAME" | `StartGame(false)`: Echoing Ruins if `SwampMode` is set, otherwise Overgrown Ruins | A normal new cycle in Overgrown Ruins |
-| 10 | Developer Boot Menu → "Benchmark" | the game's regular PC benchmark (`AF_Benchmark_Boot`), the same one as in the graphics settings | The export lands in `Documents/My Games/Returnal/BenchmarkResults/`. What it does after returning to the boot screen is open |
-| 11 | Developer Boot Menu → tick "Disable OLG", then "Alien Forest" | `HMQ.LevelGenCacheEnabled 0`, then the biome: live generation | G run 3b: an endless "Loading Generator" |
-| 12 | Developer Boot Menu → "Phase 2" (or "Phase 3") | `DebugTTBiome`, and it turns the layout cache off by itself, unlike `-TTBoot` | Unlike G runs 4 and 5, generated live |
+| 10 | Developer Boot Menu → "Benchmark" | the game's regular PC benchmark (`AF_Benchmark_Boot`), the same one as in the graphics settings | The export lands in `Documents/My Games/Returnal/BenchmarkResults/`, in the CrossOver bottle's user folder. What it does after returning to the boot screen is open |
+| 11 | Developer Boot Menu → tick "Disable OLG", then "Alien Forest" | `HMQ.LevelGenCacheEnabled 0`, then the biome: live generation | Unknown. G run 3b loaded forever, but that was Debug_Minimal; each biome has its own live generator |
+| 12 | Developer Boot Menu → "Phase 2" (or "Phase 3") | `DebugTTBiome`, and it turns the layout cache off by itself, unlike `-TTBoot` | Generated live, so the layout can't be compared with G runs 4 and 5. The cache stays off for the rest of that session |
 | 13 | Debug Start Menu → "Alien Forest" (Act 1) | a map that doesn't ship | What a missing map does. Maybe back to the boot screen (hypothesis) |
 | 14 | Debug Start Menu → "Reset Save Game", from run 1's profile, so there is something to wipe | `ResetSaveGame(self, false)`, `StoreSaveGame`, without asking | Progress gone, settings kept: the 2,992-byte profile after test I |
 | 15 | Debug Start Menu → "Start from Clipboard" | an empty function in this build | A loading screen that stays up |
 | 16 | Debug Start Menu → "Social Sandbox" | opens `Social_Empty_Sandbox` (ships) | Unknown |
 | 17–21 | Debug Start Menu → "House 2" to "House 6" | as run 6 | `HouseComplete` flags set below the chosen house |
+| 22–23 | Debug Start Menu → "CD Demo"; then a second launch from that profile: tick "Disable OLG", then "Crimson Desert" | CD Demo writes `CDDemo`, then opens a map that doesn't ship. Its only reader is the live Crimson Desert generator, which then builds a fixed demo path and clears the flag | A fixed path starting with `CD_Desert_Vast_01` |
 
 ## Skipped
 
@@ -56,7 +57,7 @@ I then save the logs and what the game wrote, and compare them with what the cod
 | The other biome buttons and "Nightmare" | The same `DebugBootBiome` as the launch options already tested (F, F3, G run 2) |
 | "Debug Biome" | `-BootBiome=Debug_Minimal`: a crash at boot, or endless loading (G run 3) |
 | "Play Single Room" | Can't work: its map doesn't ship, and it lists maps, not room variants |
-| The other Debug Start Menu buttons and "CD Demo" | Their maps don't ship. CD Demo also writes the flag `CDDemo` first |
+| The other Debug Start Menu buttons | Their maps don't ship |
 | "Join Game", "Multiplayer test" | Network |
 
 ## After the series
