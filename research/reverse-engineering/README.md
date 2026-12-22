@@ -2,7 +2,7 @@
 
 This folder holds every finding read out of the game itself: its binaries, reflection data, Blueprints, configs and assets. One session owns it. The other research folders ([`../cut-content`](../cut-content/README.md), [`../layout-newgame`](../layout-newgame/README.md), [`../rooms`](../rooms/README.md)) run the in-game tests and link here for how the game works.
 
-**Scope now (the user, 22 Dec 2026):** start-up and boot, from the process's launch options to the first biome. The whole game is to be reversed in time; other areas are indexed here as they were found and are not being extended yet.
+**Scope now (the user, 22 Dec 2026):** start-up and boot, from the process's launch options to the first biome. The whole game is to be reversed in time; other areas are indexed here as they were found. One exception so far: the weapon-trait questions of the SpeedrunKit research (RE-060 to RE-063), taken on 22 Dec 2026.
 
 The aim is to understand the game and use its own mechanisms (console variables, commands, functions as the game and its Blueprints call them), so that a run can be reproduced between sessions, machines and people with as little modification as possible.
 
@@ -123,6 +123,10 @@ New findings of this session (full records below):
 | [RE-017](#re-017) | With `Tourist.SKUModeOverride` not 0, a manual restart replaces the profile and the suspend data with new objects | read in code; untested |
 | [RE-018](#re-018) | With the flag `BecomeTheAstronautCinematic` set, a launch waits for the gamepad's bottom button and never resumes | read in code; untested |
 | [RE-019](#re-019) | Engine launch options in this build: `-saveddirsuffix=` and `-UserDir=` are compiled in; `-ExecCmds=`, `-DPCVars=` and `-ini:` are not, so no launch option sets a console variable | read in code; untested |
+| [RE-060](#re-060) | The game has its own switches for weapon traits: three "tweakables" (disable locked traits, force trait level, one-kill level up) and four for stat blocks; `DisableLockedTraits` of a loadout only sets the first | read in code; what they do to a roll is not read |
+| [RE-061](#re-061) | Tweakables are loaded from `Content/RawData/Tweakables.xml`, and any code can set one with `SetTweakableValueBool/Int/Float` | read in code; untested |
+| [RE-062](#re-062) | The MegaDebug Weapon Spawner sets the next weapon's traits through a game-state component, `BPC_DebugWeaponSpawner`, then collects or spawns the weapon | read in code; how the weapon consumes it is not read |
+| [RE-063](#re-063) | `EGunTraitSlot`: 0 AlwaysUnlocked, 1 Grindable, 2 AltFire. The trait roll, pools and weights are in Blueprints and tables that are not unpacked | read in code |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | idle boot screen confirmed in game (RE-014); the call itself untested (mod `BootMenu`, not installed) |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
@@ -531,6 +535,64 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/launch-options.py "$G/Returnal-Core-Win64-Shipping.dll"`; `sh scripts/fn.sh "$G/Returnal-Core-Win64-Shipping.dll" 0x1801aeb00 0x260`.
 - **Date:** 22 Dec 2026.
 
+### RE-060
+
+- **Question** (SpeedrunKit Q4): which levers of its own does the game have for weapon traits? Where is `DisableLockedTraits` read?
+- **Answer:**
+  - `DisableLockedTraits` is a field of the loadout assets and is read in one place, `BP_CheatManager.ApplyLoadout` (`m 2294`): `SetTweakableValueBool('tourist__weapons__traits__disable_locked_traits', Loadout.DisableLockedTraits, …)`. The weapon never sees the loadout; it sees the tweakable. So the switch can be set on its own, without `SetLoadout`'s flag wipe (RE-061).
+  - The Returnal DLL registers these tweakables next to each other (the name strings at `0x1809c01b0`–`0x1809c0430`):
+
+    | Tweakable | Type, default | Registration |
+    |---|---|---|
+    | `tourist__weapons__traits__disable_locked_traits` | bool, false | `0x180033790` |
+    | `tourist__weapons__traits__force_trait_level` | int, -1 | `0x180033820` |
+    | `tourist__weapons__traits__one_kill_level_up` | bool, false | `0x1800338c0` |
+    | `tourist__weapons__stat_blocks__override_stat_blocks` | bool, false | `0x180033520` |
+    | `tourist__weapons__stat_blocks__stat_block_value_1`, `_2`, `_3` | (not read) | next to the one above |
+
+  - No native code reads their values directly, so the readers are Blueprints that ask by name. Those Blueprints are not unpacked: **what each switch does to a roll is a hypothesis from its name.**
+  - `ApplyLoadout` also has `DontGiveTraits`: it sets `NextOnlyAllowAltFire` on the debug spawner component (RE-062) before it switches the weapon (`m 2831`–`m 3143`).
+  - **Cheats** (the 143 exec functions): `SwitchPlayerWeapon(WeaponClassName)`, `SpawnCollectible()`, `SpawnLoot(LootGroup, bFlyOut)`, `ModifyProficiency(Points)`, `ResetProficiency()`. None takes a trait or an alt-fire. `BPCheat` reaches only parameterless functions (RE-028).
+  - **CVars:** `Tourist.Proficiency.OverrideMaxLevel` (flags 0) and `Tourist.SaveGame.FakeClientTraitProgress` (cheat-flagged). None names trait odds.
+- **Status:** read in code. Untested.
+- **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180033790 0x90`; the dump of `Gameplay/Game/BP_CheatManager`, function `ApplyLoadout`.
+- **Date:** 22 Dec 2026.
+
+### RE-061
+
+- **Question:** how is a tweakable set?
+- **Answer:** two ways, both the game's own.
+  1. **The file.** The game builds the path `<Content>/RawData/Tweakables.xml` and parses entries of the form `<name type="Bool|Int|Float" value="…" />` (loader at `0x1805f9750`; a second user of the path at `0x1805fbc50`). The shipped file is in `pakchunk0` and holds 145 entries; none of the trait or stat-block switches of RE-060 is among them, so those run on their defaults.
+  2. **The call.** `UHMQTweakableBlueprintLibrary.SetTweakableValueBool(TweakableName, NewValue, OutState)`, with `Int`, `Float` and vector forms, and matching getters. They are static and Blueprint-callable, so a UE4SS Lua mod can call them. The game has about 780 tweakable names.
+- **Hypotheses:** a patch pak that carries an edited `Tweakables.xml` would set a switch for every run with no code at all; a patch pak overriding a shipped file is confirmed for a layout (RE-041's pak), not for this file. A loose file next to the paks would most likely not win over the packed one. No console command for tweakables was found.
+- **Status:** read in code; untested.
+- **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x1805f9750 0x420`; the unpacked `RawData/Tweakables.xml`.
+- **Date:** 22 Dec 2026.
+
+### RE-062
+
+- **Question** (SpeedrunKit Q4): what do the Weapon Spawner's "Create & Equip" and "Spawn on Ground" call?
+- **Answer** (`UI/DebugUI/WBP_MegaDebugWeaponSpawner`):
+  - Both first run `ApplySettings` (`m 0`–`m 1549`). It takes the component `BPC_DebugWeaponSpawner` from the game state, adding it if it is missing, and calls `Clear()`. It sets the player's proficiency (`ProficiencyComponent.SetLevel`). With the traits box ticked it calls `AddTrait(TraitType, Level, Slot)` five times: the alt-fire with slot 2, and four traits with slot 1. With the stat-blocks box ticked it fills the component's `NextStatBlockLevels` with three levels.
+  - **Create & Equip** (`m 569`): `TouristGameplayStatics.PlayerCollectActorOfClass(player, weapon class)`.
+  - **Spawn on Ground** (`m 708`): spawns an actor of the weapon class's `CollectibleClass` at the player's position.
+- **So** the override is not passed to the weapon. It waits on the game state, and the next weapon that sets itself up is expected to take it. How and when the weapon reads the component (`Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits`, `BPC_DebugWeaponSpawner`), and whether it is used once or stays, is **not read**: those packages are not unpacked.
+- **For a mod:** every call above is a reflected function, so a UE4SS Lua mod can make them. The MegaDebug menu itself cannot be opened (RE-027).
+- **Status:** read in code; untested.
+- **Date:** 22 Dec 2026.
+
+### RE-063
+
+- **Question** (SpeedrunKit Q2, Q6): what are the slot values, and where do the roll, the pools and the weights live?
+- **Answer:**
+  - `EGunTraitSlot` (`Gameplay/PlayerWeapons/TraitData/EGunTraitSlot`, stored uncompressed, read with this repo's own pak and asset readers): **0 AlwaysUnlocked, 1 Grindable, 2 AltFire.** So in a suspend file's `Traits`, slot 2 is the alt-fire and slot 1 is a trait that kills unlock, which fits its `UnlockGoal` and `UnlockProgress`.
+  - `EGunTraitType` (the `Type` byte), the per-weapon table `GunTraitSpawnDataTable`, `AltFireDataTable`, and the logic in `BP_PlayerWeaponWithTraits`, `BPL_PlayerWeaponUtils` and `BPC_PlayerWeaponProgressManager` are all in `Gameplay/PlayerWeapons/` of `pakchunk1_s3`: 708 files, 9.8 MB, Oodle-compressed, **not unpacked**. The trait system is Blueprint code: the native `PlayerGun` only declares events such as `GetTraitCount` and `GetAltFireTraitType`.
+  - `RawData/WeaponVariations.json` (already unpacked) is a different, older table: mod counts and upgrade slots per weapon class.
+- **The random source of the roll (Q6) is open.** Two leads, neither a finding: `ApplyLoadout` picks its weapon with `RandomIntegerInRange`, the engine's global random; and the native weapon has `GetRandomSeed` and `MutateRandomSeed`, a seed of its own. Which one the trait roll uses is in the Blueprint.
+- **Status:** read in code for the slot values and the locations; the roll is unread.
+- **What would answer Q1, Q2, Q3, Q5 and Q6:** unpacking `Gameplay/PlayerWeapons/`, which needs the user's say.
+- **Date:** 22 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -574,6 +636,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-019: `-saveddirsuffix=` in game.
 - RE-059: `DevShowMenu` in game; what `WBP_MainMenu` is.
 - RE-017: where the game reads the SKU mode, and why the console setting showed nothing.
+- RE-060 to RE-063: what the trait switches do, how the debug spawner component is consumed, the trait roll and its random source. All need `Gameplay/PlayerWeapons/` unpacked.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
