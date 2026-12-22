@@ -11,6 +11,7 @@
 | D2 | The biome doors' own call: New Game, forced seed, then `EnterBiome_Async(BC_CrimsonDesert)` | Works: the chosen desert layout, the player in its start room, Suspend Cycle normal |
 | F | Launch option `-BootBiome=CrimsonDesert` on the game's own fresh profile, no suspended cycle, no save edit | Works: the cycle started in Crimson Wastes on a random first-visit layout. Only End Cycle was offered, not Suspend |
 | F2 | F plus `HMQ.LevelGenCacheForcedSeed` set at startup in `Engine.ini` | Works: Crimson Wastes on exactly the forced layout |
+| F3 | F2's recipe for each of the other five biomes, one launch each | Works: all five landed on exactly the forced layout, so six of six biomes |
 | E2 | Act 2 start at launch, no suspended cycle | The user's naturally progressed late-game profile started in Echoing Ruins. Two **artificial** profiles (fresh save + `ActComplete01`, then + `FirstPlay`) started in Overgrown Ruins. They show only what the game does with those files, not how Act 2 starts in normal play (unconfirmed variables; see E2) |
 
 The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C and D2 need code in the game (the UE4SS console on PC).
@@ -210,6 +211,29 @@ The seed is Crimson Wastes first-visit layout 81 (file `xx0`); F's unforced boot
 
 The cycle can't be suspended, so a run started this way has to be played in one go. Remove the setting before normal play.
 
+**F3, the same for every biome, 19:17–19:37.** Five launches, each from the pristine fresh profile with `-BootBiome=<biome>` and the `Engine.ini` seed line. Each seed is from that biome's first-visit folder in the catalog. `series.sh` reset the profile and the seed line before each run. The user left each run with the console `quit`, because the cycle can't be suspended in these starts.
+
+| Run | `-BootBiome=` | Forced seed | `biome_cache` (game's report) | Result |
+|---|---|---|---|---|
+| F2 | `CrimsonDesert` | `2513707001`: Crimson Wastes `000/xx0` layout 81 | `CrimsonDesert_TE_C/000/xx0/2513707001` | **Hit** |
+| 1 | `Swamp` | `1848330459`: Echoing Ruins `0/x01` layout 36 | `Swamp_C/0/x01/1848330459` | **Hit** |
+| 2 | `Citadel` | `1139245447`: Derelict Citadel `0` layout 3 | `Citadel_C/0/1139245447` | **Hit** |
+| 3 | `IceComplex` | `1499394565`: Fractured Wastes `0/00` layout 0 | `IceComplex_C/0/00/1499394565` | **Hit** |
+| 4 | `UnderwaterRuins` | `118583376`: Abyssal Scar `00/x` layout 107 | `UnderwaterRuins_C/00/x/118583376` | **Hit** |
+| 5 | `AlienForest` | `1011824799`: Overgrown Ruins `000000000000/x2x` layout 19 | `AlienForest_C/000000000000/x2x/1011824799` | **Hit** |
+
+For each run, `notproton-run.log` shows the launch option, and `biome_info` named the same biome [files].
+
+**What each boot wrote into the fresh profile** (flags added; the boot's own writes, not hand edits) [files]:
+- **Crimson Wastes:** `A1_CD_000_ArrivalDesertB`, `ParasiteIntro`, `AF_Complete`, `AstronautFigurineUnlocked`, `FirstTimeSecondPlay`, `MistIntroduced`, plus the Rabbit's Paw, BreakShot and BeamGun.
+- **Echoing Ruins:** `ActComplete01`, `SwampMode`, `HouseKeyFound`, `HouseComplete01`–`03`, `A2_SW_000_WakeUp`. It was also the only boot that wrote a full suspend file and a validity file. These flags are the game's own Act 2 start state for this boot. Whether a natural playthrough has the same is not checked (E2).
+- **Derelict Citadel:** `CD_Complete`.
+- **Fractured Wastes:** `SwampMode`.
+- **Abyssal Scar:** `SwampMode`, `A1_UR_101_URVista`.
+- **Overgrown Ruins:** no flags.
+
+**So:** a launch option and one startup setting start a new game in any of the six biomes on a chosen first-visit layout, with no save edit and no mod. Not tested: seeds from later story folders, the Tower, and whether the setting also forces the layout after the next biome transition or a restart.
+
 ## Not tested
 
 - PS5.
@@ -236,6 +260,7 @@ Kept locally in `.claude/tmp/2026-12-21-layout-newgame/`, which is git-ignored:
   - `SaveGames-live-20261222-123805/` and `…-162913/`: the user's live save (the 11:43 state), restored after each run, hash-checked.
 - For F: `SaveGames-after-bootbiome-…` (what the game wrote), `UE4SS-bootbiome.log` and `notproton-run-bootbiome.log`. The live save (the 18:22 state) is in `SaveGames-live-20261222-182710/` and was restored, hash-checked.
 - For F2: `SaveGames-after-bootseed-…`, `UE4SS-bootseed.log`, `notproton-run-bootseed.log`, and `Engine.ini.before-bootseed-…` / `Engine.ini.after-bootseed`. The live save is in `SaveGames-live-20261222-184515/`; it and `Engine.ini` were restored, hash-checked.
+- For F3: `series/`, with the live save (`live/`), `Engine.ini.before-series` and one folder per run (save files, UE4SS.log, notproton-run.log, Engine.ini after the run), made by `series.sh`. Everything was restored by `series.sh finish`, hash-checked.
 
 For section E, `.claude/tmp/2026-12-21-act2/` holds:
 - `unpacked/`: the packages, unpacked with u4pakreturnal 1.1 in CrossOver by `unpack.sh`, which reads the paks and writes only there;
