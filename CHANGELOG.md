@@ -5,6 +5,16 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.16.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.15.0...v1.16.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** biomes 4 to 6 route through the stops their boss door needs ([152a59c](https://github.com/0-vortex/returnal-save-editor/commit/152a59cb6137824df60d7f033fdcf57993c6ac52))
+
+### 🐛 Bug Fixes
+
+* **layouts:** call room fights lockdowns, the runners' word, and say how they're counted ([21649bc](https://github.com/0-vortex/returnal-save-editor/commit/21649bc73f4cd5161fbc54843ce545d283a65e99))
+
 ## [1.15.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.14.1...v1.15.0) (2026-12-23)
 
 ### 🍕 Features
