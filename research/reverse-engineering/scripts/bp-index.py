@@ -13,7 +13,8 @@
   python3 -I bp-index.py natives OUT.json CLASS    the native functions of a class that Blueprints call, with counts
 
 What it holds per package: its class and parent class, every function with its bytecode size, and for each
-function the native functions (`/Script/Module.Class:Func`) and Blueprint functions it calls. The native
+function the native functions (`/Script/Module.Class:Func`) and Blueprint functions it calls (`?:Func` for a
+call on another object by name alone). The native
 names come from the package's import table, so they are exact; which function makes the call is read from
 the bytecode lines by name.
 """
@@ -29,6 +30,7 @@ EXPORT = re.compile(r'^== Export \d+: (\S+) \(Function\)')
 SCRIPT = re.compile(r'^\s+script: \d+ B on disk, (\d+) B in memory')
 CALL = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)\(')
 CODE = re.compile(r'^\s+m\s*\d+ d\s*\d+\s+(.*)$')
+VIRTUAL = re.compile(r'[A-Za-z0-9_\])]\.([A-Za-z_][A-Za-z0-9_]*)\(')
 
 
 def parse(path):
@@ -68,10 +70,15 @@ def parse(path):
                 m = CODE.match(line)
                 if m:
                     calls = pkg['funcs'][fn]['calls']
-                    for name in CALL.findall(m.group(1)):
+                    code = m.group(1)
+                    for name in CALL.findall(code):
                         for full in native.get(name, [name] if name in pkg['funcs'] else []):
                             if full not in calls:
                                 calls.append(full)
+                    # a call on another object by name alone (a Blueprint function of another class)
+                    for name in VIRTUAL.findall(code):
+                        if name not in native and name not in pkg['funcs'] and '?:' + name not in calls:
+                            calls.append('?:' + name)
     return pkg
 
 

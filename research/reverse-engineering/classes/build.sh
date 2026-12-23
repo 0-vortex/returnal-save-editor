@@ -31,4 +31,4 @@ bpsheet() {
   } > "$here/$out"
 }
 bpsheet bp-biomes.md 'Biome and generator Blueprints' BP_BiomeEnterTrigger BP_BiomeLoadUnloadTrigger BPC_BiomeTransition BP_BiomeTransitionTetherTrigger BP_BiomeLoader BP_AngenLevelGen BP_AngenLevelGen_AlienForest
-bpsheet bp-generator.md 'Generator and save Blueprints' BP_AngenLevelGen_AlienForest BP_AngenLevelGen_Swamp BP_AngenLevelGen_CrimsonDesert_TE BP_AngenLevelGen_Citadel BP_AngenLevelGen_IceComplex BP_AngenLevelGen_UnderwaterRuins BP_SaveGame BP_GameState BP_GameInstance
+bpsheet bp-generator.md 'Generator and save Blueprints' BP_AngenLevelGen_AlienForest BP_AngenLevelGen_Swamp BP_AngenLevelGen_CrimsonDesert_TE BP_AngenLevelGen_Citadel BP_AngenLevelGen_IceComplex BP_AngenLevelGen_UnderwaterRuins BP_SaveGame BP_GameState BP_GameInstance BP_GameMode BPC_GameTransitionScreen

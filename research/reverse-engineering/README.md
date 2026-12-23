@@ -145,8 +145,8 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started |
-| 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
-| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |
+| 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
