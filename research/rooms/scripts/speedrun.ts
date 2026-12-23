@@ -144,6 +144,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
   let routeMetres: number | null = null
   let keyTour = ''
   let stopsVia = ''
+  let teleports = 0
   const needs = stopsOf(l, generator, folder, boss, exits)
   if (needs && w.hops[needs.goal]! >= 0) {
     // The stops in the order of lowest cost that keeps each "before" pair in order, then the fixed last stops and the
@@ -192,6 +193,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
       route = best.rooms
       routeHops = best.hops
       routeMetres = best.metres
+      teleports = best.teleports
       stopsVia = [...best.order, ...needs.last, needs.goal].map((k) => `${l.rooms[k]!.name} (room ${k})`).join(' > ')
         + `; ${best.teleports} teleport${best.teleports === 1 ? '' : 's'}` + needs.notes.map((n) => `; ${n}`).join('')
     } else {
@@ -206,6 +208,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
         route = [...pathTo(w.parent, detour.via), ...pathTo(fromWay.parent, boss)]
         routeHops = w.hops[detour.via]! + (detour.teleport ? 1 : 0) + fromWay.hops[boss]!
         routeMetres = w.metres[detour.via]! + fromWay.metres[boss]!
+        teleports = detour.teleport ? 1 : 0
       }
     } else {
       route = pathTo(w.parent, boss)
@@ -261,7 +264,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
     bossHops: boss !== undefined && w.hops[boss]! >= 0 ? w.hops[boss] : null,
     bossMetres: boss !== undefined && w.metres[boss]! >= 0 ? w.metres[boss] : null,
     via: stopsVia ? `stops: ${stopsVia}` : detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : '',
-    route, routeHops, routeMetres, ...(climb.length ? { climb } : {}),
+    route, routeHops, routeMetres, teleports, ...(climb.length ? { climb } : {}),
     exits: exits.map((k) => ({ room: k, name: l.rooms[k]!.name, hops: w.hops[k], metres: w.metres[k] })),
     locators: spawnsOf(l).map((s, i) => [s.room, s.type, s.actor, cm(places[i]?.X), cm(places[i]?.Y), cm(places[i]?.Z)] as const)
       .filter(([, type, actor]) => actor || /elite/i.test(type)),

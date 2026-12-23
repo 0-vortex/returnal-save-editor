@@ -8,7 +8,7 @@
    "layouts": 384,
    "listed": 300,
    "defaults": 84,
-   "bytes": 3490410
+   "bytes": 3509982
   },
   {
    "slug": "crimson-wastes",
@@ -16,7 +16,7 @@
    "layouts": 203,
    "listed": 200,
    "defaults": 3,
-   "bytes": 1435244
+   "bytes": 1446619
   },
   {
    "slug": "derelict-citadel",
@@ -24,7 +24,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1229020
+   "bytes": 1239271
   },
   {
    "slug": "echoing-ruins",
@@ -32,7 +32,7 @@
    "layouts": 301,
    "listed": 300,
    "defaults": 1,
-   "bytes": 1959980
+   "bytes": 1976207
   },
   {
    "slug": "fractured-wastes",
@@ -40,7 +40,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1457211
+   "bytes": 1468573
   },
   {
    "slug": "abyssal-scar",
@@ -48,7 +48,7 @@
    "layouts": 202,
    "listed": 200,
    "defaults": 2,
-   "bytes": 1528265
+   "bytes": 1538567
   }
  ],
  "groups": [
@@ -223,5 +223,5 @@
    "label": "shops"
   }
  ],
- "v": "4240198d19"
+ "v": "038ba74633"
 };

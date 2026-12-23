@@ -377,7 +377,8 @@ function renderStrip(l) {
 function renderStats(l) {
   const k = l.k
   const row = (a, b) => h('div', { class: 'row' }, h('span', {}, a), h('span', {}, b))
-  const head = [row('Route rooms', fmt(k.routeHops)), row('Route metres', fmt(k.routeMetres)), row('Rooms to boss', fmt(k.bossHops)), row('Metres to boss', fmt(k.bossMetres)),
+  const head = [row('Score', fmt(k.score)), row('Route rooms', fmt(k.routeHops)), row('Route metres', fmt(k.routeMetres)),
+    row('Teleports', fmt(k.teleports)), row('Expected lockdowns', (k.lockdownsExpected ?? 0).toFixed(2)), row('Rooms to boss', fmt(k.bossHops)), row('Metres to boss', fmt(k.bossMetres)),
     row('Rooms', fmt(k.rooms)), row('Main-path rooms', fmt(k.mainpath)),
     ...l.ex.map(([room, hops, m]) => row(`To ${short(roomName(l, room))}`, `${fmt(hops)} rooms, ${fmt(m)} m`))]
   const pairs = INDEX.counts.filter((c) => !c.key.endsWith('_max')).map((c) => {

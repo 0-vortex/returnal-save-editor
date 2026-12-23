@@ -100,8 +100,18 @@ LOCKDOWN_ORDER = ['', 'drawn', 'arena', 'seen', 'every']
 SEEN_LOCKING = {('AlienForest', 'BP_RoomSpawnerRoomClearRelay')}
 
 
+# The score that ranks a layout's route (the user asked for lockdowns in the ranking, 23 Dec 2026; the weights are the
+# toolkit session's assumptions): metres walked, plus 60 m per teleport (5 to 10 s) and 250 m per expected lockdown
+# (about 30 s at 8 m/s).
+TELEPORT_M = 60
+LOCKDOWN_M = 250
+TEMPLATES_RX = re.compile(r'(\d+) of (\d+) templates carry one')
+
+
 def load_lockdowns(path=Path(__file__).resolve().parent.parent / 'lockdown-rooms.tsv'):
-    """(table biome, room lower) -> (kind, what the table says): kind is every, arena, seen, drawn or ''."""
+    """(table biome, room lower) -> (kind, what the table says, chance of locking on a visit). kind is every, arena,
+    seen, drawn or ''. The chance is 1 for every, arena and seen, k/n for a draw where k of n templates carry a
+    carrier (rough: the game drops some templates before drawing, RE-137), else 0. A room's highest row counts."""
     out = {}
     for r in build.read_tsv(str(path)):
         locks = r['locks'].strip()
@@ -113,9 +123,13 @@ def load_lockdowns(path=Path(__file__).resolve().parent.parent / 'lockdown-rooms
             kind = 'arena'
         else:
             kind = 'seen' if (r['biome'], r['spawner']) in SEEN_LOCKING else 'drawn'
+        k_of_n = TEMPLATES_RX.search(r.get('basis', ''))
+        chance = 1.0 if kind in ('every', 'arena', 'seen') else int(k_of_n[1]) / int(k_of_n[2]) if kind == 'drawn' and k_of_n else 0.0
+        text = f"{locks}: {r['basis'].strip()}" if kind == 'drawn' and r.get('basis', '').strip() else locks
         key = (r['biome'], r['room'].lower())
-        if key not in out or LOCKDOWN_ORDER.index(kind) > LOCKDOWN_ORDER.index(out[key][0]):
-            out[key] = (kind, locks)
+        rank = (LOCKDOWN_ORDER.index(kind), chance)
+        if key not in out or rank > (LOCKDOWN_ORDER.index(out[key][0]), out[key][2]):
+            out[key] = (kind, text, chance)
     return out
 
 
@@ -158,9 +172,16 @@ class Model:
         self.models = {}
 
     def lockdown(self, room, generator):
-        """(kind, what the table says) for a room in a biome: every, arena, seen, drawn, or '' when it never locks."""
+        """(kind, what the table says, chance) for a room in a biome: every, arena, seen, drawn, or '' when it never locks."""
         return (self.lockdowns.get((TABLE_BIOME[generator], room.lower()))
-                or self.lockdowns.get(('other', room.lower())) or ('', ''))
+                or self.lockdowns.get(('other', room.lower())) or ('', '', 0.0))
+
+    def score(self, rec, on_route):
+        """(teleports, expected lockdowns, score) of a layout's route, from its record and its route tally."""
+        teleports = rec.get('teleports') or 0
+        expected = on_route['lockdowns_expected']
+        metres = rec['routeMetres']
+        return teleports, round(expected, 2), None if metres is None else round(metres + TELEPORT_M * teleports + LOCKDOWN_M * expected)
 
     def type_of(self, name):
         return (self.meta.get(name.lower()) or {}).get('type', '')
@@ -202,9 +223,10 @@ class Model:
                 other.update(self.level_other.get(lv, Counter()))
         if options and chance and float(chance) < 100:
             options.append(Counter())
-        kind, _ = self.lockdown(room, generator)
+        kind, _, chance = self.lockdown(room, generator)
         base['fights'] = 1 if kind in ('every', 'arena', 'seen') else 0
         base['fights_maybe'] = 1 if kind == 'drawn' else 0
+        base['lockdowns_expected'] = chance
         self.models[key] = (base, other, options)
         return self.models[key]
 

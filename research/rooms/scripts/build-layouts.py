@@ -43,7 +43,8 @@ def main():
             continue
         exit_names = sorted({e['name'] for r in recs for e in r['exits']})
         head = ['Seed', 'Variant', 'Templates', 'File', 'Layout in file', 'Story state',
-                'Rooms', 'Main-path rooms', 'Rooms to boss', 'Metres to boss', 'Route rooms', 'Route metres', 'Route via']
+                'Rooms', 'Main-path rooms', 'Rooms to boss', 'Metres to boss', 'Route rooms', 'Route metres',
+                'Teleports', 'Expected lockdowns', 'Score', 'Route via']
         for x in exit_names:
             head += [f'Rooms to {x}', f'Metres to {x}']
         head += [f'Route: {label}' for _, label in COUNTS] + ['Route: other things']
@@ -54,15 +55,15 @@ def main():
             fname = f"{r['file']}-{size}.biolayout"
             path = '/'.join(p for p in ('../../Content/LevelGen', f"Default__BP_AngenLevelGen_{generator}_C", r['folder'], r['variant'], fname) if p)
             rnd = lambda x: None if x is None else int(round(x))
+            on_route, route_other = m.tally(r, sorted(set(r['route']) | set(r.get('climb', []))))
             row = [r['seed'], r['variant'] or '-', template_names(generator, r['folder'], r['variant']), fname, r['index'], r['folder'],
                    sum(1 for n in r['rooms'] if not m.non_room(n)), len(r['mainpath']), r['bossHops'], rnd(r['bossMetres']),
-                   r['routeHops'], rnd(r['routeMetres']), r['via'] or None]
+                   r['routeHops'], rnd(r['routeMetres']), *m.score(r, on_route), r['via'] or None]
             by_name = {e['name']: e for e in r['exits']}
             for x in exit_names:
                 e = by_name.get(x)
                 ok = e is not None and e['hops'] >= 0
                 row += [e['hops'] if ok else None, rnd(e['metres']) if ok else None]
-            on_route, route_other = m.tally(r, sorted(set(r['route']) | set(r.get('climb', []))))
             whole, whole_other = m.tally(r, range(len(r['rooms'])))
             row += [on_route[k] for k, _ in COUNTS] + [route_other or None]
             row += [whole[k] for k, _ in COUNTS] + [whole_other or None, path]
@@ -113,6 +114,10 @@ def main():
                   'the boss. Overgrown Ruins and Crimson Wastes go straight to the boss. A route teleports where that saves the walk, a teleport '
                   'counted as 60 m when choosing (5 to 10 s); Route metres are the metres walked, and Route via names the stops and teleports. '
                   'The Route columns count what is in the route\'s rooms.'),
+        ('Teleports, Expected lockdowns, Score', 'Score ranks the route: metres walked, plus 60 m per teleport (5 to 10 s) and 250 m '
+                  'per expected lockdown (about 30 s at 8 m/s); both weights are assumptions, not timed. Expected lockdowns adds each '
+                  'room of the route once at its chance of locking: 1 for a room that locks down, k/n for a room where k of n '
+                  'templates carry a lockdown (rough: the game drops some templates before drawing), 0 for the rest.'),
         ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Rooms that lock down: on every first visit or when their arena starts; rooms that may lock down: the encounter drawn decides. Both from the reverse-engineering session\'s table (lockdown-rooms.tsv, read in the game\'s code, not tried in game), except Overgrown Ruins\' relay rooms, which runners saw lock every time. Each room counts once: a cleared room stays cleared. '
                                     'Enemy spawn points: the spawn spheres, closets and proximity spawners in the room maps, where enemies can '
                                     'appear, not how many come; compare them within one biome. Elite enemy spots: the layout\'s EliteEnemy '
