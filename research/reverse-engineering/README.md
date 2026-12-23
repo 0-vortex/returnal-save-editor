@@ -68,6 +68,9 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `cvars.py DLL ATLAS.json [PREFIX…]` | Every console variable the module registers in its static initialisers: name, type, default, flags and help text. The game module's list is kept in [`console-variables.tsv`](console-variables.tsv). |
 | `alive.py DLL ATLAS.json CLASS…` | Which reflected functions of a class still have code: reads the first bytes of each implementation (real code, an immediate return, a single jump) and lists the functions without one by exec thunk, since functions compiled to nothing share thunks (RE-106) |
+| `room-outlines.mjs READER CONTENT OUT.json [ROOM…]` | Top-down outlines of every room from its room info asset: the ground of the baked map mesh (all heights, and per height band), the rest of the mesh, and the room volume (RE-113) |
+| `room-actors.mjs READER CONTENT ROOMS_META RULES.py OUT.tsv [ROOM…]` | Where the actors of each room's levels stand, in room space, for the classes of the rooms session's `CONTENT_RULES` (RE-113) |
+| `room-transform-check.ts LAYOUTS.ts FILE.biolayout [INDEX]` | Tests the room-to-world reading of a layout's room matrix on the layout's own doors (RE-113) |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
 | `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
@@ -122,9 +125,9 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 307 (0.6%; 1.1% by size) |
-| Reflected native classes | 934 | 63 (6.7%) |
-| Reflected native function names | 2,375 | 181 (7.6%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 310 (0.6%; 1.2% by size) |
+| Reflected native classes | 934 | 66 (7.1%) |
+| Reflected native function names | 2,375 | 183 (7.7%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 78 (1.4%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
@@ -132,7 +135,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two boot-time developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there; Mega Debug's own controls by what they call (RE-105), its panels not.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 112 findings, 31 are confirmed in game in whole or in part, 77 are read in code or files only, 4 are hypotheses. The class notes hold 444 functions read and 145 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 113 findings, 31 are confirmed in game in whole or in part, 78 are read in code or files only, 4 are hypotheses. The class notes hold 445 functions read and 145 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -233,6 +236,7 @@ New findings of this session (full records below):
 | [RE-110](#re-110) | A room wakes up through four parts: the activation manager (a player enters, or a neighbour across an open area), the master overseer (game-ready rooms, enemy counts, cleared), the room overseer in the sublevel (30 Blueprint spawners; `HandleSpawning`), and the lockdown component | read in code, in outline; untested |
 | [RE-111](#re-111) | A room's state survives streaming as a snapshot of its despawnable actors, one per sublevel variant; the suspend file holds the active biome's snapshots, and a resume applies them only to the same layout | read in code, in outline; untested |
 | [RE-112](#re-112) | The base room spawner draws an encounter template from a per-biome deck, scales amounts by the number of combat rooms already activated, reads story flags, and uses plain random draws; the deck is not the layout template deck | read in code, in outline; untested |
+| [RE-113](#re-113) | Each room's info asset holds the mesh the in-game map draws, in the room's own space, which its levels share; scripts write a top-down outline per room and the positions of its actors; a layout's room matrix is `world = local × M` with rows as axes | read in the game's files; the transform confirmed on data (243 doors); the green-is-ground reading is a hypothesis |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1727,6 +1731,25 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/bp-index.py pkg bp.json Gameplay/Spawner/Roomspawners/BP_RoomSpawner`; the event graph of `<bpdump>/Gameplay~Spawner~Roomspawners~BP_RoomSpawner.txt` from `m 12836` (`HandleSpawning`), `m 5717` (the draw) and `m 17843` to `m 19454` (the templates); `python3 -I scripts/atlas.py skel atlas.json --full 0x180412410`.
 - **Date:** 23 Dec 2026.
 
+### RE-113
+
+- **Question:** where is a room's shape as the in-game map draws it, where do its own actors stand, and how does a layout's room matrix take room space to world space? (Asked by the rooms session for the layout viewer.)
+- **Answer:** every room has a room info asset with a baked map mesh in the room's own space; the room's levels use the same space; a layout's matrix is the engine's row-vector matrix.
+  - **The room info asset** (`UAngenRoomInfo`, class `LevelGenRoomInfo`, one per room at `Maps/Metadata/META_<Room>.uasset`) holds, besides the doors, locators, sublevel lists and selector the rooms session already reads:
+    - `MinimapTriangles`, `MinimapTrianglesNormals`, `MinimapTrianglesColors`, `MinimapTrianglesIndices` (`+0x198` to `+0x1c8`): an indexed 3D mesh. `ULevelGenMap::SetupRoomInstance` reads it through `ULevelGenRoomInfo::GetMinimapTriangles` (`0x1803556a0`) into the placed room's `MinimapMesh` (`FLevelGenMapRoomInstance +0xe8`), which is what the minimap painter has to draw from.
+    - `Triangles`, `TraversalTriangles` (`+0xe0`, `+0xf0`) and `Volumes`, `TraversalVolumes` (`+0x100`, `+0x140`): the room volume, as triangles and as convex plane sets.
+    - `LandscapeVertices` and their properties.
+  - **Where it comes from:** the room's main level holds one `LevelGenRoomVolume` and several `LevelGenMinimapVolume` actors (both `ALevelGenVolumeBase`: `TriPositions`, `Volumes`, `AABBMin`, `AABBMax`). The offline tool's `ULevelGenRoomInfo::ExtractFromWorld` collects them (`0x180325760`, `0x180324e50`).
+  - **One space.** The asset's numbers are the level's own coordinates: the first corner of `META_AF_Tiny_03`'s `Triangles` is the level's room-volume corner times its brush component's scale plus its location, to the centimetre. A room's sublevels are streamed with the room's transform (RE-095), so the main level, every sublevel and the asset share that space. In 28,386 actor positions read from 1,416 levels, 19 lie outside their room's bounds.
+  - **Two vertex colours.** In `META_AF_Tiny_03`, 699 of 12,507 vertices are green (0, 255, 0) and the rest black, each with alpha 127 or 255. Seen from above, the green triangles are the ground between the doors, and the doors of the room info sit on that area's edges (two rooms rendered); the black ones are pillars, branches and walls. **Hypothesis:** green is the ground the in-game map highlights. What the alpha values mean is not read.
+  - **Outlines** (`scripts/room-outlines.mjs`): for 497 room info assets, the area under the green triangles (414 rooms have one), the same per height band where the ground is split by 3 m or more of height (167 rooms), the area under the other upward-facing triangles (402), and the room volume's outline (482). 76 assets have no map mesh at all: scenery pieces, blockers, test rooms, Tower parts and a few arenas (`CI_Boss_00`, `NM_Theia_00`); their volume outline is the fallback.
+  - **Actors** (`scripts/room-actors.mjs`): an actor's place is its root component's `RelativeLocation`, composed with what it is attached to. For the classes of the rooms session's `CONTENT_RULES`: 29,560 actors in 1,016 levels of 425 rooms, and the counts per level and class equal that session's own table in every level both have. The 1,174 door slots (`BP_AngenRoomDoor_C`) have no root component left in the cooked level; their transforms are the room info's `Doors`.
+  - **Room to world.** A layout's room record has 16 floats, the engine's `FMatrix` in row order. `world = x·row0 + y·row1 + z·row2 + row3`, that is `wx = x·m[0] + y·m[4] + z·m[8] + m[12]`, `wy = x·m[1] + y·m[5] + z·m[9] + m[13]`, `wz = x·m[2] + y·m[6] + z·m[10] + m[14]`. Checked on the layouts themselves (`scripts/room-transform-check.ts`): each used door is stored in room space and in world space, and in four Overgrown Ruins layouts all 243 doors land within 0.015 cm; the transposed reading fits only rooms that are not turned. In those layouts rooms are turned about Z only, by any angle. The engine's axes are left-handed with Z up: drawing x to the right and y **downwards** gives the view from above, unmirrored.
+- **Not read:** how the minimap painter draws the mesh (colours, alpha, reveal); `ExtractFromWorld` line by line; whether the minimap volumes clip the mesh; the convex plane sets.
+- **Status:** read in the game's files, with one call read in code; the transform **confirmed on data**. That the green area looks like the in-game map is for the runners to judge.
+- **Reproduce:** `node scripts/room-outlines.mjs READER.mjs <unpacked>/Returnal/Content OUT.json`; `node scripts/room-actors.mjs READER.mjs <unpacked>/Returnal/Content ROOMS_META.json ../rooms/scripts/build.py OUT.tsv`; `tsx scripts/room-transform-check.ts LAYOUTS-M.ts FILE.biolayout` (its header says how to make the reader copy). `READER.mjs` is the asset reader (`uasset.mjs`). The outputs of 23 Dec are in `.claude/tmp/2026-12-23-room-shapes/out/` (git-ignored: 12.7 MB and 4.2 MB).
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1787,6 +1810,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
 - RE-097: which ini callers allow a cheat variable; variables of the other modules.
 - RE-098: the write task and what happens to it at exit.
+- RE-113: how the minimap painter draws the mesh and what its two colours and alpha values mean; a look by the runners at whether the outlines match the in-game map.
 - RE-110 to RE-112: read in outline only. Unread: `SpawnCategory` and the spawner-removal functions, `UpdateRoomDeactivations`, lockdown, the enemy manager, what a despawnable saves, the other 29 spawner Blueprints and which card is which template. Untested: that encounters differ on a fixed layout seed.
 - RE-109: whether game-instance flags and counters reach a save by another path (compare a save written mid-Tower); the statistics' data points.
 - RE-107, RE-108: nothing tried in game. Unread: the death handler's co-op conditions, `ResetLevel`, `StartPlayers`, the map serialisation for clients; who sets the second save gate (`+0x4a0`); whether a profile can be written during a transient save.

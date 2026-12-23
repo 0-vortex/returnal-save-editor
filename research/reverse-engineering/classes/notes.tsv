@@ -589,3 +589,4 @@
 0x1800c7f80	partly	Removes the room from the active set and broadcasts `OnRoomDeactivated`. Read by its calls.
 0x1804dd980	partly	The activation handler: collects the room's spawner spheres and areas, drops those outside the room, records the activation type as handled, calls the Blueprint event `HandleSpawning`, and raises the progress manager's combat-room counters. Read by its calls. RE-110.
 0x180412410	read	Adds 1 to `CombatRoomActivations` (`+0x200`) and `TotalCombatRoomActivations` (`+0x418`) and sends `combat_room_activations_increased`. RE-110.
+0x1803556a0	read	Hands out the room info's four minimap arrays (`+0x198` to `+0x1c8`). `ULevelGenMap::SetupRoomInstance` is its one native caller. RE-113.
