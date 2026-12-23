@@ -85,3 +85,43 @@
 0x1802ca870	partly	The biome whose name prefix (a static table, not read) the given name starts with.
 0x1802caa10	read	`GuessBiomeFromName` of an actor's level name, or of the world's name.
 0x1802cab10	read	The current biome if one is set, else `GuessBiomeFromWorldName`.
+0x180366f80	read	The offline generator's save: takes the challenge folder or the regular folder of the pattern's templates, flushes the accumulator when the folder changed, serialises the generator's map and adds its seed and bytes to the accumulator.
+0x18036cb60	read	Writes the accumulated layouts as `<first seed>-<count>.biolayout` in the accumulator's folder and empties the accumulator. So a file's id is its first layout's seed and the number after the `-` is its layout count.
+0x18036fd90	read	Writes the seed table, a table of offsets, then each layout's bytes, and goes back to fill the offsets in.
+0x1803675d0	read	Serialises the generator's map object to bytes and packs them: a byte 2, the unpacked size and the packed size (both big-endian), then the compressed data.
+0x1803492b0	read	The reverse of `SerializeGeneratedMap`: checks the byte 2 and the two sizes, uncompresses and deserialises into the destination.
+0x1802b9540	read	The reflected entry: passes its arguments to the internal function at `0x1802b9e80`.
+0x1802c9740	read	Returns the target biome (`+0x2a0`).
+0x1802ce5b0	read	Returns 3 when a destination is already pending (`+0xa0`); otherwise boots the destination's environment through `BootDestinationEnvironment`, without switching to it.
+0x1802ce620	read	Like `LoadAndShowBiomeWithBin_Async`, with bin -1 and no start transform.
+0x1802d7d40	read	`VisibleCount_Increment` on the destination environment (`+0x98`).
+0x1802d8950	partly	Hands the destination environment and the current biome's environment to a helper (`0x1802dbb50`, not read) that switches which one shows its global sublevels.
+0x1802d8990	partly	The same helper as `SwitchToCurrentGlobalSublevels`, with the two environments the other way round.
+0x1806382f0	read	Returns `DestinationBootEnvironment` (`+0x98`); the work is in the thunk.
+0x1802cdf70	read	Finds or creates a boot environment for a biome config in `BootEnvironmentPreloaders` (`+0x118`). To keep it: adds one to its load count (`+0x110`) and instructs it to load all levels. To release it: takes one off and requests the unload.
+0x1802cbf60	partly	Returns 2 when no destination is pending. Otherwise hides the destination environment, takes one off its load count, requests the unload and releases its bin; the bin bookkeeping is not read.
+0x1802ce6a0	partly	The teleport path of an entry and the body of `LoadAndShowBiome…`: creates the destination's boot environment, takes a bin or a biome anchor for it, binds the two streaming callbacks, instructs it to load and shows it. Seen through its calls only; 3,630 bytes not read line by line.
+0x1800d4540	read	Returns the biome config (`+0x50`).
+0x1800d5bb0	read	Returns the bin it was given (`+0x108`).
+0x1800d5fe0	read	Copies the config's `LevelGeneratorClass` reference out.
+0x1800dace0	read	Returns its id (`+0x1cc`).
+0x1800dfbe0	read	Returns the flag set by `ShowGlobalSublevels` (`+0x10d`).
+0x1800fdaf0	read	True while the load count (`+0x110`) is above zero.
+0x1800fdb00	partly	True when it should be loaded and the visible count (`+0x114`) or a flag (`+0x1d0`) says shown; the exact test is not decoded.
+0x180107310	read	Returns the flag `+0x1c8`.
+0x1802c29b0	read	A copy of the cached state of all its levels (`+0x168`).
+0x1802c3a50	read	A copy of the cached state of its boot layers (`+0x118`).
+0x1802c2a10	read	`RequeryStreamingState` over its three level lists (`+0x58`, `+0x68`, `+0x78`).
+0x1802c3ab0	read	`RequeryStreamingState` over its two boot-layer lists (`+0x58`, `+0x68`).
+0x1802c3820	read	`GetBootLayerLevel` for the short package name of a level reference.
+0x1802c75f0	read	Builds a reference and calls the other `GetLevelPackageNameToLoad`.
+0x1802cc850	read	Clears the flag `+0x10d` and makes every global sublevel (`+0x78`) not visible.
+0x1802cde60	read	True when it has a config and the flag `+0x10c` is set.
+0x1802cf9e0	read	Takes one off the load count, requests the unload and updates the streaming states.
+0x1802cfa10	read	Adds one to the load count, instructs all levels to load and updates the streaming states.
+0x1802cfa50	read	Sets the load count to zero, requests the unload and updates the streaming states.
+0x1802d2ea0	read	Jumps to `RequeryStreamingAspectState_Impl1`.
+0x1802d79c0	read	Sets the unload-delaying flag (`+0x1b8`); when it is cleared and nothing holds the environment loaded, requests the unload.
+0x1802d7d50	read	Sets the flag `+0x10d` and makes every global sublevel visible that is not in the list at `+0xe0`; with the HDD optimisation setting on it then flushes level streaming.
+0x1802dd050	read	Removes a streaming level from the world.
+0x1802e00d0	read	Jumps to `VisibleCount_Reset_Internal`.

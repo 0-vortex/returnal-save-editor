@@ -64,6 +64,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `iatrefs.py DLL TEXT…` | The import-table slot of every import whose name contains TEXT, and every place in the code that loads that slot: who uses an imported symbol, without a full listing. |
 | `coverage.py DLL [--tree DIR] FINDINGS.md…` | How much of the game the findings point into: native functions cited, reflected classes and Blueprints named, findings by status. See [Coverage](#coverage). |
 | `atlas.py build DLL LISTING OUT.json`, then `areas`, `sheet`, `skel`, `fn`, `enum`, `find` | A map of the whole module from its reflection data and a full listing: classes, properties with offsets, functions with their code, structs, enums, and what each function calls. `skel` prints a function without the bookkeeping. See [Coverage](#coverage). |
+| `bp-index.py build DUMP_DIR OUT.json`, then `stats`, `who`, `pkg`, `sheet`, `children`, `natives` | An index of every Blueprint package from the asset reader's dumps: parent class, functions with bytecode size, and the native and Blueprint functions each one calls. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
@@ -141,8 +142,8 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 
 | # | Area | Classes | Named code | State on 23 Dec |
 |---|---|---|---|---|
-| 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | 23 of 28 functions read; the five left write layout files (the developers' offline generator) |
-| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the boot environment not started |
+| 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
+| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | three functions noted |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |
@@ -151,7 +152,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
 | later | Interface, audio, animation, cinematics; assets, animations, scenes | | | not planned |
 
-- **Blueprints** follow the same order: for each area the Blueprints that drive its classes. An index of all 5,576 Blueprint packages (parent class, functions, native functions called) is the next tool to build.
+- **Blueprints** follow the same order: for each area the Blueprints that drive its classes. `scripts/bp-index.py` indexes the bytecode dumps of all 5,582 Blueprint packages: 24,143 functions, 9.3 MB of bytecode, calling 4,011 native functions. It answers who calls a function, what a package's functions call and what derives from a class; its sheets and notes are `classes/bp-*.md` and [`classes/bp-notes.tsv`](classes/bp-notes.tsv). The level scripts of the 2,558 maps are dumped but not indexed yet.
 
 ## Index
 
@@ -1070,7 +1071,12 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **The generator's construction is the last moment.** Its class names the biome (`BP_AngenLevelGen_AlienForest_C`, `…_CrimsonDesert_TE_C`, `…_Citadel_C`, `…_Swamp_C`, `…_IceComplex_C`, `…_UnderwaterRuins_C`), and construction comes before `BeginPlay`.
   - **Not hookable:** `BiomeManager:EnterBiome` and `SetCurrentBiome` are reflected, but the game calls them from native code. The generator's delegate `OnLevelGenParametersLoaded` fires at the exact moment, between the parameter refresh and the read, but has no listener (RE-081).
 - **In the Shelter boot mode** the generator's own `BeginPlay` enters the biome before `AActor::BeginPlay` and the load (`0x1803427ab`–`0x1803427ef`), so `OnBiomeChanged` is ahead of the layout there too.
-- **Not covered:** a co-op client; how a walk-in destination has its boot layers ready.
+- **In Blueprints** (the index of all 5,582 Blueprint packages, `scripts/bp-index.py`):
+  - `EnterBiome_Async` is called by six packages: `BP_BiomeEnterTrigger` (doors), `WBP_BootMenu`, `WBP_MegaDebug`, `BP_SocialChallengeManager`, `BP_Cinematic_BecomeTheAstronaut_Start`, and `BPC_BiomeTransition`, whose two entry functions no Blueprint calls any more.
+  - **A walk-in destination is loaded ahead of the door.** `BP_BiomeLoadUnloadTrigger` is the only caller of `LoadAndShowBiome_Async` and `HideAndUnloadBiome_Async`: it boots the destination's environment while the player is still in the old biome. `BP_BiomeEnterTrigger.TriggerBiomeTransition` refuses a walk-in until `GetDestinationBootEnvironment()` is valid (`m 860`–`m 1039`).
+  - **The door sets a flag first.** Before `EnterBiome_Async` the trigger calls `BPC_BiomeTransition.SetPersistentFlags` (`m 1134`), which sets `UnlockedCitadel`, `UnlockedCrimsonDesert`, `UnlockedUnderwaterRuins` or `UnlockedIceComplex` for that destination. None of these is a folder flag (RE-081).
+  - The door works only in FastBoot with transition system 2, and on the server (`TriggerBiomeTransition` `m 10`–`m 676`, `CanActorTriggerTransition`).
+- **Not covered:** a co-op client.
 - **Status:** read in code. No hook point is tried from a mod.
 - **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x1802b9e80 0x800` (set `ALL=1`), `0x1802b9600 0x880`, `0x1802acd30 0x450`, `0x1802ad3f0 0xb0`, `0x1802d0360 0x1c0`, `0x1802b91c0 0x270`, `'?BeginPlay@ALevelGenBaseActor@@UEAAXXZ'`; `python3 -I scripts/xref.py returnal.asm 0x1802b9600 0x1802b3820 0x1802b91c0 0x1803597b0 0x1808df020`; `python3 -I scripts/pe.py DLL native OnBiomeChanged`. The numbers of the types and states follow the order of their names in the binary (`EBiomeTransitionType::`, `EBiomeState::`); the code agrees for `Teleport` (2 teleports the players) and for states 1 to 3.
 - **Date:** 23 Dec 2026.
@@ -1095,6 +1101,20 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     2. A daily challenge: `…/<generator>/Challenge…` (`GetChallengeFolderPath`, `0x180352790`). A forced seed is searched there.
     3. Otherwise the story-state folder (`GetRegularFolderPath`, `0x180356270`), with the template folders below it; a forced seed searches all of them (RE-005).
   - **The story-state folder's name** is built by `GetGameFlagString` (`0x180354840`): one digit per property of the biome's `<Biome>LevelGenInfo` struct, in the struct's own property order, `1` when that property's name is in the level-gen parameters' `GameState.GameplayFlags` (`0x1803549d0`–`0x180354a1a`). This is the code behind RE-047, the rule the cut-content session found in the files ([its notes](../cut-content/README.md), "The folder is the story-flag set", 3 of 3 saves). Biomes with a list (jump table at `0x180354b58`): AlienForest (12 flags), Swamp (1), Citadel (1), CrimsonDesert (3), UnderwaterRuins (2), IceComplex (1) and the two Tower biomes (2); every other biome gets an empty name.
+  - **Every biome's folder flags, in digit order** (the properties of each `F<Biome>LevelGenInfo` struct by byte offset, read from the reflection data with `atlas.py`):
+
+    | Biome | Flags |
+    |---|---|
+    | AlienForest | `FirstPlay`, `BladeIntro`, `ActComplete02`, `ChaserIntro`, `FirstTimeSecondPlay`, `AltFireIntroduced`, `SeenMaterializer`, `MistIntroduced`, `ParasiteIntro`, `MistGatePassed`, `CitadelGateVO`, `HouseKeyFound` |
+    | Swamp | `FirstPlayInSwamp` |
+    | Citadel | `CitadelFirstplay` |
+    | CrimsonDesert | `DesertIntro`, `TankIntro`, `CDCave` |
+    | UnderwaterRuins | `UR_FirstPlay`, `EyeOfTruthIntro` |
+    | IceComplex | `IceFirstPlay` |
+    | TimelessTower | `TTPersistentStage1`, `TT_Trailer_Run` |
+    | TimelessTower_Open | `TTPersistentStage2`, `TT_Trailer_Run` |
+
+    `LevelGenCache:GetFlagNames(Biome, "1…1")` with as many ones as the biome has flags returns the same names, joined with `, ` (`0x180354500`); a string of another length returns an error text.
   - **The name is built at the load, from the profile's flags as they are then.** `KickoffGeneration` first calls `ATouristGameState::UpdateLevelGenParametersFromSave` (`0x1803597fe`), which copies the profile's `GameState` struct (profile `+0x2f0`, its flags at `+0x328`) and `InventoryData` (`+0x238`) into the game state's level-gen parameters (`0x180552820`). The file choice later in the same call builds the name from that copy. Apart from that the copy is refreshed only when the game state is created and at a challenge start (`UpdateLevelGenParameters`, `0x1805526d0`), so between loads it can be behind the profile.
   - **So a mod can rebuild the folder before a load, from the profile.** The live flags are the profile object's reflected struct property `GameState`, member `GameplayFlags`. The profile comes from the reflected static `TouristGameplayStatics:GetSaveGame(WorldContext)`, the getter the game's own Blueprints use (`0x1804f2d20`); `TouristGameplayStatics:GetPersistentGameplayFlag(WorldContext, Name)` answers for one flag from the same array (`0x1804fd4a0` → `0x18039dd80`). `TouristGameState:GetLevelGenParameters()` returns the game state's copy, which is only as fresh as the last load. The flag names and their order are the properties of the row struct of the biome config's `LevelGenInfoTable`. `LevelGenCache:GetFlagNames(Biome, FlagString)` is reflected too (not read). No reflected function returns the folder or lists its files, so which seeds a folder holds has to come from the shipped files (RE-045). After a load `LevelGenCache:GetLastLoadStatus()` gives the folder used, or the error.
   - **Between a mod's read and the load a flag can still change.** A read at `OnBiomeChanged` (RE-079 step 3) is some ticks before `KickoffGeneration`. The generator broadcasts its reflected delegate `OnLevelGenParametersLoaded` (`+0x380`) right after the refresh and right before the forced seed is read (`0x18035981f`). That would be the exact moment, but nothing in the game is bound to it (no package and no native code names it), so a hook has nothing to catch there.
@@ -1124,7 +1144,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Answer: with `HMQ.LevelGenFlagFallback` on, its default, it rewrites the profile's story flags for that biome and searches again.**
   - `LoadLevelGen` (`0x18035a7b0`) chooses a file (`0x18035a8e3`). If none is chosen and the CVar is on (`0x18035a8fa`, its one reader), it calls `SetFallbackFlags` (`0x18035a92a`) and chooses once more (`0x18035a95d`). If that also finds nothing the status becomes `Error-F:…` and the load fails. Nothing on this path asks whether a seed is forced.
   - `SetFallbackFlags` (`0x1803678d0`) works on the **profile save** (the game instance's `+0x378`, fetched at `0x1803679ed`). It removes every flag of the biome's list (RE-081) from the profile's `GameplayFlags` (`0x180367a1b` → `0x180530230`), then sets each of the biome config's `MissingLayoutFallbackFlags` (`+0xe0`; `0x180367a46` → `0x180548790`, the profile's ordinary flag setter). Both mark the profile dirty (the save's virtual `MarkAsDirty`, `+0x268`: `0x1805302f8`, `0x180548980`). Then the level-gen parameters are refreshed from the profile.
-  - Only `BC_AlienForest`, of the eleven biome configs, lists fallback flags: `FirstPlay`, `ChaserIntro`. So a miss in Overgrown Ruins leaves the profile with those two of the twelve and without `BladeIntro`, `ActComplete02`, `FirstTimeSecondPlay`, `AltFireIntroduced`, `SeenMaterializer`, `MistIntroduced`, `ParasiteIntro`, `MistGatePassed`, `CitadelGateVO` and `HouseKeyFound`; the second search is in `100100000000`. In another biome a miss removes that biome's flags and sets none.
+  - Only `BC_AlienForest`, of the eleven biome configs, lists fallback flags: `FirstPlay`, `ChaserIntro`. So a miss in Overgrown Ruins leaves the profile with those two of the twelve and without `BladeIntro`, `ActComplete02`, `FirstTimeSecondPlay`, `AltFireIntroduced`, `SeenMaterializer`, `MistIntroduced`, `ParasiteIntro`, `MistGatePassed`, `CitadelGateVO` and `HouseKeyFound`; the second search is in `100100000000`. In another biome a miss removes that biome's flags (the table in RE-081: `DesertIntro`, `TankIntro` and `CDCave` in Crimson Wastes, for instance) and sets none.
   - **A forced seed that is not in the save's story-state folder is such a miss.** The fallback then helps only if the seed happens to be in the fallback folder; otherwise the load never finishes (RE-004). The profile has been changed and marked dirty either way.
   - **With `HMQ.LevelGenFlagFallback 0`** the rewrite and the second search are skipped (`0x18035a922`): a miss then only fails the load.
 - **Not read:** when the dirty profile is written (a save during the endless loading screen would keep the change); whether anything sets the removed flags again.

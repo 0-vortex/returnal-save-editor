@@ -1,0 +1,10 @@
+# Blueprint functions this session read. Package:Function, status (read or partly), what it does.
+BPC_BiomeTransition:ExecuteUbergraph_BPC_BiomeTransition	read	The old transition component, marked deprecated in its own messages. In FastBoot it starts the transition screen, then registers the transition with the screen or calls `EnterBiome_Async` itself. No Blueprint calls `PrepareTransition` or `ExecuteTransition`, so only `SetPersistentFlags` is still in use.
+BPC_BiomeTransition:SetPersistentFlags	read	Sets `UnlockedCitadel`, `UnlockedCrimsonDesert`, `UnlockedUnderwaterRuins` or `UnlockedIceComplex` for a destination of Citadel, CrimsonDesert, UnderwaterRuins or IceComplex.
+BPC_BiomeTransition:ToBiomeEnum	read	The biome of a config if one is given, else the biome passed in.
+BPC_BiomeTransition:PrepareTransition	read	Enters the ubergraph at its deprecated prepare path.
+BPC_BiomeTransition:ExecuteTransition	read	Enters the ubergraph at its deprecated execute path.
+BP_BiomeEnterTrigger:ExecuteUbergraph_BP_BiomeEnterTrigger	read	When an actor enters: if it may trigger, runs `TriggerBiomeTransition`; if that fails it clears the trigger and retries every tick. The finalise step waits for a co-op tether if one is pulling a player, then calls `EnterBiome_Async(NextBiomeConfig, BiomeTransitionType, TransitionId)`.
+BP_BiomeEnterTrigger:TriggerBiomeTransition	read	Succeeds only in FastBoot with transition system 2, for another biome than the current one unless `AllowTransitionToCurrentBiome`. A walk-in type also needs the destination environment to exist already. Then it tells the load trigger, sets the destination's `Unlocked` flag through `SetPersistentFlags` and finalises.
+BP_BiomeEnterTrigger:CanActorTriggerTransition	read	True on the server for a player character that is locally controlled (or any, with `CanBeTriggeredByClient`) and is not being recovered from a fall.
+BP_AngenLevelGen:GetGameplayFlag	read	True when the flag is in `GetLevelGenParameters().GameState.GameplayFlags`. RE-081.

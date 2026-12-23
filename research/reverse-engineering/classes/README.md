@@ -9,7 +9,9 @@ One sheet per area of the game module, for reading it class by class. `build.sh`
 | [`level-gen-actor.md`](level-gen-actor.md) | `ALevelGenBaseActor`, `AAngenLevelGenActor`: the generator |
 | [`saves.md`](saves.md) | `UTouristSaveGame`, `USuspendAndResume` and the two suspend saves |
 | [`game-state.md`](game-state.md) | `ATouristGameState`, `ATouristGameMode`, `UTouristGameInstance` |
+| [`bp-biomes.md`](bp-biomes.md) | the Blueprints of the biome doors and of the generator, from the Blueprint index |
 | [`notes.tsv`](notes.tsv) | what was read: address, `read` or `partly`, what the function does |
+| [`bp-notes.tsv`](bp-notes.tsv) | the same for Blueprint functions: `Package:Function`, status, text |
 | [`names.tsv`](names.tsv) | names given here to functions the module does not name |
 
 ## Reading a sheet
@@ -27,8 +29,10 @@ python3 -I ../scripts/atlas.py build "$G/Returnal-Returnal-Win64-Shipping.dll" r
 ```
 
 ```bash
-sh build.sh atlas.json
+sh build.sh atlas.json bp.json
 ```
+
+`bp.json` is the Blueprint index: `python3 -I ../scripts/bp-index.py build <dump folder> bp.json`, from the asset reader's dumps of every Blueprint package (`--bytecode`).
 
 `returnal.asm` is the full listing (`objdump -d --no-show-raw-insn`), as in the main README. To read one function:
 
