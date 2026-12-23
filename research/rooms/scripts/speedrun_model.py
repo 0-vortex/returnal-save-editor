@@ -46,6 +46,12 @@ GROUP_RX = [(key, re.compile(rx)) for key, _, rx in GROUPS]
 OTHER_RX = re.compile(r'^(Col(?!_XenoglyphSample)\w+|ItemBox|UnlockItemBox|RoomReward\w*|StatUpgradeShrine|ParasiteExtractor|Slotmachine|'
                       r'SacrificialArea|CD_OboliteNode|\w*GraverobberGrave\w*|Bedroll|Destructible_TreasureWall)$')
 
+# The door actors a layout places, by class (every biome uses the AlienForestDoor... classes). First match wins.
+DOOR_KINDS = [('door_boss', r'EmptyBossDoorway'), ('door_exit', r'DoorBiomeExit'), ('door_locked', r'DoorLocked'),
+              ('door_arena', r'DoorArena'), ('door_optional', r'DoorSecondaryPath'), ('door_main', r'DoorMainPath')]
+DOOR_LABELS = {'door_main': 'doors', 'door_optional': 'optional doors', 'door_locked': 'locked doors', 'door_arena': 'arena doors',
+               'door_exit': 'biome exit doors', 'door_boss': 'boss doorways'}
+
 COUNTS = [('fights', 'room fights'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
           ('elites', 'elite enemy spots'), ('hazard_rooms_min', 'rooms with hazards, min'), ('hazard_rooms_max', 'rooms with hazards, max')] + \
          [(k, label) for k, label, _ in GROUPS] + \
@@ -211,8 +217,14 @@ class Model:
         return c, ', '.join(f'{k} x{n}' if n > 1 else k for k, n in sorted(other.items(), key=lambda kv: (-kv[1], kv[0])))
 
     def locator_group(self, ltype, actor):
-        """The viewer's group of one layout locator: a pickup group, 'elites', 'other', or None (doors, blockers)."""
+        """The viewer's group of one layout locator: a pickup group, 'elites', a door kind, 'other', or None (open
+        doorways, blocked walls). Used by the viewer only; the sheet's counts don't use it."""
         if re.search('elite', ltype, re.I):
             return 'elites'
         name = short(actor)
+        for key, rx in DOOR_KINDS:
+            if re.search(rx, name):
+                return key
+        if name == 'RabbitHoleEntrance':
+            return 'other'
         return group_of(name) or ('other' if OTHER_RX.match(name) else None)

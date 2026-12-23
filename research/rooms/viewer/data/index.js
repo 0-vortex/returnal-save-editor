@@ -8,7 +8,7 @@
    "layouts": 235,
    "firstVisits": 150,
    "defaults": 85,
-   "bytes": 1659967
+   "bytes": 1878903
   },
   {
    "slug": "crimson-wastes",
@@ -16,7 +16,7 @@
    "layouts": 203,
    "firstVisits": 200,
    "defaults": 3,
-   "bytes": 1112773
+   "bytes": 1219274
   },
   {
    "slug": "derelict-citadel",
@@ -24,7 +24,7 @@
    "layouts": 201,
    "firstVisits": 200,
    "defaults": 1,
-   "bytes": 942512
+   "bytes": 1044114
   },
   {
    "slug": "echoing-ruins",
@@ -32,7 +32,7 @@
    "layouts": 301,
    "firstVisits": 300,
    "defaults": 1,
-   "bytes": 1364326
+   "bytes": 1636045
   },
   {
    "slug": "fractured-wastes",
@@ -40,7 +40,7 @@
    "layouts": 201,
    "firstVisits": 200,
    "defaults": 1,
-   "bytes": 1119502
+   "bytes": 1284935
   },
   {
    "slug": "abyssal-scar",
@@ -48,7 +48,7 @@
    "layouts": 202,
    "firstVisits": 200,
    "defaults": 2,
-   "bytes": 1189492
+   "bytes": 1261944
   }
  ],
  "groups": [
@@ -103,6 +103,30 @@
   {
    "key": "elites",
    "label": "elite enemy spots"
+  },
+  {
+   "key": "door_main",
+   "label": "doors"
+  },
+  {
+   "key": "door_optional",
+   "label": "optional doors"
+  },
+  {
+   "key": "door_locked",
+   "label": "locked doors"
+  },
+  {
+   "key": "door_arena",
+   "label": "arena doors"
+  },
+  {
+   "key": "door_exit",
+   "label": "biome exit doors"
+  },
+  {
+   "key": "door_boss",
+   "label": "boss doorways"
   },
   {
    "key": "other",

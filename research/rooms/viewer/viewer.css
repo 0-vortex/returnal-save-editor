@@ -87,13 +87,16 @@ td.zero { color: #4a6663; }
 #title .badge.def { border-color: #7c5c1e; color: #f0c674; }
 #title .spacer { flex: 1; }
 
-#mapwrap { position: relative; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #0d1f22, var(--bg) 70%); }
+#mapwrap { position: relative; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #0c1b1d, #050b0c 75%); }
 #map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #map.dragging { cursor: grabbing; }
 .mapbar { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
 #legend { position: absolute; top: 10px; left: 10px; display: grid; grid-template-columns: auto auto; gap: 1px 10px; font-size: 12px; background: #071012d9; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-height: calc(100% - 20px); overflow: auto; }
 #legend label { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
-#legend .sw { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #071012; }
+#legend .pic { flex: none; }
+#legend .head { grid-column: 1 / -1; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+#legend .key { grid-column: 1 / -1; }
+#legend i.dotline { width: 16px; height: 0; border-top: 3px dotted #ffd23f; border-radius: 0; }
 #legend .n { color: var(--dim); margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
 #legend .sep { grid-column: 1 / -1; border-top: 1px solid var(--line); margin: 3px 0; }
 #legend .key { display: flex; align-items: center; gap: 6px; color: var(--dim); }
@@ -125,8 +128,9 @@ dialog dd { margin: 0; color: var(--dim); }
 
 svg text { font-family: inherit; }
 .room { cursor: pointer; }
-.room.hot { stroke: #ffffff !important; }
+.room.hot .rim { stroke: #ffffff; stroke-opacity: 1; stroke-width: 2.4px; }
 .lbl { fill: #cfe7e4; font-size: 11px; paint-order: stroke; stroke: #071012; stroke-width: 3px; pointer-events: none; }
-.stepno { font-size: 10px; font-weight: 700; fill: #071012; pointer-events: none; }
+.stepno { font-size: 9.5px; font-weight: 800; fill: #071012; pointer-events: none; }
+.stepno-g { pointer-events: none; }
 .icon { cursor: pointer; }
 .icon text { font-size: 9px; font-weight: 800; fill: #071012; pointer-events: none; }

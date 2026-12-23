@@ -16,10 +16,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from speedrun_model import BIOMES, COUNTS, GROUPS, Model, template_names  # noqa: E402
+from speedrun_model import BIOMES, COUNTS, DOOR_KINDS, DOOR_LABELS, GROUPS, Model, template_names  # noqa: E402
 
-LOCATOR_GROUPS = [k for k, _, _ in GROUPS] + ['elites', 'other']
-LABELS = {k: label for k, label, _ in GROUPS} | {'elites': 'elite enemy spots', 'other': 'other things'}
+DOORS = ['door_main', 'door_optional', 'door_locked', 'door_arena', 'door_exit', 'door_boss']
+assert sorted(DOORS) == sorted(k for k, _ in DOOR_KINDS)
+LOCATOR_GROUPS = [k for k, _, _ in GROUPS] + ['elites'] + DOORS + ['other']
+LABELS = {k: label for k, label, _ in GROUPS} | {'elites': 'elite enemy spots', 'other': 'other things'} | DOOR_LABELS
 
 
 def slug(name):
