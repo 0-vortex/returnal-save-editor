@@ -5,6 +5,24 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.9.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.8.0...v1.9.0) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* Record links to TheiaFight and CutRooms point at returnal-mods ([35f2d26](https://github.com/0-vortex/returnal-save-editor/commit/35f2d263f2640c6f983d5575e98ac3bc6c3e2c67))
+
+### 📝 Documentation
+
+* **re:** in-game results from the SpeedrunKit runs (RE-064, RE-069, RE-073, RE-074) ([a97d646](https://github.com/0-vortex/returnal-save-editor/commit/a97d64656ad8777ab2c754e62d9f7ded9d26f4e4))
+* **re:** RE-014, a boot option gives the default gun only with the PistolIntro flag ([f312c7d](https://github.com/0-vortex/returnal-save-editor/commit/f312c7d692b3e315846d22b42b88d183b2db1a49))
+* **re:** RE-071, count the packages once ([c076337](https://github.com/0-vortex/returnal-save-editor/commit/c076337bb1b09e2449ba11ffc1b59360875f2aea))
+* **re:** RE-071, the six native readers of demo and kiosk mode, and nine more Blueprints ([299c4e7](https://github.com/0-vortex/returnal-save-editor/commit/299c4e798db9c0e083ffa767072f338547d33674))
+* **re:** RE-077, the alt-fire unlock precedes every roll in the new biome ([c6e3181](https://github.com/0-vortex/returnal-save-editor/commit/c6e318133e84d31a05eebecd8fb4dbb4a5f99741))
+* **re:** RE-077, the locked-traits switch leaves the alt-fire biome filter in force ([9f89264](https://github.com/0-vortex/returnal-save-editor/commit/9f892643398b2ed2ad05ef571da40656f8b619be))
+* **re:** RE-078, what is ruled out for the launch that did not resume, and how the saves load ([4120b73](https://github.com/0-vortex/returnal-save-editor/commit/4120b73ce4d194385bcabd5e22731a881ea5c7a7))
+* **re:** RE-078, when a suspended cycle resumes and what clears it; SuspendInfo 0.1.0 ([f2b10eb](https://github.com/0-vortex/returnal-save-editor/commit/f2b10eb95bc4316142b7b6710b2e7c6f867df9af))
+* **research:** the developer menu's Settings panel, from the user's screenshot ([c78dcf7](https://github.com/0-vortex/returnal-save-editor/commit/c78dcf7452226752b0254283d2d105feccbe30b8))
+
 ## [1.8.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.7.0...v1.8.0) (2026-12-22)
 
 ### 📝 Documentation
