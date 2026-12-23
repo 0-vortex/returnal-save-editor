@@ -137,16 +137,16 @@ New findings of this session (full records below):
 | [RE-061](#re-061) | Tweakables are loaded from `Content/RawData/Tweakables.xml`, and any code can set one with `SetTweakableValueBool/Int/Float` | read in code; untested |
 | [RE-062](#re-062) | The MegaDebug Weapon Spawner sets the next weapon's traits through a game-state component, `BPC_DebugWeaponSpawner`, then collects or spawns the weapon | read in code; how the weapon uses it is in RE-068 |
 | [RE-063](#re-063) | `EGunTraitSlot`: 0 AlwaysUnlocked, 1 Grindable, 2 AltFire | read in code; slots 1 and 2 match game-written saves |
-| [RE-064](#re-064) | A weapon rolls its own traits in `FindTraits` when it is set up: one alt-fire, and one trait per tier its level reaches (tiers at level 5, 15, 25); at most one result is locked | read in code; tier count, unlock goals, default-weapon rule and stat-block sum match game-written saves |
+| [RE-064](#re-064) | A weapon rolls its own traits in `FindTraits` when it is set up: one alt-fire, and one trait per tier its level reaches (tiers at level 5, 15, 25); at most one result is locked | read in code; when it rolls, the default-weapon rule and the tier count at levels 0 and 15 **confirmed in game** (23 Dec); unlock goals and stat-block sum match game-written saves |
 | [RE-065](#re-065) | The trait types (83 values), the per-weapon pools (ten weapons, every weight 1) and the profile's names for them (`<weapon class>.<trait>`, `AltFire.<alt-fire>`); the `None` entries are alt-fire progress | read in code; matches game-written saves. Data in [`weapon-traits.md`](weapon-traits.md) |
 | [RE-066](#re-066) | The profile limits the roll: only unlocked traits are candidates, the unlocked level caps the level, seven alt-fires wait for their biome, two flags gate everything. A weapon restored from a save is not rolled | read in code; untested |
 | [RE-067](#re-067) | The roll draws from the C runtime's `rand()`; a forced layout seed does not fix it, and `-FixedSeed` most likely does not either | read in code; untested |
 | [RE-068](#re-068) | What the trait switches do, and how a weapon uses the debug spawner: the next weapon to set itself up takes exactly the listed traits, once, with no roll | read in code; untested |
-| [RE-069](#re-069) | Where a small mod could act on the roll, and the properties that hold the result (`TraitsRuntime`, `TraitsSet`) | path and properties read in code; every route a hypothesis |
+| [RE-069](#re-069) | Where a small mod could act on the roll, and the properties that hold the result (`TraitsRuntime`, `TraitsSet`) | path and properties read in code; the in-memory table edit **confirmed in game** (23 Dec, SpeedrunKit 0.1.0); the other routes hypotheses |
 | [RE-070](#re-070) | `WBP_MainMenu` ("Debug Start Menu") is a developer level list; most of its maps are not shipped, and one button wipes the save | the screen and its buttons **confirmed in game** (layout-newgame §I); what each button does read in code |
 | [RE-072](#re-072) | The in-game English names and descriptions of every weapon, trait and alt-fire; the enum names often do not match, and a type's name differs per weapon | read in the game's data. In [`weapon-traits-names.md`](weapon-traits-names.md) |
-| [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; not tried from a mod |
-| [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; untested |
+| [RE-073](#re-073) | The exact names a mod must spell: table and struct paths, member names with their GUIDs, the tweakable functions' signatures, the path from the player to the weapon | read in code; the table, member and tweakable names **used in game** by SpeedrunKit 0.1.0 (23 Dec) |
+| [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; the hook point and the read at every roll **confirmed in game** (23 Dec, SpeedrunKit 0.1.0); the challenge's read and the debug spawner untested |
 | [RE-076](#re-076) | The daily challenge's loadout is drawn from the trait table when the challenge states refresh (on connect, on request, at a period change), before a challenge starts; the checks and hooks a mod has for challenge mode and the Tower | read in code; untested |
 | [RE-077](#re-077) | With `disable_locked_traits` on, the alt-fire draw still leaves out the alt-fires whose biome was never entered: the biome filter runs before the draw and reads no switch | read in code; untested |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
@@ -642,7 +642,12 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - `R07-2`: pistol Ricochet level 1 with goal 15 while the profile has it at level 0.
   - `R01-after` and `R02`, profiles without `AltFireUnlocked`: the pistol has no trait, no alt-fire, and all stat blocks at 0.
 - **Not read:** the condition function of the co-op re-roll (`0x18053c140`); when the collect path creates a weapon itself (`0x1803c8dc0` → `0x1803c96f0`).
-- **Status:** read in code; the tier count, goals, default-weapon rule and stat-block sum match game-written saves. No roll was watched in game.
+- **In game** (23 Dec 2026, the user's run with the mod SpeedrunKit 0.1.0 in the test folder `Saved_SRKTest`; `UE4SS.log` 01:11–01:14 UTC, read here). The mod logs each roll from its callback after `MulticastSetupWeaponForPlayer`, reading `TraitsRuntime`:
+  - The starting Sidearm, "owned by BP_PlayerCharacter_C", rolled an alt-fire and no trait (twice, 19 s apart).
+  - Five Spitmaw Blaster pickups spawned from the console rolled as they appeared, each "owned by BP_ColWpn_BionicShotgun_WithTraits_C", its pickup: two at weapon level 0 got an alt-fire and one trait, three at weapon level 15 got an alt-fire and three traits.
+  - So the roll runs when the pickup appears and not when it is collected (step 1), the default weapon gets the alt-fire only, and the tier count is 1 at level 0 and 3 at level 15 (step 5).
+  - Not shown: any level above 1 (every result was level 1), a locked result, the odds.
+- **Status:** read in code; the tier count, goals, default-weapon rule and stat-block sum match game-written saves. **Confirmed in game** (23 Dec): when the roll runs, the default-weapon rule, and the tier count at weapon levels 0 and 15. The odds, the levels and the locked rule are not watched.
 - **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits` on the dump of that package (also `GiveWeightedRandomGrindableTrait`, `GetWeightedRandomTrait`, `GetWeightedRandomTraitLevel`, `GetGatedMaxLevel`, `HasAnyTraitUnlocked`); the gate values in `Gameplay/Data/DA_ProficiencySettings`.
 - **Date:** 22 Dec 2026.
 
@@ -707,7 +712,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     - `NextStatBlockLevels`: copied to the stat blocks in order, then cleared.
   - `GiveTrait` needs trait data for the type: an alt-fire must have a row in `AltFireDataTable`, any other type an entry in that weapon's `WeaponTraitsData`. Otherwise the trait is dropped.
   - In this path `TraitsFound` stays false. Should the same weapon be set up a second time, it would then roll on top. Collecting the pickup does not set it up again (RE-064); `HandleDeserialize` does, and is not followed further.
-- **Status:** read in code. Untested.
+- **Status:** read in code. The getter and setter calls work from a mod (SpeedrunKit 0.1.0, 23 Dec: its report, and no roll in the log read here came out locked with `disable_locked_traits` set for the roll). What each switch does is not isolated in a test, and the debug spawner is untested.
 - **Date:** 22 Dec 2026.
 
 ### RE-069
@@ -724,7 +729,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     2. **Open the pools:** `SetTweakableValueBool('tourist__weapons__traits__disable_locked_traits', true)`, optionally `force_trait_level`. One call, but the draw stays random.
     3. **Change the odds in data:** `Chance` 0 removes an entry (the draw needs `Chance > 0`), other values weight it; the draw stays random. Either a patch pak with an edited `GunTraitSpawnDataTable` (no code; a patch pak overriding a shipped file is confirmed in game for other files only, RE-039), or an edit of the loaded table in memory (SpeedrunKit reports that UE4SS 4.0.0 can; the rows are read at every roll, RE-074). The daily challenge reads the same table (RE-074).
   - The names all of this needs are in RE-073.
-- **Status:** the path and properties are read in code; every route is a hypothesis.
+- **Status:** the path and properties are read in code. Route 3 with the in-memory edit is **confirmed in game** (SpeedrunKit 0.1.0, 23 Dec, RE-074): the mod writes the weapon's row before `MulticastSetupWeaponForPlayer` and puts it back after. Routes 1 and 2 and the patch pak are hypotheses.
 - **Date:** 22 Dec 2026.
 
 ### RE-070
@@ -810,7 +815,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     - `GetTweakableValueInt(TweakableName: FName, DefaultValue: int32, OutState: out EHMQTweakableBPState) → int32`
     - The name is an `FName`. `OutState` is an out parameter after the value: 0 `Success`, 1 `Failed`. The reflection data also lists a byte called `UnderlyingType` before `OutState`; it is the enum property's inner byte, not a parameter (the Blueprint calls pass three arguments).
   - **The debug spawner** (RE-068): class `/Game/Gameplay/PlayerWeapons/BPC_DebugWeaponSpawner.BPC_DebugWeaponSpawner_C`; add it with `/Script/Returnal.TouristHelperLibrary:AddInstanceComponentFromClass(Class, TargetActor) → component`, target the game state; then `ClearTraits()`, `AddTrait(TraitType: byte, Level: int, TraitSlot: byte)`, `Clear()`, `GetNumTraits(out Num)`; properties `NextTraits`, `NextTraitLevels`, `NextTraitSlots`, `NextStatBlockLevels`, `NextOnlyAllowAltFire`.
-- **Status:** read in code. No name here was tried from a mod.
+- **Status:** read in code. **Used in game** by SpeedrunKit 0.1.0 (23 Dec): its source spells the table path, the row and entry members, `UnlockGoal` and the tweakable library's calls as here, and its log (`UE4SS.log` 01:11–01:14 UTC, read here) shows the hook registered, the rules loaded with 0 warnings and each roll read back from `TraitsRuntime` by name. The names it does not use are not tried.
 - **Date:** 23 Dec 2026.
 
 ### RE-074
@@ -830,7 +835,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   1. **Call `ClearTraits()` once after adding the debug spawner.** Its class defaults hold one stray element in `NextTraitLevels` (0) and in `NextTraitSlots` (slot 0) and none in `NextTraits`. Without the clear, the first `AddTrait` list is read one place off: each entry takes the level and slot of the entry before it, and the first takes level 0 and slot 0. An entry read with the wrong slot is dropped, because an alt-fire's data is looked up in the alt-fire table and a trait's on the weapon (`FindTraitData`). After a weapon has used the list it clears all three arrays, so only the first use needs it. The developers' own spawner calls `Clear()` first (RE-062).
   2. **`Chance` 0 can leave a tier empty.** A draw only picks among entries the profile has unlocked, unless that draw has "locked allowed" on. If every unlocked entry of a tier has `Chance` 0, the tier gives no trait at all (RE-064 step 6).
   3. **Levels still follow the profile** with a table edit or `disable_locked_traits`. Only the debug spawner and `force_trait_level` set a level.
-- **Status:** read in code. Untested.
+- **Status:** read in code. **Confirmed in game** (23 Dec 2026, the user's run with the mod SpeedrunKit 0.1.0 in the test folder `Saved_SRKTest`; `UE4SS.log` 01:11–01:14 UTC, read here): a hook on `/Script/Returnal.PlayerWeapon:MulticastSetupWeaponForPlayer` registers, and all seven logged rolls came through it. The mod edits the weapon's row only inside that call, and the rolls followed the edit: five of five Spitmaw Blasters got Slug Shot with Horizontal Barrage, and three of three at level 15 got Explosive Spit in tier 2. So the table is read at the roll. Untested: the challenge reading the table, the debug spawner, the cautions.
 - **Reproduce:** `sh scripts/bp.sh BP_PlayerWeaponWithTraits.txt FindTraits`; the import table of that package; `functions.json` of `../cut-content/scripts/functions.ts` for the flags and parameters.
 - **Date:** 23 Dec 2026.
 
@@ -926,6 +931,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | The developer boot menu | `-BootBiome=CrimsonCity` to keep the boot screen idle, then the screen's own `DevShowMenu` (RE-059) | confirmed in game (layout-newgame §I) | mod `BootMenu` 0.1.0; use a separate profile, a button wipes the save (RE-070) |
 | A launch that starts in a chosen biome on a chosen layout | that launch option plus the `Engine.ini` line above (RE-012, RE-004) | confirmed in game, six biomes (F2, F3) | no mod, no save edit |
 | The same traits on a picked-up weapon | not from a seed (RE-067). The game's own override: list the traits on `BPC_DebugWeaponSpawner` before the weapon sets itself up (RE-068) | read in code; untested | a mod that adds the component and calls `AddTrait` (RE-069) |
+| Chosen trait odds per weapon, the same on every machine | edit the weapon's row of `GunTraitSpawnDataTable` for the instant of its roll, around `MulticastSetupWeaponForPlayer` (RE-074) | confirmed in game (23 Dec); the draw itself stays random | mod SpeedrunKit 0.1.0 (`returnal-mods`) |
 | The same traits on the weapon in hand, from a save | the suspend file's `PlayerWeapon.Traits`, restored without a roll (RE-066) | read in code; untested | no mod |
 | Every trait of a weapon available, none locked (alt-fires still wait for their biome, RE-077) | the tweakable `tourist__weapons__traits__disable_locked_traits` (RE-068, RE-061) | read in code; untested | one call from a mod, or an edited `Tweakables.xml` in a patch pak (hypothesis) |
 
@@ -946,9 +952,9 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-077: when `OnBiomeChanged` fires relative to the new biome's first pickups.
-- RE-064 to RE-069: none of it is watched in game. First tests: the debug spawner route (RE-068) and `disable_locked_traits`, both from a mod.
+- RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
-- RE-073, RE-074: none of the names or hook points is tried from a mod yet.
+- RE-074: the challenge reading the table; the debug spawner's cautions.
 - RE-003: the generator's thread; whether `-FixedSeed` changes anything observable.
 - RE-004: where a resume hands the saved path and seed to the generator actor.
 - RE-005: what a forced seed left in `Engine.ini` does at the next biome door.
