@@ -11,9 +11,11 @@ One sheet per area of the game module, for reading it class by class. `build.sh`
 | [`saves.md`](saves.md) | `UTouristSaveGame`, `USuspendAndResume` and the two suspend saves |
 | [`game-state.md`](game-state.md) | `ATouristGameState`, `ATouristGameMode`, `UTouristGameInstance` |
 | [`menus.md`](menus.md) | what the developer menus call: `UBenchmarkManager`, the tweakable library, `UTouristGameplayStatics` |
+| [`hud-progress.md`](hud-progress.md) | the HUD, the progress manager (cycle clock, rooms), proficiency, the session-time widget, the player state |
 | [`bp-biomes.md`](bp-biomes.md) | the Blueprints of the biome doors and of the generator, from the Blueprint index |
 | [`bp-generator.md`](bp-generator.md) | the six biome generators' Blueprints, `BP_SaveGame`, `BP_GameState`, `BP_GameInstance` |
 | [`bp-menus.md`](bp-menus.md) | the boot screen, the Debug Start Menu, the debug settings and the benchmark result screen |
+| [`bp-hud.md`](bp-hud.md) | small text widgets, the session timer, the performance overlay and the overlay HUD |
 | [`notes.tsv`](notes.tsv) | what was read: address, `read` or `partly`, what the function does |
 | [`bp-notes.tsv`](bp-notes.tsv) | the same for Blueprint functions: `Package:Function`, status, text |
 | [`names.tsv`](names.tsv) | names given here to functions the module does not name |

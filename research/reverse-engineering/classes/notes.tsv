@@ -379,7 +379,6 @@
 0x1804cdc50	read	A co-op client in the session state 9 whose connection is open: clears the suspend data and saves the validity save.
 0x1804cdd00	read	Clears the game state's resumed-cycle mark (`+0x73d`).
 0x1804dc5d0	read	Sets the game state's resumed-cycle mark.
-0x1804cd8c0	read	For a player character: binds `OnPlayerDeath` to its death event.
 0x1804cdab0	read	Unbinds `OnPlayerDeath` from the pawn that was left.
 0x1804e7380	read	Fewer than two failed resumes, the saved version equal to the current one, and a biome config in the suspend data; otherwise it clears the suspend data. RE-078.
 0x1804b3ea0	read	The suspended cycle is in biome 1 or 2: the only ones that resume while the game is still downloading. RE-078.
@@ -482,3 +481,27 @@
 0x180538ff0	read	`LevelGenParameters.RandomSeed` (`+0x45c`). RE-100.
 0x1800d5fd0	read	A pointer to `LevelGenParameters` (`+0x458`).
 0x1805e4360	read	A 32-bit number built from three calls of `rand()`.
+0x1804fac40	read	The progress manager's gameplay time (`0x18040e550`); 0 without a game state. RE-102.
+0x18040e550	read	End (`+0x434`) minus start (`+0x430`) once stopped; else the world's real time (`+0x5f8`) minus start, never below 0. RE-102.
+0x180427540	read	Marks gameplay active (`+0x439`); sets start to now and end to −1 unless the instance has `RestartGameContinueCycle` or the game state is a resumed cycle (then clears the flag); broadcasts `OnGameplayStarted`. RE-102.
+0x18040b4b0	read	Clears the active mark; if the clock runs: without `RestartGameContinueCycle` sets end to now, zeroes the four room totals and calls the game state's `ResetCycle`; broadcasts `OnGameplayEnded`. RE-102.
+0x180419010	partly	Biome 0: nothing. Running: restarts the clock if a reset is pending (`+0x438`), sends `biome_begin`, and when resuming a usable resume point restores the activations, the room sets, the elapsed time and the pending mark from the suspend save. Shutdown of the current biome: records it (`+0x428`) and calls the game state's `ResetBiome(true)`. The Booting branch and the minimap part are not read. RE-102.
+0x1804047b0	read	Sets the gameplay start to now and end to −1. RE-102.
+0x180404800	read	Sets the reset-pending mark (`+0x438`). RE-102.
+0x1805a8040	read	Writes the gameplay time as `%02d:%02d:%02d.%d` (hours, minutes, seconds, tenths) into `TextBlock_Time` (`+0x720`), then the base class's tick. RE-102.
+0x1804f4c40	read	Calls the progress manager's gameplay start (`0x180427540`). RE-102.
+0x1804fd570	read	The profile stat `Death` for biome 0, `Death_<biome name>` otherwise, from `Stats` (`+0x438`); 0 for biome 14 or without a profile. RE-103.
+0x1804fbcf0	read	0 in single-room mode; else the progress manager's local room (`+0x258`); −1 without one. RE-103.
+0x1805f3170	partly	The current biome map's `GetRoomName(RoomIndex)` as a name; placeholder names for no context, no game state, no biome and single-room mode. Read by its calls and texts. RE-103.
+0x180572ff0	read	The owner's (`+0x300`) proficiency level when the owner is a player character (`ProficiencyComponent +0x1060`, `Level +0x180`); else 0. RE-103.
+0x180395050	read	Entry 5 (`Currency`) of the `Keys` array (`+0x2b0`). RE-103.
+0x1800d5e20	read	The float at `+0x2ac`. RE-103.
+0x1800d8050	read	The float at `+0x31c`. RE-103.
+0x1805a3bf0	partly	After the base class's `BeginPlay`: binds `GameplayStarted`, `GameplayEnded` and `PlayerRoomChanged` to the progress manager's `OnGameplayStarted` (`+0x1e0`), `OnGameplayEnded` (`+0x1f0`) and `OnPlayerRoomChanged` (`+0x170`), and `BiomeStateChanged` to the biome manager's `OnBiomeStateChanged` (`+0x150`). The rest is not read. RE-104.
+0x1804cd8c0	read	For a player character: binds `OnPlayerDeath` to its `OnDeathHandling` (`+0x2eef0`), once. RE-104.
+0x180417b80	partly	Adds to the profile stats `Death_<biome name>` and `Death`, looks up a ship-log entry and marks the profile dirty. The death-place part is not read. RE-104.
+0x18053f3a0	partly	Read for two calls only: `TriggerGameOver`, and further down the player state's `MulticastRecordLastCharacterDeath` through its event stub. RE-104.
+0x1803d1ad0	partly	Read by its calls and texts: sends the `player_death` event with damage type, killer, room and position, tells the enemy manager, and broadcasts `OnDeathHandling` (`+0x8f0`). RE-104.
+0x1805b3480	partly	Finds the local controller's `ATouristHUD`, makes a notification by class (the message class or the large one) and gives it the message. RE-101.
+0x1805b3530	read	Finds the local controller's `ATouristHUD` and calls its overlay widget's `ShowOverlayCommsMessage(Message, Duration)`. RE-101.
+0x1805b2fc0	partly	Hands the message and type to the local `ATouristPlayerController` (`0x1803f9be0`, not read). RE-101.

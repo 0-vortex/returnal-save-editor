@@ -121,17 +121,17 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 232 (0.4%; 1.0% by size) |
-| Reflected native classes | 934 | 46 (4.9%) |
-| Reflected native function names | 2,375 | 119 (5.0%) |
-| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 257 (0.5%; 1.0% by size) |
+| Reflected native classes | 934 | 57 (6.1%) |
+| Reflected native function names | 2,375 | 132 (5.6%) |
+| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 71 (1.3%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
 - **Read completely:** the save format (the editor's schema comes from the reflection data), the layout files (2,379 of 2,379 parse, RE-045), the trait tables ([`weapon-traits.md`](weapon-traits.md)), the launch options and the boot menus' options (RE-016, [`developer-menus.md`](developer-menus.md)).
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 100 findings, 31 are confirmed in game in whole or in part, 65 are read in code or files only, 4 are hypotheses. The class notes hold 368 functions read and 115 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 104 findings, 31 are confirmed in game in whole or in part, 69 are read in code or files only, 4 are hypotheses. The class notes hold 383 functions read and 123 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -220,6 +220,10 @@ New findings of this session (full records below):
 | [RE-098](#re-098) | Saves are written only from the game instance's tick, after a delay by priority; nothing writes at exit. A profile save and a resume point go to disk together, and the profile save waits while a valid resume point cannot be renewed. A resume point is ten blocks of the cycle, each filled by its own manager | read in code |
 | [RE-099](#re-099) | A restart in order: the game instance clears the suspend data and the cycle flags, the game mode starts the transition screen, waits for the running biome, and enters the restart biome, which is used up unless it is the Tower | read in code; the pieces of RE-007 and RE-017 it joins are untested as a chain |
 | [RE-100](#re-100) | The game instance has its own fixed dungeon seed and fixed level-generation parameters, reflected and callable. They set the generator's stream seed, which a new game state otherwise draws from `rand()` | read in code; untested |
+| [RE-101](#re-101) | Text on screen from a Lua mod: the HUD canvas, `PrintString`, on-screen debug messages and the debug HUD are dead; a game widget with one text block (`WBP_BorderHeadingText_C`) added to the viewport is the way; the cooked fonts; the game's three message functions | read in code; untested |
+| [RE-102](#re-102) | The cycle timer ("gameplay time") is on the progress manager: `GetGameplayTime` reads it; it starts when the intro cinematic ends, stops at a restart, carries across a resume, and the game's own hidden HUD widget prints it | read in code; untested; that it runs during pause is a hypothesis |
+| [RE-103](#re-103) | Reflected getters for integrity, Obolites (candidate), proficiency and the level a weapon is made at, the death count, the local room's index and name | read in code; untested |
+| [RE-104](#re-104) | Hookable functions for a death, a cycle's start and end, a restart, a room change and a biome state, and the rule for what a hook sees | read in code; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1473,6 +1477,75 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805526d0 0x180552820 0x1805e4360 0x18077de40`; `python3 -I scripts/bp-index.py who bp.json EnableFixedDungeonSeed`.
 - **Date:** 23 Dec 2026.
 
+### RE-101
+
+- **Question:** what can put text on screen in this build from a UE4SS Lua mod (asked by SpeedrunKit for a toggled overlay)?
+- **Answer:** a game widget added to the viewport. The HUD canvas, on-screen debug messages and the debug HUD are all dead.
+  - **The HUD canvas: no.** The game's HUD is `ATouristHUD` (`AHMQHUD`, then the engine's `AHUD`), with the Blueprint children `BP_HUD_C` (`Gameplay/Game/BP_HUD`) and `BP_BenchmarkHUD_C` (`UI/Benchmark/BP_BenchmarkHUD`). It does not override the draw call: slot `+0x6d0` of its virtual table (`0x1809cebc8`) is `AHMQHUD::DrawHUD`, a plain jump to the engine's `AHUD::DrawHUD` (`0x1807009a0`), which ends in `ReceiveDrawHUD` (`0x180c30cd0`: `FindFunctionChecked`, then `ProcessEvent`). No Blueprint of the game implements `ReceiveDrawHUD` (none of the 5,582 dumps), and `ProcessEvent` returns before calling anything when a function is not native and has no script (CoreUObject `0x180204aaa`–`0x180204af4`: flag `0x400`, else script length `+0x68` equal to zero). So no reflected function runs while the canvas is valid, and a hook on `ReceiveDrawHUD` has nothing to fire on. That `AHUD::DrawText` and `DrawRect` draw nothing outside that moment is the engine's documented behaviour (`IsCanvasValid_WarnIfNot`, `0x1807162c0`), not read here.
+  - **On-screen debug messages: no.** `UKismetSystemLibrary::PrintString` and both `UEngine::AddOnScreenDebugMessage` overloads are the engine's shared empty function (`0x1803010c0`, one `ret`). What the debug settings menu prints after a click ([`developer-menus.md`](developer-menus.md)) goes through `PrintString`, so it never shows either.
+  - **The game's debug HUD: no.** `ToggleDebugHUD` is empty (RE-027), and `DebugHUDWidgetClass` (`+0x458`) is written by the constructor and read by nothing.
+  - **A game widget: yes.** `WBP_BorderHeadingText_C` (`/Game/UI/Common/WBP_BorderHeadingText`): parent is the plain `UserWidget`, and its tree is one `TextBlock`, `TextWidget`, at the root. Functions: `SetText(Text)`, `SetFontSize(FontSize)`, `SetFontFamily(Font)`, `SetShadowOffset(ShadowOffset)`, `SetShadowColorAndOpacity(LinearColor)`. Variables: `HeadingText`, `FontSize`, `Bold`, `ShadowOffset`, `ShadowColorAndOpacity`; `PreConstruct` applies them. `SetFontSize` also pads a parent `BorderSlot`; with no parent the cast fails and it ends there. Twenty packages use the class, among them the HUD's `WBP_PlayerInfo`, `WBP_PlayerHealth_Rectangle` and `WBP_EnemyHealth_Rectangle`, so it is loaded whenever the HUD is.
+  - **The stock functions around it exist** in the UMG module (each has its exec thunk exported): `WidgetBlueprintLibrary:Create`, `UserWidget:AddToViewport`, `SetPositionInViewport`, `SetAlignmentInViewport`, `Widget:SetVisibility`, `SetRenderOpacity`, `RemoveFromParent`, `TextBlock:SetText`, `SetFont`, `SetColorAndOpacity`, `PanelWidget:AddChild`, `VerticalBox:AddChildToVerticalBox`.
+  - **Other small text widgets:** `WBP_DecorationText_C` (`UI/HUD`: one `TextBlock_72` in a canvas panel; `SetText`, `SetWidgetStyle`), `WBP_Watermark_Name_C` (`UI/Watermark`: an image and the text `PlayerName_Watermark`; `SetText`).
+  - **Fonts** (cooked `Font` assets): `/Game/UI/Fonts/` holds `SourceCodePro-SemiBold_Font`, `SourceCodePro-Bold_Font`, `Decima_20Mono_Font`, `Decima_20Pro_Font`, `Erbaum-Medium_Font`, `CourierNew_Font`, `arial_Font`, `ChildsPlayAgeSevenOT_Font`, `RogueIcons_Font` and `DebugTextFont` (137 KB inside the asset, so probably a baked font), and fifteen more under `Localization/`; the engine's are `/Engine/EngineFonts/Roboto` and `RobotoDistanceField`. `WBP_BorderHeadingText` uses `Decima_20Pro_Font`, and `Erbaum-Medium_Font` when `Bold`.
+  - **Messages the game shows by itself** (static, reflected, on `TouristHUD`; each has one or two callers in the shipped content): `HUDShowNotificationMessage(WorldContextObject, Message, bLargeComms)` (`0x1805b3480`, a comms notification of the HUD's `MessageNotificationClass` or `LargeMessageNotificationClass`), `HUDShowOverlayNotification(WorldContextObject, Message, Duration)` (`0x1805b3530`, the overlay's `ShowOverlayCommsMessage`, which `WBP_OverlayHUD` implements with a comms frame), `HUDLogMessage(WorldContextObject, Message, Type)` (`0x1805b2fc0`; `EHUDLogMessageType` Generic 0, Important 1, Warning 2). These come and go; they are not a standing overlay.
+  - **Text at a place in the world:** the engine's `AHUD:AddDebugText` kept its body in this build (`0x1806eedc0`), and `AHUD::PostRender` draws the list every frame while the HUD has a player (`0x180718673` calls `DrawDebugTextList`, `0x180700390`). The text hangs on an actor in the world, not at a screen position.
+  - **The game's own performance overlay** is `WBP_HUDPerformance_C` (`UI/HUD/Performance`; FPS, CPU, GPU, latency, RAM and VRAM text blocks, Windows only, shown by a profile setting). Its tick rewrites its values, so it is a model for placement, not a canvas for other text.
+- **Hypotheses (engine and UE4SS knowledge, not read):** one text block shows several lines when the text has line breaks; a widget tree can be built at run time (a bare `UserWidget`, its `WidgetTree`, a `TextBlock` as `RootWidget`), which the widget above makes unnecessary.
+- **Not read:** `IsCanvasValid_WarnIfNot`; the look and life of the three messages; `AddDebugText` in use and whether the debug canvas exists here.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/pe.py "$G/Returnal-Engine-Win64-Shipping.dll" export 'PrintString'` and `export 'AddOnScreenDebugMessage'` (three symbols, one address); `python3 -I scripts/pe.py "$G/Returnal-Returnal-Win64-Shipping.dll" iat 0x1808a8570`; `grep -l ReceiveDrawHUD <bpdump>/*.txt` (nothing); `python3 -I scripts/bp-index.py pkg bp.json WBP_BorderHeadingText`; `python3 -I scripts/atlas.py skel atlas.json --brief 0x1805b3480 0x1805b3530 0x1805b2fc0`.
+- **Date:** 23 Dec 2026.
+
+### RE-102
+
+- **Question:** does the game keep a cycle timer, and when does it start, stop and carry over?
+- **Answer:** yes, "gameplay time", kept by the game state's `ProgressManager` (`ATouristGameState +0x448`) as two world times: start (`+0x430`) and end (`+0x434`, −1 while it runs).
+  - **Reading it:** `UTouristGameplayStatics::GetGameplayTime(WorldContextObject)` (`0x1804fac40`): end minus start once stopped, else now minus start, never below 0; 0 without a game state (`0x18040e550`).
+  - **Which clock:** the world's float at `+0x5f8`. The engine's own HUD code reads `TimeSeconds` at `+0x5f0`, so by the engine's field order this is `RealTimeSeconds`, which neither pauses nor dilates. **Hypothesis** until seen in game: the timer keeps running in the pause menu.
+  - **Start** (`0x180427540`): called by `UTouristGameplayStatics::GameplayIntroVideoFinished` (which `BP_AFSWCinematicSelector` and `BP_TTCinematicSelector` call once the screen is no longer fading) and by `USuspendAndResume::ResumeCompleted`. It marks gameplay active (`+0x439`) and sets start to now, except when the game instance has the flag `RestartGameContinueCycle` or the game state is a resumed cycle (`+0x73d`): then the clock is left alone and the flag cleared. Either way it broadcasts `OnGameplayStarted` (`+0x1e0`).
+  - **Stop** (`0x18040b4b0`): called by `UTouristGameInstance::RestartGame`, `ATouristGameState::OnRep_CurrentGameState` (two places) and `UPauseMenu::ExitToMainMenu`. Only when the clock runs. Without `RestartGameContinueCycle` it sets end to now, zeroes the four room totals (`+0x418` to `+0x424`) and calls the game state's `ResetCycle`, a Blueprint event that `BP_GameState` implements. Either way it broadcasts `OnGameplayEnded` (`+0x1f0`).
+  - **Carried across a resume:** `UProgressManager::OnBiomeStateChanged` (`0x180419010`), on Running with a usable resume point, sets start to now minus the saved elapsed time, next to the saved room sets. The suspend save keeps them in `FProgressManagerSaveData`: `GameplayStartTime`, `GameplayEndTime`, `bResetGameplayTimePending`, `CurrentPlayerRoomIndex`.
+  - **Challenge mode restarts it:** `ChallengeModeBegin` (`0x1804047b0`) sets start to now; `ChallengeModeEnd` (`0x180404800`) arms a restart for the next biome that reaches Running (`+0x438`, saved as `bResetGameplayTimePending`).
+  - **The game shows it itself.** `USessionTimeWidget::DelayTick` (`0x1805a8040`) writes it as `%02d:%02d:%02d.%d` (hours, minutes, seconds, tenths) into `TextBlock_Time` of `WBP_SessionTime`, which sits in `WBP_HUDBase` and is hidden by the profile's `UIHidableElements.bHideSessionTime` (`HideSessionTime`; the HUD and two settings screens refer to it). The game-over screen's cycle time is the same getter (`WBP_PlayerLevelStats.SetCycleTime`).
+- **Not read:** which game states stop the clock in `OnRep_CurrentGameState`; which restarts set `RestartGameContinueCycle`; the default of `bHideSessionTime`.
+- **Status:** read in code; untested. The pause behaviour is a hypothesis.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1804fac40 0x18040e550 0x180427540 0x18040b4b0 0x1805a8040`; `python3 -I scripts/bp-index.py who bp.json GetGameplayTime`; `python3 -I scripts/pe.py "$G/Returnal-Returnal-Win64-Shipping.dll" str 0x180981dc8`.
+- **Date:** 23 Dec 2026.
+
+### RE-103
+
+- **Question:** which reflected getters give the values a runner watches: integrity, Obolites, proficiency, deaths and the room the player is in?
+- **Answer:** all are plain reads of a field, reachable from the player character or through a static function.
+  - **Integrity:** `UHealthComponent::GetHealth()` (`+0x2ac`) and `GetMaxHealth()` (`+0x31c`), both floats; also `GetHealthPercent`, `GetRawMaxHealth`, `GetDefaultMaxHealth`. The component is the character's `HealthComponent` (`ATouristCharacter +0x668`). Its events: `OnHealthChanged` (`+0x1c8`), `OnMaxHealthChanged` (`+0x1d8`). How the HUD scales the floats is not read.
+  - **Obolites (candidate name):** `UInventory::GetMoney()` (`0x180395050`) returns entry 5 of the inventory's `Keys` array (`+0x2b0`), which is `EInventoryKeyType::Currency`. The inventory is the player character's `Inventory` (`APlayerCharacter +0xee8`); it broadcasts `OnMoneyAmountChanged` (`+0x1e0`). `GetKeyAmount(KeyType)` reads the others: DoorKey 1, BossKey 2, Fragment 3, BiomeKey 4, Currency 5, SkillNodeCurrency 6, SkillNodeKey 7.
+  - **Proficiency:** the player character's `ProficiencyComponent` (`+0x1060`): `GetLevel()` (`Level`, `+0x180`), `GetLevelPoints()`, `GetMaxLevel()`, `GetUltimateMaxLevel()`, `IsMaxLevel()`; the properties `LevelPoints` (`+0x188`) and `LevelPercent` (`+0x190`); the events `OnLevelChanged` (`+0x168`) and `OnPointsChanged` (`+0x158`). `APlayerWeapon::GetProficiencyLevel()` (`0x180572ff0`) returns the owner's same number. **The level a weapon is made at** is that level, plus 1 (85%) or 2 (15%) for an `Improved` pickup and plus 3 in a shop, capped at the maximum (RE-064).
+  - **Deaths:** `UTouristGameplayStatics::GetPlayerDeathCount(WorldContextObject, Biome)` (`0x1804fd570`) reads the profile's stat `Death` for biome 0 and `Death_<biome name>` for a biome, from the profile's `Stats` (`+0x438`); biome 14 gives 0. It only reads. Nine Blueprints use it.
+  - **The room:** `UTouristGameplayStatics::GetLocalPlayerRoomIndex(WorldContextObject)` (`0x1804fbcf0`) returns the progress manager's local room (`+0x258`): −1 without a game state, 0 in single-room mode. `UProgressManager::GetLocalPlayerRoom()` reads the same field; `APlayerCharacter::GetCurrentRoomIndex()` reads the character's own copy (`+0x128c`).
+  - **The room's name:** `UTouristHelperLibrary::GetRoomNameByIndex(WorldContextObject, RoomIndex)` (`0x1805f3170`) returns the current biome map's `GetRoomName` as a name, or one of `<none>`, `<No biome>`, `<GameState was not valid>`, `<WorldContextObject was not valid>`, `<Single room PIE>`. The map's other queries are in RE-095.
+  - **Room counters** on the progress manager: `GetTotalExploredRooms`, `GetTotalClearedRooms`, `GetBiomeExploredRooms`, `GetTotalCombatRoomActivations`.
+  - **Time:** RE-102.
+- **Not read:** whether the room index is the index in the layout file's room list (RE-045) or in the placed map; `GetRoomNameByIndex` between its fallbacks.
+- **Status:** read in code; untested. "Obolites" for `Currency` is a candidate until a value is compared in game.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1804fbcf0 0x180572ff0 0x180395050 0x1800d5e20 0x1800d8050 0x1804fd570`; `python3 -I scripts/atlas.py enum atlas.json EInventoryKeyType`.
+- **Date:** 23 Dec 2026.
+
+### RE-104
+
+- **Question:** which reflected functions fire on a death and on a cycle's start and end, so a mod can count them without the hook CutRooms and TheiaFight already use (`HandlePlayerDeath`)?
+- **Answer:** the game's own bookkeeping points, each called through reflection.
+  - **What a hook sees** (the rule behind the list): a handler bound to a dynamic delegate (the binding leaves a `&Class::Function` text in the module, and a broadcast runs each handler through `ProcessEvent`); a net event, which native code calls through a generated stub that calls `ProcessEvent` (for example `0x1807b1000`); a Blueprint event that has a script. A net-multicast hook was seen working in game (RE-074).
+  - **Death, counted by the game:** `ATouristPlayerState:MulticastRecordLastCharacterDeath()` (net multicast, no parameters, body at `0x180417b80`). `ATouristGameState::OnPlayerDeath` calls it (`+0x89e`, further down than its `TriggerGameOver` call); it adds to the stats `Death` and `Death_<biome>` (RE-103) and marks the profile dirty. By its name it also records where the death happened; that part is not read.
+  - **Death, as it is handled:** `USuspendAndResume:OnPlayerDeath(Character, DamageEvent)`, bound when the local player is possessed (`0x1804cd8c0`) to the player character's `OnDeathHandling` (`+0x2eef0`), which `APlayerCharacter::HandlePlayerDeath` broadcasts (`+0x8f0`): it fires inside the function the other mods hook. `ATouristPlayerController:ServerOnCharacterDeath(DeathLocation)` is a net event called from the controller's `HandlePlayerDeath` and `OnCharacterDeath`. `UPlayerHUDInfo:Death(DamagedActor, DamageEvent)` is bound in `AttachToTarget`; to which delegate is not read.
+  - **Cycle start and end:** `ATouristHUD:GameplayStarted()` and `ATouristHUD:GameplayEnded()`, bound in the HUD's `BeginPlay` (`0x1805a3bf0`) to the progress manager's `OnGameplayStarted` (`+0x1e0`) and `OnGameplayEnded` (`+0x1f0`), RE-102. `GameplayStarted` also fires after a resume and after a continue-cycle restart; inside the hook `GetGameplayTime` near zero marks a fresh cycle, since the clock is set before the broadcast.
+  - **Cycle end, clock stopped:** `BP_GameState_C:ResetCycle` (`/Game/Gameplay/Game/BP_GameState`), the Blueprint event the stop calls when the cycle does not continue.
+  - **Restart:** `USuspendAndResume:OnRestartGame()`, bound in `Initialize` to the game instance's restart event (`+0x318`, RE-099); `ATouristPlayerController:ServerOnDismissGameOver()`, the net event behind the game-over screen's dismissal.
+  - **Room and biome, from the same `BeginPlay`:** `ATouristHUD:PlayerRoomChanged(PlayerState, NewRoomIndex, OldRoomIndex)` on the progress manager's `OnPlayerRoomChanged` (`+0x170`); `ATouristHUD:BiomeStateChanged(Biome, NewBiomeState)` on the biome manager's `OnBiomeStateChanged` (`+0x150`).
+- **Not read:** whether a second life (a revive) reaches `ATouristGameState::OnPlayerDeath`; who calls the two `HandlePlayerDeath` functions; the delegate behind `UPlayerHUDInfo:Death`.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805a3bf0 0x1804cd8c0 0x180417b80`; `python3 -I scripts/pe.py "$G/Returnal-Returnal-Win64-Shipping.dll" find-str '&ThisClass::GameplayStarted'`; `grep -l '^== Export [0-9]*: ResetCycle (Function)' <bpdump>/*.txt`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1532,6 +1605,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-097: which ini callers allow a cheat variable; variables of the other modules.
 - RE-098: the write task and what happens to it at exit.
 - RE-099: the restart's unread functions; an in-game check that a forced restart biome holds for one restart only.
+- RE-101 to RE-104 (asked by SpeedrunKit for its overlay): nothing is tried in game. First to settle there: the widget route (create, add to viewport, set text), whether the timer runs during pause, and that `Currency` is the Obolite count. Unread: the comms messages' look, the revive path, `UPlayerHUDInfo`.
 - RE-100: `WBP_MegaDebug`, the in-game debug widget the cheat manager opens (teleport to a room, spawners, loadouts, biome set-up, the fixed dungeon seed): not read; next.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.

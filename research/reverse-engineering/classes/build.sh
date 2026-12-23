@@ -20,6 +20,7 @@ sheet level-gen-rooms.md 'Room sublevels and streaming' ULevelGenRoomSublevelSel
 sheet saves.md 'Saves and suspend' UTouristSaveGame USuspendAndResume USusResSaveGame USusResValidSaveGame
 sheet game-state.md 'Game state, mode and instance' ATouristGameState ATouristGameMode UTouristGameInstance
 sheet menus.md 'Behind the developer menus: benchmark, tweakables, statics' UBenchmarkManager UHMQTweakableBlueprintLibrary UTouristGameplayStatics
+sheet hud-progress.md 'HUD, progress and what an overlay reads' ATouristHUD UProgressManager UProficiencyComponent USessionTimeWidget ATouristPlayerState
 
 # ---- Blueprint sheets, when the Blueprint index is given
 bp=${2:-}
@@ -34,3 +35,4 @@ bpsheet() {
 bpsheet bp-biomes.md 'Biome and generator Blueprints' BP_BiomeEnterTrigger BP_BiomeLoadUnloadTrigger BPC_BiomeTransition BP_BiomeTransitionTetherTrigger BP_BiomeLoader BP_AngenLevelGen BP_AngenLevelGen_AlienForest
 bpsheet bp-generator.md 'Generator and save Blueprints' BP_AngenLevelGen_AlienForest BP_AngenLevelGen_Swamp BP_AngenLevelGen_CrimsonDesert_TE BP_AngenLevelGen_Citadel BP_AngenLevelGen_IceComplex BP_AngenLevelGen_UnderwaterRuins BP_SaveGame BP_GameState BP_GameInstance BP_GameMode BPC_GameTransitionScreen
 bpsheet bp-menus.md 'The developer menus' WBP_BootMenu WBP_MainMenu WBP_DebugSettingsMenu WBP_BenchmarkResult
+bpsheet bp-hud.md 'Text widgets and the session timer' WBP_BorderHeadingText WBP_DecorationText WBP_Watermark_Name WBP_SessionTime WBP_HUDPerformance WBP_OverlayHUD

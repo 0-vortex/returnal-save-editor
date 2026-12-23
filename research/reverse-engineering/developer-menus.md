@@ -221,6 +221,10 @@ file loader does not add names either: it skips an entry it cannot find (`0x1805
 this menu's names are registered nowhere** (not in any of the 250 binaries, not in `Tweakables.xml`), so their
 controls do nothing in this build. RE-087.
 
+**What the menu prints is never seen.** Its eleven messages (the Sticky Ledges failure, the Climber Mode values and
+the rest) go through `PrintString`, which is an empty function in this build, like the engine's on-screen debug
+messages (RE-101). A click that fails looks the same as one that works.
+
 | Section | Control | Does | Works in this build |
 |---|---|---|---|
 | Aiming Input | Use Aim Profile Override | `tourist__player__aiming__use_override_profile` | yes: registered, read by the player's aiming code (`0x1803daf80`) |

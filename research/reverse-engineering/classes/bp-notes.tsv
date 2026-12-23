@@ -37,3 +37,10 @@ WBP_BenchmarkResult:ExecuteUbergraph_WBP_BenchmarkResult	partly	The benchmark's 
 BP_AngenLevelGen:ExecuteUbergraph_BP_AngenLevelGen	partly	Read: the start, which reads `tourist__levelgen_fixed_seed` with default 0 and calls `SetRandomSeed` only for another value (`m 266`–`m 411`); the name is not registered, so it never does (RE-087). Further down it seeds from `DebugGeneratorSeed` only in PIE, else from `GetLevelGenerationSeed` (`m 2039`–`m 2130`). The rest is not read.
 Boot:ExecuteUbergraph_Boot	read	The Boot map's level script: 0.1 s after BeginPlay it calls the game mode's `OnBootLevelReady(WBP_BootMenu_C)`, and once per game instance it primes the pools. RE-088.
 Social_Empty_Sandbox:ExecuteUbergraph_Social_Empty_Sandbox	read	Streams the `PostProcess` sublevel in at BeginPlay; nothing else.
+WBP_BorderHeadingText:ExecuteUbergraph_WBP_BorderHeadingText	read	From `PreConstruct`: sets the text block's text to `HeadingText`, its font to its own with `FontSize` (and `Erbaum-Medium_Font` when `Bold`), then the shadow offset and colour. RE-101.
+WBP_BorderHeadingText:SetText	read	Stores the text in `HeadingText` and sets it on `TextWidget`. RE-101.
+WBP_BorderHeadingText:SetFontSize	read	Stores the size, sets the text block's font with it, and when the widget's parent slot is a `BorderSlot` sets a padding from the size; with no parent it stops after the font. RE-101.
+WBP_BorderHeadingText:PreConstruct	read	Runs the ubergraph's set-up. RE-101.
+WBP_SessionTime:ExecuteUbergraph_WBP_SessionTime	read	`PreConstruct` colours `TextBlock_Time` from the widget style; `UpdateColor` recolours the edge panel and the text; `ChallengeModeBegin` collapses the edge panel and `ChallengeModeEnd` shows it. The time itself is written by the native parent. RE-102.
+WBP_SessionTime:ChallengeModeBegin	read	Collapses `WBP_SlottedEdgePanel`. RE-102.
+WBP_SessionTime:ChallengeModeEnd	read	Shows `WBP_SlottedEdgePanel` (visibility 4). RE-102.

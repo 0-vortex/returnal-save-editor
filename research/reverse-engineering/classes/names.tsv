@@ -35,3 +35,9 @@
 0x1804f4d20	GetSusResValidSave
 0x1805142d0	UTouristGameInstance::StartSaveWrite
 0x180516180	UTouristGameInstance::Shutdown
+0x18040e550	UProgressManager::GetGameplayTime
+0x180427540	UProgressManager::StartGameplay
+0x18040b4b0	UProgressManager::EndGameplay
+0x1805a3bf0	ATouristHUD::BeginPlay
+0x1807b1000	ATouristPlayerState::MulticastRecordLastCharacterDeath (event stub)
+0x1807b10b0	ATouristPlayerController::ServerOnCharacterDeath (event stub)
