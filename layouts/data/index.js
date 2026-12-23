@@ -8,7 +8,7 @@
    "layouts": 384,
    "listed": 300,
    "defaults": 84,
-   "bytes": 3425325
+   "bytes": 3428025
   },
   {
    "slug": "crimson-wastes",
@@ -32,7 +32,7 @@
    "layouts": 301,
    "listed": 300,
    "defaults": 1,
-   "bytes": 1897922
+   "bytes": 1948952
   },
   {
    "slug": "fractured-wastes",
@@ -40,7 +40,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1456170
+   "bytes": 1449570
   },
   {
    "slug": "abyssal-scar",
@@ -48,7 +48,7 @@
    "layouts": 202,
    "listed": 200,
    "defaults": 2,
-   "bytes": 1468518
+   "bytes": 1520153
   }
  ],
  "groups": [
@@ -136,7 +136,7 @@
  "counts": [
   {
    "key": "fights",
-   "label": "room fights"
+   "label": "lockdown rooms"
   },
   {
    "key": "enemies_min",
@@ -219,5 +219,5 @@
    "label": "shops"
   }
  ],
- "v": "f99c79aa9f"
+ "v": "19abcd40fa"
 };
