@@ -1,4 +1,6 @@
--- BootMenu 0.1.0 (22 Dec 2026): shows Returnal's own developer boot menu.
+-- BootMenu 0.2.0 (23 Dec 2026): shows Returnal's own developer boot menu.
+--   0.2.0: bootmenu_info also prints the world's net driver (read-only; decides what a failed map load does, RE-088).
+--   0.1.0 (22 Dec 2026): bootmenu, bootmenu_info.
 --
 -- The menu ships inside the boot screen (UI/BootMenu/WBP_BootMenu, the overlay "Overlay_DeveloperMenu"),
 -- but the game only shows it when IsDeveloperMode() is true, and in the retail build that function
@@ -57,6 +59,17 @@ local function Info(Ar)
     if Valid(Instance) then
         local Ok, State = pcall(function() return Instance:GetBootMenuState() end)
         if Ok then Out(Ar, "boot menu state = " .. tostring(State) .. " (" .. (BOOT_MENU_STATES[State] or "?") .. ")") end
+    end
+    -- Read-only: the world's net driver, or none. A map button whose map does not ship ends in the
+    -- game's disconnect handling, and that handling needs a net driver (RE-088).
+    local Ok, Driver = pcall(function() return Screen:GetWorld().NetDriver end)
+    if not Ok then
+        Ok, Driver = pcall(function() return FindFirstOf("GameEngine").GameViewport.World.NetDriver end)
+    end
+    if Ok then
+        Out(Ar, "world net driver = " .. (Valid(Driver) and Driver:GetFullName() or "none"))
+    else
+        Out(Ar, "world net driver: unreadable (" .. tostring(Driver) .. ")")
     end
     return Screen
 end

@@ -430,6 +430,7 @@ Super class `UHMQSaveGame`.
 | `UpdateHudControllerSettings()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `UpdateWeaponTraitData(NewData: Struct<FInventoryWeaponTraitData>, Player: Object)` | BlueprintCallable | `0x180553ea0` | 491 | calls UTouristGameplayStatics::IsChallengeMode, sub_1800f4cc0, UInventory::GetSavedSkillTree, sub_1800f3e50, sub_1808959ac |  |  |
 | `MarkAsDirty` (not reflected) | | `0x18053ce00` | 65 | calls ~BroadcastDynamicMulticast; engine UHMQSaveGame::MarkAsDirty | read | While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts. |
+| `ResetGameDataNative` (not reflected) | | `0x180545280` | 1150 | calls sub_1800f62c0, sub_1800f6430, sub_1805291f0, sub_180525960, UTouristGameInstance::ConsumeFixedLevelGenParameters, sub_1800a1c30, sub_1804464b0, sub_1804a7220, sub_1805296b0, sub_180445160, sub_180528ce0, sub_180527d50, ~BroadcastDynamicMulticast; engine… | partly | The profile's native reset, called from `BP_SaveGame`'s `ResetGameData`: clears the game data and keeps the settings. Which members count as settings is read from the result (the 22 Dec file), not line by line. RE-090. |
 | `Serialize` (not reflected) | | `0x1807b1080` | 39 | calls sub_180545fd0; engine FArchiveUObjectFromStructuredArchive::FArchiveUObjectFromStructuredArchive |  |  |
 
 ## USuspendAndResume
@@ -534,4 +535,5 @@ Super class `UHMQSaveGame`, config `Game`.
 | Function | Flags | Code | Size | Calls and names (extracted) | Read | What it does |
 |---|---|---|---|---|---|---|
 | `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 32 |  |  |  |
+| `ResetGameData_Implementation` (not reflected) | | `0x180513600` | 56 | calls ~BroadcastDynamicMulticast | read | The validity save's reset: clears `bSuspendAndResumeDataValid` and `ResumeFailureCount`, marks the save dirty and broadcasts `OnSaveGameReset`. `SusResSaveVersion` is left as it is. RE-090. |
 

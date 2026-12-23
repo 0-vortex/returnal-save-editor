@@ -120,16 +120,17 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 151 (0.3%; 0.7% by size) |
-| Reflected native classes | 934 | 37 (4.0%) |
-| Reflected native function names | 2,375 | 67 (2.8%) |
-| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 44 (0.8%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 187 (0.3%; 0.8% by size) |
+| Reflected native classes | 934 | 40 (4.3%) |
+| Reflected native function names | 2,375 | 75 (3.2%) |
+| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
 - **Read completely:** the save format (the editor's schema comes from the reflection data), the layout files (2,379 of 2,379 parse, RE-045), the trait tables ([`weapon-traits.md`](weapon-traits.md)), the launch options and the boot menus' options (RE-016, [`developer-menus.md`](developer-menus.md)).
-- **Read along one path each:** start-up and boot, the developer menus, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
+- **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
+- **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 83 findings, 30 are confirmed in game in whole or in part, 49 are read in code or files only, 4 are hypotheses.
+- **Understood, in this folder's sense, is narrower still:** of 91 findings, 31 are confirmed in game in whole or in part, 56 are read in code or files only, 4 are hypotheses.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -146,7 +147,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
-| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
@@ -204,6 +205,11 @@ New findings of this session (full records below):
 | [RE-085](#re-085) | The template pick is Blueprint code called through reflection: the generator's `GetTemplateSet` and `PickTemplateIndex`, and decks in the profile that refill shuffled and skip stale entries | read in code; the decks confirmed in game by the rooms session (RE-048) |
 | [RE-086](#re-086) | A room's sublevel variant: a `rand()` roll against the selector's chance, then a pick by weight among the dressings whose flag conditions hold; a used list avoids repeats | read in code, in outline; the data side is RE-053 |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
+| [RE-087](#re-087) | A tweakable exists only if native code registered it: setting an unknown name stores nothing, reading one returns the caller's default. `tourist__levelgen_fixed_seed` and two more names of the debug settings are registered nowhere, so those controls are dead | read in code |
+| [RE-088](#re-088) | A map button whose map does not ship loads nothing: the invalid URL fails the travel, the game handles that as a disconnect and loads the boot map again. In a world without a net driver the same click crashes | read in code; untested in game |
+| [RE-089](#re-089) | The developer menu's Resume is hidden unless the validity save's flag is set at the moment the menu is shown; the 22 Dec files show a resume point was saved between the two showings | read in code; fits the files |
+| [RE-090](#re-090) | Reset Save Game resets all three saves in place: progress gone, settings kept, `BP_SaveGame`'s own variables and the validity save's version kept. It accounts for the 2,992-byte profile of 22 Dec | read in code; fits the files |
+| [RE-091](#re-091) | The developer menu's Benchmark button returns to a normal boot: it passes no screen class, so neither return flag is set | read in code; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -924,7 +930,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 ### RE-075
 
 - **Question** (layout-newgame, for the user): what does each button of the two developer menus call, what does it write, and does its map ship?
-- **Answer:** [`developer-menus.md`](developer-menus.md), one row per button: the widget and event, the calls with their arguments, the flags written, whether the map is in the paks, and which buttons are worth a test. The main points:
+- **Answer:** [`developer-menus.md`](developer-menus.md), one row per button: the widget and event, the calls with their arguments, the flags written, whether the map is in the paks, and (since 23 Dec) every button read through to its effect, with the one launch still needed. The main points:
   1. **Boot menu biome buttons are the launch option.** Each runs `DebugBootBiome(<biome>)`, the function `-BootBiome=` runs (RE-012): flags, `SetRestartBiomeConfig`, then `LaunchBiome(config, false, true)`, which resets proficiency, gives the default weapons and calls `EnterBiome_Async(config, 2, 'None')`. Swamp writes the full set of RE-013; **Ice Complex and Underwater Ruins write `SwampMode` only** and set the restart biome to Swamp.
   2. **The Debug Start Menu's "Act" buttons are not that.** Every map button there does `OpenLevel(<map>, true, "listen")` on a map by name, with no biome, generator or flag. Its Swamp, Underwater and Citadel Time Travel maps do not ship. Six targets do: `Shelter_IceComplex_AngenContent`, `CD_BossRoom_03`, `NM_Theia_00`, `AF_House_01` (House 1 to 6), `Social_Empty_Sandbox` and `Boot`.
   3. **Start from Clipboard parses nothing.** `DebugImportMapFromClipboard` is empty in this build: its thunk (`0x18065d280`) calls a bare `ret` (`0x180088090`), as do 16 other debug functions, among them `DebugExportMapToClipboard`, `DebugSpawnCollectible` and `DebugSpawnEnemy`. The button leaves a loading screen up.
@@ -940,8 +946,8 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - Ice Complex of the Debug Start Menu (run 5) **crashed** about 2 s into the load: access violation reading `0xf0`. The report's stack is `ALevelGenBaseActor::OnAssetsLoaded` (`0x18035d180`) → `ActivateStreamingBehavior` (`0x18033ca90`) → `ALevelGenRoomStreamingActor::Setup` (`0x1803688f0`) → `SetupLevelChunk` (`0x180368f60`), which at `0x18036967a`–`0x180369693` takes a pointer from the biome manager (`+0x180`, next to the current biome at `+0x170`) and copies the string at its `+0xf0`. With no biome entered that pointer is null. The same kind of fault as Debug_Minimal (RE-014): a developer path that assumes a biome is set up.
   - House 1 (run 6) opened the house map in boot mode 0; the only flag gained was `A1_AF_135_HouseA`.
   - So on a real profile these two buttons would wipe the story flags. The runs were in `Saved_RETest`; the live save and Steam's stats file did not change. The Theia run moved an achievement counter in that test profile (`GainClarity`).
-- **Not explained:** why Resume showed without suspend data; what the game does when a button's map is missing (the new boot screen object of 21:26:44 would fit a fall back to the boot map: hypothesis).
-- **Status:** read in code; six buttons run in game (22–23 Dec). Three did what the rows said (Swamp, Timeless Tower, House 1); two had an effect the first reading missed and the second explains (Reaper Boss, Theia Prototype); one crashed, and the crash is read (Ice Complex). The other buttons are not tested.
+- **Read on 23 Dec:** why Resume showed (RE-089); what a missing map does (RE-088: no fall back inside the map loader, but the game's disconnect handling, which loads the boot map again); what Reset Save Game resets (RE-090); where the Benchmark button returns (RE-091); the debug settings' dead controls (RE-087).
+- **Status:** read in code; six buttons run in game (22–23 Dec). Three did what the rows said (Swamp, Timeless Tower, House 1); two had an effect the first reading missed and the second explains (Reaper Boss, Theia Prototype); one crashed, and the crash is read (Ice Complex). The other buttons are not tested; all are read to their effect.
 - **Reproduce:** `python3 -I scripts/bp-trace.py WBP_MainMenu.txt` and `… WBP_BootMenu.txt` on the dumps; the bindings are the `ComponentDelegateBinding` export in the reader's JSON output.
 - **Date:** 23 Dec 2026.
 
@@ -1221,6 +1227,77 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py sheet atlas.json ULevelGenRoomSublevelSelectorBase`; `atlas.py skel atlas.json 0x1803a1fe0 0x1803958a0 0x180385d20`; `atlas.py enum atlas.json EDressingSelectionMethod EDressingType`.
 - **Date:** 23 Dec 2026.
 
+### RE-087
+
+- **Question** (the parent session, for the user): is `tourist__levelgen_fixed_seed`, the debug settings' seed box, registered anywhere, and what does reading an unregistered tweakable return?
+- **Answer:** it is registered nowhere, and an unregistered tweakable does nothing.
+  - **A tweakable is a static object native code registers**, one per name: for example `0x180021080` registers `tourist__player__aiming__use_override_profile` with a pointer to its value and a type byte (1 bool, 2 int, 3 float).
+  - **The Blueprint accessors only look names up** (`FindTweakable`, `0x180601f00`). `SetTweakableValueInt` (`0x1805ffd60`) stores the value and reports `OutState` 0 for an int entry; with no entry, or one of another type, it stores nothing and reports 1. `GetTweakableValueInt` (`0x1805f3a30`) returns the value, or the caller's default with `OutState` 1. The bool setter (`0x1805ffc90`) and the float getter (`0x1805f39d0`) have the same shape.
+  - **The file does not add names:** the loader of `Tweakables.xml` (`0x1805f9750`) looks each entry up and skips one it cannot find (read in outline).
+  - **`tourist__levelgen_fixed_seed`** is in none of the 250 binaries (ASCII or UTF-16), not in `Tweakables.xml` and in no config. Three Blueprints name it: the debug settings menu (set and get), `WBP_DebugVoiceChatSettingsMenu` (get) and `BP_AngenLevelGen`, which reads it with default 0 and calls `SetRandomSeed` only for another value (`m 266`–`m 411`). So the box stores nothing and the generator never gets a seed from it. The seed that works is `HMQ.LevelGenCacheForcedSeed` (RE-004).
+  - **Also dead in the debug settings:** `tourist__player__focus_aim__override__active` and `tourist__toggle_capture_mode` (not registered); `tourist__player__hide_god_mode` (registered, never read: all five references to its storage are in its own registration, `0x1800223e0`); and the console variable `HMQDrawDebug.PlayerAimInput` (no `HMQDrawDebug.` name is in any binary).
+  - **Alive:** the aim profile override (`0x1803daf80` reads it), climber mode (`0x1803ea420`), and the three ledge tweakables (`UPlayerMovementComponent::CanWalkOffLedges`, `GetLedgeMove`, `UpdateTweakables`).
+- **Method:** the accessors printed with `atlas.py skel`; each name searched in every binary and in the unpacked `Tweakables.xml`; readers found by the address of each registered value in the full listing; Blueprint users with `bp-index.py`.
+- **Status:** read in code.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805f3a30 0x1805ffd60`; `grep -c levelgen Tweakables.xml` (0); a search of `Binaries/Win64/*.dll` for the name in ASCII and UTF-16; `python3 -I scripts/bp-index.py pkg bp.json WBP_DebugSettingsMenu`. Per control: [`developer-menus.md`](developer-menus.md), "The debug settings".
+- **Date:** 23 Dec 2026.
+
+### RE-088
+
+- **Question** (the parent session; open since 22 Dec): what does a Debug Start Menu button do when its map does not ship?
+- **Answer:** no map is loaded; the game handles the failed travel as a disconnect and loads the boot map again. In a world without a net driver the same click crashes.
+  1. The button shows the loading screen, pops every screen and calls `OpenLevel`, which sets a travel to `<map>?listen` (engine `0x18068e300`, `0x18068e4d4`).
+  2. The engine's URL constructor cannot find the map (asset registry, then `SearchForPackageOnDisk`, engine `0x180b51d46`) and marks the URL invalid (`0x180b51e97`). `UEngine::Browse` stops with "Invalid URL" and broadcasts a travel failure of type 2 (`0x180b24d52`–`0x180b24ec4`); `TickWorldTravel` adds one of type 11 (`0x180b47f97`). `LoadMap` is not reached, so the world is not torn down.
+  3. `UEngine::HandleTravelFailure` (engine `0x180b35810`) notifies the game instance (the game does not override `HandleTravelError`), cancels a pending net game and calls the disconnect dispatch (`0x180b25c20`) with the world and its net driver: first the delegate the engine's `AGameMode::InitGame` binds (`0x18068960e`, a virtual call of `HandleDisconnect`), then the game instance's online session.
+  4. `ATouristGameMode::HandleDisconnect` (`0x180502a80`) calls the engine's own handler, which aborts the match. `UTouristOnlineSessionClient::HandleDisconnect` (`0x18053b6f0`, our name) lets the engine set a travel to `?closed`, pops every screen and replaces the travel with `boot?listen?disconnected?ReturningFromMP` (`+0x229`).
+  5. The boot map loads. Its level script calls `ATouristGameMode::OnBootLevelReady(WBP_BootMenu_C)` (`0x18050d630`): the loading screen is asked to hide, the level scripts are reset, a new boot screen is pushed. The boot runs as at launch.
+  - **The loading screen** (`SHMQLoadingScreen`, HMQScreen module) waits for a map load: `OnPostLoadMap` (`0x18002d2e0`) moves it out of its first state, and it leaves once a hide is asked for and nothing locks it (`TickScreen`, `0x180039a2f`–`0x180039a9f`). That is why it clears here, and why it never clears after Start from Clipboard, which loads nothing. The states in between are read in outline.
+  - **The condition:** `ATouristGameMode::HandleDisconnect` reads the driver's name with no null check (`+0x4b`), where the session handler checks (`+0x2c`). Every map is opened with `listen` (`LocalMapOptions=?listen?`; `UGameInstance::StartGameInstance`, engine `0x18069ab80`; the listen call in `LoadMap`, `0x180b3e0d8`), so a world normally has a driver. `UTouristSocialManager::SetConnectionStatus` (`0x1804dc0e0`) destroys it when the status goes from connected to not (`+0x20e`) and listens again on reconnect (`+0x110`); the status starts as not connected and is written nowhere else. **With no driver: access violation reading `0x190` at `0x180502acb`.**
+- **Not read:** whether the listen call succeeds on a given machine (the Epic driver falls back to plain IP when its online subsystem is missing, `UNetDriverEpic::InitListen`, read in outline); the engine's time-out for Join Game's pending connection; `ShouldRemainInMapOnNetworkError`'s conditions.
+- **Method:** the engine functions printed with `fn.sh` (they match stock 4.25 where compared), the game's with `atlas.py skel`; the Boot map's script from its dump; the configs from the unpacked paks.
+- **Status:** read in code; untested in game. A new boot screen object was seen on 22 Dec at 21:26:44 UTC, which this path and the game's own Exit to Main Menu both produce; the record does not say which.
+- **Reproduce:** `sh scripts/fn.sh Returnal-Engine-Win64-Shipping.dll 0x180b35810 0x50`; `… 0x180b24af0 0xa00` (Browse); `python3 -I scripts/atlas.py skel atlas.json --full 0x180502a80 0x18053b6f0 0x18050d630 0x1804dc0e0`. In game: launch 1 of [`developer-menus.md`](developer-menus.md); `bootmenu_info` of `BootMenu` 0.2.0 prints the net driver.
+- **Date:** 23 Dec 2026.
+
+### RE-089
+
+- **Question** (open since 22 Dec, RE-059): why did the developer boot menu draw Resume in a folder with no resume point?
+- **Answer:** by the code it only draws Resume when a resume point is valid, and the files of that run show one was saved before the menu's second showing.
+  - `DevShowMenu` (`WBP_BootMenu`, `m 3440`) ends by reading the validity save in memory: no object, or `bSuspendAndResumeDataValid` false, and it hides the button (`m 3582`–`m 3683`, `SetVisibility(2)`). The game's own showing takes the same path (`m 2844`). The button is a `UFocusHoveringButton` with no visibility binding, so nothing else moves it.
+  - A validity save the game creates starts with flag, failure count and version zero (its constructor, `0x1804eb8d0`). The flag is set by `SaveSuspendData` and by the application-reactivated handlers, which the PC build does not call (RE-078).
+  - The mod's log has two showings: 21:22:19 UTC and, on a new boot screen object, 21:26:44. The three saves the game wrote at 21:26:54 hold a validity file with `SusResSaveVersion`, which only `SaveSuspendData` writes (`0x1804d8562`), and a profile whose deck `AFLevelGenTemplates1` has one entry taken, which only a level generation leaves (RE-085). The folder had no validity file before the run. So a cycle was started and a resume point saved between the two showings.
+- **So:** Resume hidden at the first showing, shown at the second. The one screenshot fits the second; which showing it is from is not on record.
+- **Method:** the ubergraph as `offset: statement` (`bp-trace.py`), the natives with `atlas.py skel`, the kept files of the layout session (`bootmenu-test/UE4SS.log`, `devmenu/base/*.sav`).
+- **Status:** read in code; it fits the files. Not confirmed in game: a first showing in a folder without a resume point has not been looked at since.
+- **Reproduce:** launch 1 of [`developer-menus.md`](developer-menus.md): `bootmenu`, then `suspend_info` (`mods/SuspendInfo`) prints the button's visibility and the flag.
+- **Date:** 23 Dec 2026.
+
+### RE-090
+
+- **Question** (open since 22 Dec): what does Reset Save Game reset, and does it account for the 2,992-byte profile that run left?
+- **Answer:** it resets all three saves in place, and it accounts for that profile on every point that can be checked.
+  - The button calls `TouristGameplayStatics.ResetSaveGame(self, false)` and `StoreSaveGame(self)` (`WBP_MainMenu`, `m 28593`). `ResetSaveGame` (`0x1805139a0`) calls the game instance's reset with mask 7: profile, suspend, validity (`0x180513840`). With `bResetSettings` false each save runs its own `ResetGameData`; with true each would be replaced by a new object of its class. `StoreSaveGame` (`0x180518a10`) marks the profile dirty.
+  - **Profile:** `BP_SaveGame`'s `ResetGameData` calls the native reset (`0x180545280`: game data cleared, settings kept), then clears `ForestIntroDateTime`, `ShipIntroDateTime` and `ShipIntroCounter`. Its other Blueprint variables, the template decks among them, are not touched.
+  - **Validity:** flag and failure count cleared, the save marked dirty, `OnSaveGameReset` broadcast; `SusResSaveVersion` kept (`0x180513600`).
+  - **The 22 Dec files agree:** a profile with settings and the settings wizard's marks, no flag but `MalignantKeyMigrated` (which the game adds itself), and still `AFLevelGenTemplates1 = [Hex, Flat]`; an empty suspend save; a validity file holding only the version; all three written in the same second, 21:26:54 UTC.
+- **Not recorded:** the click itself. Not read line by line: which members the native reset counts as settings.
+- **Status:** read in code; it fits the files.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805139a0 0x180513840 0x180513600`; `bp-index.py pkg bp.json BP_SaveGame`. In game: the last step of launch 1 in [`developer-menus.md`](developer-menus.md).
+- **Date:** 23 Dec 2026.
+
+### RE-091
+
+- **Question** (RE-075 left it open): which of the boot screen's three paths does the developer menu's Benchmark button end in?
+- **Answer:** the normal boot.
+  - The button calls `BenchmarkManager.StartBenchmark(None)` (`m 9210`). `StartBenchmark` (`0x1805c9620`) stores the class as the screen to return to, pops every screen, opens the benchmark map, and sets `bBenchmarkLaunchedFromSettings` only for a class other than `WBP_VideoBootSettings_C` (`0x1805c9834`). With no class it sets nothing.
+  - `EndBenchmark` (`0x1805a9e90`) with no stored class only stops the measuring (`0x1805a9ee2`). The result screen leaves by clearing `bWantsToReturnToBootGraphicSettings`, `PopAllScreens` and `OpenLevel('Boot')` (`WBP_BenchmarkResult`, `m 7959`–`m 8071`).
+  - Back on the boot screen (`m 7609`–`m 7952`) both flags are clear, so neither `ReturnFromBenchmark` nor the boot video settings run: the boot goes on as at launch.
+  - `ReturnToBoot` (`0x1805c3c40`), the one function that clears the profile's `bGraphicSettingsDone`, is called only by `WBP_VideoBootSettings`. The button writes nothing to the profile.
+- **Not read:** which input of the result screen takes which exit; the half of `EndBenchmark` that reopens a stored screen.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805c9620 0x1805a9e90 0x1805c3c40`; `python3 -I scripts/bp-index.py who bp.json StartBenchmark`. In game: launch 2 of [`developer-menus.md`](developer-menus.md), only if the button matters.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1230,7 +1307,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **The buttons** (their events in the same ubergraph): start (`StartGame(false)`, `m 3088`), resume (`StartGame(true)`, `m 6177`), Overgrown Ruins, Citadel, Crimson Wastes, Echoing Ruins, Fractured Wastes, Abyssal Scar (`DebugBootBiome(1, 3, 4, 2, 7, 5)`, `m 5444`–`m 5529`), Nightmare and Debug_Minimal (`m 6160`, `m 4769`), the Tower phases (`DebugTTBiome`), benchmark (`m 9210`), main menu (`PushScreenByClass(WBP_MainMenu_C)`, `m 9868`). Each biome button first sets `HMQ.LevelGenCacheEnabled` from the checkbox, which starts unticked when the cache is on (`m 6231`).
 - **The mod:** [`mods/BootMenu`](mods/BootMenu/README.md), 0.1.0: the console command `bootmenu` (or F11) finds the live `WBP_BootMenu_C` and calls `DevShowMenu`; `bootmenu_info` only prints.
 - **In game** (22 Dec 2026, 23:16–23:27, layout-newgame §I; launch line `-fullscreen -BootBiome=CrimsonCity -saveddirsuffix=RETest`): `bootmenu_info` printed `Launching = false`, boot menu state 0; `bootmenu` printed `DevShowMenu called`, and a panel titled "Developer Boot Menu" appeared ([screenshot](../layout-newgame/bootmenu/developer-boot-menu.webp)): START GAME, the six biomes, Timeless Tower Phase 2 and Phase 3, a "Disable OLG" checkbox, Debug Start Menu, Debug Biome, Nightmare, Benchmark, Resume. The mouse works on it. Checked here: the UE4SS log lines and both screenshots.
-  - **Refuted detail:** Resume was shown although the folder had an empty suspend file and no validity file. The code hides the button unless `bSuspendAndResumeDataValid` is set (`m 3582`–`m 3683`), and that flag is off by default: the game-written validity files in `saves/` store it as 1, the test folder's final one does not have it. Why the button showed is open.
+  - **Refuted detail:** Resume was shown although the folder had an empty suspend file and no validity file. The code hides the button unless `bSuspendAndResumeDataValid` is set (`m 3582`–`m 3683`), and that flag is off by default: the game-written validity files in `saves/` store it as 1, the test folder's final one does not have it. Why the button showed is open. **Read again on 23 Dec (RE-089):** the files show a resume point was saved between the two showings of that run, so the screenshot fits the second showing and the code is not refuted.
   - **"Disable OLG"** (read in code after the test): before each launch button the menu runs `CheckBoxToOLG`, which sends `HMQ.LevelGenCacheEnabled 0` when the box is ticked and `HMQ.LevelGenCacheEnabled 1` when it is not (`WBP_BootMenuInternal.SetOLGState`). So ticked means live level generation instead of the cached layouts (RE-004).
   - The user pressed several buttons, in both menus; which ones is not recorded. The test profile ended as a reset one (2,992 bytes, from 8,901), which fits the "Reset Save Game" button of RE-070 but is not proof of it. It was the separate `Saved_RETest` profile; the live save did not change.
 - **Not known:** whether mouse or gamepad can press the buttons (with a boot option the screen skips its cursor set-up, `m 8337`). `WBP_MainMenu` is RE-070: a developer level list with a button that wipes the save.
@@ -1260,7 +1337,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 | Mod | Does | Status |
 |---|---|---|
-| [`mods/BootMenu`](mods/BootMenu/README.md) 0.1.0 | calls the boot screen's own `DevShowMenu` (RE-059) | works in game (22 Dec 2026, layout-newgame §I); installed for that test and removed after it |
+| [`mods/BootMenu`](mods/BootMenu/README.md) 0.2.0 | calls the boot screen's own `DevShowMenu` (RE-059); `bootmenu_info` also prints the world's net driver (RE-088) | 0.1.0 works in game (22 Dec 2026, layout-newgame §I); the net-driver line of 0.2.0 is not run yet. Not installed at the moment |
 | [`mods/SuspendInfo`](mods/SuspendInfo/README.md) 0.1.0 | the console command `suspend_info` prints the validity and suspend saves as held in memory, the game's reasons why no resume point can be made, and whether the developer menu's Resume button is hidden (RE-078). Getters only | not run yet |
 
 A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one. BootMenu stays here, next to the findings it serves (the user's decision, 23 Dec 2026).
@@ -1270,7 +1347,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
 - RE-014: Tower phase 1 by its launch options (the button is confirmed); a boot option from a profile with `PistolIntro` (the default gun is predicted); why the Tower could not be entered in the `-TTBoot=1` run; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
-- RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
+- RE-088, RE-089, RE-090: one launch settles what the reading leaves (`developer-menus.md`, last section). RE-091: a second, only if the Benchmark button matters. RE-088 also leaves Join Game's time-out and `ShouldRemainInMapOnNetworkError` unread.
 - RE-071: demo mode in game, in a separate save folder; the `Beta` tag's test; the one native caller of `GetSKUTags`.
 - RE-079: none of the hook points is tried from a mod; which boot-layer states a teleport waits for; a co-op client.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
@@ -1278,7 +1355,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.
 - RE-084: the setters of `BladeIntro`, `ChaserIntro`, `ActComplete02` and `EyeOfTruthIntro`.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
-- RE-078: whether a cycle left with the console `quit` resumes (the reading says yes, one observation says no); why the 23 Dec launch in `Saved_RETest` did not resume; what writes pending saves at exit; why the developer menu drew Resume; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
+- RE-078: whether a cycle left with the console `quit` resumes (the reading says yes, one observation says no); why the 23 Dec launch in `Saved_RETest` did not resume; what writes pending saves at exit; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
 - RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
 - RE-074: the challenge reading the table; the debug spawner's cautions.

@@ -165,3 +165,27 @@
 0x1803a3f80	read	Clears the selected dressing and the selected flag (`+0x1c8`) and resets its index table.
 0x1803931f0	read	The current biome, through the biome manager.
 0x18039e7d0	partly	True for a level name that carries a `_Dressing` part in a certain place; the test is not decoded.
+0x1805f3a30	read	Looks the name up in the tweakable registry. An entry of type 2 (int): returns its value, `OutState` 0. No entry, or another type: returns the caller's default, `OutState` 1. RE-087.
+0x1805ffd60	read	Looks the name up. An int entry: stores the value, `OutState` 0. No entry, or another type: stores nothing, `OutState` 1, and still returns the value it was given. RE-087.
+0x1805ffc90	read	As the int setter, for an entry of type 1 (bool). RE-087.
+0x1805f39d0	read	As the int getter, for an entry of type 3 (float). RE-087.
+0x180601f00	partly	The registry lookup behind every tweakable accessor: a hash-map find by name; null when the name was never registered. RE-087.
+0x1805f9750	partly	Loads `Content/RawData/Tweakables.xml`: for each node it looks the name up in the registry and applies the value; a name that is not registered is skipped, not added. RE-061, RE-087.
+0x180502a80	read	The game mode's disconnect handler, bound by the engine's `AGameMode::InitGame`. Reads the net driver's name with no null check (`+0x4b`): a null driver crashes here. For a pending driver while the social manager wants to stay in the map it only calls `AbortPendingNetGameTravel`; otherwise that and the engine's own handler, which aborts the match. RE-088.
+0x18053b6f0	read	The online session's disconnect handler. Returns at once when it is already handling one, or the world or the driver is null. Sets the social manager's disconnect mark; for a pending driver that should stay in the map it stops there; while a network error is showing it defers. Otherwise: the engine's handler (travel `?closed`), `PopAllScreens`, and the travel replaced by `boot?listen?disconnected?ReturningFromMP`. RE-088.
+0x18054a120	partly	Whether the session handler should put the disconnect off: the social manager exists and its network error state differs from a stored flag.
+0x18050d630	read	Called by the Boot map's level script with the boot screen class. Asks the loading screen to hide; with `ReturningFromMP` among the game mode's options it also resets the level scripts, fades the screen in and clears a flag on the game instance; then pushes the screen class for the local player. RE-088.
+0x1804dc0e0	read	Stores the connection status; nothing on no change. To connected: broadcasts, and if it had destroyed the world's listening earlier and the world has no net driver, listens again (`+0x110`). To not connected: shows the network error unless told not to, cancels the social tasks, and destroys the world's net driver when it is a server's (`+0x20e`), remembering that it did. RE-088.
+0x1804999f0	partly	The PC social manager's network-status callback: on going offline while connected it remembers that and calls `SetConnectionStatus(false)`; on coming back it restores the status it had. The second half is not read.
+0x1804cd580	read	Sets a disconnect mark (`+0x221`) and broadcasts a delegate.
+0x1804ae4a0	partly	When the world context has a pending net game and the game should stay in the map: cancels the pending game, calls the game mode's `AbortLeavingMap` and makes the world listen again. Otherwise nothing.
+0x1804dcce0	partly	Reads a pointer of the world context's game instance (`+0x88`) and answers from it whether a network error should leave the player in the current map. The conditions are not read.
+0x1804c7cd0	partly	True when the game mode's options hold `ReturningFromMP`. Called by `RestartPlayer`.
+0x1805139a0	read	`ResetSaveGame(ctx, bResetSettings)`: calls the game instance's reset for all three saves (mask 7), with `bResetSettings` as "make new objects". RE-090.
+0x180513840	read	The game instance's save reset. For each save in the mask: with "new objects" a fresh object of the save's class, marked dirty; without, the existing object's own `ResetGameData` event. RE-090.
+0x180513600	read	The validity save's reset: clears `bSuspendAndResumeDataValid` and `ResumeFailureCount`, marks the save dirty and broadcasts `OnSaveGameReset`. `SusResSaveVersion` is left as it is. RE-090.
+0x1804eb8d0	read	The validity save's constructor: flag, failure count and version all zero. RE-089.
+0x180545280	partly	The profile's native reset, called from `BP_SaveGame`'s `ResetGameData`: clears the game data and keeps the settings. Which members count as settings is read from the result (the 22 Dec file), not line by line. RE-090.
+0x1805c9620	read	`StartBenchmark(ScreenClass)`: stores the class as the screen to return to, pops every screen, opens the benchmark map, and sets `bBenchmarkLaunchedFromSettings` only for a class other than the boot video settings (`0x1805c9834`). With no class nothing is set. RE-091.
+0x1805a9e90	partly	`EndBenchmark`: stops the measuring and clears `bIsInBenchmarkScene`; only with a stored screen class (`0x1805a9ee2`) does it go on to reopen that screen. The reopening half is not read. RE-091.
+0x1805c3c40	read	`ReturnToBoot`: clears the profile's `bGraphicSettingsDone` and returns to the boot map. Called only by `WBP_VideoBootSettings`. RE-091.

@@ -14,3 +14,10 @@
 0x1802ac9b0	UBiomeBootEnvironment::ReportStreamingState
 0x1802ce6a0	UBiomeTransitionManager::BootDestinationEnvironment
 0x180893df0	__security_check_cookie
+0x18053b6f0	UTouristOnlineSessionClient::HandleDisconnect
+0x180601f00	FindTweakable
+0x1805f9750	LoadTweakablesXml
+0x18054a120	ShouldDeferDisconnect
+0x180513840	UTouristGameInstance::ResetSaves
+0x180513600	USusResValidSaveGame::ResetGameData_Implementation
+0x180545280	UTouristSaveGame::ResetGameDataNative
