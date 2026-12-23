@@ -275,12 +275,15 @@ function buildGeo(l) {
   const offset = l.n.map((_, i) => shift[comp[i]])
   const all = rooms.filter((r) => r.walk).flatMap((r) => r.h)
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1])
-  return { l, rooms, doors, offset, pieces: nc, bounds: [Math.min(...xs) - 1500, Math.min(...ys) - 1500, Math.max(...xs) + 1500, Math.max(...ys) + 1500] }
+  const rp = l.r.flatMap((i) => rooms[i].h)
+  const rx = rp.map((p) => p[0]), ry = rp.map((p) => p[1])
+  const routeBounds = rp.length ? [Math.min(...rx) - 2500, Math.min(...ry) - 2500, Math.max(...rx) + 2500, Math.max(...ry) + 2500] : null
+  return { l, rooms, doors, offset, pieces: nc, routeBounds, bounds: [Math.min(...xs) - 1500, Math.min(...ys) - 1500, Math.max(...xs) + 1500, Math.max(...ys) + 1500] }
 }
-function fit() {
+function fit(box) {
   if (!geo) return
   const W = map.clientWidth, H = map.clientHeight
-  const [x0, y0, x1, y1] = geo.bounds
+  const [x0, y0, x1, y1] = (box === 'route' && geo.routeBounds) || geo.bounds
   const sc = Math.min(W / (x1 - x0), H / (y1 - y0))
   state.view = { s: sc, tx: (W - (x1 - x0) * sc) / 2 - x0 * sc, ty: (H - (y1 - y0) * sc) / 2 - y0 * sc }
   applyView()
@@ -349,12 +352,15 @@ function drawMap(l) {
   for (const seg of solid) routeG.append(s('polyline', { points: seg.map((p) => p.join(',')).join(' '), stroke: '#071012', 'stroke-width': 8, 'stroke-opacity': 0.7, 'vector-effect': 'non-scaling-stroke' }))
   for (const seg of solid) routeG.append(s('polyline', { points: seg.map((p) => p.join(',')).join(' '), 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' }))
   for (const seg of dashed) routeG.append(s('polyline', { points: seg.map((p) => p.join(',')).join(' '), 'stroke-width': 3, 'stroke-dasharray': '6 6', 'vector-effect': 'non-scaling-stroke' }))
-  fit()
+  fit('route')
 }
 function drawScreen() {
   if (!geo || !screenG) return
   const l = geo.l
   screenG.replaceChildren()
+  const ppm = state.view.s * 100 // screen pixels per metre
+  const near = ppm >= 1.6, mid = ppm >= 0.7
+  const iconR = near ? 7 : mid ? 4.5 : 3, stepR = near ? 9 : mid ? 7 : 5.5
   // labels on rooms big enough to hold one
   if (state.labels) {
     for (const r of geo.rooms) {
@@ -371,8 +377,8 @@ function drawScreen() {
   routeOrder(l).forEach((i, k) => {
     const [x, y] = toScreen(geo.rooms[i].c)
     const g = s('g')
-    g.append(s('circle', { cx: x, cy: y, r: 9, fill: '#ffb547', stroke: '#071012', 'stroke-width': 1.5 }))
-    g.append(t('text', { class: 'stepno', x, y: y + 3.5, 'text-anchor': 'middle' }, k + 1))
+    g.append(s('circle', { cx: x, cy: y, r: stepR, fill: '#ffb547', stroke: '#071012', 'stroke-width': 1.5 }))
+    if (mid) g.append(t('text', { class: 'stepno', x, y: y + 3.5, 'text-anchor': 'middle' }, k + 1))
     screenG.append(g)
   })
   // what the layout places
@@ -384,9 +390,9 @@ function drawScreen() {
     const pp = project([x, y])
     const [px, py] = toScreen([pp[0] + geo.offset[room][0], pp[1] + geo.offset[room][1]])
     const g = s('g', { class: 'icon' })
-    if (grapple) g.append(s('circle', { cx: px, cy: py, r: 10.5, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }))
-    g.append(s('circle', { cx: px, cy: py, r: 7, fill: col, stroke: '#071012', 'stroke-width': 1.2 }))
-    g.append(t('text', { x: px, y: py + 3, 'text-anchor': 'middle' }, glyph))
+    if (grapple && mid) g.append(s('circle', { cx: px, cy: py, r: iconR + 3.5, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }))
+    g.append(s('circle', { cx: px, cy: py, r: iconR, fill: col, stroke: '#071012', 'stroke-width': near ? 1.2 : 0.8 }))
+    if (near) g.append(t('text', { x: px, y: py + 3, 'text-anchor': 'middle' }, glyph))
     g.addEventListener('pointerenter', (e) => showTip(e, [
       h('h4', {}, INDEX.groups[gi].label), h('div', {}, state.data.classes[ci]),
       h('div', { class: 'dim' }, `${named(roomName(l, room))}${grapple ? ' · on a HookShotBonus spot' : ''} · height ${fmt(Math.round(z / 100))} m`),
@@ -425,7 +431,7 @@ map.addEventListener('wheel', (e) => {
   state.view.s *= f
   applyView()
 }, { passive: false })
-new ResizeObserver(() => { if (geo) { map.setAttribute('viewBox', `0 0 ${map.clientWidth} ${map.clientHeight}`); fit() } }).observe(map)
+new ResizeObserver(() => { if (geo) { map.setAttribute('viewBox', `0 0 ${map.clientWidth} ${map.clientHeight}`); fit('route') } }).observe(map)
 
 // tooltip
 const tip = $('#tip')
@@ -609,7 +615,8 @@ function init() {
   $('#where').addEventListener('change', (e) => { state.where = e.target.value; renderList() })
   $('#filter').addEventListener('input', (e) => { state.filter = e.target.value; renderList() })
   $('#find').addEventListener('submit', (e) => { e.preventDefault(); const v = Number($('#seed').value.trim()); if (Number.isFinite(v) && v > 0) goSeed(v) })
-  $('#fit').addEventListener('click', fit)
+  $('#fit').addEventListener('click', () => fit())
+  $('#route').addEventListener('click', () => fit('route'))
   $('#rotate').addEventListener('click', () => { state.rot = (state.rot + 1) % 4; savePrefs(); if (state.layout) { drawMap(state.layout) } })
   const lb = $('#labels')
   lb.classList.toggle('on', state.labels)
