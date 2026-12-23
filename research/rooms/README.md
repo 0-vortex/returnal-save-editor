@@ -88,14 +88,19 @@ The last argument is the room outlines that `research/reverse-engineering/script
 [`layouts.xlsx`](layouts.xlsx) is for speedrunners. It lists every layout a run can get on its first visit to each biome: 1,250 layouts, one sheet per biome, one row per layout, to sort and filter. Its Read me sheet explains each column. In short:
 
 - **Seed and Layout path:** how to get that layout. On PC, `HMQ.LevelGenCacheForcedSeed=<seed>` gives it to a new cycle. In a suspend file, `LayoutPath` and `LayoutSeed` give it on resume. Both are confirmed in game.
-- **Rooms and metres to the boss, and the route:** the route includes the first-visit detours, Derelict Citadel's tower climb and Abyssal Scar's Delphic Visor. In Overgrown Ruins' true biome 1 it takes every stop the boss needs, as a runner gave them on 23 Dec 2026: `AF_Altar_00` before the xeno device at `AF_Reward_opened`, the melee sword at `AF_ExitDesert_00`, the item at `AF_Reward_Sacrifice` where the layout has one (where it comes from in the others is not known), then `AF_Altar_BossKey_01` and the boss. It teleports where that saves the walk (a teleport counts as 60 m when choosing: 5 to 10 s); the metres are the ones walked.
-  - Fractured Wastes' first-visit layouts have no boss room. There the route is the shortest tour of the layout's three `BiomeKey` rooms, ending at the biome exit. That's an assumption, not checked.
+- **Rooms and metres to the boss, and the route:** the route goes through every stop the boss door needs, as a runner gave them on 23 Dec 2026 (`stopsOf` in `speedrun.ts`), in the cheapest allowed order. It teleports where that saves the walk (a teleport counts as 60 m when choosing: 5 to 10 s); the metres are the ones walked.
+  - **Overgrown Ruins, true biome 1:** `AF_Altar_00` before the xeno device at `AF_Reward_opened`, the melee sword at `AF_ExitDesert_00`, the item at `AF_Reward_Sacrifice` where the layout has one (where it comes from in the others is not known), then `AF_Altar_BossKey_01` and the boss.
+  - **Derelict Citadel:** the tower climb first, then the teleport down to the bridge, as the layout catalog defines it.
+  - **Echoing Ruins:** both key altars, `SW_Altar_BiomeKey_01` and `_02` in either order, then the boss.
+  - **Fractured Wastes:** its layouts have no boss room. The route takes the three `IC_Key_Mainpath_00` key rooms in any order, then the door at `IC_BiomeExit_00`.
+  - **Abyssal Scar:** the Delphic Visor (`UR_EyeOfTruthPlatform_00`), then the boss key at `UR_BossKey_Platforms_00`, among the visor's cubes, then the altar `UR_Altar_BossKey_00` and the boss. The altar is a guess, not confirmed: it adds about 2 km to every route but doesn't change the best layout.
+  - Overgrown Ruins' tutorial and Crimson Wastes go straight to the boss.
   - Metres are straight lines between room centres, a rough guide.
 - **On the route and in the whole layout:** room fights, elite enemy spots, pickups by kind, chests, reward rooms and shops.
   - Enemy spawn points and rooms with hazards are given as min–max over the room variants a first visit can roll.
   - Pickup names are read from class names (Resin = `ColHP_MaxHPUp…` and so on) and are candidates until checked in game.
 
-`speedrun.ts` takes the routes from the layout decoder. Its rooms and metres to the boss, first-visit routes and exits match the layout catalog for all 1,250 layouts, Fractured Wastes' key tour aside. True biome 1's routes go through its boss stops and teleporters instead (`bossStopsOf`). `build-layouts.py` adds the room contents from the same data as rooms.xlsx, through `speedrun_model.py`, which the viewer shares.
+`speedrun.ts` takes the routes from the layout decoder. Its rooms and metres to the boss and its exits match the layout catalog for all 1,250 first-visit layouts, and so do the routes of Overgrown Ruins, Crimson Wastes and Derelict Citadel. The routes of true biome 1, Echoing Ruins, Fractured Wastes and Abyssal Scar go through their stops and teleporters instead. Their best layouts and metres match the toolkit session's own script, layout for layout. `build-layouts.py` adds the room contents from the same data as rooms.xlsx, through `speedrun_model.py`, which the viewer shares.
 
 ## Layout viewer
 

@@ -105,12 +105,14 @@ def main():
         ('Rooms and metres to boss', 'Along the shortest walk from the start room to the boss room through the layout\'s doors. A room counts once '
                                      'it is entered. Metres add straight lines between room centres along the walk: a rough guide to the distance, '
                                      'not the path you run.'),
-        ('Route', 'The way a first visit has to go: the same as to the boss, except in Derelict Citadel (the tower climb first, then the '
-                  'teleport down to the bridge) and Abyssal Scar (the Delphic Visor first), as you described them. Route via names the detour. '
-                  'Fractured Wastes\' first-visit layouts have no boss room; there the route is the shortest tour of the layout\'s three '
-                  'BiomeKey rooms that ends at the biome exit. That the keys are what the visit needs is our assumption, not checked. '
+        ('Route', 'The way a first visit has to go, through every stop the boss door needs, as a runner gave them (23 Dec 2026), in the '
+                  'cheapest allowed order. Derelict Citadel: the tower climb first, then the teleport down to the bridge. Echoing Ruins: both '
+                  'key altars (SW_Altar_BiomeKey_01 and _02), then the boss. Fractured Wastes, which has no boss room: the three '
+                  'IC_Key_Mainpath_00 key rooms, then the door at IC_BiomeExit_00. Abyssal Scar: the Delphic Visor (UR_EyeOfTruthPlatform_00), '
+                  'then the boss key at UR_BossKey_Platforms_00, then the altar UR_Altar_BossKey_00 (a guess, not confirmed: about 2 km more) and '
+                  'the boss. Overgrown Ruins and Crimson Wastes go straight to the boss. A route teleports where that saves the walk, a teleport '
+                  'counted as 60 m when choosing (5 to 10 s); Route metres are the metres walked, and Route via names the stops and teleports. '
                   'The Route columns count what is in the route\'s rooms.'),
-        ('Exits', 'Rooms and metres from the start room to each biome exit room the layout has.'),
         ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Room fights: rooms with a fight spawner. '
                                     'Enemy spawn points: the spawn spheres, closets and proximity spawners in the room maps, where enemies can '
                                     'appear, not how many come; compare them within one biome. Elite enemy spots: the layout\'s EliteEnemy '
