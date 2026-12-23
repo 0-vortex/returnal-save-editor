@@ -186,7 +186,8 @@ README_ROWS = [
     ('Templates', 'The template sets of each generator. A variant folder name has one character per set: the template\'s digit, or x when the story '
                   'state does not use that set. The save keeps a shuffled deck per set, so a run\'s variant comes from the save. '
                   '"Rooms it always adds": rooms present in every layout with that template and not in every layout with another template of the set.'),
-    ('Layout files', 'One row per layout file: folder, variant and the range of rooms.'),
+    ('Layout files', 'One row per layout file: folder, variant and the range of rooms. A file is named <id>-<count>.biolayout: the id is the seed of its '
+                     'layout 0, layout k\'s seed is entry k-1 of the file\'s seed table, and the count is its number of layouts (RE-045, read in the files).'),
     ('Rules', 'What limits the layouts a run can get, each with a confidence and a source.'),
     ('Biome names', 'Code names to biome names after Ben Lincoln\'s table (reported, https://www.beneaththewaves.net/Projects/Returnal.html): '
                     'AlienForest = Overgrown Ruins, CrimsonDesert = Crimson Wastes, Citadel = Derelict Citadel, Swamp = Echoing Ruins, '
@@ -199,7 +200,8 @@ README_ROWS = [
                 'Rooms to boss and the first-visit routes come from the layout catalog of research/cut-content/scripts/layouts.ts; '
                 'the catalog and extract.ts agree on the room count of every layout.'),
     ('Confidence', 'files: read in the game files. confirmed in game: seen by you in game. reported: told by you or someone else. '
-                   'untested: a guess from names or code, not checked.'),
+                   'untested: a guess from names or code, not checked. RE-001, RE-002 ...: findings of the reverse-engineering session '
+                   '(research/reverse-engineering/README.md), cited with their own status. Its "read in code" is "files" here: a lead for a test, not seen in game.'),
 ]
 
 RULES = [
@@ -218,14 +220,38 @@ RULES = [
      'Which variant the next run gets: within a deck, each template comes once before any repeats.', 'confirmed in game (R01-R04, R09)',
      'R01, 21 Dec 2026: from FreshSave, predict.ts named x22; the game loaded x22 (layout 15 of file 3074164542) and removed Tower and Stairs from AFLevelGenTemplates1 and 2, other decks unchanged. R02: resuming that cycle kept its layout and removed Blob from AFLevelGenTemplates2; the empty AFLevelGenTemplates1 stayed empty. R03-1: after a resume emptied both decks, the next run refilled them with the whole set in a new order and used Hex and Blob (x14): decks [Tower, Flat] and [Stairs, TinyVista, Prologue, Mainpath]. R03-2: predicted exactly from those decks (the resume removes Tower and Stairs, the run takes Flat and TinyVista): the game loaded x01, file 2135310522. R04: editing one deck (AFLevelGenTemplates1 [Tower, Flat] -> [Flat, Tower]) changed the next run from x22 to x02, as predicted. R09: the same rule in Echoing Ruins (save 77): Tower and Large used, and the empty third deck refilled in a new random order each run (AFSmall, SwampSmall, AFSmall). Code: BP_SaveGame PickLevelGenTemplate / PopLevelGenTemplate / ShuffleLevelGenElements, generator PickTemplateIndex'),
     ('Inside the variant folder the file is a new pick each run (R09: from the same save, variant 001 gave file 2476677077, then 853686097). '
-     'The DLL names it ChooseEvenChanceFilename, so most likely even odds (untested). Later story states have several files per variant, e.g. Overgrown Ruins 110111111111: 6 per variant.',
-     'Which file of the variant folder a run uses.', 'confirmed in game (R09); odds untested', 'R09, 22 Dec 2026; DLL symbol names; folder contents (Story states, Files per variant)'),
+     'The code draws the file weighted by the layout count in its name, so every layout of the folder is equally likely (RE-002, read in code); the earlier '
+     'reading of the DLL name ChooseEvenChanceFilename as even odds per file is refuted (RE-049). The two differ only where a folder\'s files differ in size: '
+     'Crimson Wastes 111/000 (4 files of 100 layouts, 7 of 400) and 85 variant folders of late Overgrown Ruins states, e.g. all 35 of 110111111111 (2 files of 20, 4 of 40).',
+     'Which file of the variant folder a run uses.', 'confirmed in game (R09); the weighting read in code (RE-002), untested',
+     'R09, 22 Dec 2026; research/reverse-engineering/README.md RE-002, RE-049; folder contents (Layout files)'),
     ('Which layout of the file a run gets is not decided by the save: the identical save gave layout 18 (R04) and layout 43 (R06) of file '
-     '100110000000/x02/2802697024. So within a variant the layout, and with it most of the rooms, is a new pick each run; how the game picks it is not known. '
+     '100110000000/x02/2802697024. So within a variant the layout, and with it most of the rooms, is a new pick each run. The code draws a uniform random '
+     'index into the file\'s seed table at each biome load, from the C runtime\'s rand(), which the game seeds once per launch from the performance counter; '
+     'nothing in SaveProfile.sav feeds the draw (RE-001, RE-003, RE-006, read in code). '
      'The Rooms by variant sheet gives the share of the variant\'s layouts that place each room.',
-     'Which of the variant file\'s layouts (50 here) a run gets.', 'confirmed in game (R04, R06)', 'R04 and R06, 22 Dec 2026'),
+     'Which of the variant file\'s layouts (50 here) a run gets.', 'confirmed in game (R04, R06); the draw read in code (RE-001, RE-003, RE-006), untested',
+     'R04 and R06, 22 Dec 2026; research/reverse-engineering/README.md RE-001, RE-003, RE-006'),
     ('The save names one layout: LayoutPath (the file) and LayoutSeed (the layout in it). Changing them loads that layout.',
      'Which layout a suspended cycle resumes in.', 'confirmed in game', 'README 3, experiments CS and CF (21 Dec 2026)'),
+    ('A forced seed picks a new cycle\'s layout. With HMQ.LevelGenCacheForcedSeed=<seed>, typed at the title in the UE4SS console or set as a '
+     '[ConsoleVariables] line in the user Engine.ini, the game skips the template decks and loads the layout with that seed, from whichever file of the '
+     'story state\'s folder holds it. The game keeps the Engine.ini line when it rewrites the file, so remove it afterwards: by the code a seed left set '
+     'applies to every later biome load too (RE-005, read in code, untested).',
+     'Which layout a new cycle gets, without a save edit (PC).', 'confirmed in game (layout-newgame C, F2, F3)',
+     'research/layout-newgame/README.md C, F2, F3; research/reverse-engineering/README.md RE-004, RE-005, RE-034'),
+    ('The launch option -BootBiome=<biome> starts a new cycle straight in that biome and writes story flags into the profile as it does: AlienForest none; '
+     'Swamp SwampMode, ActComplete01, HouseKeyFound, HouseComplete01-03, then A2_SW_000_WakeUp; Citadel CD_Complete; CrimsonDesert the desert-entry flags '
+     '(AF_Complete, FirstTimeSecondPlay ...); IceComplex SwampMode; UnderwaterRuins SwampMode, A1_UR_101_URVista. -TTBoot=1 and -TTBoot=2 start the Tower '
+     'in phase 2 and 3. With a forced seed, one launch option and one Engine.ini line give a chosen biome on a chosen layout, with no save edit and no mod. '
+     'By the code a launch with a boot option never resumes a suspended cycle (RE-078, read in code).',
+     'Which biome and story state a new cycle starts in.', 'confirmed in game (layout-newgame F, G)',
+     'research/layout-newgame/README.md F, G; research/reverse-engineering/README.md RE-012, RE-013, RE-014, RE-078'),
+    ('Layouts beyond the shipped ones: the offline generator maps (OfflineLevelGen_Standalone*) still write new .biolayout files, and when a suspend file '
+     'names a file the game does not ship, placed under Content/LevelGen, and one of that file\'s seeds, the game loads it. Whether normal runs also draw a loose file '
+     'placed in a variant folder is open (RE-052, hypothesis).',
+     'Layouts outside the 2,379 shipped files.', 'confirmed in game (cut-content E06ak-E06am; layout-newgame B)',
+     'research/reverse-engineering/README.md RE-044, RE-050, RE-052; research/layout-newgame/README.md B'),
     ('Room counts per layout (MaximumToPlace, room attributes, room and door types) were applied when the layouts were generated offline.',
      'Nothing at run time: already in the layouts.', 'files', 'Room metadata files (Rooms sheet: Max to place, Room attributes)'),
     ('Each of the six biomes has a Challenge folder of 600 layouts without a boss room, probably for challenge mode.',
