@@ -137,3 +137,6 @@ svg text { font-family: inherit; }
 .stepno-g { pointer-events: none; }
 .icon { cursor: pointer; }
 .icon text { font-size: 9px; font-weight: 800; fill: #071012; pointer-events: none; }
+
+.credit { color: var(--dim); font-size: 12px; line-height: 1.45; }
+.credit a, dialog a { color: var(--accent); }

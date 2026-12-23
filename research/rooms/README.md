@@ -111,6 +111,8 @@ uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp
 - **Seed:** copy the seed or a SpeedrunKit line (`["Overgrown Ruins"] = { 1011824799 },`). A link opens one layout (`#b=overgrown-ruins&s=1011824799`).
 - **Nicknames:** `public/layouts/nicknames.js` holds the runners' names for rooms, which the page shows. `build-viewer.py` writes it only when it's missing, so edits survive a rebuild.
 
+**Credits.** Runners mapped these layouts by hand long before anything was computed. [lawyerbodoh](https://discord.com/users/640996958823120898) spent a week building a [Miro board](https://miro.com/app/board/uXjVH-hkfgI=/?share_link_id=129087451010) of the Overgrown Ruins route from in-game map crops: every room that can come next, step by step, each with a name. It's the inspiration for the viewer, and the route tree is that board generated from the game files. Biome code names follow [Ben Lincoln's table](https://www.beneaththewaves.net/Projects/Returnal.html).
+
 Not drawn yet: room outlines like the in-game map, and where the room maps' own enemy spawners, pickups and hazards sit (each room shows them as counts). Both need new reading of the room level assets, in the reverse-engineering session.
 
 ## What picks a run's layout
