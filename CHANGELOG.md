@@ -5,6 +5,13 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.14.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.13.0...v1.14.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** biome 1 as two categories, the tutorial and true biome 1 ([019bee0](https://github.com/0-vortex/returnal-save-editor/commit/019bee0db21faa47da893c4205840a4011c25888))
+* **layouts:** true biome 1's route takes the boss stops and the teleporters ([abf4419](https://github.com/0-vortex/returnal-save-editor/commit/abf4419313bb22b119f7bbfec50dff6c411df204))
+
 ## [1.13.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.12.0...v1.13.0) (2026-12-23)
 
 ### 🍕 Features
