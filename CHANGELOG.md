@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.16.1](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.0...v1.16.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **layouts:** count rooms that can lock down, by biome ([2a8a966](https://github.com/0-vortex/returnal-save-editor/commit/2a8a9664351eb11578f686de4ea85b10ce60425a))
+
 ## [1.16.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.15.0...v1.16.0) (2026-12-23)
 
 ### 🍕 Features
