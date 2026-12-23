@@ -505,3 +505,10 @@
 0x1805b3480	partly	Finds the local controller's `ATouristHUD`, makes a notification by class (the message class or the large one) and gives it the message. RE-101.
 0x1805b3530	read	Finds the local controller's `ATouristHUD` and calls its overlay widget's `ShowOverlayCommsMessage(Message, Duration)`. RE-101.
 0x1805b2fc0	partly	Hands the message and type to the local `ATouristPlayerController` (`0x1803f9be0`, not read). RE-101.
+0x18050f400	read	Takes the outer player controller (through a debug camera controller's original one), calls its virtual `+0x720`, and if its HUD is an `ATouristHUD` calls `ToggleDebugHUD`, which is the module's empty function in this build. RE-105.
+0x1804f18a0	read	Out: 1 when `bDebugKeysEnabled` (`+0xac`) is false, else 0.
+0x180508b00	read	The same for the first player controller's cheat manager; 1 without one.
+0x1804f18b0	partly	Tracks the two stick clicks (`+0xb4`, `+0xb5`); when both are down starts a timer of `DebugMenuHoldThreshold` (`+0xb0`) that calls `OpenDebugMenu`; a release clears the timer. Read by its calls. RE-105.
+0x180507030	read	Reads `[Debug] bDebugKeysEnabled` from the editor's per-project ini into `+0xac` (false when missing), then `UpdateDebugInputBindings`. RE-106.
+0x180519fb0	read	Flips `bDebugKeysEnabled`, writes it to the same ini and flushes, updates the bindings and reports through `AddOnScreenDebugMessage`, which is empty. RE-106.
+0x18051b1c0	read	For each of the player input's `DebugExecBindings` (`+0x120`) whose key is not F10: sets its disabled bit to the opposite of `bDebugKeysEnabled`. RE-106.

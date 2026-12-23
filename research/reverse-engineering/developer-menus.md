@@ -243,6 +243,19 @@ messages (RE-101). A click that fails looks the same as one that works.
 What it leaves behind: tweakables and the console variable last until the game exits; the two changes on the player
 character last until that character is replaced; rumble and the volumes are saved.
 
+## Mega Debug, the in-game menu
+
+The third developer menu, and the largest: `UI/DebugUI/WBP_MegaDebug`, inside the HUD's debug screen
+`UI/DebugUI/WBP_DebugUIBase`. It holds this page's debug settings menu as one of its panels, next to a room teleport,
+a biome switch, the fixed dungeon seed, loadouts, spawners and some forty toggles. F6 or both sticks held opened it in
+development. In this build nothing can: the engine no longer runs debug key bindings, and the HUD function that
+showed the screen is empty. About half of its controls call functions that are empty too (every god mode, kill all,
+the spawners, slow motion), and five groups write to the save (Reset Save, the developer-save buttons, the ability
+buttons, the ciphers box, the challenge buttons).
+
+The full reading, with a table of every control, is RE-105; the cheat commands behind the buttons are RE-106.
+`mods/MegaDebug` 0.1.0 creates the widget from a console command; it is written and not run.
+
 ## The launch option and the buttons
 
 The boot screen reads `-BootBiome=` and `-TTBoot=` in one place, `CmdBootBiome`, called from `ProcessBoot`
@@ -273,8 +286,8 @@ the game.
 
 ## What a person is still needed for
 
-One launch. The reading predicts every step of it; the launch is there to confirm three readings in the real game
-and to supply the one fact the code does not hold. No other button needs a click.
+One launch for the two boot menus, and one for Mega Debug. The reading predicts every step; the launches are there
+to confirm readings in the real game and to supply what the code does not hold. No other button needs a click.
 
 ### Launch 1
 
@@ -308,6 +321,26 @@ and to supply the one fact the code does not hold. No other button needs a click
   idle, and the profile is unchanged apart from play time.
 - **Refuted by:** the game starting or resuming a cycle by itself, the boot video settings opening, or a profile
   that lost `bGraphicSettingsDone`.
+
+### Launch 3, for Mega Debug
+
+- **Why a person:** whether a widget built for the game's screen stack draws and takes input when a mod adds it to
+  the viewport is not something the code decides; it has to be seen. Everything behind the buttons is read (RE-105).
+- **Setup,** with the game closed: the mod [`MegaDebug`](mods/MegaDebug/README.md) 0.1.0 in `ue4ss/Mods/` (a write to
+  the game folder, so it waits for the user's go-ahead), UE4SS's `CheatManagerEnablerMod` on (its folder is in `ue4ss/Mods/`), Steam
+  offline, a separate save folder (`-saveddirsuffix=REMega`).
+- **Steps,** in a cycle, in any biome:
+
+  | Step | The reading says | Refuted by |
+  |---|---|---|
+  | `megadebug_info` | a player controller, the menu class `loaded`, a cheat manager | `not loaded`: then the class does not come with the HUD and the mod's `LoadAsset` fallback is what counts |
+  | `megadebug` (or F9) | the menu draws over the game; the player stops moving while it is up; the first button has the focus | nothing drawn, or `Create failed` in the log |
+  | pick a room in the rooms list, press the teleport button | the list holds the layout's room names; the player lands in that room | an empty list, or no movement |
+  | `megadebug` again | the menu is gone and the game has input back | the cursor or the focus stays with the menu |
+
+- **Do not press** in a save that matters: Reset Save, the developer-save buttons, Max and Reset abilities, the
+  ciphers box, Start Challenge and the tier buttons.
+- **Afterwards, here, read-only:** `UE4SS.log`.
 
 Not asked for, because the code leaves no doubt or the result would change nothing: the dead debug settings, Start
 from Clipboard, Play Single Room, Join Game, the remaining maps that do not ship, Credits and To Boot Menu.

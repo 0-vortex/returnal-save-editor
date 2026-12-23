@@ -44,3 +44,10 @@ WBP_BorderHeadingText:PreConstruct	read	Runs the ubergraph's set-up. RE-101.
 WBP_SessionTime:ExecuteUbergraph_WBP_SessionTime	read	`PreConstruct` colours `TextBlock_Time` from the widget style; `UpdateColor` recolours the edge panel and the text; `ChallengeModeBegin` collapses the edge panel and `ChallengeModeEnd` shows it. The time itself is written by the native parent. RE-102.
 WBP_SessionTime:ChallengeModeBegin	read	Collapses `WBP_SlottedEdgePanel`. RE-102.
 WBP_SessionTime:ChallengeModeEnd	read	Shows `WBP_SlottedEdgePanel` (visibility 4). RE-102.
+WBP_DebugUIBase:OnKeyDown	read	For the close key: starts a timer of `CloseMenuHoldDuration` that calls `ExitTriggered`, once; handled. Other keys unhandled.
+WBP_DebugUIBase:OnKeyUp	read	F6 released: `ExitTriggered`. The close key released: clears the timer. RE-105.
+WBP_DebugUIBase:ExitTriggered	read	Calls the owning player's HUD's `ToggleDebugHUD`, which is empty in this build: the screen cannot close itself. RE-105.
+WBP_DebugUIBase:ExecuteUbergraph_WBP_DebugUIBase	read	On first enter: `WBP_MegaDebug_Widget.NotifyBecomeVisible()`. On exit: clears the close timer and calls the parent's exit.
+WBP_MegaDebug:ExecuteUbergraph_WBP_MegaDebug	partly	Every control's entry read for what it calls (the table in RE-105); `Construct` runs the set-up once, `NotifyBecomeVisible` refreshes the spin boxes and focus, `Tick` stops the local player's movement. The loops and the biome switch's selections are read in outline.
+WBP_MegaDebugEntitlements:ExecuteUbergraph_WBP_MegaDebugEntitlements	read	`Construct` sets the two boxes from the console variables `Tourist.DigitalDeluxeEditionOverride` and `Tourist.PreOrderOverride`; a box change runs the variable's name with 1 or 0 as a console command. Neither variable exists in this build. RE-105.
+BP_CheatManager:ExecuteUbergraph_BP_CheatManager	partly	Read for `ReceivePlayMedia` only: creates a `WBP_MediaPlayer_C`, marks it transient cinematic media, plays the media and adds it to the viewport. RE-105.

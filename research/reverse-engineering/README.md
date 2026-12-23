@@ -67,6 +67,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `bp-index.py build DUMP_DIR OUT.json`, then `stats`, `who`, `pkg`, `sheet`, `children`, `natives` | An index of every Blueprint package from the asset reader's dumps: parent class, functions with bytecode size, and the native and Blueprint functions each one calls. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `cvars.py DLL ATLAS.json [PREFIX…]` | Every console variable the module registers in its static initialisers: name, type, default, flags and help text. The game module's list is kept in [`console-variables.tsv`](console-variables.tsv). |
+| `alive.py DLL ATLAS.json CLASS…` | Which reflected functions of a class still have code: reads the first bytes of each implementation (real code, an immediate return, a single jump) and lists the functions without one by exec thunk, since functions compiled to nothing share thunks (RE-106) |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
 | `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
@@ -121,17 +122,17 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 257 (0.5%; 1.0% by size) |
-| Reflected native classes | 934 | 57 (6.1%) |
-| Reflected native function names | 2,375 | 132 (5.6%) |
-| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 71 (1.3%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 262 (0.5%; 1.1% by size) |
+| Reflected native classes | 934 | 58 (6.2%) |
+| Reflected native function names | 2,375 | 143 (6.0%) |
+| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 73 (1.3%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
 - **Read completely:** the save format (the editor's schema comes from the reflection data), the layout files (2,379 of 2,379 parse, RE-045), the trait tables ([`weapon-traits.md`](weapon-traits.md)), the launch options and the boot menus' options (RE-016, [`developer-menus.md`](developer-menus.md)).
-- **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
+- **Read to the effect of every control:** the two boot-time developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there; Mega Debug's own controls by what they call (RE-105), its panels not.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 104 findings, 31 are confirmed in game in whole or in part, 69 are read in code or files only, 4 are hypotheses. The class notes hold 383 functions read and 123 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 106 findings, 31 are confirmed in game in whole or in part, 71 are read in code or files only, 4 are hypotheses. The class notes hold 389 functions read and 124 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -148,7 +149,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | `USuspendAndResume` read: 52 of 59 functions, 7 in part (RE-078, RE-098); the save pump in the game instance's tick read; the profile's 222 accessors not read. Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
-| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state hardly (5 of 83); the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state hardly (5 of 83); the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part; the cheat manager's 158 commands sorted into with code and empty, none read beyond that (RE-106); the HUD, progress manager and the values an overlay reads (RE-101 to RE-104) |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
@@ -224,6 +225,8 @@ New findings of this session (full records below):
 | [RE-102](#re-102) | The cycle timer ("gameplay time") is on the progress manager: `GetGameplayTime` reads it; it starts when the intro cinematic ends, stops at a restart, carries across a resume, and the game's own hidden HUD widget prints it | read in code; untested; that it runs during pause is a hypothesis |
 | [RE-103](#re-103) | Reflected getters for integrity, Obolites (candidate), proficiency and the level a weapon is made at, the death count, the local room's index and name | read in code; untested |
 | [RE-104](#re-104) | Hookable functions for a death, a cycle's start and end, a restart, a room change and a biome state, and the rule for what a hook sees | read in code; untested |
+| [RE-105](#re-105) | Mega Debug, the developers' in-game menu, ships whole inside the HUD's debug screen; nothing in the retail build can show it (`ToggleDebugHUD` is empty, debug keys do not run); a mod can create the widget; a table of every control with what is alive, empty or writes to the save | read in code; untested. `mods/MegaDebug` 0.1.0 is written, not run |
+| [RE-106](#re-106) | Of the cheat manager's 158 commands 127 kept their code and 23 are empty (the god modes, spawners, debug-info toggles); the 67 debug key bindings ship but the engine no longer runs them | read in code; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -239,7 +242,7 @@ Earlier findings, indexed with their honest status. The source keeps the detail;
 | RE-024 | The `StartGameTransitionScreen` cheat prepends `/Game/Gameplay/Biomes/` to its text | confirmed in game (the crash message, E06c) | cut-content §4 |
 | RE-025 | That cheat only starts the loading screen: the screen enters a biome only if a Blueprint registered a biome transition | read in code, re-read (the screen component calls `EnterBiome_Async` at `0x1801a9e4c` and `0x1801aca43` only when its registered flag `+0x1a4` is set); fits E06d and E06f | fmodel §2 |
 | RE-026 | "`BC_DebugMinimal` did nothing because a transition was already active" | hypothesis (the fresh-launch test was never run) | fmodel §2 |
-| RE-027 | `OpenDebugMenu` and `TouristHUD.ToggleDebugHUD` are empty in this build, so no command opens MegaDebug | read in code, not re-read; fits E06b. "`OpenDebugMenu` probably opens the menu" (cut-content §1.3) is **refuted** | fmodel §3 |
+| RE-027 | `OpenDebugMenu` and `TouristHUD.ToggleDebugHUD` are empty in this build, so no command opens MegaDebug | read in code; **re-read 23 Dec** (RE-105): `ToggleDebugHUD` is empty, `OpenDebugMenu` has code that ends in that empty call, so the conclusion holds; fits E06b. "`OpenDebugMenu` probably opens the menu" (cut-content §1.3) is **refuted** | fmodel §3 |
 | RE-028 | `BPCheat X` runs X only if it has no parameters | read in code; not re-read | fmodel §3 |
 | RE-029 | Key 9 is `SetLoadout -1`; every `SetLoadout` clears all story flags, sets the loadout's flags and gives three random consumables | read in code (asset dumps), not re-read; fits one save diff and the user's report, no controlled test | fmodel §3, cut-content §6a |
 | RE-030 | "F10 switched the debug keys on" | **refuted** in game (the U check, 21 Dec) | cut-content §6a |
@@ -248,7 +251,7 @@ Earlier findings, indexed with their honest status. The source keeps the detail;
 | RE-033 | The CVar list with flags and defaults (`cvars.ts`) | read in code; four re-read here (RE-004). `HMQ.LevelGenCacheForcedSeed` confirmed in game; `HMQ.LevelGenOverlayVisible` showed nothing during a run (E06an); the others untested | cut-content §1.3, §6a++ |
 | RE-034 | User `Engine.ini` `[ConsoleVariables]` lines apply non-cheat game CVars | confirmed in game for `HMQ.LevelGenCacheForcedSeed` (F2, F3: the line alone forced the layout); E01–E03 themselves never run | cut-content §4, layout-newgame §F |
 | RE-035 | Offline, `IsDigitalDeluxeEdition()` returns `[Entitlement] bPreorderEntitlement` from `Game.ini` | read in code (`0x1802cdd20`), not re-read; the effect in game untested (X01) | cut-content §5 |
-| RE-036 | The MegaDebug Entitlements CVars are in no shipping binary | read in code; not re-read | fmodel §4 |
+| RE-036 | The MegaDebug Entitlements CVars are in no shipping binary | read in code; **re-read 23 Dec** (RE-105): `Tourist.PreOrderOverride` and `Tourist.DigitalDeluxeEditionOverride` are in none of the 250 binaries | fmodel §4 |
 | RE-037 | `BiomeTransitionManager.EnterBiome_Async(Config, Teleport, None)` from a UE4SS Lua mod switches biome | confirmed in game (`biome_enter`: Nightmare 21 Dec; Crimson Wastes D2) | fmodel §2, layout-newgame §D |
 | RE-038 | `EnterBiome_Async` wraps `EnterBiomeWithBin_Async` with bin -1 and `bTeleportPlayerToStartRoom = true` | read in code, re-read (`0x1802b95a0` → `0x1802b9e80`) | fmodel §2c |
 | RE-039 | The start room is the first room whose `RoomName` contains "Start"; `RebaseStartRoom` moves the map onto the start transform | read in code, re-read (`LoadLevelGen_Internal`, `"Start"` at `0x18035b155`, `RebaseStartRoom` at `0x18035b1ec`); confirmed in game by the renamed-room pak (`LevelTransform` moved, 21 Dec) | fmodel §2c |
@@ -1472,7 +1475,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **Where they are used** (`ATouristGameState::UpdateLevelGenParameters`, `0x1805526d0`, called when a game state initialises and at each generation start, RE-079): fixed parameters win and replace everything; else the fixed dungeon seed replaces the seed and the rest comes from the profile (`UpdateLevelGenParametersFromSave`, `0x180552820`: inventory and persistent game state). A switch that is not sticky is turned off by the first use.
   - **Without them** the seed is drawn when a game state initialises: `UTouristHelperLibrary::GetFullRandomInt` (`0x1805e4360`), three calls of `rand()` (`PostInitializeComponents`, `0x18054154b`). After a map is generated the game state takes over the generator's own seed (`OnMapGenerated`, `0x18053ec9e`).
   - **What the seed feeds:** `GetLevelGenerationSeed()` is what `BP_AngenLevelGen` passes to `SetRandomSeed` (RE-082): the generator's stream. That is live generation, and in challenge mode the pick of the layout file and layout. A story biome loaded from the layout cache picks with `rand()` or the forced-seed variable (RE-004), so this seed does not pin a cached layout.
-- **Not read:** `ConsumeFixedLevelGenParameters` and the parameter copy line by line; `WBP_MegaDebug`'s use.
+- **Not read:** `ConsumeFixedLevelGenParameters` and the parameter copy line by line. `WBP_MegaDebug`'s use is in RE-105: a check box calls `EnableFixedDungeonSeed(checked, true)` and a text field `DefineFixedDungeonSeed`.
 - **Status:** read in code; untested.
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805526d0 0x180552820 0x1805e4360 0x18077de40`; `python3 -I scripts/bp-index.py who bp.json EnableFixedDungeonSeed`.
 - **Date:** 23 Dec 2026.
@@ -1546,6 +1549,67 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805a3bf0 0x1804cd8c0 0x180417b80`; `python3 -I scripts/pe.py "$G/Returnal-Returnal-Win64-Shipping.dll" find-str '&ThisClass::GameplayStarted'`; `grep -l '^== Export [0-9]*: ResetCycle (Function)' <bpdump>/*.txt`.
 - **Date:** 23 Dec 2026.
 
+### RE-105
+
+- **Question:** what is "Mega Debug", how was it opened in development, and what would its controls do in this build?
+- **Answer:** it is the developers' in-game debug menu, a widget that still ships whole. Nothing in the retail build can show it, and about half of what it calls is compiled to nothing.
+  - **Where it lives:** `UI/DebugUI/WBP_MegaDebug` (plain `UserWidget`) is a child, `WBP_MegaDebug_Widget`, of the screen `UI/DebugUI/WBP_DebugUIBase` (an `HMQScreenWidget`). `BP_HUD` names that screen as its `DebugHUDWidgetClass`, so both classes load with the HUD. Its panels: the debug settings menu itself (`WBP_SettingsMenu`, class `WBP_DebugSettingsMenu_C`, RE-087), `WBP_MegaDebugBiomeSetup`, `…AimAssist`, `…Entitlements`, `…Interactables`, `…MetaModifiers` (curses, parasites), `…PlayerLoadout`, `…WeaponSpawner`, a voice-chat panel.
+  - **How it was opened:** the debug key table in `DefaultInput.ini` binds F6 to `OnRelease OpenDebugMenu` and both stick clicks to `CheckGamepadDebugButtons` (`0x1804f18b0`: both held for `DebugMenuHoldThreshold` seconds, then `OpenDebugMenu`). `UTouristCheatManager::OpenDebugMenu` (`0x18050f400`) finds the controller's `ATouristHUD` and calls `ToggleDebugHUD`. The screen closes the same way: F6, or its close key held, runs `ExitTriggered`, which calls `ToggleDebugHUD` again.
+  - **Why nothing shows it here:** `ToggleDebugHUD` is an empty function (`OpenDebugMenu`'s last call goes to the module's shared `ret` at `0x180088090`); `DebugHUDWidgetClass` is read by nothing (RE-101); the engine does not run debug key bindings in this build (RE-106). **Correction:** the cheat manager does not create the widget. The `Create` and `AddToViewport` in `BP_CheatManager` (`m 6666`–`m 6982`) are `ReceivePlayMedia` making a media player.
+  - **What a mod can do:** create `WBP_MegaDebug_C` with `WidgetBlueprintLibrary:Create` and add it to the viewport. `Construct` runs the whole set-up once (the lists of collectibles, enemies, notifications, biomes, auto-save modes and debug keys); `NotifyBecomeVisible` fills the spin boxes and gives the first button the focus. `mods/MegaDebug` 0.1.0 does this; not run. The developers' own route would be `PushScreenByClass(WBP_DebugUIBase_C)` on the screen manager; how to pop it again is not read.
+  - **While it is open** its tick stops the local player's movement every frame. The game is not paused.
+- **The controls, by what they call.** "Console" means `ExecuteConsoleCommand`, which needs a cheat manager on the controller (RE-106).
+
+| Control | Calls | In this build |
+|---|---|---|
+| Rooms list, teleport button; host and client variants | `FillRooms` (the current map's `GetRoomCount`, `GetRoomName`), `TeleportToRoom` (a teleporter's room object data, else `GetRoomTeleportLocation`), `TeleportPlayers` (resets the kill-Z, `NetSetTransform`, sets location and control rotation, spawns `BP_PlayerTeleportPlatform_C`) | every native has a body |
+| Switch biome | FastBoot only: `SetRestartBiomeConfig` and the Tower flags (`TTPhase0Complete`…, `TTSkipToP2`, `TTSkipToP3`), then `EnterBiome_Async(config, 2, None)`; with transition system version 1, `BP_BiomeLoader.Perform Biome Transition`. In other boot modes it only prints | alive (RE-079) |
+| Fix dungeon seed box, seed field | `EnableFixedDungeonSeed(checked, true)`, `DefineFixedDungeonSeed(n)` | alive (RE-100) |
+| Reveal minimap | `AMinimapPainter::ShowAllRooms(true)` | alive (1,688 bytes) |
+| Rich, clarity, keys | console `ModifyMoney 9999`, `SetClarity 99`, `ModifyPlayerKeys DoorKey 99` (and the co-op client's `ServerRelay` calls) | alive |
+| Clear GEs | removes active gameplay effects tagged `Status` and `Player`, then `CheckUpdate_Swamp_Injured_State` | alive |
+| Save suspend data; auto-save boxes | `CreateResumePoint`; `USuspendAndResume::SetAutoSaveMode(flags)` | alive |
+| First person; enemies can see; TGGI; minimap update | console `ToggleFirstPersonCharacter`, `ToggleEnemiesCanSee`, `ToggleTGGI`, `ToggleMinimapUpdate` | alive |
+| Post-process and SDF toggles | `TogglePostProcessMaterial`, console `Foliage.CullAll`, `r.VolumetricFog`, `NGP.Rendering.Enabled` | the Blueprint part is alive; the variables are the engine's, not read |
+| Set controller | `SetPlayerControllerID` on the local controllers | engine function |
+| "What is this" mode | flips `bWhatIsThisMode` on the local player characters | sets the property; its reader is not read |
+| Last blocked by | toggles the tweakable `tourist__player__debug_last_move_blocked_by` | the name is in the module; its reader is not read |
+| **Max abilities, Reset abilities** | console `MaxPlayerAbilities`, `ResetPlayerAbilities` | alive; **writes the profile** |
+| **Toggle dev save, Disable dev save** | console `SetDeveloperSaveGame`, `ClearDeveloperSaveGame` | alive; **writes the profile** |
+| **Reset save** | `ResetSaveGame(self, false)` | alive; **wipes all three saves** (RE-090) |
+| **Ciphers box** | `UpdateThingStatsByName(name, 1, n, 3)` | alive; **writes thing stats** |
+| **Start challenge, set tier, cycle tier** | `ChallengeManager.StartChallenge`, `DEBUG_SetTier`, `DEBUG_Randomize` | alive; **touches the daily challenge** |
+| God mode; enemy demigod | console `ToggleGodMode`, `ToggleEnemyDemigodMode` | **empty** |
+| Demigod, duo demigod, one-shot, infinite ammo, alt-fire, lock-on, weak points, damage numbers | `DebugToggle…` (eight functions) | **empty** |
+| Kill all enemies; spawn enemy; drop collectible | `DebugKillAllEnemies`, `DebugSpawnEnemy`, `DebugSpawnCollectible` (the two selectors only store a type) | **empty** |
+| Slowdown slider | `TouristSetDebugTimeDilation` | **empty** |
+| Notify; map copy and paste | `DebugShowNotification`, `DebugExportMapToClipboard`, `DebugImportMapFromClipboard` | **empty** |
+| Entitlement boxes | console `Tourist.PreOrderOverride`, `Tourist.DigitalDeluxeEditionOverride` | **nothing**: the two variables are in none of the 250 binaries (RE-036, re-read) |
+| Close | `ToggleDebugHUD` | **empty** |
+| Stat buttons | console `Stat none`, `slow`, `Uobjects`, `fps`, `game` | engine; not read |
+
+  - **Feedback is invisible:** the menu's messages ("Failed to find teleport target.", "Ignoring biome switch, not in fast boot mode.") go through `PrintString`, which is empty (RE-101).
+- **Not read:** the 63 KB graph of `WBP_MegaDebugBiomeSetup` and the other panels function by function (the weapon spawner is in RE-074); `TeleportToRoom` and `FindTeleporterActor` line by line; the screen-stack route's pop.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/bp-index.py pkg bp.json UI/DebugUI/WBP_MegaDebug` and `… WBP_DebugUIBase`; `grep DebugHUDWidgetClass <bpdump>/Gameplay~Game~BP_HUD.txt`; `python3 -I scripts/atlas.py skel atlas.json --full 0x18050f400 0x1804f18b0`; the control table from the event graph of `<bpdump>/UI~DebugUI~WBP_MegaDebug.txt`.
+- **Date:** 23 Dec 2026.
+
+### RE-106
+
+- **Question:** which of the cheat manager's commands still do something, and do the developers' debug keys work?
+- **Answer:** most commands kept their code; the god modes and spawners did not; the debug keys cannot fire.
+  - **The count.** `UTouristCheatManager` has 158 reflected functions. 127 have code of their own (three of them a single jump). 23 are empty: their thunks read the arguments and call the module's shared `ret` (`0x180088090`). Seven are Blueprint events, of which `BP_CheatManager` implements five (`SetLoadout`, `ReceivePlayMedia` and the three Tower elevator ones). One getter is folded into its thunk.
+  - **Empty:** `ToggleGodMode`, `ToggleDemigodMode`, `ToggleDuoDemigodMode`, `ToggleEnemyDemigodMode`, `ToggleOneshotMode`, `SpawnEnemy`, `SpawnCollectible`, `SetInfiniteAmmo`, `ToggleDebugInfo`, `ToggleDebugMusicInfo`, `ToggleFlashLight`, `ToggleRoomEnemyDebug`, `EndTutorial`, `SocialDump`, `DebugVivox`, `JoinEchoChannel`, `LeaveEchoChannel`, `ApplyTestPersistenceSnapshot`, `CaptureTestPersistenceSnapshot`, `MPSetRank`, `MPSetRankProgress`, `MPSetRewardTier`, `MPSetRewardTierProgress`.
+  - **With code**, among others: `KillAllEnemies`, `KillAllEnemiesEverywhere`, `DamageAllEnemies`, `KillTouristPlayer`, `DamageTouristPlayer`, `ModifyMoney`, `ModifyPlayerKeys`, `ModifyPlayerHealth`, `ModifyPlayerMaxHealth`, `SetPlayerMaxHealth`, `ModifyProficiency`, `ResetProficiency`, `ModifySanity`, `ModifyAdrenalineLevel`, `SetClarity`, `SetTimeDilation`, `ModifyTimeDilation`, `MultiplyTimeDilation`, `ResetTimeDilation`, `GivePlayerAbility`, `MaxPlayerAbilities`, `ResetPlayerAbilities`, `SwitchPlayerWeapon`, `SpawnActor`, `SpawnLoot`, `SpawnPlayerMetaModifier`, `UnlockItem`, `UnlockAllItems`, `SetPersistentFlag`, `ClearPersistentFlag`, `SetDeveloperSaveGame`, `ClearDeveloperSaveGame`, `StartCinematic`, `PlayMedia`, `ToggleFog`, `ToggleHUD`, `ToggleFirstPersonCharacter`, `ToggleDebugCameraWithTeleport`, `ToggleEnemiesCanSee`, `BeginTimelessTower`, `EndTimelessTower`, `UpdatePlayerCheckpoint`, `TriggerCrash`. Having code is not the same as working: none of these is read here beyond its size.
+  - **The debug key table ships.** `DefaultInput.ini` has 67 `DebugExecBindings`: F6 opens the debug menu, Q the god modes, E kills enemies, Z and X change sanity and proficiency, M money, D damage, the keypad the debug camera and player starts, F10 `ToggleDebugInputKeys`, and so on.
+  - **The engine does not run them.** `UPlayerInput::GetBind`, `ExecInputCommands`, `Exec` and `GetExecBind` are not in this build's engine at all (no export of a class that exports everything else), and `UPlayerInput::SetBind` is the shared empty function (`0x1803010c0`). The game module only marks bindings disabled (`UpdateDebugInputBindings`, and the player controller's `BeginPlay` for a co-op client: every key but F10); no code in it runs one (the only two readers of the table, `PlayerInput +0x120`).
+  - **The game's switch is beside the point.** `InitDebugSettings` (`0x180507030`) reads `[Debug] bDebugKeysEnabled` from the editor's per-project ini, which a retail build does not have, and falls back to false. `ToggleDebugInputKeys` (`0x180519fb0`) flips it, **writes it to that ini** and reports through the empty on-screen message; `UpdateDebugInputBindings` (`0x18051b1c0`) only marks each binding enabled or disabled. `CheckDebugModeEnabled` and `IsDebugModeEnabled` report the same flag (`+0xac`).
+  - **So** the commands that kept their code are reachable from the console when a cheat manager exists (UE4SS's `CheatManagerEnablerMod` makes one), and through a mod's own key binds; never through the shipped key table.
+- **Not read:** the body of any command; `BeginTutorial`, whose code is a shared 16-byte function; where the three jump stubs lead; whether the retail build creates a cheat manager by itself.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/alive.py "$G/Returnal-Returnal-Win64-Shipping.dll" atlas.json TouristCheatManager DebugGameplayStatics`; `python3 -I scripts/atlas.py skel atlas.json --full 0x180772ab0 0x18060cbd0 0x18065d280 0x180507030 0x180519fb0`; `grep -c DebugExecBindings <unpacked>/Returnal/Config/DefaultInput.ini`; `python3 -I scripts/pe.py "$G/Returnal-Engine-Win64-Shipping.dll" export '@UPlayerInput@@'`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1588,6 +1652,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 |---|---|---|
 | [`mods/BootMenu`](mods/BootMenu/README.md) 0.2.0 | calls the boot screen's own `DevShowMenu` (RE-059); `bootmenu_info` also prints the world's net driver (RE-088) | 0.1.0 works in game (22 Dec 2026, layout-newgame §I); the net-driver line of 0.2.0 is not run yet. Not installed at the moment |
 | [`mods/SuspendInfo`](mods/SuspendInfo/README.md) 0.1.0 | the console command `suspend_info` prints the validity and suspend saves as held in memory, the game's reasons why no resume point can be made, and whether the developer menu's Resume button is hidden (RE-078). Getters only | not run yet |
+| [`mods/MegaDebug`](mods/MegaDebug/README.md) 0.1.0 | the console command `megadebug` (F9) creates the game's own Mega Debug widget and adds it to the viewport, and takes it away again; `megadebug_info` prints what it can see (RE-105) | written 23 Dec 2026; not run, not installed |
 
 A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one. BootMenu stays here, next to the findings it serves (the user's decision, 23 Dec 2026).
 
@@ -1606,7 +1671,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-098: the write task and what happens to it at exit.
 - RE-099: the restart's unread functions; an in-game check that a forced restart biome holds for one restart only.
 - RE-101 to RE-104 (asked by SpeedrunKit for its overlay): nothing is tried in game. First to settle there: the widget route (create, add to viewport, set text), whether the timer runs during pause, and that `Currency` is the Obolite count. Unread: the comms messages' look, the revive path, `UPlayerHUDInfo`.
-- RE-100: `WBP_MegaDebug`, the in-game debug widget the cheat manager opens (teleport to a room, spawners, loadouts, biome set-up, the fixed dungeon seed): not read; next.
+- RE-105, RE-106: one launch with `mods/MegaDebug` settles whether the menu builds and takes input outside the screen stack, and whether the room teleport works. Unread: the panels (biome set-up is 63 KB), the screen-stack route's pop, the body of every cheat command, whether the retail build makes a cheat manager by itself.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.
