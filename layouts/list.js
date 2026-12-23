@@ -19,11 +19,11 @@ ROWS.forEach((l, i) => {
   l.slug = B[l.b].slug
   l.set = SETS[l.c].key
   l.names = l.rt.map((id) => B[l.b].names[id])
-  l.hay = [String(l.s), B[l.b].name, l.t, l.sf, l.st, l.v, ...l.names, ...l.names.map(nick)].join(' ').toLowerCase()
+  l.hay = [String(l.s), B[l.b].name, l.t, l.sf, l.st, l.v, l.tw ? `${l.tw} tower` : '', ...l.names, ...l.names.map(nick)].join(' ').toLowerCase()
 })
 
 const DEFAULT_SORT = { key: 'routeMetres', dir: 1 }
-const state = { sets: new Set(), where: 'route', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
+const state = { sets: new Set(), where: 'route', q: '', tower: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
 let tokens = []
 
 const counts = (l) => (state.where === 'route' ? l.cr : l.cl)
@@ -33,6 +33,8 @@ const COLS = [
   { key: 's', label: 'Seed', get: (l) => l.s, show: (l) => String(l.s), cls: 'seed', noFilter: true },
   { key: 'state', label: 'Story state', text: true, title: 'the story flags set in the layout\'s story state; first visit when none is', get: (l) => l.sf || (l.x ? '(none)' : 'first visit') },
   { key: 't', label: 'Templates', text: true, title: 'the room templates of the layout\'s variant', get: (l) => l.t },
+  { key: 'tw', label: 'Tower', text: true, only: (rows) => rows.some((l) => l.tw), get: (l) => l.tw || '',
+    title: 'Derelict Citadel\'s central tower, a reading not checked in game: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). Route metres don\'t count its climb.' },
   { key: 'routeHops', label: 'Rooms', title: 'rooms on the route', get: num('routeHops') },
   { key: 'routeMetres', label: 'Metres', title: 'route metres: straight lines between room centres', get: num('routeMetres') },
   { key: 'fights', label: 'Fights' },
@@ -76,6 +78,7 @@ function matches(l, { skipStep = -1, anySet = false } = {}) {
     const v = COL[f.key].get(l)
     if (v === null || v === undefined || !OPS[f.op][1](v, f.v)) return false
   }
+  if (state.tower && l.tw !== state.tower) return false
   if (skipStep !== -2) for (const [i, n] of state.steps) if (i !== skipStep && l.names[i] !== n) return false
   if (tokens.length && !tokens.every((tk) => l.hay.includes(tk))) return false
   return true
@@ -99,6 +102,7 @@ function toParams() {
   if (state.sets.size) p.set('b', [...state.sets].join(','))
   if (state.where !== 'route') p.set('where', state.where)
   if (state.q) p.set('q', state.q)
+  if (state.tower) p.set('tower', state.tower)
   if (state.filters.length) p.set('f', state.filters.map((f) => `${f.key}:${f.op}:${f.v}`).join(','))
   if (state.steps.size) p.set('steps', [...state.steps].sort((a, b) => a[0] - b[0]).map(([i, n]) => `${i + 1}:${n}`).join(','))
   if (state.sort.key !== DEFAULT_SORT.key || state.sort.dir !== DEFAULT_SORT.dir) p.set('sort', `${state.sort.dir < 0 ? '-' : ''}${state.sort.key}`)
@@ -110,6 +114,7 @@ function fromParams(p) {
   if (p.get('scope') === 'defaults' && !state.sets.size) state.sets.add(SETS[OTHER].key) // links from before the categories
   state.where = p.get('where') === 'layout' ? 'layout' : 'route'
   state.q = p.get('q') || ''
+  state.tower = ['fast', 'slow'].includes(p.get('tower')) ? p.get('tower') : ''
   state.filters = (p.get('f') || '').split(',').map((x) => x.split(':')).filter(([k, op, v]) => COL[k] && OPS[op] && v !== '' && Number.isFinite(Number(v)))
     .map(([key, op, v]) => ({ key, op, v: Number(v) }))
   state.steps = new Map((p.get('steps') || '').split(',').map((x) => [Number(x.slice(0, x.indexOf(':'))) - 1, x.slice(x.indexOf(':') + 1)]).filter(([i, n]) => i >= 0 && n))
@@ -151,6 +156,9 @@ function renderSets() {
   }, x.label, ' ', h('span', { class: 'n' }, n[k]))))
 }
 function renderToggles() {
+  const citadel = state.tower || ROWS.some((l) => l.tw && (!state.sets.size || state.sets.has(l.set)))
+  $('#towerseg').hidden = !citadel
+  for (const b of document.querySelectorAll('#tower button')) b.classList.toggle('on', b.dataset.v === state.tower)
   for (const b of document.querySelectorAll('#where button')) b.classList.toggle('on', b.dataset.v === state.where)
   if ($('#q').value !== state.q) $('#q').value = state.q
 }
@@ -160,8 +168,9 @@ function renderChips() {
   for (const [i, n] of [...state.steps].sort((a, b) => a[0] - b[0])) {
     chips.push(h('button', { class: 'chip step', title: `Remove: ${n}`, onclick: () => { state.steps.delete(i); render() } }, `Step ${i + 1}: `, h('b', {}, short(n)), ' ×'))
   }
-  const any = state.filters.length || state.steps.size || state.q
-  if (any) chips.push(h('button', { class: 'ghost', onclick: () => { state.filters = []; state.steps.clear(); state.q = ''; render() } }, 'Clear filters'))
+  if (state.tower) chips.push(h('button', { class: 'chip', title: 'Remove this filter', onclick: () => { state.tower = ''; render() } }, 'Central tower: ', h('b', {}, state.tower), ' ×'))
+  const any = state.filters.length || state.steps.size || state.q || state.tower
+  if (any) chips.push(h('button', { class: 'ghost', onclick: () => { state.filters = []; state.steps.clear(); state.q = ''; state.tower = ''; render() } }, 'Clear filters'))
   $('#chips').replaceChildren(...chips)
 }
 /** lawyerbodoh's board as a filter: for each step of the route, the rooms a run can meet there, with how many layouts. */
@@ -193,7 +202,8 @@ function renderSteps() {
     h('div', { class: 'stepgrid' }, cols))
 }
 function renderTable(rows) {
-  $('#table thead').innerHTML = `<tr>${COLS.map((c) => `<th class="${[c.text ? 'text' : '', state.sort.key === c.key ? 'sorted' : '', c.pic ? 'pic' : ''].join(' ')}" data-k="${c.key}" title="${esc(c.title)}">${c.pic ? picHtml(c.pic) : ''}<span>${esc(c.label)}</span>${state.sort.key === c.key ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>`
+  const cols = COLS.filter((c) => !c.only || c.only(rows))
+  $('#table thead').innerHTML = `<tr>${cols.map((c) => `<th class="${[c.text ? 'text' : '', state.sort.key === c.key ? 'sorted' : '', c.pic ? 'pic' : ''].join(' ')}" data-k="${c.key}" title="${esc(c.title)}">${c.pic ? picHtml(c.pic) : ''}<span>${esc(c.label)}</span>${state.sort.key === c.key ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>`
   const groups = new Set(rows.map(groupOf)).size > 1 || !state.sets.size
   const per = new Map()
   for (const l of rows) per.set(groupOf(l), (per.get(groupOf(l)) || 0) + 1)
@@ -202,17 +212,17 @@ function renderTable(rows) {
   for (const l of rows) {
     const g = groupOf(l)
     if (groups && g !== last) {
-      out.push(`<tr class="group"><td colspan="${COLS.length}">${esc(groupName(l))} <span>${per.get(g)} layout${per.get(g) === 1 ? '' : 's'}</span></td></tr>`)
+      out.push(`<tr class="group"><td colspan="${cols.length}">${esc(groupName(l))} <span>${per.get(g)} layout${per.get(g) === 1 ? '' : 's'}</span></td></tr>`)
       last = g
     }
-    out.push(`<tr data-i="${l.i}">${COLS.map((c) => {
+    out.push(`<tr data-i="${l.i}">${cols.map((c) => {
       const v = c.get(l)
       const cls = [c.text ? 'text' : '', c.cls || '', !c.text && v === 0 ? 'zero' : ''].join(' ')
       const body = c.key === 's' ? `<a href="${mapUrl(l.slug, l.s)}" target="_blank" rel="noopener">${l.s}</a>` : esc(c.show(l))
       return `<td class="${cls}">${body}</td>`
     }).join('')}</tr>`)
   }
-  if (!rows.length) out.push(`<tr><td class="text empty" colspan="${COLS.length}">No layout matches these filters.</td></tr>`)
+  if (!rows.length) out.push(`<tr><td class="text empty" colspan="${cols.length}">No layout matches these filters.</td></tr>`)
   $('#table tbody').innerHTML = out.join('')
 }
 
@@ -240,6 +250,7 @@ function init() {
   $('#fcol').replaceChildren(...COLS.filter((c) => !c.text && !c.noFilter).map((c) => h('option', { value: c.key }, c.label)))
   $('#fcol').value = 'maxhealth'
   for (const b of document.querySelectorAll('#where button')) b.addEventListener('click', () => { state.where = b.dataset.v; render() })
+  for (const b of document.querySelectorAll('#tower button')) b.addEventListener('click', () => { state.tower = b.dataset.v; render() })
   let timer = 0
   $('#q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); render() }, 150) })
   $('#fadd').addEventListener('click', addFilter)

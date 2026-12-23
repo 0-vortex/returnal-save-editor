@@ -24,7 +24,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1200432
+   "bytes": 1219728
   },
   {
    "slug": "echoing-ruins",
@@ -219,5 +219,5 @@
    "label": "shops"
   }
  ],
- "v": "77a39b021a"
+ "v": "f99c79aa9f"
 };
