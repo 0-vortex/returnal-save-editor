@@ -429,10 +429,16 @@ Super class `UHMQSaveGame`.
 | `UpdateControllerRebindings()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `UpdateHudControllerSettings()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `UpdateWeaponTraitData(NewData: Struct<FInventoryWeaponTraitData>, Player: Object)` | BlueprintCallable | `0x180553ea0` | 491 | calls UTouristGameplayStatics::IsChallengeMode, sub_1800f4cc0, UInventory::GetSavedSkillTree, sub_1800f3e50, sub_1808959ac |  |  |
+| `ClearTutorialNew` (not reflected) | | `0x180530550` |  |  |  |  |
+| `FindTutorial` (not reflected) | | `0x180535ed0` |  |  |  |  |
+| `IsTutorialNew` (not reflected) | | `0x18053cb20` |  |  |  |  |
 | `MarkAsDirty` (not reflected) | | `0x18053ce00` | 65 | calls ~BroadcastDynamicMulticast; engine UHMQSaveGame::MarkAsDirty | read | While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts. |
 | `ResetGameDataNative` (not reflected) | | `0x180545280` | 1150 | calls sub_1800f62c0, sub_1800f6430, sub_1805291f0, sub_180525960, UTouristGameInstance::ConsumeFixedLevelGenParameters, sub_1800a1c30, sub_1804464b0, sub_1804a7220, sub_1805296b0, sub_180445160, sub_180528ce0, sub_180527d50, ~BroadcastDynamicMulticast; engine… | partly | The profile's native reset, called from `BP_SaveGame`'s `ResetGameData`: clears the game data and keeps the settings. Which members count as settings is read from the result (the 22 Dec file), not line by line. RE-090. |
 | `EndTransient` (not reflected) | | `0x180545d10` | 69 | calls sub_18037f2a0, sub_1803393c0 | read | If transient: copies both back and clears the mark. RE-108. |
 | `BeginTransient` (not reflected) | | `0x18054cd10` | 74 | calls sub_18037f2a0, sub_1803393c0 | read | Unless already transient (`+0xab0`): sets the mark and copies `InventoryData` to `InitialInventoryData` and `GameState` to `InitialGameState`. RE-108. |
+| `UpdateThingStats (short form)` (not reflected) | | `0x180553a90` | 35 | calls ~UTouristSaveGame::UpdateThingStats | read | Calls the full update with no object. |
+| `UpdateThingStats` (not reflected) | | `0x180553ac0` | 783 | calls UTouristGameplayStatics::IsChallengeMode, sub_18023c880, sub_1802f7880, UShipLogData::FindEntry, sub_1802f7940, sub_18053c480, sub_1800f55f0, sub_18053cfe0, ~BroadcastDynamicMulticast; engine UEngine::GetWorldFromContextObject, UWorld::InternalGetNetMode | partly | Nothing for a count of 0 or in challenge mode. Resolves the thing's name (ship-log lookups), finds or adds its entry in `Stats.ThingStats`, raises the counter, records data points, marks the profile dirty at the given priority and broadcasts. Read by its branches and calls. RE-109. |
+| `SetTutorialFlag` (not reflected) | | `0x180553dd0` | 199 | calls sub_1800f4fa0; engine FDateTime::UtcNow | read | Adds a tutorial entry (name, UTC now, `bNew` true) and marks the profile dirty at priority 3, or refreshes the time of an existing entry. RE-109. |
 | `Serialize` (not reflected) | | `0x1807b1080` | 39 | calls sub_180545fd0; engine FArchiveUObjectFromStructuredArchive::FArchiveUObjectFromStructuredArchive |  |  |
 
 ## USuspendAndResume

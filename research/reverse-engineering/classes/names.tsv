@@ -48,3 +48,10 @@
 0x180515940	UTouristGameInstance::SetTransientSave
 0x18054cd10	UTouristSaveGame::BeginTransient
 0x180545d10	UTouristSaveGame::EndTransient
+0x180535ed0	UTouristSaveGame::FindTutorial
+0x180553dd0	UTouristSaveGame::SetTutorialFlag
+0x18053cb20	UTouristSaveGame::IsTutorialNew
+0x180530550	UTouristSaveGame::ClearTutorialNew
+0x180553ac0	UTouristSaveGame::UpdateThingStats
+0x180553a90	UTouristSaveGame::UpdateThingStats (short form)
+0x1805039b0	UTouristGameInstance::HasCycleFlag

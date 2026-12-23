@@ -233,7 +233,7 @@ Super class `APlayerState`, config `Engine`.
 | `GetIsLevelPresentable()` → Bool | BlueprintCallable | thunk `0x1807b27b0` | 47 |  |  |  |
 | `HandleClarityChanged(Delta: Float, Total: Float)` |  | `0x1804114d0` | 103 | calls sub_1807b1140 |  |  |
 | `HasEnoughClarity(RequiredClarity: Float)` → Bool | BlueprintCallable BlueprintPure | `0x180411ea0` | 16 |  |  |  |
-| `MulticastRecordLastCharacterDeath()` | Event Net NetMulticast | `0x180417b80` | 828 | calls ~GetProfileSave, sub_180553a90, UTouristGameplayStatics::DetermineCurrentBiome, UBiomeManager::GetBiomeNameStringFromId, sub_180088020, sub_180087fa0, sub_1808959ac, sub_18040e630, sub_18023c880, UShipLogData::FindEntry, sub_1800f54d0, sub_180893c54, su… | partly | Adds to the profile stats `Death_<biome name>` and `Death`, looks up a ship-log entry and marks the profile dirty. The death-place part is not read. RE-104. |
+| `MulticastRecordLastCharacterDeath()` | Event Net NetMulticast | `0x180417b80` | 828 | calls ~GetProfileSave, ~UTouristSaveGame::UpdateThingStats (short form), UTouristGameplayStatics::DetermineCurrentBiome, UBiomeManager::GetBiomeNameStringFromId, sub_180088020, sub_180087fa0, sub_1808959ac, sub_18040e630, sub_18023c880, UShipLogData::FindEntr… | partly | Adds to the profile stats `Death_<biome name>` and `Death`, looks up a ship-log entry and marks the profile dirty. The death-place part is not read. RE-104. |
 | `OnReadyToPlay()` | BlueprintCallable | `0x18041a6a0` | 16 | calls sub_1807b1100 |  |  |
 | `OnRep_ReadyToPlay()` |  | thunk `0x18060cbd0` | 32 | calls ?GetCategoryStats@MemoryMgr@AK@@YAXJAEAUCategoryStats@12@@Z [+467 folded] |  |  |
 | `OnRoomGameReady(Overseer: Object, RoomIndex: Int)` |  | `0x18041a860` | 53 | calls sub_1804041e0 |  |  |

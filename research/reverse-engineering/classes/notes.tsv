@@ -537,3 +537,22 @@
 0x180545d10	read	If transient: copies both back and clears the mark. RE-108.
 0x180548790	read	Adds the flag to `GameState.GameplayFlags`; during a transient save also to the backup when its name is on a fixed list of prefixes and substrings; a new flag marks the profile dirty at priority 3 and broadcasts the flag-changed event; returns whether anything was added. RE-108.
 0x180538bd0	read	Whether the flag is in the backup's flags during a transient save, else in the live flags. RE-108.
+0x180514d30	read	In co-op forwards the change by the two booleans (client to server, server to client); then the profile's `SetFlag`. RE-109.
+0x1804f1d50	read	The same with the profile's `ClearFlag`. RE-109.
+0x1804fd4d0	read	The profile's `GetFlagNonTransient`. RE-108.
+0x18050f2d0	read	Out true and sets the flag when it was not set; out false when it was. RE-109.
+0x1805147d0	read	Adds the name to, or removes it from, the game instance's cycle flags (`+0x610`). RE-109.
+0x180503a40	read	Whether the name is in the game instance's cycle flags. RE-109.
+0x18050f240	read	True and adds the name when it was not in the cycle flags; false when it was. RE-109.
+0x1805159b0	read	Game thread only: the profile's tutorial set (`0x180553dd0`). RE-109.
+0x180501080	read	Game thread only: whether the profile has a tutorial entry of that name. RE-109.
+0x18050f330	partly	Out true and sets the tutorial flag when it was not set, unless a screen of one class is up (not read which). RE-109.
+0x1805003e0	read	Now minus the tutorial entry's stored time, in seconds. RE-109.
+0x18050a3a0	read	The tutorial entry's `bNew`; false without an entry.
+0x1804f1e70	read	Clears the tutorial entry's `bNew` and marks the profile dirty at priority 3.
+0x180553dd0	read	Adds a tutorial entry (name, UTC now, `bNew` true) and marks the profile dirty at priority 3, or refreshes the time of an existing entry. RE-109.
+0x18051c8e0	read	The profile's thing-statistic update for an object or class. RE-109.
+0x18051c940	read	The same for a name and a type. RE-109.
+0x180553a90	read	Calls the full update with no object.
+0x180553ac0	partly	Nothing for a count of 0 or in challenge mode. Resolves the thing's name (ship-log lookups), finds or adds its entry in `Stats.ThingStats`, raises the counter, records data points, marks the profile dirty at the given priority and broadcasts. Read by its branches and calls. RE-109.
+0x180500f00	read	The counter of the thing statistic of that name; 0 without one.

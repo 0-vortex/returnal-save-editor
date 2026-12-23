@@ -122,8 +122,8 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 284 (0.5%; 1.1% by size) |
-| Reflected native classes | 934 | 59 (6.3%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 290 (0.5%; 1.1% by size) |
+| Reflected native classes | 934 | 60 (6.4%) |
 | Reflected native function names | 2,375 | 158 (6.7%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 75 (1.3%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
@@ -132,7 +132,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two boot-time developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there; Mega Debug's own controls by what they call (RE-105), its panels not.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 108 findings, 31 are confirmed in game in whole or in part, 73 are read in code or files only, 4 are hypotheses. The class notes hold 413 functions read and 125 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 109 findings, 31 are confirmed in game in whole or in part, 74 are read in code or files only, 4 are hypotheses. The class notes hold 430 functions read and 127 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -149,7 +149,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | `USuspendAndResume` read: 52 of 59 functions, 7 in part (RE-078, RE-098); the save pump in the game instance's tick read; the profile's 222 accessors not read. Blueprints: `BP_SaveGame`'s decks, reset and intro timers read; the saving-disabled set and the transient save with its flag rules read (RE-108) |
-| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state's state machine, resets and biome handler read (21 of 80 named functions, 3 in part; RE-107), its map serialisation for clients, `StartPlayers` and the statistics not; the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part; the cheat manager's 158 commands sorted into with code and empty, none read beyond that (RE-106); the HUD, progress manager and the values an overlay reads (RE-101 to RE-104) |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state's state machine, resets and biome handler read (21 of 80 named functions, 3 in part; RE-107), its map serialisation for clients, `StartPlayers` and the statistics not; the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part; the cheat manager's 158 commands sorted into with code and empty, none read beyond that (RE-106); the HUD, progress manager and the values an overlay reads (RE-101 to RE-104); the statics that write flags, tutorials and thing statistics read (RE-109), the other 250 or so statics not |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
@@ -229,6 +229,7 @@ New findings of this session (full records below):
 | [RE-106](#re-106) | Of the cheat manager's 158 commands 127 kept their code and 23 are empty (the god modes, spawners, debug-info toggles); the 67 debug key bindings ship but the engine no longer runs them | read in code; untested |
 | [RE-107](#re-107) | The game state's six states, who sets each and what a change does natively and in `BP_GameState`; the path from a death to the game-over screen; what `ResetCycle` and `ResetBiome` clear | read in code; untested |
 | [RE-108](#re-108) | No save is scheduled while a set of names on the game instance is not empty (`GameState` between biomes, `TransientSave` in a daily challenge or for a co-op client); the profile's `InitialInventoryData` and `InitialGameState` are the backup a transient save restores from | read in code; untested |
+| [RE-109](#re-109) | Five kinds of flag and where each lives: persistent gameplay flags, tutorial flags and thing statistics in the profile, cycle flags in the suspend file, game-instance flags and counters in memory only; nothing is counted in challenge mode | read in code; untested. "Memory only" is a hypothesis |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1648,6 +1649,28 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180515550 0x180515940 0x18054cd10 0x180545d10 0x18050e070 0x180538bd0`; `--full 0x180548790` for the flag list; `python3 -I scripts/pe.py "$G/Returnal-Returnal-Win64-Shipping.dll" str 0x1809aeac8`.
 - **Date:** 23 Dec 2026.
 
+### RE-109
+
+- **Question:** the Blueprints set "flags" through several functions. Which kinds are there, where does each live, and which reach a save file?
+- **Answer:** five stores, three of them in the profile, one in the suspend file and one in memory only.
+
+| Kind | Functions (static, on `TouristGameplayStatics` unless said) | Where it lives | Saved in |
+|---|---|---|---|
+| Persistent gameplay flag | `SetPersistentGameplayFlag(Flag, bClientToServer, bServerToClient)`, `ClearPersistentGameplayFlag`, `GetPersistentGameplayFlag`, `GetPersistentGameplayFlagNonTransient`, `OncePersistentGameplayFlag` | the profile's `GameState.GameplayFlags` (`+0x328`), a list of names | `SaveProfile.sav` |
+| Cycle flag | `SetCycleFlag(Flag, bEnabled)`, `HasCycleFlag`, `OnceCycleFlag` | a set of names on the game instance (`+0x610`); a restart empties it (RE-099) | the suspend file's `CycleFlags` |
+| Game-instance flag and counter | `SetGameInstanceFlag`, `SetGameInstanceCounter` and their getters (the HMQ library; `UHMQGameInstance::SetFlag`, `HasFlag`, `OnceFlag`, `SetCounter`, `GetCounter`, `ModifyCounter`) | a set (`UHMQGameInstance +0x1d0`) and a name-to-number map (`+0x220`) | **neither file**, by this reading: the suspend data has no block for them. They last as long as the process |
+| Tutorial flag | `SetTutorialFlag(Flag)`, `GetTutorialFlag`, `OnceTutorialFlag`, `GetSecondsSinceTutorialFlag`, `IsTutorialNew`, `ClearTutorialNewFlag` | the profile's `GameState.Tutorials` (`+0x318`): entries of name, UTC time stamp and `bNew` | `SaveProfile.sav` |
+| Thing statistic | `UpdateThingStats(Thing, Count, SavePriority)`, `UpdateThingStatsByName(ThingName, ThingType, Count, SavePriority)`, `GetThingStats`, `GetThingStatsCount`, `GetThingStatsCountByName`, `SetThingStatsUpdatedFlag`, `ClearThingStatsNewFlag` | the profile's `Stats.ThingStats` (`+0x450`): entries of name, type, time stamp, two data-point lists, `Counter`, `bNew`, `bUpdated` | `SaveProfile.sav` |
+
+  - **Persistent flags** go through `UTouristSaveGame::SetFlag` and `ClearFlag` (RE-108 for the transient rules). In co-op the two booleans decide whether a client forwards the change to the server and the server to the client. `OncePersistentGameplayFlag` reports true the first time and sets the flag.
+  - **Tutorial flags:** setting one adds the entry with the current UTC time and `bNew` true, or refreshes the time of an existing one, and marks the profile dirty at priority 3 (`0x180553dd0`). `OnceTutorialFlag` does nothing while a certain screen is up (`HasScreenByClass`; which screen is not read). `GetSecondsSinceTutorialFlag` is now minus the stored time.
+  - **Thing statistics** (`0x180553ac0`): a count of 0 does nothing, and **nothing is counted in challenge mode**. The entry is found by name or added, its counter raised, the profile marked dirty at the priority given, and a change event broadcast. Types (`EPersistentThingType`): Unknown 0, Item 1, Device 2, Enemy 3, EnemyBoss 4, Death 5, RoomExplored 6, Currency 7, Curse 8, Parasite 9, WeaponKill 10. The death counts of RE-103 are entries of this list named `Death` and `Death_<biome>`; the editor does not touch `Stats`.
+  - **Game-instance flags seen so far:** `RestartGameContinueCycle` (RE-102), `AFSWCinematicTriggered`, `BossStarted`, `TTPhase0Complete` to `TTPhase2Complete`, `TT_ForcedProficiencyRoom`, and the counters `FlowerPoppyCollectCount`, `AudioLogCollectCount`, `TTPhaseCount` (RE-107). The sublevel selector's rows can require or forbid them next to gameplay flags (RE-086).
+- **Not read:** whether anything copies game-instance flags or counters into a save by another path (the Tower's saved data, `TimeslessTowerData`, is a candidate); the data points of a thing statistic (`0x18053cfe0`) and their pruning; the co-op relays.
+- **Status:** read in code; untested. "Neither file" for the game-instance flags is a hypothesis until a save written mid-Tower is compared.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180514d30 0x1805147d0 0x18050f240 0x180553dd0 0x180553ac0`; `python3 -I scripts/atlas.py enum atlas.json EPersistentThingType`; `python3 -I scripts/pe.py "$G/Returnal-HMQGame-Win64-Shipping.dll" export 'UHMQGameInstance@@'`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1708,6 +1731,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
 - RE-097: which ini callers allow a cheat variable; variables of the other modules.
 - RE-098: the write task and what happens to it at exit.
+- RE-109: whether game-instance flags and counters reach a save by another path (compare a save written mid-Tower); the statistics' data points.
 - RE-107, RE-108: nothing tried in game. Unread: the death handler's co-op conditions, `ResetLevel`, `StartPlayers`, the map serialisation for clients; who sets the second save gate (`+0x4a0`); whether a profile can be written during a transient save.
 - RE-099: the restart's unread functions; an in-game check that a forced restart biome holds for one restart only.
 - RE-101 to RE-104 (asked by SpeedrunKit for its overlay): nothing is tried in game. First to settle there: the widget route (create, add to viewport, set text), whether the timer runs during pause, and that `Currency` is the Obolite count. Unread: the comms messages' look, the revive path, `UPlayerHUDInfo`.
