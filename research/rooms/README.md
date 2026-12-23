@@ -96,7 +96,8 @@ The last argument is the room outlines that `research/reverse-engineering/script
   - **Abyssal Scar:** the Delphic Visor (`UR_EyeOfTruthPlatform_00`), then the boss key at `UR_BossKey_Platforms_00`, among the visor's cubes, then the altar `UR_Altar_BossKey_00` and the boss. The altar is a guess, not confirmed: it adds about 2 km to every route but doesn't change the best layout.
   - Overgrown Ruins' tutorial and Crimson Wastes go straight to the boss.
   - Metres are straight lines between room centres, a rough guide.
-- **On the route and in the whole layout:** room fights, elite enemy spots, pickups by kind, chests, reward rooms and shops.
+- **On the route and in the whole layout:** rooms that can lock down, elite enemy spots, pickups by kind, chests, reward rooms and shops.
+  - A room can lock down when a fight spawner in it runs in that biome, and it counts once however many spawners it has. AF rooms carry a `BP_RoomSpawner_Swamp` that only Echoing Ruins runs (its `ActiveBiomes`, RE-115). Overgrown Ruins runs their `BP_RoomSpawnerRoomClearRelay` instead, which the runners confirmed: `AF_Flat_00` and the big room before the portal (`AF_MainpathLarge_00`/`_01`) locked them down. Whether a visit does lock down is a chance not read yet.
   - Enemy spawn points and rooms with hazards are given as min–max over the room variants a first visit can roll.
   - Pickup names are read from class names (Resin = `ColHP_MaxHPUp…` and so on) and are candidates until checked in game.
 

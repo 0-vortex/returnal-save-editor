@@ -52,7 +52,7 @@ DOOR_KINDS = [('door_boss', r'EmptyBossDoorway'), ('door_exit', r'DoorBiomeExit'
 DOOR_LABELS = {'door_main': 'doors', 'door_optional': 'optional doors', 'door_locked': 'locked doors', 'door_arena': 'arena doors',
                'door_exit': 'biome exit doors', 'door_boss': 'boss doorways'}
 
-COUNTS = [('fights', 'room fights'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
+COUNTS = [('fights', 'rooms that can lock down'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
           ('elites', 'elite enemy spots'), ('hazard_rooms_min', 'rooms with hazards, min'), ('hazard_rooms_max', 'rooms with hazards, max')] + \
          [(k, label) for k, label, _ in GROUPS] + \
          [('grapple', 'pickups on grapple spots'), ('reward_rooms', 'reward rooms'), ('shops', 'shops')]
@@ -83,6 +83,16 @@ def template_names(generator, folder, variant):
     return ' + '.join(s[2][int(ch)] for ch, s in zip(variant, sets) if s is not None and ch != 'x')
 
 
+# Rooms that can lock down (RE-115, and the runners): a room whose levels hold a room overseer that fights, that is
+# any BP_RoomSpawner class, the relay spawner included, or BP_TheiaEnemySpawner; BP_RoomOverseerEmpty doesn't. A
+# spawner starts only in the biomes on its ActiveBiomes list: BP_RoomSpawner_Swamp, which AF rooms carry for Echoing
+# Ruins, is Swamp only. The relay spawner is tagged AlienForest and counts in Overgrown Ruins only, where the runners
+# saw AF_Flat_00 and the big room before the portal (AF_MainpathLarge) lock down. A room counts once, however many
+# spawners it has; whether a visit does lock down is a chance not read yet.
+LOCKDOWN_RX = re.compile(r'^BP_(RoomSpawner.*|TheiaEnemySpawner)_C$')
+LOCKDOWN_BIOMES = {'BP_RoomSpawner_Swamp_C': {'Swamp'}, 'BP_RoomSpawnerRoomClearRelay_C': {'AlienForest'}}
+
+
 class Model:
     """The room maps' content and the room selectors, read once."""
 
@@ -92,8 +102,13 @@ class Model:
         self.level_vec = defaultdict(Counter)    # level (lower) -> key -> count
         self.level_other = defaultdict(Counter)  # level (lower) -> class -> count
         self.room_levels = defaultdict(set)      # room (lower) -> levels (lower)
+        self.level_spawners = defaultdict(Counter)  # level (lower) -> lockdown spawner class -> count
         for r in build.read_tsv(contents_file):
             cls, n = r['class'], int(r['count'])
+            if LOCKDOWN_RX.match(cls):
+                self.room_levels[r['room'].lower()].add(r['level'].lower())
+                self.level_spawners[r['level'].lower()][cls] += n
+                continue
             kind = next((k for rx, k in rules if rx.match(cls)), None)
             if not kind:
                 continue
@@ -101,8 +116,6 @@ class Model:
             self.room_levels[r['room'].lower()].add(lv)
             if kind == 'enemy spawns':
                 self.level_vec[lv]['enemies'] += n
-            elif kind == 'fight':
-                self.level_vec[lv]['fights'] += n
             elif kind == 'hazards':
                 self.level_vec[lv]['hazards'] += n
             elif kind in ('pickups', 'items'):
@@ -138,10 +151,12 @@ class Model:
         entries = self.selectors.get(room.lower(), [])
         in_selector = {e['sublevel'].lower() for e in entries}
         base, other, options = Counter(), Counter(), []
+        spawners = Counter()
         for lv in self.room_levels.get(room.lower(), ()):
             if lv not in in_selector:
                 base.update(self.level_vec[lv])
                 other.update(self.level_other[lv])
+                spawners.update(self.level_spawners[lv])
         chance = ''
         for e in entries:
             if e['required_instance_flags'] or e['forbidden_instance_flags']:
@@ -158,8 +173,10 @@ class Model:
             else:  # always loads, or loads with the others
                 base.update(self.level_vec.get(lv, Counter()))
                 other.update(self.level_other.get(lv, Counter()))
+                spawners.update(self.level_spawners.get(lv, Counter()))
         if options and chance and float(chance) < 100:
             options.append(Counter())
+        base['fights'] = 1 if any(n and generator in LOCKDOWN_BIOMES.get(c, {generator}) for c, n in spawners.items()) else 0
         self.models[key] = (base, other, options)
         return self.models[key]
 

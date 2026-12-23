@@ -113,7 +113,7 @@ def main():
                   'the boss. Overgrown Ruins and Crimson Wastes go straight to the boss. A route teleports where that saves the walk, a teleport '
                   'counted as 60 m when choosing (5 to 10 s); Route metres are the metres walked, and Route via names the stops and teleports. '
                   'The Route columns count what is in the route\'s rooms.'),
-        ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Room fights: rooms with a fight spawner. '
+        ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Rooms that can lock down: rooms with a fight spawner that runs in the biome, each room once (BP_RoomSpawner_Swamp runs in Echoing Ruins only, the relay spawner in Overgrown Ruins only); whether a visit locks down is a chance not read yet. '
                                     'Enemy spawn points: the spawn spheres, closets and proximity spawners in the room maps, where enemies can '
                                     'appear, not how many come; compare them within one biome. Elite enemy spots: the layout\'s EliteEnemy '
                                     'locators. Rooms with hazards: rooms whose map has hazard actors (beams, spike grids, thorn vines ...). '

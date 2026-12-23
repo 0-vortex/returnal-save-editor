@@ -206,8 +206,7 @@ def main():
 
     index = {'built': f'{date.today():%d %b %Y}', 'biomes': [],
              'groups': [{'key': k, 'label': LABELS[k]} for k in LOCATOR_GROUPS],
-             # runners call a room that locks them in until its enemies are dead a lockdown
-             'counts': [{'key': k, 'label': 'lockdown rooms' if k == 'fights' else label} for k, label in COUNTS]}
+             'counts': [{'key': k, 'label': label} for k, label in COUNTS]}
     route_rooms = defaultdict(set)
     listing = {'biomes': [], 'sets': [], 'layouts': []}
     for bi, (generator, (biome, _)) in enumerate(BIOMES.items()):
