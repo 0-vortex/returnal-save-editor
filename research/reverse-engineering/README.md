@@ -66,6 +66,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `atlas.py build DLL LISTING OUT.json`, then `areas`, `sheet`, `skel`, `fn`, `enum`, `find` | A map of the whole module from its reflection data and a full listing: classes, properties with offsets, functions with their code, structs, enums, and what each function calls. `skel` prints a function without the bookkeeping. See [Coverage](#coverage). |
 | `bp-index.py build DUMP_DIR OUT.json`, then `stats`, `who`, `pkg`, `sheet`, `children`, `natives` | An index of every Blueprint package from the asset reader's dumps: parent class, functions with bytecode size, and the native and Blueprint functions each one calls. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
+| `cvars.py DLL ATLAS.json [PREFIX…]` | Every console variable the module registers in its static initialisers: name, type, default, flags and help text. The game module's list is kept in [`console-variables.tsv`](console-variables.tsv). |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
 | `traits.py ENUM.txt TABLE.txt [ALTFIRE.txt]` | Builds [`weapon-traits.md`](weapon-traits.md) from the dumps of the trait enum and tables. |
@@ -120,8 +121,8 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 211 (0.4%; 0.9% by size) |
-| Reflected native classes | 934 | 44 (4.7%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 218 (0.4%; 0.9% by size) |
+| Reflected native classes | 934 | 45 (4.8%) |
 | Reflected native function names | 2,375 | 113 (4.8%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
@@ -130,7 +131,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 95 findings, 31 are confirmed in game in whole or in part, 60 are read in code or files only, 4 are hypotheses. The class notes hold 270 functions read and 82 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 97 findings, 31 are confirmed in game in whole or in part, 62 are read in code or files only, 4 are hypotheses. The class notes hold 270 functions read and 87 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -145,7 +146,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
-| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy and the map's geometry not read |
+| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
@@ -214,6 +215,8 @@ New findings of this session (full records below):
 | [RE-093](#re-093) | What a boot environment loads and lets go of: boot layers by game tag, transient layers dropped once the generator has booted, global sublevels moved over from the old biome instead of reloaded, an unload delay while the landscape is busy | read in code |
 | [RE-094](#re-094) | `UBiomeManager` has a static `OverrideBiome` no shipped content sets; its four per-biome getters ignore the biome they are given; `GetBiomeLevelNameFromId` throws for a biome without a room prefix | read in code |
 | [RE-095](#re-095) | A room loads and shows by two counts: an active count above zero means loaded, a visible count above zero means shown; the room actor moves one step at a time (unloaded, hidden, visible) and broadcasts ten events on the way. In co-op the server's choice of sublevels is replicated | read in code; the policy that changes the counts is not read |
+| [RE-096](#re-096) | The game has its own switches for room streaming: fifteen plain console variables, among them the heuristic (`Everything`, `TwoDeepConnections`, `Distance`), the distance, never unload and never hide. Most are read once, when a biome's generator begins play | read in code; untested |
+| [RE-097](#re-097) | The game module registers 240 console variables; the list with types, defaults and help texts is in `console-variables.tsv`. 36 are marked cheat, the eleven `SuspendAndResume.*` ones among them | the list is read from the module; that a cheat variable cannot be set in this build is a hypothesis |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1362,6 +1365,50 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180354220 0x180361ed0 0x180342510 0x180357e70`; the sheet [`classes/level-gen-rooms.md`](classes/level-gen-rooms.md); `python3 -I scripts/atlas.py enum atlas.json ERoomState EStreamingHeuristic`.
 - **Date:** 23 Dec 2026.
 
+### RE-096
+
+- **Question** (RE-095 left it open): what decides which rooms are loaded, and does the game have its own switches for it?
+- **Answer:** the generator decides by a heuristic, and fifteen plain console variables steer it.
+  - **Three heuristics** (`EStreamingHeuristic`, kept at generator `+0x338`): `Everything` 0 asks for every room at once (`0x18036bd10`); `TwoDeepConnections` 1 loads the initial rooms and then follows the player's room (`0x18036bed0`); `Distance` 2, the default, does that and also registers the players' streaming focus with a spatial grid, whose cell changes load and drop rooms by distance (`0x18036b9b0`, `OnStreamFocusSpatialCellChanged`).
+  - **The initial rooms** (`LoadInitialAndAlwaysVisibleRooms`, `0x18035a1b0`): rooms whose layout entry has `bShouldInitialLoad`; rooms that contain boot layers; with the always-visible switch, rooms tagged `AlwaysShow`; with the root-rooms switch, rooms without a parent that are not tagged `NotInitialLoaded`. Each gets a reason name the room keeps (`InitialLoadReason`).
+  - **After that** `OnPlayerRoomChanged` (`0x18035efa0`) lets go of the initial holds and calls `ActivateConnectingRooms` for the room entered and `DeactivateConnectingRooms` for the room left.
+  - **The switches**, all registered by the game module with flags 0 (not cheat) and set in no shipped config:
+
+    | Variable | Default | Read by | What it is |
+    |---|---|---|---|
+    | `HMQ.LevelGenStreaming_Debug_Heuristic` | 2 | the generator's `BeginPlay` | 0 `Everything`, 1 `TwoDeepConnections`, 2 `Distance` |
+    | `HMQ.LevelGenStreaming_Debug_Distance` | 14000 | `BeginPlay`, and live in `UpdateStreamerPositionInternal` | "Distance of a room from player needed to start streaming it", for `Distance` |
+    | `HMQ.LevelGenStreamingHeight` | 6750 | the same two | height of the player's streaming volume |
+    | `HMQ.LevelGenStreamingPlayerForwardPercent`, `…PlayerWidthPercent` | 75, 40 | live | how much of the volume lies ahead and to the sides |
+    | `HMQ.LevelGenStreaming_Debug_PlayerRadiusMethod` | 0 | live | not read |
+    | `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms` | 0 | `BeginPlay` → every room's `Setup` | by its name the room's `bNeverDecrementActiveCount`: a room once loaded stays loaded |
+    | `HMQ.LevelGenStreaming_Debug_NeverHideRooms` | 0 | the same | by its name `bNeverDecrementVisibleCount`: a room once shown stays shown |
+    | `HMQ.LevelGenStreaming_Debug_LoadInAlwaysVisibleRooms` | 0 | `BeginPlay` (`+0x33a`) | rooms tagged `AlwaysShow` are loaded with the initial rooms |
+    | `HMQ.LevelGenStreaming_Debug_TreatRootRoomsAsInitial` | 0 | `LoadInitialAndAlwaysVisibleRooms` | rooms without a parent count as initial rooms |
+    | `HMQ.LevelGenStreaming_Debug_LoadAllAfterInitial` | 0 | `FinishedLoading` | every room is marked for loading after the initial load |
+    | `HMQ.LevelGenStreaming_Debug_LODBehavior` | 1 | `BeginPlay`, the room's `Setup` | not read |
+    | `HMQ.LevelGenStreaming_Debug_TeleportHack` | 0 | `ATeleport::EnableTeleport`, `DisableTeleport` | not read |
+    | `HMQ.LevelGenStreamingDressingHack` | 1 | the room's `SetupLevelChunk` | not read |
+    | `HMQ.LevelGenStreaming_Debug_PlayerRadiusMethodInCombat` | 0 | nothing | dead |
+
+  - **Timing.** The five that `BeginPlay` copies (`0x180342740`) are fixed for a biome once its generator has begun play: a change applies to the next biome entered. The never-unload and never-hide switches reach the rooms at their `Setup`, in `ActivateStreamingBehavior` (`0x18033ccdb`).
+- **Not read:** `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line (about 6.7 KB: how deep "connecting" goes, how cells map to rooms); `UpdateStreamerPositionInternal`; which of the two never-switches lands in which room flag (taken from the names).
+- **Status:** read in code; untested. A plain console variable can be set from the console or from an `Engine.ini` line, as `HMQ.LevelGenCacheForcedSeed` is (RE-004, RE-005, confirmed in game for that one).
+- **Reproduce:** `python3 -I scripts/cvars.py "$G/Returnal-Returnal-Win64-Shipping.dll" atlas.json HMQ.LevelGenStreaming`; `python3 -I scripts/atlas.py skel atlas.json --full 0x180342740 0x18035a1b0`; the names in the initialiser at `0x18001d5c0`.
+- **Date:** 23 Dec 2026.
+
+### RE-097
+
+- **Question:** which console variables does the game itself have?
+- **Answer:** 240 in the game module, listed in [`console-variables.tsv`](console-variables.tsv) with type, default, flags and help text (`scripts/cvars.py`). 150 start with `Tourist.`, 47 with `HMQ.`, 11 with `SuspendAndResume.`, 10 with `Returnal.`.
+  - **36 are marked cheat** (flags `0x1`). In a stock UE 4.25 shipping build the console and the `[ConsoleVariables]` section of `Engine.ini` both refuse a cheat variable, so these would stay at their defaults: **hypothesis**, the Core module of this build is not read for it. The level-generation ones (RE-096, RE-004) are not marked.
+  - **`SuspendAndResume.*`, all cheat:** `AutoResume` (1), `InitialAutoSaveMode` (1: "0 = None, 1 = OnPlayerRoomChanged, 2 = OnWentToBackground, 4 = OnWentToSuspend, 7 = All"), `InvalidateOnBackground` (1), `InvalidateOnDeactivate` (1), `AllowRevalidate` (1), `SaveParity` (1), `MaxSafeLocationDistance` (500), `CombatRange` (10000), `BiomeWaitCutoff` (3), `ResumeWaitDelay` (1), `TeleportStreamingVolumeSize` (5000). Their readers are not traced yet; they belong to the open questions of RE-078.
+  - **Also:** `BiomeBootEnvironment.EnableInheritGlobalSublevels` (cheat, RE-093); `Tourist.Online.UseLevelStreamingNetworkActor` and `…ClientLevelLoadDelay` (RE-095); `Returnal.Player.DisabledWhileWaitingForLevelGen` (1), `Returnal.Player.RemotePlayerSuitType` (2).
+- **Limits of the extractor:** it reads the first 0x110 bytes of each static initialiser that registers a variable; three variables come out without a type and one string variable without its flags. Variables registered by other modules (the engine's, the `HMQ*` modules') are not in the list.
+- **Status:** the list is read from the module. Which variables do anything is known only for those a finding names.
+- **Reproduce:** `python3 -I scripts/cvars.py "$G/Returnal-Returnal-Win64-Shipping.dll" atlas.json > console-variables.tsv`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1387,6 +1434,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | The same variant folder | the template decks in `SaveProfile.sav` (RE-048) | confirmed in game | no mod |
 | The same file and layout from the profile alone | not possible (RE-006) | read in code | |
 | The same room variants (hazards) | unknown: a new pick each run (RE-053); its random source is not read | open | |
+| Every room of a biome loaded from the start, or rooms that never unload | the console variables `HMQ.LevelGenStreaming_Debug_Heuristic 0` or `HMQ.LevelGenStreaming_Debug_NeverUnloadRooms 1`, set before the biome is entered (RE-096) | read in code; untested | a console, or an `Engine.ini` line as for the forced seed |
 | A launch that starts in Echoing Ruins, from a save | the flag `SwampMode` (RE-010), with `ActComplete01` so a restart agrees (RE-009) | read in code; T1 not run | no mod |
 | A launch that starts in a chosen biome | the launch option `-BootBiome=<biome>` (RE-012) | confirmed in game, six biomes; it writes story flags into the profile | no mod |
 | A separate profile and config for a test, with the live save untouched | the launch option `-saveddirsuffix=<name>` (RE-019) | confirmed in game (layout-newgame §H) | no mod. The new folder has default settings |
@@ -1416,7 +1464,8 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-079: none of the hook points is tried from a mod; a co-op client. (The states a teleport waits for: RE-092.)
 - RE-092, RE-093: `BootDestinationEnvironment` line by line; the fully-unloaded handler's queue; what the game tags are.
 - RE-094: the prefix table's keys; whether `OverrideBiome` does anything useful from a mod.
-- RE-095: the generator's streaming policy (which rooms each heuristic keeps loaded and shown); the set-up and load functions line by line; a mod binding the room events.
+- RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
+- RE-097: whether a cheat-marked variable can be set in this build; the readers of the `SuspendAndResume.*` variables (with RE-078).
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.

@@ -1,0 +1,242 @@
+# Console variables registered by the game module (Returnal-Returnal-Win64-Shipping.dll, Steam build of 25 Apr 2023).
+# Generated: python3 -I scripts/cvars.py DLL atlas.json. Columns: name, type, default, flags (0x1 = cheat), help. "?" = not found by the extractor.
+ActorPlacementAdjuster.Enable	int	0	0x0	Enable ActorPlacementAdjuster component in game at the place of PreventFallingOffWorld component.
+BiomeBootEnvironment.EnableInheritGlobalSublevels	bool	1	0x1	Support inheriting Global Sublevels.
+BiomeManager.HandleLevelGenBaseActorDestroy	int	0	0x0	If enabled BiomeManager will take care of destroying LevelGenBaseActor when it has completed shutting down.
+Cinematics.EndSequenceOffset	int	1	0x1	End frame offset for cinematic sequences.
+Dev.PSOLocalToBuildMachineCopyFreq	int	5	0x4	The time between PSO copies from local machine to build machine. Measured in minutes.
+hmq.AsyncLoadingTimeLimitDuringBiomeTransition	int	0	0x0	Maximum amount of time to spend doing asynchronous loading during biome transition. Measured in ms per frame.
+HMQ.BlockAllEnemySpawns	int	0	0x1	If true, rooms will not spawn enemies on enter.
+HMQ.CombatLabelControl	bool	1	0x0	Hide HUD labels during combat
+HMQ.DistanceSortOnScreenThings	bool	1	0x0	
+HMQ.EnableDiscoverableCache	int	1	0x1	If true, then the optimized discoverables cache will be used.
+HMQ.EnableDiscoverableFrustumCheck	int	1	0x1	Consider frustum when setting item visibility.
+HMQ.EnableDiscoverableFrustumCheckItemRadius	float	300	0x1	Radius of item used in intersection check
+HMQ.EnemyHealthIsCombatPointer	int	0	0x0	
+HMQ.Fluid.Player.Modify	string	"none"	?	Modify fluid parameters
+HMQ.ForceIdenticalLevelGen	int	0	0x0	Forcing Identical Level Gen per Biome.
+HMQ.HUDLabelAsyncTrace	float	1	0x1	Use async traces
+HMQ.IgnoreRoomSnapshotOnClient	int	0	0x0	Skip applying any snapshot stuff on client when room has been loaded.
+HMQ.LevelGen_ChonkIdentifier	int	0	0x0	Help track down them chonky chonky levels
+HMQ.LevelGenCacheEnabled	int	1	0x0	Enable loading of offline generated levels
+HMQ.LevelGenCacheForcedSeed	string	"0"	?	If non-zero, override random seed with this exact seed when loading a biome layout
+HMQ.LevelGenFlagFallback	bool	1	0x0	If there are no biome layouts for the current persistent flag combination, reset flags to safe values.
+HMQ.LevelGenOverlayFocusOnPlayer	int	0	0x0	Toggles whether the level overlay should focus on the player or not
+HMQ.LevelGenOverlayListDetached	int	0	0x0	Whether the list of rooms is detached from the main pane or not.
+HMQ.LevelGenOverlayListSorting	int	2	0x0	0 for unsorted; 1 for sorted in a single column; 2 for sorted into multiple columns.
+HMQ.LevelGenOverlayListSublevels	int	1	0x0	Also include sublevels in the room list.
+HMQ.LevelGenOverlayListUnloadedRooms	int	1	0x0	Also include unloaded rooms in the room list.
+HMQ.LevelGenOverlayLoadedLevelsLoadTime	int	1	0x0	Loaded levels will display their load time.
+HMQ.LevelGenOverlayShowMap	int	1	0x0	Is the map visible on the overlay? You decide.
+HMQ.LevelGenOverlayVisible	int	0	0x0	Put the little loading map up in your screen.
+HMQ.LevelGenOverlayVisibleLevelsLoadTime	int	1	0x0	Visible levels will display their load time.
+HMQ.LevelGenStreaming_Debug_Distance	int	14000	0x0	Distance of a room from player needed to start streaming it. Only used when StreamingHeuristic is set to Distance
+HMQ.LevelGenStreaming_Debug_Heuristic	int	2	0x0	Level gen streaming heuristic.
+HMQ.LevelGenStreaming_Debug_LoadAllAfterInitial	int	0	0x0	Two-deep streaming will go ahead and mark all rooms for loading after the initial load. Hopefully the order won't break...
+HMQ.LevelGenStreaming_Debug_LoadInAlwaysVisibleRooms	int	0	0x0	Level gen streaming always visible rooms always streamed in.
+HMQ.LevelGenStreaming_Debug_LODBehavior	int	1	0x0	Level gen streaming LOD behavior.
+HMQ.LevelGenStreaming_Debug_NeverHideRooms	int	0	0x0	Level gen streaming never hide rooms.
+HMQ.LevelGenStreaming_Debug_NeverUnloadRooms	int	0	0x0	Level gen streaming never unload rooms.
+HMQ.LevelGenStreaming_Debug_PlayerRadiusMethod	int	0	0x0	Level gen streaming player radius method.
+HMQ.LevelGenStreaming_Debug_PlayerRadiusMethodInCombat	int	0	0x0	Level gen streaming player radius method while in combat
+HMQ.LevelGenStreaming_Debug_TeleportHack	int	0	0x0	Teleport hack. CVar for now because if someone panics we can just flip a switch in data.
+HMQ.LevelGenStreaming_Debug_TreatRootRoomsAsInitial	int	0	0x0	Rooms without a parent room will be considered an initially loaded room. The default for a long time, it will be turned off VERY soon.
+HMQ.LevelGenStreamingDressingHack	int	1	0x0	In lieu of a systemic change, here's a hack
+HMQ.LevelGenStreamingHeight	int	6750	0x0	Height of the player's streaming volume
+HMQ.LevelGenStreamingPlayerForwardPercent	int	75	0x0	Maximum percentage of volume to place in front of player's view/movement direction
+HMQ.LevelGenStreamingPlayerWidthPercent	int	40	0x0	Maximum percentage of volume to place to either side of player's view/movement direction
+HMQ.Minimap.AsyncCustomRender	bool	1	0x0	By default, enable async CustomRender.
+HMQ.Minimap.EnableRendering	int	1	0x0	Enable or disable minimap rendering. Enabled by default.
+HMQ.OfflineLevelGenFilter	?	?	?	Filters what data the generation is run on from the available data tables. Use Biome+Biome or Biome+RowName
+HMQ.OfflineLevelGenNumMaps	int	0	0x0	Overrides the number of maps generated for every pattern
+HMQ.OP.IgnoreDestroyedACtorsOnRespawn	int	0	0x0	Decide whether to ignore Destoryed Actors on Room respawn. 0(default): Disabled, 1: Enable tracking of destroyed actors, and check if they're unexpectedly found, 2:Enable tracking of Destroyed actors and skip them on room respawn.
+HMQ.PingBypass	int	0	0x0	1 or 0. Enable/disable ping system. Defaults to 0
+HMQ.PingEnabled	int	1	0x0	1 or 0. Enable/disable ping system. Defaults to 0
+HMQ.TickTrackedActorsMethod	int	2	0x0	Determine tracked actor update method. 0(default): Parallel, 1: GameThread, 2: Async
+MP.Opt.ClientLongScopedMovement	bool	1	0x0	Enable to have all the movement happening for the client on the server in the same scoped movement, deferring overlap updates to the end of the scope.
+MP.Opt.ClientParallelUpdateAnimation	bool	1	0x0	Enable to have client ParallelUpdateAnimation to actually be done parallel and not in game thread. This is achieved by passing false for bNeedsValidRootMotion
+MP.Opt.SingleNetworkedCharacterUpdatePerFrame	bool	1	0x0	Enable an optimisation to ditch a second recieved character movement update, this occurs when client and host are running at slightly different frame rates.
+MP.Opt.SkipClientControllerUpdateRotation	bool	1	0x0	Enable to skip calling UpdateRotation on the client's PlayerController
+r.BloomQuality	bool	1	?	
+r.MotionBlurQuality	bool	1	?	
+r.PlayerFluidManager.ConeDistance	float	1500	0x0	cull cone distance
+r.PlayerFluidManager.FovMultiplier	float	1	0x0	FOV multiplier for culling obstacle objects
+r.ScreenPercentage	bool	1	?	
+r.SDR.SDRCalibrationMin	bool	1	?	
+Returnal.Player.AutoTeleportClientToHost	int	0	0x0	Automatically teleports the client player to the host player's position every few seconds.
+Returnal.Player.AutoTeleportHostToClient	int	0	0x0	Automatically teleports the host player to the client player's position every few seconds.
+Returnal.Player.AutoTeleportTimeInterval	float	10	0x0	When AutoTeleportHostToClient or AutoTeleportClientToHost is enabled, sets the time interval between teleports.
+Returnal.Player.CameraDeltaTimeThreshold	float	0.03	0x0	Threshold to use when checking for significant variations in delta time
+Returnal.Player.DisabledWhileWaitingForLevelGen	int	1	0x0	How player is disable waiting for level generation to complete? -1 = no disabling, 0 = Movement Mode to MOVE_None and Visibility off, 1 = Same as 0 + disable collisions using collision profile, 2 = Same as 0 + disable collisions using ActorControllerComponent
+Returnal.Player.RefreshAllNGPCompsUsingPlayerMesh	bool	1	0x0	1 or 0. Enable/disable. If true, ALL NGParticleComponents using this player's mesh get deactivated / refreshed when mesh resource changes
+Returnal.Player.RegisterNgpSkeletalMeshForRemote	int	0	0x0	Should Remote PlayerCharacters register their own NGP Skeletal Mesh resource?
+Returnal.Player.RegisterNgpSkeletalMeshForRemoteSameAsLocal	int	0	0x0	Should Remote PlayerCharacters register their own NGP Skeletal Mesh resource but with same name as for local?
+Returnal.Player.RemotePlayerSuitType	int	2	0x0	0 = Default suit, 1 = Remote version of Default suit, 2 = Remote version of all suits (inc. DLC), 3 = Same as Local Suit
+Returnal.Player.UseRestartFallingFix	bool	1	0x0	1 or 0. Enable/disable. If true, don't set default movement mode in Restart() if player is in cinematic with MOVE_Flying mode
+Say.AudioLevelMultiplier	float	1	0x0	
+Say.AudioLevelThreshold	float	0.1	0x0	
+Say.EntryMinDuration	float	0.25	0x0	
+SCEAutomation.EnableInEditor	int	0	0x0	Injects the ASCEAutomationActor also in editor game worlds.
+SCEAutomation.SetPositionMode	int	0	0x0	SetPosition Mode: 0=C++ 1=Blueprint (Not used)
+SuspendAndResume.AllowRevalidate	bool	1	0x1	Can crash protection suspend point be re-enabled after coming back to the game?
+SuspendAndResume.AutoResume	bool	1	0x1	Should we automatically resume the game if save data exists?
+SuspendAndResume.BiomeWaitCutoff	float	3	0x1	The amount of time waiting for Biome to be ready before completing resume
+SuspendAndResume.CombatRange	float	10000	0x1	Enemies this many UE units away are not considered for combat checks.
+SuspendAndResume.InitialAutoSaveMode	int	1	0x1	Set the initial auto save mode bit mask to be used when launching the game. 0 = None, 1 = OnPlayerRoomChanged, 2 = OnWentToBackground, 4 = OnWentToSuspend, 7 = All
+SuspendAndResume.InvalidateOnBackground	bool	1	0x1	Is crash protection invalidated if we open control center or other PS overlay?
+SuspendAndResume.InvalidateOnDeactivate	bool	1	0x1	Is crash protection invalidated if we deactivate the game (e.g. long press PS button)?
+SuspendAndResume.MaxSafeLocationDistance	float	500	0x1	The maximum distance of the player from the current safe location to still allow suspending.
+SuspendAndResume.ResumeWaitDelay	float	1	0x1	The amount of extra time to wait for before fading out from the black screen when resuming
+SuspendAndResume.SaveParity	bool	1	0x1	Should Persistent save and Suspend & Resume data saving have parity?
+SuspendAndResume.TeleportStreamingVolumeSize	float	5000	0x1	The streaming area that we require to be loaded before we teleport player in to the target room.
+Tourist.Activation.HideFarawayRooms	float	0	0x0	Hide rooms (from rendering) that are not active or adjacent to an active room.
+Tourist.ArcadeAllowGlobalMilestone	int	0	0x1	
+Tourist.ArcadeDefaultScoreOverride	int	-1	0x1	
+Tourist.ArcadeGlobalMilestoneRequestCount	int	20	0x1	
+Tourist.ArcadeTotalScoreOverride	int	-1	0x1	
+Tourist.AsyncDamageShapeUpdate	bool	1	0x0	By default, enable async DamageShapeUpdate.
+Tourist.Beams.EnableShortCollisionDebug	int	0	0x0	Show special debug info for beams that collide within a short distance of their origin
+Tourist.BetaBuild	int	0	0x0	Tourist Beta Build override: 0=Normal, 1=Beta
+Tourist.BulletManager.AsyncRaycasts	bool	1	0x0	Whether to use the async raycast system for detecting bullet collisions.
+Tourist.BulletManager.BulletActivationDeadzoneRadius	float	0	0x0	Distance from the listener bullets need to be to become audible
+Tourist.BulletManager.BulletMeshShadows	int	0	0x0	Toggles whether bullet instanced mesh shadows are enabled. Only takes effect when the instanced mesh is initialized.
+Tourist.BulletManager.CollisionEffectAlsoOnDamage	int	0	0x0	Spawn bullet collision effect also on damage collisions. For testing purposes.
+Tourist.BulletManager.CullingDistance	float	300	0x0	Distance between priority bullets used by the culling system
+Tourist.BulletManager.CullingDistanceHighVelocity	float	2000	0x0	Distance between priority bullets used by the culling system
+Tourist.BulletManager.CullingDistanceMargin	float	100	0x0	Distance between priority bullets used by the culling system
+Tourist.BulletManager.CullingInnerRadius	float	2000	0x0	
+Tourist.BulletManager.CullingPriorityMargin	float	0	0x0	Percentage of distance
+Tourist.BulletManager.DeltaTimeCap	float	0.0333333	0x0	if bigger then 0 then delta time will never be bigger then this number, works only if UseFixedStep is not 0
+Tourist.BulletManager.DrawBulletActivationDeadzone	int	0	0x0	Draws deadzone radius
+Tourist.BulletManager.DrawDistanceBuckets	int	0	0x0	Shows the number of bullets in each distance bucket.
+Tourist.BulletManager.DrawQuadIdentifier	int	0	0x0	Ture = Draws colour of the quad its it. False = Draws green for accepted bullets.
+Tourist.BulletManager.DrawRejectionRadius	int	1	0x0	Toggles Drawing rejection raduis debug spheres
+Tourist.BulletManager.DrawStats	int	0	0x0	Shows numbers like the total active bullets
+Tourist.BulletManager.ForceHighLightIntensity	int	0	0x0	Forces all bullet pointlights to have intensity of 10000
+Tourist.BulletManager.ForceLightPreset	int	0	0x0	Use any value in EBulletLightPreset, if -1 then doesn't force
+Tourist.BulletManager.HighlightBulletsWithLights	int	0	0x0	Draws a debug sphere around bullets that have lights attached.
+Tourist.BulletManager.LetLeadersCrossQuads	int	0	0x0	
+Tourist.BulletManager.LimitHighVelocityBullets	bool	1	0x0	Shows numbers like the total active bullets
+Tourist.BulletManager.LimitLeaders	int	1	0x0	Whether to limit the number of audible bullets per quad
+Tourist.BulletManager.LimitRaycasts	bool	1	0x0	Whether to limit the number of raycasts which can be performed each frame
+Tourist.BulletManager.MaxAudioCullsPerFrame	int	50	0x0	The maximum number of bullets that can process audio culling per frame.
+Tourist.BulletManager.MaxBulletLeaders	int	4	0x0	Maximum number of audible bullets per event per quad
+Tourist.BulletManager.MaxLightUpdatesPerFrame	int	50	0x0	The maximum number of bullets that can process lights per frame.
+Tourist.BulletManager.MaxRaycastsPerFrame	int	200	0x0	The maximum number of bullet raycasts that can be performed per frame.
+Tourist.BulletManager.MaxTravelSoundUpdatesPerFrame	int	50	0x0	The maximum number of bullets that can process travel sounds per frame.
+Tourist.BulletManager.PrintVelocity	int	0	0x0	Shows numbers like the total active bullets
+Tourist.BulletManager.QuadMargin	float	50	0x0	
+Tourist.BulletManager.RaycastTrackerLogging	int	0	0x0	Logs the state of bullet raycasts each frame
+Tourist.BulletManager.RTPCInterpolationTime	float	2000	0x0	
+Tourist.BulletManager.RTPCInterpolationTimeHighVelocity	float	1000	0x0	
+Tourist.BulletManager.UpdateAllBullets	int	0	0x0	Toggles whether the bullet audio culling system uses the setting in the debug manager or accepts values from the console. Note that switching to console will not start with the values you have set in the audio manager so make sure to set them in the console when first switching!
+Tourist.BulletManager.UseAudioCulling	int	1	0x0	Toggles whether bulletmanager uses the audio culling system
+Tourist.BulletManager.UseAudioEventCulling	int	1	0x0	Toggles whether bulletmanager takes uses audio events to further granulate the culling. If ON settings regarding max number of audible emitters will apply per audio event per quad.
+Tourist.BulletManager.UseAudioManagerSettingsForCulling	int	1	0x0	Toggles whether the bullet audio culling system uses the setting in the debug manager or accepts values from the console. Note that switching to console will not start with the values you have set in the audio manager so make sure to set them in the console when first switching!
+Tourist.BulletManager.UseFixedStep	int	0	0x0	Toggles whether bulletmanager uses fixed time or variable time
+Tourist.BulletManager.UseQuadCulling	int	1	0x0	Toggles whether bulletmanager splits the bullets into quadrents. If ON settings regarding the max number of audible emitters will apply per quad.
+Tourist.BulletManager.UseRTPCCulling	bool	1	0x0	
+Tourist.BulletManager.VelocityThreshold	float	2000	0x0	
+Tourist.CommsDurationMaxLimit	int	5	0x0	Number of comms messages queued to apply maximum duration adjustment
+Tourist.CommsDurationMaxModifier	float	0.2	0x0	Duration multiplier to apply when maximum amount of comms messages are queued
+Tourist.CommsDurationMinLimit	int	1	0x0	Minimum number of comms messages queued to start adjusting duration
+Tourist.CommsDurationMinModifier	float	0.5	0x0	Duration multiplier to apply when minimum amount of comms messages are queued
+Tourist.DamageShapes.DrawSegmentCapsules	int	0	0x0	Draw debug capsules to show the collision of the DamageShape segments.
+Tourist.DamageShapes.DrawSegmentLines	int	0	0x0	Draw debug lines to show the DamageShape segments.
+Tourist.DamageShapes.ShowCollisions	int	0	0x0	Print a string and draw a debug sphere when the DamageShape is colliding with a target.
+Tourist.DormancyWakeOnDamage	bool	1	0x0	
+Tourist.DropToGround.InitialDelay	float	0.5	0x1	Set drop-to-ground initial delay
+Tourist.DropToGround.Method	int	2	0x1	Set drop-to-ground method: 1=Old-BP 2=New-CPP
+Tourist.DropToGround.Timeout	float	10	0x1	Set drop-to-ground time-out
+Tourist.EffectContainers.ShowAll	int	0	0x0	Prints a list of all living EffectContainers.
+Tourist.Enemies.BlockAttackTickets	int	0	0x0	Prevents assignment of attack tickets to enemies.
+Tourist.Enemies.EasyStaggering	int	0	0x0	Makes enemies stagger in a single hit.
+Tourist.Enemies.EnableDamageCapDebug	int	0	0x0	Show debug information related to the Soft Damage Cap system.
+Tourist.Enemies.EnableEnemyTickManager	bool	1	0x0	Disables Unreal's normal ticking for enemies and uses the custom EnemyTickManager instead.
+Tourist.Enemies.HideBeamTargeting	int	0	0x0	Hides the targeting line when enemies are charging up their beam attacks.
+Tourist.Enemies.JudgeBoss.AlwaysSpawnHealthDestructible	int	0	0x0	Makes every platform in JudgeBoss phase 3 spawn with a health destructible.
+Tourist.Enemies.Loot.Enabled	bool	1	0x0	Allows enemies to spawn loot.
+Tourist.Enemies.Shields.NeverEnableCollision	int	0	0x0	Disables collision on all enemy shields.
+Tourist.Enemies.ShowAttackTickets	int	0	0x0	Shows which enemies currently have attack tickets assigned to them.
+Tourist.Enemies.ShowAudioThreat	int	0	0x0	Show over each enemy's head their contribution to the audio threat system.
+Tourist.Enemies.ShowClientSimHealth	int	0	0x0	Prints the enemy's true health and client-sim health.
+Tourist.Enemies.ShowDebugHealth	int	0	0x0	Shows enemy health on the right-side info.
+Tourist.Enemies.ShowDebugNavMeshBounds	int	0	0x0	Shows navmesh bounds on the right-side info.
+Tourist.Enemies.ShowInitCount	int	0	0x0	Shows a message each time an enemy is initialised, indicating how many times the Actor was previously initialised.
+Tourist.Enemies.ShowTarget	int	0	0x0	Shows what Actor each enemy is currently targeting.
+Tourist.Enemies.SkeletalMeshCollisions.AlwaysEnable	int	0	0x0	Bypasses the performance-saving code that disables skeletal mesh collisions on enemies.
+Tourist.Enemies.SkeletalMeshCollisions.NeverEnable	int	0	0x0	Bypasses the performance-saving code that disables skeletal mesh collisions on enemies.
+Tourist.Enemies.SkeletalMeshCollisions.ShowDebug	int	0	0x0	Shows a green debug sphere on enemies whose skeletal mesh has collisions, red if not.
+Tourist.Enemies.TickManager.EnableParallelAnimationUpdate	bool	1	0x0	Enable  parallel animation updates when ticking using the EnemyTickManager
+Tourist.Enemies.TickManager.EnablePredictiveTickTimes	int	0	0x0	Enable Predictive tick times to better fit ticks into the frame limited time.
+Tourist.Enemies.TickManager.ForceInTickingRangeInMultiplayer	int	0	0x0	
+Tourist.Enemies.TickManager.LocalPriority	float	0.5	0x0	How strongly the host favours their own viewpoint over the client's when measuring enemy priority.
+Tourist.Enemies.TickManager.OverrideEnemyCharMoverSim	bool	1	0x0	
+Tourist.Enemies.TickManager.PredictiveTickTimeSigma	float	0	0x0	The number of standard deviations to include in the predictive timing, 0 would use the mean time, with 1.0 being a 1 sigma value
+Tourist.Enemies.TickManager.ShowOverheadTickInfo	int	0	0x0	Draws performance information over each enemy's head.
+Tourist.Enemies.TickManager.ShowOverlayTickInfo	int	0	0x0	
+Tourist.Enemies.TTBoss.ForceDeathBug	int	0	0x0	Prevents the TTBoss running its correct death behavior.
+Tourist.Enemies.UseClientSimHealth	bool	1	0x0	Makes the client predict enemy health loss from client damage, instead of waiting for host.
+Tourist.EnemyControllerAsyncTraces	bool	1	0x0	By default, enable async Enemy Controller Traces.
+Tourist.FlyOutFakeImpulseMultiplier	float	1.5	0x1	
+Tourist.FlyOutImpulseMultiplier	float	1.5	0x1	
+Tourist.FocusLostEnabled	bool	1	0x0	Shows a pause screen when focus is lost
+Tourist.FogManagerBiomeOverride	?	?	0x1	Debug override for fog manager biome
+Tourist.FogManagerBlendDuration	float	0.5	0x0	Global room fog blend duration
+Tourist.FogManagerDrawDuration	float	0.1	0x1	Debug draw draw duration
+Tourist.FogManagerInterpSpeed	float	5	0x0	Global room fog interp speed
+Tourist.FogManagerLocationEnabledOverride	int	0	0x1	Debug override for fog manager location enabled state
+Tourist.FogManagerLocationModeOverride	?	?	0x1	Debug override for fog manager location mode
+Tourist.Friends.FakeInGameNum	int	0	0x0	The number of fake in-game friends shown in the co-op invite friends list
+Tourist.Friends.FakeOfflineNum	int	0	0x0	The number of fake offline friends shown in the co-op invite friends list
+Tourist.Friends.FakeOnlineNum	int	0	0x0	The number of fake online friends shown in the co-op invite friends list
+Tourist.GameTransitionScreenVersion	int	1	0x0	Method to test different ways of playing the transition screen video.
+Tourist.IgnoreMetaModTags	int	0	0x1	Ignore meta-mod tag blocking when checking availability.
+Tourist.Loot.SpawnOffset	float	50	0x1	Random offset for loot spawning to prevent physics issues.
+Tourist.MenuOpenDelay	float	0.5	0x0	Tourist menu open delay after closing suit/options menu (in seconds)
+Tourist.Multiplayer.EndMultiplayerOnAct1End	bool	1	0x0	Whether to drop the players back into their own single player games after finished CI.
+Tourist.Multiplayer.EndMultiplayerOnAct2End	bool	1	0x0	Whether to drop the players back into their own single player games after finished UR.
+Tourist.Online.ClientLevelLoadDelay	float	0	0x0	Forces the client to delay by this number of seconds before loading a level.
+Tourist.Online.UseLevelStreamingNetworkActor	bool	1	0x0	Enables online syncing for the level gen.
+Tourist.Player.AnimFlyingModeBehaviour	int	2	0x0	How MOVE_Flying movement mode is treated. 0 = Falling, 1 = Grounded when in cinematic mode, 2 = always as grounded
+Tourist.Player.AutonomousPoseTickFix	bool	1	0x0	Only tick pose in MoveAutonomous() if its exclusively responsible for ticking the pose. Prevents multiple competing pose updates which causes issues.
+Tourist.Player.DelayRevive	int	0	0x0	
+Tourist.Player.LastChancesInTT	int	0	0x0	Amount of Last Chances in Timeless Tower. -1 = infinite uses like in base game
+Tourist.Player.MpDowningTeleportToSafetyInterval	float	0.35	0x0	When player is downed in a falling bit, how often per second should she try to get teleported to a safe location? Set to 0 to disable.
+Tourist.Player.NetworkMovementModeDisabler	int	1	0x0	0 = No disabling, default behaviour. 1 = Disable MOVE_Falling -> Walking to make sure Landed() calls get sent. 2 = Disable all except MOVE_None to x to make local simulations the authority
+Tourist.Player.SlideAlongWallFix	bool	1	0x0	Enable 'SlideAlongWallFix' fix which helps player to not get stuck against overhanging walls on slopes
+Tourist.Player.TetheringAutoInterval	float	-1	0x0	Automatically tethers the client to the host every X seconds
+Tourist.Player.TetheringEnabled	bool	1	0x0	Is Player Tethering enabled?
+Tourist.Player.TetheringHorizontalDistanceMultiplier	float	2	0x0	Multiplies the horizontal Tethering distance by this value
+Tourist.Player.TetheringStreamer	bool	1	0x0	Tethering will attempt to stream in the tethering location level(s)
+Tourist.Player.TetheringVerticalDistanceMultiplier	float	1	0x0	Multiplies the vertical Tethering distance by this value
+Tourist.Player.UpdateOverlapsWhenStationary	bool	1	0x0	
+Tourist.PlayerAssetManager.BeginLoadingSuitOnStart	bool	1	0x1	Should UPlayerAssetManager being loading Suit immediately on start?
+Tourist.PlayerAssetManager.CheckEntitlementsForSuitOnLoad	int	0	0x1	Should UPlayerAssetManager check for entitlements at loading state or only later?
+Tourist.Proficiency.OverrideMaxLevel	int	0	0x0	0 = Normal behavior, <0 = Don't check biome overrides, only settings, >0 = force max level for testing
+Tourist.PylonLauncher.UseAsyncTraces	bool	1	0x0	Use async traces instead of sync ones.
+Tourist.ReviveStreamingMethod	int	1	0x0	Revive streaming method
+Tourist.SaveGame.CheckForCommandLineOverridesOnApplySettings	int	0	0x0	Whether running command-line overrides (e.g.m -fullscreen) should be considered on ApplySettings.
+Tourist.SaveGame.ClientSaveAllowed	bool	1	0x0	Should clients be able to save the game during mp?
+Tourist.SaveGame.FakeClientTraitProgress	int	0	0x1	Fakes client's trait progress to be less than host's, in order to test sync/differences in editor.
+Tourist.SaveGame.MotionBlurAllowed	int	0	0x0	By default, Motion Blur is not allowed and forced off regardless of SaveGame's saved value
+Tourist.SaveGame.MoveMonitorInEditorAllowed	bool	1	0x0	By default, DisplaySettings won't move monitors in Editor
+Tourist.SKUModeOverride	int	0	0x0	Tourist SKU mode override: O=Normal(Game) 1=Demo 2=Kiosk.
+Tourist.SKUOverride	int	0	0x40	Console defined SKU parameter: O=EU, 1=US, 2=JP, 3=AS
+Tourist.SocialGhosts.AlwaysSpawn	int	0	0x0	Forces SocialGhosts to always spawn when possible.
+Tourist.SocialLobbyDeviceDevTesting	int	0	0x0	Should developer test 0 be enabled? Mainly to test BP changes on target without having to recook
+Tourist.SocialLobbyDeviceDevTesting1	int	0	0x0	Should developer test 1 be enabled? Mainly to test BP changes on target without having to recook
+Tourist.SocialLobbyDeviceNewCinematics	int	1	0x0	
+Tourist.SocialLobbyDeviceSimulationMode	int	0	0x0	
+Tourist.StreamingPoolHack.BufferPercentage	float	1	0x0	How much memory to try to keep available as a buffer. Percentage of the streaming pool size. (values between 0.0f - 1.0f mean 0% - 100%).
+Tourist.StreamingPoolHack.Enabled	int	1	0x0	Whether the system is enabled or not. Actually only works on PS5
+Tourist.StreamingPoolHack.LerpPercentage	float	0.3	0x0	The percentage of how close to the target to go on a step. Setting too high number makes the pool size jump and won't stabilize. Setting too low number makes it react too slowly. (values between 0.0f - 1.0f mean 0% - 100%).
+Tourist.StreamingPoolHack.LowerLimit	int	1400	0x0	The lowest the texture streaming pool size can go to.
+Tourist.StreamingPoolHack.TotalPhysicalMemory	int	12800	0x0	Assume there is this amount of physical memory in total instead of querying the real amount. This is to support testing with extra memory. Set to -1 to query the real amount instead.
+Tourist.StreamingPoolHack.UpdateInterval	float	0.2	0x0	Interval between texture streaming pool size updates.
+Tourist.StreamingPoolHack.UpperLimit	int	-1	0x0	The highest the texture streaming pool size can go to. Using the ini/cvar when this is below 0
+Tourist.ToggleFirstPersonDLCSuit	bool	1	0x20	
+Tourist.Tower.ElevatorDebug	int	0	0x0	Shows debug info related to the activation of TT elevators.
+Tourist.Weapons.FluidMinimumDistance	float	30	0x0	The minimum distance a bullet must travel before applying a fresh fluid force
+Tourist.Weapons.FluidStrength	float	0.4	0x0	Bullet fluid strength
+TreeGenerator.TreesPerFrame	int	5	0x0	Number of trees generated per frame
