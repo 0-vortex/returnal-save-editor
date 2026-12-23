@@ -244,5 +244,7 @@ Super class `APlayerState`, config `Engine`.
 | `ServerOnCharacterDeath(DeathLocation: Struct)` | Event Net NetServer | thunk `0x1807b32a0` | 164 | engine FFrame::Step, FFrame::StepExplicitProperty, RPC_ValidateFailed; names "ServerOnCharacterDeath_Validate" |  |  |
 | `ServerSetReadyToPlay()` | Event Net NetServer | thunk `0x1807b3350` | 80 | engine RPC_ValidateFailed; names "ServerSetReadyToPlay_Validate" |  |  |
 | `StatsAddHealthCollected(Amount: Float)` | BlueprintCallable | thunk `0x1807b85e0` | 146 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `ServerOnCharacterDeath_Implementation` (not reflected) | | `0x180422c20` | 48 | calls ATouristGameState::Get, ATouristGameState::OnPlayerDeath | read | Hands over to `ATouristGameState::OnPlayerDeath`. RE-107. |
 | `MulticastRecordLastCharacterDeath (event stub)` (not reflected) | | `0x1807b1000` | 58 |  |  |  |
+| `ServerOnCharacterDeath (event stub)` (not reflected) | | `0x1807b10b0` | 74 |  |  |  |
 

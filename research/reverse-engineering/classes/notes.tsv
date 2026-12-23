@@ -43,7 +43,6 @@
 0x180368370	read	Initialises the generator's random stream with the seed.
 0x180342740	partly	In the Shelter boot mode enters its own biome; calls `AActor::BeginPlay`; finds its `USpatialGrid`; then copies five console variables into itself, once: `HMQ.LevelGenStreaming_Debug_Heuristic` (`+0x338`), `…_LODBehavior` (`+0x339`), `…_LoadInAlwaysVisibleRooms` (`+0x33a`), `…_NeverUnloadRooms` (`+0x33b`), `…_NeverHideRooms` (`+0x33c`), and sizes its streaming volume from `…_Distance` and `HMQ.LevelGenStreamingHeight`. Ends in `KickoffGeneratorLoad`. RE-079, RE-096.
 0x180530230	read	Removes a name from `GameState.GameplayFlags`, marks the save dirty (priority 3) and broadcasts the flag event. RE-083.
-0x180548790	partly	Adds a name to `GameState.GameplayFlags` if it is not there, marks the save dirty and broadcasts the flag event. The handling of some names in between (`SunOrnamentFound`, `xenoglyph`, `clarity_used` and others) is not read.
 0x18039dd80	read	True when the name is in `GameState.GameplayFlags`.
 0x18053ce00	read	While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts.
 0x180536f70	read	The profile save: the game instance's `+0x378`.
@@ -471,7 +470,7 @@
 0x18077f750	read	The reflected entry: the fixed-parameters switch (`+0x608`).
 0x18077df10	partly	`EnabledFixedLevelGenParameters`: copies the parameters given into the game instance (`+0x500`: initialised, seed, inventory, game state) and stores `bEnable` (`+0x608`) and `bSticky` (`+0x609`). The copies are not read line by line. RE-100.
 0x18037eff0	partly	Copies the stored fixed parameters out; by its size. RE-100.
-0x18050e070	read	Notes a pending profile save: raises the pending priority (`+0x6b0`) to the one given and sets bit 1 of the mask (`+0x6b1`). RE-098.
+0x18050e070	read	Unless saving is off (the flag at `+0x4a0`, or any id in the set at `+0x4a8`): raises the pending priority (`+0x6b0`) to the one given and sets bit 1 of the mask (`+0x6b1`). RE-098, RE-108.
 0x18050eee0	read	As `OnSaveGameChanged`, for the suspend save (bit 2). RE-098.
 0x18050ef10	read	As `OnSaveGameChanged`, for the validity save (bit 4). RE-098.
 0x18050fa10	partly	Once, when the social manager is not yet connected and the profile's two first-run marks allow it: marks the connection as wanted (`+0x699`). The marks are not decoded.
@@ -500,7 +499,6 @@
 0x1805a3bf0	partly	After the base class's `BeginPlay`: binds `GameplayStarted`, `GameplayEnded` and `PlayerRoomChanged` to the progress manager's `OnGameplayStarted` (`+0x1e0`), `OnGameplayEnded` (`+0x1f0`) and `OnPlayerRoomChanged` (`+0x170`), and `BiomeStateChanged` to the biome manager's `OnBiomeStateChanged` (`+0x150`). The rest is not read. RE-104.
 0x1804cd8c0	read	For a player character: binds `OnPlayerDeath` to its `OnDeathHandling` (`+0x2eef0`), once. RE-104.
 0x180417b80	partly	Adds to the profile stats `Death_<biome name>` and `Death`, looks up a ship-log entry and marks the profile dirty. The death-place part is not read. RE-104.
-0x18053f3a0	partly	Read for two calls only: `TriggerGameOver`, and further down the player state's `MulticastRecordLastCharacterDeath` through its event stub. RE-104.
 0x1803d1ad0	partly	Read by its calls and texts: sends the `player_death` event with damage type, killer, room and position, tells the enemy manager, and broadcasts `OnDeathHandling` (`+0x8f0`). RE-104.
 0x1805b3480	partly	Finds the local controller's `ATouristHUD`, makes a notification by class (the message class or the large one) and gives it the message. RE-101.
 0x1805b3530	read	Finds the local controller's `ATouristHUD` and calls its overlay widget's `ShowOverlayCommsMessage(Message, Duration)`. RE-101.
@@ -512,3 +510,30 @@
 0x180507030	read	Reads `[Debug] bDebugKeysEnabled` from the editor's per-project ini into `+0xac` (false when missing), then `UpdateDebugInputBindings`. RE-106.
 0x180519fb0	read	Flips `bDebugKeysEnabled`, writes it to the same ini and flushes, updates the bindings and reports through `AddOnScreenDebugMessage`, which is empty. RE-106.
 0x18051b1c0	read	For each of the player input's `DebugExecBindings` (`+0x120`) whose key is not F10: sets its disabled bit to the opposite of `bDebugKeysEnabled`. RE-106.
+0x180547da0	read	Authority only, for a state from 0 to 5 that differs from the current one: stores it (`+0x450`), runs `OnRep_CurrentGameState` and forces a net update. RE-107.
+0x180551dd0	read	Authority: sets GameOver (3) the same way unless already there; clears the resumed-cycle mark (`+0x73d`); ends in a game-mode virtual (`+0x938`) that is the empty function. RE-107.
+0x18053fe80	partly	GameOver and LevelComplete: stop the cycle clock, mark the profile dirty at priority 3, send `game_over` or `level_complete` statistics, update the player states outside challenge mode; LevelComplete may dismiss the game-over screen at once. Restarting: binds `HandleGameTransitionScreenFinish`, starts the transition screen for the restart biome, arms `BiomeRestartGameTimer`. Always: the Blueprint event `OnCurrentGameStateChanged`. Read by its branches and calls. RE-107.
+0x18053ea10	read	Authority: stores `bContinueNextLevelImmediately` (`+0x73c`), calls the game mode's `OnFinishLevel` with the next level, sets LevelComplete (5). RE-107.
+0x18053de80	read	Sets Game (2); then the game mode's `RestartGame` when the state was GameOver, `StartNextLevel` when LevelComplete, `StartMatch` otherwise. RE-107.
+0x18053fe00	read	Authority: when every active player state passes its two checks (`+0x549`, `+0x54a`), `NotifyGameStarting`.
+0x18053be80	read	False while the transition screen is active; else true in single-room mode, the map-complete flag (`+0x5c8`) in Shelter, and in FastBoot whether the biome state is Booting or Running. RE-107.
+0x18053be40	read	Whether the cached boot mode is FastBoot (2).
+0x1805451e0	read	`UMasterOverseer::ResetAllBiomeData`, then the Blueprint event `ResetBiome(true)`. RE-107.
+0x18053e260	read	Booting outside single-room mode: the game instance's managers once. Shutdown: broadcasts the two cancel events. Running: empties a list (`+0x380`) and, on the authority, `SerializeGeneratedMap`. Outside single-room mode: saving off under the id `GameState` at Shutdown, on again at Running. Then the Blueprint event `ProcessBiomeStateChanged`. RE-107, RE-108.
+0x18052f1a0	read	Clears its timer (`+0x590`); in FastBoot also calls `ResetLevel`. RE-107.
+0x180530590	partly	The map-complete poll: `CheckMapComplete`, and with no completion lock (`+0x5d4`) sets the flag at `+0x5c8`, clears its timer and in FastBoot unlocks the loading screen. Read by its calls. RE-107.
+0x18053cbd0	read	Adds 1 to the completion lock count (`+0x5d4`).
+0x180551fb0	read	Takes 1 from the completion lock count, not below zero.
+0x18053c0e0	read	The map-complete flag (`+0x5c8`).
+0x1800d5380	read	`CurrentGameState` (`+0x450`).
+0x18053f3a0	partly	Authority and state Game only: walks the players and their health components, calls `TriggerGameOver`, then each player state's `MulticastRecordLastCharacterDeath`. The co-op conditions are not read. RE-104, RE-107.
+0x180422c20	read	Hands over to `ATouristGameState::OnPlayerDeath`. RE-107.
+0x18053ce50	read	Marks the profile save dirty at priority 3 (the game instance's profile, its `MarkAsDirty`). RE-107.
+0x180507510	read	Once (`+0x670`): initialises the collectible manager, the loot manager, the activities manager's game managers and `USuspendAndResume`. RE-107.
+0x180515550	read	The world's game instance: adds or removes the id in the saving-disabled set. RE-108.
+0x180515420	read	Adds the name to, or removes it from, the set at `+0x4a8`. RE-108.
+0x180515940	read	Adds or removes the id `TransientSave`, then begins or ends the profile's transient state. RE-108.
+0x18054cd10	read	Unless already transient (`+0xab0`): sets the mark and copies `InventoryData` to `InitialInventoryData` and `GameState` to `InitialGameState`. RE-108.
+0x180545d10	read	If transient: copies both back and clears the mark. RE-108.
+0x180548790	read	Adds the flag to `GameState.GameplayFlags`; during a transient save also to the backup when its name is on a fixed list of prefixes and substrings; a new flag marks the profile dirty at priority 3 and broadcasts the flag-changed event; returns whether anything was added. RE-108.
+0x180538bd0	read	Whether the flag is in the backup's flags during a transient save, else in the live flags. RE-108.

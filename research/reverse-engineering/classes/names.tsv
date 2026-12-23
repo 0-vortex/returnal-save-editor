@@ -40,4 +40,11 @@
 0x18040b4b0	UProgressManager::EndGameplay
 0x1805a3bf0	ATouristHUD::BeginPlay
 0x1807b1000	ATouristPlayerState::MulticastRecordLastCharacterDeath (event stub)
-0x1807b10b0	ATouristPlayerController::ServerOnCharacterDeath (event stub)
+0x1807b10b0	ATouristPlayerState::ServerOnCharacterDeath (event stub)
+0x180422c20	ATouristPlayerState::ServerOnCharacterDeath_Implementation
+0x18053ce50	MarkProfileDirty3
+0x180507510	UTouristGameInstance::InitGameManagersOnce
+0x180515420	UTouristGameInstance::SetSavingDisabledId
+0x180515940	UTouristGameInstance::SetTransientSave
+0x18054cd10	UTouristSaveGame::BeginTransient
+0x180545d10	UTouristSaveGame::EndTransient

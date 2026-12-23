@@ -246,7 +246,7 @@ Super class `UHMQSaveGame`.
 | `GetDefaultSubtitleLanguage()` → Str | BlueprintCallable | `0x180538b70` | 82 | calls sub_180088020, sub_180087fa0; names "EnglishUS" |  |  |
 | `GetDefaultSubtitlesEnabled()` → Bool | BlueprintCallable | thunk `0x1807b2640` | 43 | calls AEnemyBase::EnableDeathRewards_Implementation [+76 folded] |  |  |
 | `GetFlag(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x18039dd80` | 48 |  | read | True when the name is in `GameState.GameplayFlags`. |
-| `GetFlagNonTransient(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x180538bd0` | 112 |  |  |  |
+| `GetFlagNonTransient(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x180538bd0` | 112 |  | read | Whether the flag is in the backup's flags during a transient save, else in the live flags. RE-108. |
 | `GetGraphicsPreset(Preset: Enum)` → Struct<FGraphicsPreset> | BlueprintCallable | `0x180538c90` | 223 | engine ??0FQualityLevels@Scalability@@QEAA@XZ, UEngine::GetGameUserSettings, UGameUserSettings::GetValuesForPreset, ??1FQualityLevels@Scalability@@QEAA@XZ |  |  |
 | `GetScreenResolutionScaling(WorldContextObject: Object)` → Float | BlueprintCallable BlueprintPure | `0x18053afd0` | 520 | engine UEngine::GetGameUserSettings, IConsoleManager::SetupSingleton, UEngine::GetDynamicResolutionCurrentStateInfos; names "r.ScreenPercentage" |  |  |
 | `GetThingStatsArray()` → Array<FPersistentThingStatistics> | BlueprintCallable BlueprintPure | `0x180784510` | 440 | calls UTouristCharacterAnimEffectTracker::GetTrackedLegs, sub_1800f3b50, sub_1808959ac |  |  |
@@ -324,7 +324,7 @@ Super class `UHMQSaveGame`.
 | `SetFirstRayTracingScreenOptimisationNudge(NewValue: Bool)` | BlueprintCallable | `0x180548730` | 32 |  |  |  |
 | `SetFirstShipUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548750` | 32 |  |  |  |
 | `SetFirstSuitUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548770` | 32 |  |  |  |
-| `SetFlag(Flag: Name)` → Bool | BlueprintCallable | `0x180548790` | 653 | calls AEnemyManager::AddNonEnemyThreatAggroed, ~BroadcastDynamicMulticast; names "SunOrnamentFound", "xenoglyph", "BP_ColCur_Clarity_C", "clarity_used", "MaxAdrenalineCompleted", "FieldMedic" … | partly | Adds a name to `GameState.GameplayFlags` if it is not there, marks the save dirty and broadcasts the flag event. The handling of some names in between (`SunOrnamentFound`, `xenoglyph`, `clarity_used` and others) is not read. |
+| `SetFlag(Flag: Name)` → Bool | BlueprintCallable | `0x180548790` | 653 | calls AEnemyManager::AddNonEnemyThreatAggroed, ~BroadcastDynamicMulticast; names "SunOrnamentFound", "xenoglyph", "BP_ColCur_Clarity_C", "clarity_used", "MaxAdrenalineCompleted", "FieldMedic" … | read | Adds the flag to `GameState.GameplayFlags`; during a transient save also to the backup when its name is on a fixed list of prefixes and substrings; a new flag marks the profile dirty at priority 3 and broadcasts the flag-changed event; returns whether anything was added. RE-108. |
 | `SetFocusDialogue(NewValue: Int)` | BlueprintCallable | `0x180548a20` | 32 |  |  |  |
 | `SetFocusPartyChat(NewValue: Int)` | BlueprintCallable | `0x180548a40` | 32 |  |  |  |
 | `SetFocusSFX(NewValue: Int)` | BlueprintCallable | `0x180548a60` | 32 |  |  |  |
@@ -431,6 +431,8 @@ Super class `UHMQSaveGame`.
 | `UpdateWeaponTraitData(NewData: Struct<FInventoryWeaponTraitData>, Player: Object)` | BlueprintCallable | `0x180553ea0` | 491 | calls UTouristGameplayStatics::IsChallengeMode, sub_1800f4cc0, UInventory::GetSavedSkillTree, sub_1800f3e50, sub_1808959ac |  |  |
 | `MarkAsDirty` (not reflected) | | `0x18053ce00` | 65 | calls ~BroadcastDynamicMulticast; engine UHMQSaveGame::MarkAsDirty | read | While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts. |
 | `ResetGameDataNative` (not reflected) | | `0x180545280` | 1150 | calls sub_1800f62c0, sub_1800f6430, sub_1805291f0, sub_180525960, UTouristGameInstance::ConsumeFixedLevelGenParameters, sub_1800a1c30, sub_1804464b0, sub_1804a7220, sub_1805296b0, sub_180445160, sub_180528ce0, sub_180527d50, ~BroadcastDynamicMulticast; engine… | partly | The profile's native reset, called from `BP_SaveGame`'s `ResetGameData`: clears the game data and keeps the settings. Which members count as settings is read from the result (the 22 Dec file), not line by line. RE-090. |
+| `EndTransient` (not reflected) | | `0x180545d10` | 69 | calls sub_18037f2a0, sub_1803393c0 | read | If transient: copies both back and clears the mark. RE-108. |
+| `BeginTransient` (not reflected) | | `0x18054cd10` | 74 | calls sub_18037f2a0, sub_1803393c0 | read | Unless already transient (`+0xab0`): sets the mark and copies `InventoryData` to `InitialInventoryData` and `GameState` to `InitialGameState`. RE-108. |
 | `Serialize` (not reflected) | | `0x1807b1080` | 39 | calls sub_180545fd0; engine FArchiveUObjectFromStructuredArchive::FArchiveUObjectFromStructuredArchive |  |  |
 
 ## USuspendAndResume
