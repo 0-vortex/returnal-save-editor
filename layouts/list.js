@@ -22,7 +22,7 @@ ROWS.forEach((l, i) => {
   l.hay = [String(l.s), B[l.b].name, l.t, l.sf, l.st, l.v, l.tw ? `${l.tw} tower` : '', ...l.names, ...l.names.map(nick)].join(' ').toLowerCase()
 })
 
-const DEFAULT_SORT = { key: 'routeMetres', dir: 1 }
+const DEFAULT_SORT = { key: 'score', dir: 1 }
 const state = { sets: new Set(), where: 'route', q: '', tower: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
 let tokens = []
 
@@ -36,8 +36,12 @@ const COLS = [
   { key: 'tw', label: 'Tower', text: true, only: (rows) => rows.some((l) => l.tw), get: (l) => l.tw || '',
     title: 'Derelict Citadel\'s central tower, a reading not checked in game: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). Route metres don\'t count its climb.' },
   { key: 'routeHops', label: 'Rooms', title: 'rooms on the route', get: num('routeHops') },
-  { key: 'routeMetres', label: 'Metres', title: 'route metres: straight lines between room centres', get: num('routeMetres') },
-  { key: 'fights', label: 'Lockdowns', title: 'rooms that can lock down: a fight spawner in the room runs in this biome. In Overgrown Ruins the relay rooms lock down every time (the runners); elsewhere whether a visit does is a chance not known yet.' },
+  { key: 'routeMetres', label: 'Metres', title: 'route metres walked: straight lines between room centres', get: num('routeMetres') },
+  { key: 'teleports', label: 'Teleports', title: 'teleports the route takes', get: num('teleports') },
+  { key: 'expected', label: 'Exp. lockdowns', title: 'expected lockdowns: each room of the route once, at its chance of locking (1, or k/n for a room where k of n templates carry one)', get: num('lockdownsExpected'), show: (l) => (l.k[KI.lockdownsExpected] ?? 0).toFixed(2) },
+  { key: 'score', label: 'Score', title: 'ranks the route: metres walked + 60 m per teleport + 250 m per expected lockdown (assumed weights, not timed)', get: num('score') },
+  { key: 'fights', label: 'Lockdowns', title: 'rooms that lock down: on every first visit or when their arena starts (read in the game\'s code), and Overgrown Ruins\' relay rooms (seen in play). A cleared room stays cleared, so each counts once.' },
+  { key: 'fights_maybe', label: 'Maybe', title: 'rooms that may lock down: the encounter drawn on the visit decides (read in the game\'s code)' },
   { key: 'enemies', label: 'Enemy pts', title: 'enemy spawn points, min–max over room variants (filters use the min)', get: cnt('enemies_min'), show: (l) => range(cnt('enemies_min')(l), cnt('enemies_max')(l)) },
   { key: 'hazards', label: 'Hazard rooms', title: 'rooms with hazards, min–max over room variants (filters use the min)', get: cnt('hazard_rooms_min'), show: (l) => range(cnt('hazard_rooms_min')(l), cnt('hazard_rooms_max')(l)) },
   { key: 'elites', label: 'Elites', pic: 'elites' },

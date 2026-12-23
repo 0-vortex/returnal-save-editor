@@ -8,7 +8,7 @@
    "layouts": 384,
    "listed": 300,
    "defaults": 84,
-   "bytes": 3428180
+   "bytes": 3509982
   },
   {
    "slug": "crimson-wastes",
@@ -16,7 +16,7 @@
    "layouts": 203,
    "listed": 200,
    "defaults": 3,
-   "bytes": 1426557
+   "bytes": 1446619
   },
   {
    "slug": "derelict-citadel",
@@ -24,7 +24,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1219728
+   "bytes": 1239271
   },
   {
    "slug": "echoing-ruins",
@@ -32,7 +32,7 @@
    "layouts": 301,
    "listed": 300,
    "defaults": 1,
-   "bytes": 1948678
+   "bytes": 1976207
   },
   {
    "slug": "fractured-wastes",
@@ -40,7 +40,7 @@
    "layouts": 201,
    "listed": 200,
    "defaults": 1,
-   "bytes": 1449413
+   "bytes": 1468573
   },
   {
    "slug": "abyssal-scar",
@@ -48,7 +48,7 @@
    "layouts": 202,
    "listed": 200,
    "defaults": 2,
-   "bytes": 1520025
+   "bytes": 1538567
   }
  ],
  "groups": [
@@ -136,7 +136,11 @@
  "counts": [
   {
    "key": "fights",
-   "label": "rooms that can lock down"
+   "label": "rooms that lock down"
+  },
+  {
+   "key": "fights_maybe",
+   "label": "rooms that may lock down"
   },
   {
    "key": "enemies_min",
@@ -219,5 +223,5 @@
    "label": "shops"
   }
  ],
- "v": "5a4d3b4e3c"
+ "v": "038ba74633"
 };

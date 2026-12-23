@@ -4,6 +4,9 @@
 // rooms: one teal like the in-game map; the route's rooms brighter; special rooms by their rim
 const ROOM = { fill: '#2a6f68', route: '#358a80', side: '#1f5752', rim: '#86d6cb', routeRim: '#d2fff8' }
 const RIM = { start: '#ffd23f', boss: '#ff6b6b', exit: '#7fb8ff', shop: '#f2d067', reward: '#d39bff' }
+// lockdowns, from the reverse-engineering table (read in code) and the runners' play
+const LOCK_SAYS = { every: 'locks down on every first visit', arena: 'locks down when its arena starts', seen: 'locks down (seen in play; the code reading has it draw)', drawn: 'may lock down: the encounter drawn decides' }
+const LOCK_SHORT = { every: 'locks down', arena: 'arena lockdown', seen: 'locks down', drawn: 'may lock down' }
 
 const saved = JSON.parse(localStorage.getItem('srv-prefs') || '{}')
 const state = {
@@ -313,7 +316,7 @@ function roomLines(l, i) {
   const out = []
   if (c) {
     const bits = []
-    if (c.f) bits.push(c.f === 2 ? 'locks down every time' : 'can lock down')
+    if (c.lk) bits.push(LOCK_SAYS[c.lk] + (c.lk === 'drawn' && c.lt ? ` (${c.lt})` : ''))
     if (c.e[1]) bits.push(`${range(c.e[0], c.e[1])} enemy spawn points`)
     bits.push(c.h[0] ? 'hazards' : c.h[1] ? 'hazards in some variants' : 'no hazards')
     out.push(h('div', {}, bits.join(' · ')))
@@ -365,7 +368,7 @@ function renderStrip(l) {
     const placed = l.loc.filter(([room, gi]) => room === i && INDEX.groups[gi].key !== 'elites' && INDEX.groups[gi].key !== 'other' && !DOOR(INDEX.groups[gi].key)).length
     const name = roomName(l, i)
     const prev = k ? order[k - 1] : null
-    const sub = [c && c.f ? (c.f === 2 ? 'locks down' : 'can lock down') : '', placed ? `${placed} pickup${placed > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
+    const sub = [c && c.lk ? LOCK_SHORT[c.lk] : '', placed ? `${placed} pickup${placed > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
     return h('div', { class: `step${prev !== null && !viaDoor(prev, i) ? ' tele' : ''}`, 'data-i': i, title: named(name),
       onclick: () => focusRoom(i), onmouseenter: () => hot(i), onmouseleave: () => hot(null) },
     h('span', { class: 'k' }, `${k + 1}`), h('span', { class: 'nm' }, short(name)), h('span', { class: 'sub' }, sub || roomType(l, i)))
@@ -374,7 +377,8 @@ function renderStrip(l) {
 function renderStats(l) {
   const k = l.k
   const row = (a, b) => h('div', { class: 'row' }, h('span', {}, a), h('span', {}, b))
-  const head = [row('Route rooms', fmt(k.routeHops)), row('Route metres', fmt(k.routeMetres)), row('Rooms to boss', fmt(k.bossHops)), row('Metres to boss', fmt(k.bossMetres)),
+  const head = [row('Score', fmt(k.score)), row('Route rooms', fmt(k.routeHops)), row('Route metres', fmt(k.routeMetres)),
+    row('Teleports', fmt(k.teleports)), row('Expected lockdowns', (k.lockdownsExpected ?? 0).toFixed(2)), row('Rooms to boss', fmt(k.bossHops)), row('Metres to boss', fmt(k.bossMetres)),
     row('Rooms', fmt(k.rooms)), row('Main-path rooms', fmt(k.mainpath)),
     ...l.ex.map(([room, hops, m]) => row(`To ${short(roomName(l, room))}`, `${fmt(hops)} rooms, ${fmt(m)} m`))]
   const pairs = INDEX.counts.filter((c) => !c.key.endsWith('_max')).map((c) => {
@@ -385,10 +389,10 @@ function renderStats(l) {
   const tw = l.tw
   const tower = tw ? [h('div', { class: 'head' }, 'Central tower'),
     row('Kind', tw.k ? `${tw.k} (unchecked)` : '–'),
-    ...tw.f.map((f) => row('Floor', short(f))),
+    ...tw.f.map((f) => { const c = state.data.content[`${state.data.names.indexOf(f)}|${l.st}`]; return row('Floor', `${short(f)}${c && c.lk ? ` · ${LOCK_SHORT[c.lk]}` : ''}`) }),
     tw.z ? row('Its doors', `${fmt(Math.round(tw.z[0] / 100))}–${fmt(Math.round(tw.z[1] / 100))} m up`) : null,
     tw.z ? row('Rise', `${fmt(Math.round((tw.z[1] - tw.z[0]) / 100))} m`) : null,
-    h('div', { class: 'other' }, 'Fast or slow is read from the lower floor: CI_CentralTower_Floor_05 has 6 grapple hooks and a floater, Floor_06 has 1 and 1. Not checked in game. Route metres don\'t count the climb.')] : []
+    h('div', { class: 'other' }, 'Fast or slow is read from the lower floor: CI_CentralTower_Floor_05 has 6 grapple hooks and a floater, Floor_06 has 1 and 1. Not checked in game. The climb\'s rooms count with the route\'s; route metres don\'t count the climb.')] : []
   $('#stats').replaceChildren(...[...head, ...tower, h('div', { class: 'head' }, 'On the route / in the whole layout'), ...pairs,
     l.via ? h('div', { class: 'other' }, `Route via: ${l.via}`) : null,
     k.routeOther ? h('div', { class: 'other' }, `On the route also: ${k.routeOther}`) : null].filter(Boolean))
