@@ -4,6 +4,11 @@
 
 const LIST = SRV.list
 const B = LIST.biomes
+// categories in run order: Overgrown Ruins' tutorial and true biome 1, each other biome's first visit, other story states
+const SETS = LIST.sets
+const OTHER = SETS.findIndex((x) => x.c === 'other')
+const groupOf = (l) => (l.c === OTHER ? 1000 + l.b : l.c)
+const groupName = (l) => (l.c === OTHER ? `${SETS[OTHER].label}: ${B[l.b].name}` : SETS[l.c].label)
 const KI = Object.fromEntries(LIST.k.map((k, i) => [k, i]))
 const CI = Object.fromEntries(LIST.counts.map((k, i) => [k, i]))
 const COUNT_LABEL = Object.fromEntries(INDEX.counts.map((c) => [c.key, c.label]))
@@ -11,12 +16,13 @@ const ROWS = LIST.layouts
 ROWS.forEach((l, i) => {
   l.i = i
   l.slug = B[l.b].slug
+  l.set = SETS[l.c].key
   l.names = l.rt.map((id) => B[l.b].names[id])
   l.hay = [String(l.s), B[l.b].name, l.t, l.sf, l.st, l.v, ...l.names, ...l.names.map(nick)].join(' ').toLowerCase()
 })
 
 const DEFAULT_SORT = { key: 'routeMetres', dir: 1 }
-const state = { biomes: new Set(), scope: 'first', where: 'route', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
+const state = { sets: new Set(), where: 'route', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
 let tokens = []
 
 const counts = (l) => (state.where === 'route' ? l.cr : l.cl)
@@ -24,7 +30,7 @@ const cnt = (key) => (l) => counts(l)[CI[key]]
 const num = (key) => (l) => l.k[KI[key]]
 const COLS = [
   { key: 's', label: 'Seed', get: (l) => l.s, show: (l) => String(l.s), cls: 'seed', noFilter: true },
-  { key: 'state', label: 'Story state', text: true, title: 'first visit, or the story flags of a later state (SpeedrunKit default)', get: (l) => (l.x ? l.sf || '(none)' : 'first visit') },
+  { key: 'state', label: 'Story state', text: true, title: 'the story flags set in the layout\'s story state; first visit when none is', get: (l) => l.sf || (l.x ? '(none)' : 'first visit') },
   { key: 't', label: 'Templates', text: true, title: 'the room templates of the layout\'s variant', get: (l) => l.t },
   { key: 'routeHops', label: 'Rooms', title: 'rooms on the route', get: num('routeHops') },
   { key: 'routeMetres', label: 'Metres', title: 'route metres: straight lines between room centres', get: num('routeMetres') },
@@ -62,11 +68,9 @@ const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const picHtml = (key) => `<svg class="pic" viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true"><use href="#g-${key}" x="-6" y="-6" width="12" height="12"/></svg>`
 
 // ---- filtering and sorting
-function inScope(l) { return state.scope === 'first' ? !l.x : state.scope === 'defaults' ? !!l.x : true }
-/** skipStep: ignore that route step's pick (-2 ignores every pick); anyBiome: ignore the biome choice. */
-function matches(l, { skipStep = -1, anyBiome = false } = {}) {
-  if (!anyBiome && state.biomes.size && !state.biomes.has(l.slug)) return false
-  if (!inScope(l)) return false
+/** skipStep: ignore that route step's pick (-2 ignores every pick); anySet: ignore the category choice. */
+function matches(l, { skipStep = -1, anySet = false } = {}) {
+  if (!anySet && state.sets.size && !state.sets.has(l.set)) return false
   for (const f of state.filters) {
     const v = COL[f.key].get(l)
     if (v === null || v === undefined || !OPS[f.op][1](v, f.v)) return false
@@ -79,7 +83,7 @@ function sortRows(rows) {
   const col = COL[state.sort.key] || COL[DEFAULT_SORT.key]
   const dir = state.sort.dir
   return rows.sort((a, b) => {
-    if (a.b !== b.b) return a.b - b.b
+    if (groupOf(a) !== groupOf(b)) return groupOf(a) - groupOf(b)
     const x = col.get(a), y = col.get(b)
     const xn = x === null || x === undefined, yn = y === null || y === undefined
     if (xn !== yn) return xn ? 1 : -1
@@ -91,8 +95,7 @@ function sortRows(rows) {
 // ---- the address: every filter is in it, so a filtered list is a link
 function toParams() {
   const p = new URLSearchParams()
-  if (state.biomes.size) p.set('b', [...state.biomes].join(','))
-  if (state.scope !== 'first') p.set('scope', state.scope)
+  if (state.sets.size) p.set('b', [...state.sets].join(','))
   if (state.where !== 'route') p.set('where', state.where)
   if (state.q) p.set('q', state.q)
   if (state.filters.length) p.set('f', state.filters.map((f) => `${f.key}:${f.op}:${f.v}`).join(','))
@@ -101,9 +104,9 @@ function toParams() {
   return p
 }
 function fromParams(p) {
-  const slugs = new Set(B.map((b) => b.slug))
-  state.biomes = new Set((p.get('b') || '').split(',').filter((x) => slugs.has(x)))
-  state.scope = ['first', 'defaults', 'all'].includes(p.get('scope')) ? p.get('scope') : 'first'
+  const keys = new Set(SETS.map((x) => x.key))
+  state.sets = new Set((p.get('b') || '').split(',').filter((x) => keys.has(x)))
+  if (p.get('scope') === 'defaults' && !state.sets.size) state.sets.add(SETS[OTHER].key) // links from before the categories
   state.where = p.get('where') === 'layout' ? 'layout' : 'route'
   state.q = p.get('q') || ''
   state.filters = (p.get('f') || '').split(',').map((x) => x.split(':')).filter(([k, op, v]) => COL[k] && OPS[op] && v !== '' && Number.isFinite(Number(v)))
@@ -122,32 +125,31 @@ function saveParams() {
 function render() {
   tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = sortRows(ROWS.filter((l) => matches(l)))
-  renderBiomes()
+  renderSets()
   renderToggles()
   renderChips()
   renderSteps()
   renderTable(rows)
-  const pool = ROWS.filter((l) => inScope(l) && (!state.biomes.size || state.biomes.has(l.slug))).length
+  const pool = ROWS.filter((l) => !state.sets.size || state.sets.has(l.set)).length
   $('#count').textContent = `${rows.length.toLocaleString('en-GB')} of ${pool.toLocaleString('en-GB')} layouts · counts ${state.where === 'route' ? 'on the route' : 'in the whole layout'} · click a row to open its map in a new tab`
   saveParams()
 }
-function renderBiomes() {
-  const n = B.map(() => 0)
-  for (const l of ROWS) if (matches(l, { anyBiome: true })) n[l.b]++
-  const all = h('button', { class: state.biomes.size ? '' : 'on', title: 'Every biome, one after the other', onclick: () => { state.biomes.clear(); state.steps.clear(); render() } },
-    'All biomes ', h('span', { class: 'n' }, n.reduce((a, b) => a + b, 0)))
-  $('#biomes').replaceChildren(all, ...B.map((b, bi) => h('button', {
-    class: state.biomes.has(b.slug) ? 'on' : '', title: 'Click for this biome alone; Shift- or Cmd-click to add or remove it',
+function renderSets() {
+  const n = SETS.map(() => 0)
+  for (const l of ROWS) if (matches(l, { anySet: true })) n[l.c]++
+  const all = h('button', { class: state.sets.size ? '' : 'on', title: 'Every category, one after the other', onclick: () => { state.sets.clear(); state.steps.clear(); render() } },
+    'All ', h('span', { class: 'n' }, n.reduce((a, b) => a + b, 0)))
+  $('#biomes').replaceChildren(all, ...SETS.map((x, k) => h('button', {
+    class: state.sets.has(x.key) ? 'on' : '', title: `${x.title}. Click for this one alone; Shift- or Cmd-click to add or remove it.`,
     onclick: (e) => {
-      if (e.shiftKey || e.metaKey || e.ctrlKey) state.biomes.has(b.slug) ? state.biomes.delete(b.slug) : state.biomes.add(b.slug)
-      else state.biomes = state.biomes.size === 1 && state.biomes.has(b.slug) ? new Set() : new Set([b.slug])
+      if (e.shiftKey || e.metaKey || e.ctrlKey) state.sets.has(x.key) ? state.sets.delete(x.key) : state.sets.add(x.key)
+      else state.sets = state.sets.size === 1 && state.sets.has(x.key) ? new Set() : new Set([x.key])
       state.steps.clear()
       render()
     },
-  }, b.name, ' ', h('span', { class: 'n' }, n[bi]))))
+  }, x.label, ' ', h('span', { class: 'n' }, n[k]))))
 }
 function renderToggles() {
-  for (const b of document.querySelectorAll('#scope button')) b.classList.toggle('on', b.dataset.v === state.scope)
   for (const b of document.querySelectorAll('#where button')) b.classList.toggle('on', b.dataset.v === state.where)
   if ($('#q').value !== state.q) $('#q').value = state.q
 }
@@ -164,12 +166,13 @@ function renderChips() {
 /** lawyerbodoh's board as a filter: for each step of the route, the rooms a run can meet there, with how many layouts. */
 function renderSteps() {
   const box = $('#steps')
-  const one = state.biomes.size === 1 ? B.findIndex((b) => state.biomes.has(b.slug)) : -1
-  if (one < 0) {
-    box.replaceChildren(h('div', { class: 'hint' }, 'Pick one biome to narrow the list by the rooms its route meets, step by step.'))
+  const one = state.sets.size === 1 ? SETS.findIndex((x) => state.sets.has(x.key)) : -1
+  if (one < 0 || one === OTHER) {
+    box.replaceChildren(h('div', { class: 'hint' }, 'Pick one biome (for Overgrown Ruins, the tutorial or true biome 1) to narrow the list by the rooms its route meets, step by step.'))
     return
   }
-  const pool = ROWS.filter((l) => l.b === one && matches(l, { skipStep: -2 }))
+  const bio = B[SETS[one].b]
+  const pool = ROWS.filter((l) => l.c === one && matches(l, { skipStep: -2 }))
   const steps = Math.max(0, ...pool.map((l) => l.names.length))
   const cols = []
   for (let i = 0; i < steps; i++) {
@@ -181,24 +184,25 @@ function renderSteps() {
     const shared = opts.size === 1 && picked === undefined
     cols.push(h('div', { class: `stepcol${shared ? ' shared' : ''}` }, h('div', { class: 'stephead' }, `${i + 1}`),
       [...opts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, c]) => h('button', {
-        class: `opt${picked === n ? ' on' : ''}`, title: `${named(n)}${B[one].types[B[one].names.indexOf(n)] ? ` · ${B[one].types[B[one].names.indexOf(n)]}` : ''}`,
+        class: `opt${picked === n ? ' on' : ''}`, title: `${named(n)}${bio.types[bio.names.indexOf(n)] ? ` · ${bio.types[bio.names.indexOf(n)]}` : ''}`,
         onclick: () => { picked === n ? state.steps.delete(i) : state.steps.set(i, n); render() },
       }, h('span', { class: 'nm' }, short(n)), h('span', { class: 'n' }, c)))))
   }
-  box.replaceChildren(h('div', { class: 'hint' }, `Route steps of ${B[one].name}: pick the room a run meets at a step to keep the layouts that go that way. Grey steps are the same in every layout left.`),
+  box.replaceChildren(h('div', { class: 'hint' }, `Route steps of ${SETS[one].label}: pick the room a run meets at a step to keep the layouts that go that way. Grey steps are the same in every layout left.`),
     h('div', { class: 'stepgrid' }, cols))
 }
 function renderTable(rows) {
   $('#table thead').innerHTML = `<tr>${COLS.map((c) => `<th class="${[c.text ? 'text' : '', state.sort.key === c.key ? 'sorted' : '', c.pic ? 'pic' : ''].join(' ')}" data-k="${c.key}" title="${esc(c.title)}">${c.pic ? picHtml(c.pic) : ''}<span>${esc(c.label)}</span>${state.sort.key === c.key ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>`
-  const groups = new Set(rows.map((l) => l.b)).size > 1 || !state.biomes.size
+  const groups = new Set(rows.map(groupOf)).size > 1 || !state.sets.size
   const per = new Map()
-  for (const l of rows) per.set(l.b, (per.get(l.b) || 0) + 1)
+  for (const l of rows) per.set(groupOf(l), (per.get(groupOf(l)) || 0) + 1)
   const out = []
   let last = -1
   for (const l of rows) {
-    if (groups && l.b !== last) {
-      out.push(`<tr class="group"><td colspan="${COLS.length}">${esc(B[l.b].name)} <span>${per.get(l.b)} layout${per.get(l.b) === 1 ? '' : 's'}</span></td></tr>`)
-      last = l.b
+    const g = groupOf(l)
+    if (groups && g !== last) {
+      out.push(`<tr class="group"><td colspan="${COLS.length}">${esc(groupName(l))} <span>${per.get(g)} layout${per.get(g) === 1 ? '' : 's'}</span></td></tr>`)
+      last = g
     }
     out.push(`<tr data-i="${l.i}">${COLS.map((c) => {
       const v = c.get(l)
@@ -234,7 +238,6 @@ function init() {
   fromParams(location.hash.length > 1 ? p : new URLSearchParams(localStorage.getItem('srv-list') || ''))
   $('#fcol').replaceChildren(...COLS.filter((c) => !c.text && !c.noFilter).map((c) => h('option', { value: c.key }, c.label)))
   $('#fcol').value = 'maxhealth'
-  for (const b of document.querySelectorAll('#scope button')) b.addEventListener('click', () => { state.scope = b.dataset.v; render() })
   for (const b of document.querySelectorAll('#where button')) b.addEventListener('click', () => { state.where = b.dataset.v; render() })
   let timer = 0
   $('#q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); render() }, 150) })

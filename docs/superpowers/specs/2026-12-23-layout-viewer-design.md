@@ -55,3 +55,5 @@ The user, after trying the first version: "selecting a seed is incomplete, viewi
 
 My calls: biome chips select one biome (Shift- or Cmd-click adds more); route steps show only for one biome; a new sort column orders fewest rooms, metres and fights first and most pickups first.
 
+Later the same day the user split biome 1: "the layout visualiser for biome 1 should actually have 2 categories, 1 for 0000000 (tutorial) and 1 for restarting at brute 100100000000 (true biome 1)". The list's chips became categories in run order: Overgrown Ruins: tutorial (`000000000000`), Overgrown Ruins: true biome 1 (`100100000000`, every layout of it), each other biome's first visit, and the other story states' SpeedrunKit defaults, grouped by biome. Route steps work on one category at a time. `layouts.xlsx` stays first visits only.
+

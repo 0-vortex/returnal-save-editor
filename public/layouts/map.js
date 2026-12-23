@@ -394,7 +394,7 @@ function renderTitle(l) {
   b2.onclick = () => copy(srk, b2)
   b3.onclick = () => copy(location.href, b3)
   $('#title').replaceChildren(h('span', { class: 'seed' }, l.s),
-    h('span', { class: `badge${l.x ? ' def' : ''}` }, l.x ? 'SpeedrunKit default for its story state' : 'first visit'),
+    h('span', { class: `badge${l.x ? ' def' : ''}` }, { tutorial: 'tutorial', true1: 'true biome 1', first: 'first visit', other: 'SpeedrunKit default for its story state' }[l.c] || 'first visit'),
     h('span', { class: 'meta' }, `${biome} · ${l.t}${l.v ? ` (${l.v})` : ''} · file ${l.f} #${l.i} · state ${l.st}${l.sf ? ` (${l.sf})` : ''}`),
     h('span', { class: 'spacer' }), b1, b2, b3)
   document.title = `${l.s} · ${biome} · Returnal story layouts`

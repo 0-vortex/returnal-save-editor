@@ -37,6 +37,18 @@ def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
 
+# The list's categories, in the order a run plays them: Overgrown Ruins' tutorial (its first visit) and true biome 1
+# (story state 100100000000, FirstPlay and ChaserIntro: the cycle after the tutorial), each other biome's first visit,
+# then the SpeedrunKit defaults of every other story state.
+TUTORIAL, TRUE_1 = ('AlienForest', '000000000000'), ('AlienForest', '100100000000')
+
+
+def category(r):
+    if r['extra']:
+        return 'other'
+    return {TUTORIAL: 'tutorial', TRUE_1: 'true1'}.get((r['generator'], r['folder']), 'first')
+
+
 SIMPLIFY_CM = 50   # outline tolerance: the outlines are 25 cm rasters
 MIN_LOOP_CM2 = 2e4  # floor islands under 2 m² are left out
 
@@ -147,7 +159,19 @@ def main():
              'groups': [{'key': k, 'label': LABELS[k]} for k in LOCATOR_GROUPS],
              'counts': [{'key': k, 'label': label} for k, label in COUNTS]}
     route_rooms = defaultdict(set)
-    listing = {'biomes': [], 'layouts': []}
+    listing = {'biomes': [], 'sets': [], 'layouts': []}
+    for bi, (generator, (biome, _)) in enumerate(BIOMES.items()):
+        if generator == TUTORIAL[0]:
+            listing['sets'] += [
+                {'key': f'{slug(biome)}-tutorial', 'label': f'{biome}: tutorial', 'b': bi, 'c': 'tutorial',
+                 'title': f'The first visit, story state {TUTORIAL[1]} (no story flags set): the tutorial cycle'},
+                {'key': slug(biome), 'label': f'{biome}: true biome 1', 'b': bi, 'c': 'true1',
+                 'title': f'Story state {TRUE_1[1]} (FirstPlay, ChaserIntro): the cycle after the tutorial'}]
+        else:
+            listing['sets'].append({'key': slug(biome), 'label': biome, 'b': bi, 'c': 'first', 'title': 'The first visit (no story flags set)'})
+    listing['sets'].append({'key': 'other-states', 'label': 'Other story states', 'b': -1, 'c': 'other',
+                            'title': 'For every other story state of biomes 1 to 6, the one layout SpeedrunKit gives it by default'})
+    set_of = {(x['b'], x['c']): k for k, x in enumerate(listing['sets'])}
     shape_cache = {}
     missing = defaultdict(set)
     for generator, (biome, _) in BIOMES.items():
@@ -188,7 +212,7 @@ def main():
             size = file_size.get((r['generator'], r['folder'], r['variant'], r['file']))
             rnd = lambda v: None if v is None else int(round(v))
             layouts.append({
-                's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0,
+                's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0, 'c': category(r),
                 'sf': ', '.join(n for n, d in zip(flag_names, r['folder']) if d == '1'),
                 'v': r['variant'], 't': template_names(generator, r['folder'], r['variant']),
                 'f': f"{r['file']}-{size}.biolayout" if size else f"{r['file']}", 'i': r['index'],
@@ -210,8 +234,9 @@ def main():
                     seen.add(i)
                     order.append(ids[i])
             k = layouts[-1]['k']
+            bi = len(listing['biomes'])
             listing['layouts'].append({
-                'b': len(listing['biomes']), 's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0,
+                'b': bi, 'c': set_of[(-1, 'other')] if r['extra'] else set_of[(bi, category(r))], 's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0,
                 'sf': layouts[-1]['sf'], 't': layouts[-1]['t'], 'v': r['variant'], 'rt': order,
                 'k': [k['rooms'], k['mainpath'], k['bossHops'], k['bossMetres'], k['routeHops'], k['routeMetres']],
                 'cr': [k['route'][c] for c, _ in COUNTS], 'cl': [k['layout'][c] for c, _ in COUNTS]})
@@ -232,7 +257,7 @@ def main():
                 + json.dumps(data, separators=(',', ':')) + ';\n')
         (out / 'data' / f'{s}.js').write_text(text)
         index['biomes'].append({'slug': s, 'name': biome, 'layouts': len(layouts),
-                                'firstVisits': sum(1 for x in layouts if not x['x']), 'defaults': sum(1 for x in layouts if x['x']),
+                                'listed': sum(1 for x in layouts if not x['x']), 'defaults': sum(1 for x in layouts if x['x']),
                                 'bytes': len(text)})
     listing['k'] = ['rooms', 'mainpath', 'bossHops', 'bossMetres', 'routeHops', 'routeMetres']
     listing['counts'] = [c for c, _ in COUNTS]
@@ -255,7 +280,7 @@ def main():
         lines.append('};')
         nick.write_text('\n'.join(lines) + '\n')
     for b in index['biomes']:
-        print(f"{b['name']}: {b['layouts']} layouts ({b['firstVisits']} first visits, {b['defaults']} story-state defaults), {b['bytes'] / 1e6:.1f} MB")
+        print(f"{b['name']}: {b['layouts']} layouts ({b['listed']} in full story states, {b['defaults']} story-state defaults), {b['bytes'] / 1e6:.1f} MB")
 
 
 if __name__ == '__main__':

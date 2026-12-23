@@ -5,50 +5,50 @@
   {
    "slug": "overgrown-ruins",
    "name": "Overgrown Ruins",
-   "layouts": 235,
-   "firstVisits": 150,
-   "defaults": 85,
-   "bytes": 2225774
+   "layouts": 384,
+   "listed": 300,
+   "defaults": 84,
+   "bytes": 3384168
   },
   {
    "slug": "crimson-wastes",
    "name": "Crimson Wastes",
    "layouts": 203,
-   "firstVisits": 200,
+   "listed": 200,
    "defaults": 3,
-   "bytes": 1424121
+   "bytes": 1426557
   },
   {
    "slug": "derelict-citadel",
    "name": "Derelict Citadel",
    "layouts": 201,
-   "firstVisits": 200,
+   "listed": 200,
    "defaults": 1,
-   "bytes": 1198020
+   "bytes": 1200432
   },
   {
    "slug": "echoing-ruins",
    "name": "Echoing Ruins",
    "layouts": 301,
-   "firstVisits": 300,
+   "listed": 300,
    "defaults": 1,
-   "bytes": 1894310
+   "bytes": 1897922
   },
   {
    "slug": "fractured-wastes",
    "name": "Fractured Wastes",
    "layouts": 201,
-   "firstVisits": 200,
+   "listed": 200,
    "defaults": 1,
-   "bytes": 1453758
+   "bytes": 1456170
   },
   {
    "slug": "abyssal-scar",
    "name": "Abyssal Scar",
    "layouts": 202,
-   "firstVisits": 200,
+   "listed": 200,
    "defaults": 2,
-   "bytes": 1466094
+   "bytes": 1468518
   }
  ],
  "groups": [

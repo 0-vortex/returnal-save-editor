@@ -25,8 +25,8 @@ def main():
     if len(sys.argv) != 6:
         raise SystemExit(__doc__)
     jsonl, meta_file, contents_file, selectors_file, out = sys.argv[1:]
-    # first visits only; the story-state defaults (extra) are for the viewer
-    layouts = [r for r in (json.loads(line) for line in open(jsonl) if line.strip()) if not r.get('extra')]
+    # first visits only (every story flag unset); true biome 1 and the story-state defaults (extra) are for the viewer
+    layouts = [r for r in (json.loads(line) for line in open(jsonl) if line.strip()) if not r.get('extra') and '1' not in r['folder']]
     m = Model(meta_file, contents_file, selectors_file)
 
     file_size = Counter()

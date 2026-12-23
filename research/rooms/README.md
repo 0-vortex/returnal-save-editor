@@ -99,13 +99,13 @@ The last argument is the room outlines that `research/reverse-engineering/script
 
 ## Layout viewer
 
-[`public/layouts/`](../../public/layouts/index.html) is a page for the story layouts runners play, published with the site at https://0-vortex.github.io/returnal-save-editor/layouts/. It shows every first-visit layout (1,250) and, for each of the 93 other story states of biomes 1 to 6, the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Locally, open `public/layouts/index.html` in a browser; it also works from disk.
+[`public/layouts/`](../../public/layouts/index.html) is a page for the story layouts runners play, published with the site at https://0-vortex.github.io/returnal-save-editor/layouts/. It shows every layout of the story states a run plays, 1,400 in all: Overgrown Ruins' tutorial (its first visit) and true biome 1 (story state `100100000000`, FirstPlay and ChaserIntro: the cycle after the tutorial), and each other biome's first visit. For each of the 92 other story states of biomes 1 to 6, it shows the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Locally, open `public/layouts/index.html` in a browser; it also works from disk.
 
 It has two pages: one list of every layout, and a map per layout that opens in its own tab.
 
-- **The list (`index.html`):** one table of every layout, by biome. It has the numbers of `layouts.xlsx` (all 60,000 values match), counted on the route or in the whole layout.
+- **The list (`index.html`):** one table of every layout, by category: Overgrown Ruins' tutorial, its true biome 1, each other biome, and the other story states. It has the numbers of `layouts.xlsx`, counted on the route or in the whole layout; for the first visits, all 60,000 values match. True biome 1 comes from the same code but isn't in the workbook.
   - Sort by any column, search by seed, room, template or story flag, and add number filters such as Resin ≥ 2.
-  - **Route steps:** for one biome, the rooms a run can meet at each step of the route, with how many layouts go each way. Picking one keeps those layouts. Grey steps are the same in every layout left; in Overgrown Ruins all 150 share 11 rooms, and the 12th can be any of 9.
+  - **Route steps:** for one category, the rooms a run can meet at each step of the route, with how many layouts go each way. Picking one keeps those layouts. Grey steps are the same in every layout left; in Overgrown Ruins all 150 share 11 rooms, and the 12th can be any of 9.
   - Every filter lives in the page address (`#b=overgrown-ruins&f=maxhealth:ge:2&steps=12:AF_Mainpath_05`), so a filtered list is a link to share or bookmark. The page also keeps the last filters.
 - **The map (`map.html#b=overgrown-ruins&s=1011824799`):**
   - each room's floor as the game's map mesh has it, seen from above (RE-113);

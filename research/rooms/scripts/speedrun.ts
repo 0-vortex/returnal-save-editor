@@ -1,10 +1,10 @@
-// The first-visit layouts of each biome, for the speedrun workbook (layouts.xlsx, built by build-layouts.py) and the
-// layout viewer (build-viewer.py). Reads files only.
+// The story layouts runners play, for the speedrun workbook (layouts.xlsx, built by build-layouts.py, first visits
+// only) and the layout viewer (build-viewer.py). Reads files only.
 //
 //   tsx speedrun.ts LEVELGEN_ROOT ROOM_TYPES.tsv OUT.jsonl [EXTRA.tsv]
 //
-// One JSON line per layout of each biome's first-visit story state (every story flag of the biome unset), and per
-// seed of EXTRA.tsv (lines generator<TAB>folder<TAB>seed: the story-state defaults of story-defaults.py), flagged
+// One JSON line per layout of each story state of STORY_SETS (each biome's first visit, every story flag unset, and
+// Overgrown Ruins' true biome 1), and per seed of EXTRA.tsv (lines generator<TAB>folder<TAB>seed: the story-state defaults of story-defaults.py), flagged
 // "extra":
 // - the room names and which are tagged main path;
 // - the route from the start room to the boss: the shortest walk through used doors (and the inferred links of
@@ -24,9 +24,11 @@ import {
   type LayoutFile,
 } from '../../cut-content/scripts/layouts'
 
-/** Each biome's generator and its first-visit folder (all of the biome's story flags unset). */
-export const FIRST_VISITS: [string, string][] = [
+/** The story states whose every layout is listed: each biome's first visit (all of its story flags unset) and, for
+ * Overgrown Ruins, true biome 1: the cycle after the tutorial, FirstPlay and ChaserIntro set (the user's call). */
+export const STORY_SETS: [string, string][] = [
   ['AlienForest', '000000000000'],
+  ['AlienForest', '100100000000'],
   ['CrimsonDesert_TE', '000'],
   ['Citadel', '0'],
   ['Swamp', '0'],
@@ -150,7 +152,7 @@ function main(): void {
   if (!root || !typesFile || !outFile) throw new Error('usage: tsx speedrun.ts LEVELGEN_ROOT ROOM_TYPES.tsv OUT.jsonl [EXTRA.tsv]')
   const types = loadTypes(typesFile)
   const lines: string[] = []
-  for (const [generator, folder] of FIRST_VISITS) {
+  for (const [generator, folder] of STORY_SETS) {
     const dir = join(root, `Default__BP_AngenLevelGen_${generator}_C`, folder)
     let count = 0
     for (const file of layoutFiles(dir)) {
@@ -164,12 +166,12 @@ function main(): void {
     console.log(`${generator}/${folder}: ${count} layouts`)
   }
   if (extraFile) {
-    // generator/folder -> seeds wanted, for the story states that are not first visits
+    // generator/folder -> seeds wanted, for the story states STORY_SETS leaves out
     const wanted = new Map<string, Set<number>>()
     for (const line of readFileSync(extraFile, 'utf8').split('\n')) {
       const [generator, folder, seed] = line.split('\t')
       if (!generator || !folder || !seed || !/^\d+$/.test(seed)) continue
-      if (FIRST_VISITS.some(([g, f]) => g === generator && f === folder)) continue
+      if (STORY_SETS.some(([g, f]) => g === generator && f === folder)) continue
       const key = `${generator}/${folder}`
       wanted.set(key, (wanted.get(key) ?? new Set()).add(Number(seed)))
     }
