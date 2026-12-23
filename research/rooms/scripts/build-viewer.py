@@ -1,15 +1,22 @@
-"""Writes the layout viewer's data: one script per biome under VIEWER_DIR/data, and data/index.js.
+"""Writes the layout viewer's data under VIEWER_DIR/data: list.js (every layout's numbers, for the list page), one map
+script per biome (map.html), and index.js.
 
-  python3 research/rooms/scripts/build-viewer.py VIEWER.jsonl ROOMS_META.json CONTENTS.tsv SELECTORS.tsv VIEWER_DIR
+  python3 research/rooms/scripts/build-viewer.py VIEWER.jsonl ROOMS_META.json CONTENTS.tsv SELECTORS.tsv VIEWER_DIR [OUTLINES.json]
 
 VIEWER_DIR is public/layouts: the page ships with the site (https://0-vortex.github.io/returnal-save-editor/layouts/).
 
 VIEWER.jsonl comes from speedrun.ts with the story-state defaults of story-defaults.py as its EXTRA list. The data are
 plain scripts (not JSON fetched at run time), so the page also works opened from disk. Each biome's script sets
 SRV.biomes[slug]; numbers are the ones layouts.xlsx has (speedrun_model.py), coordinates are world centimetres.
+OUTLINES.json is room-outlines.json from research/reverse-engineering/scripts/room-outlines.mjs (RE-113): each room's
+floor seen from above, in room space. The map files keep it per room as shapes[name id] = [1, label point, loop...];
+points are room-space decimetres, loops flat [x0, y0, x1, y1, ...], outer loops counter-clockwise and holes clockwise
+(fill even-odd). Rooms with no map mesh get null: the game builds its map from that mesh, so the page draws them
+around their doors and pickups instead of as their room volume (the Derelict Citadel boss arena's is 1.5 km wide).
 It also writes VIEWER_DIR/nicknames.js once, with every room on a first-visit route, for the runners to name.
 """
 import json
+import math
 import re
 import sys
 from collections import defaultdict
@@ -30,10 +37,103 @@ def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
 
+SIMPLIFY_CM = 50   # outline tolerance: the outlines are 25 cm rasters
+MIN_LOOP_CM2 = 2e4  # floor islands under 2 m² are left out
+
+
+def area(p):
+    return sum(p[k][0] * p[(k + 1) % len(p)][1] - p[(k + 1) % len(p)][0] * p[k][1] for k in range(len(p))) / 2
+
+
+def simplify(pts, tol):
+    """Ramer-Douglas-Peucker on a closed loop, split at the point farthest from the first."""
+    if len(pts) < 5:
+        return pts
+
+    def run(seq):
+        stack, keep = [(0, len(seq) - 1)], {0, len(seq) - 1}
+        while stack:
+            a, b = stack.pop()
+            (x1, y1), (x2, y2) = seq[a], seq[b]
+            length = math.hypot(x2 - x1, y2 - y1) or 1e-9
+            far, at = -1.0, None
+            for k in range(a + 1, b):
+                x0, y0 = seq[k]
+                d = abs((y2 - y1) * x0 - (x2 - x1) * y0 + x2 * y1 - y2 * x1) / length
+                if d > far:
+                    far, at = d, k
+            if at is not None and far > tol:
+                keep.add(at)
+                stack += [(a, at), (at, b)]
+        return [seq[k] for k in sorted(keep)]
+
+    b = max(range(len(pts)), key=lambda k: (pts[k][0] - pts[0][0]) ** 2 + (pts[k][1] - pts[0][1]) ** 2)
+    first, second = run(pts[:b + 1]), run(pts[b:] + pts[:1])
+    out = first[:-1] + second[:-1]
+    return out if len(out) >= 3 else pts
+
+
+def inside(x, y, loops):
+    c = False
+    for p in loops:
+        for k in range(len(p)):
+            (x1, y1), (x2, y2) = p[k], p[k - 1]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                c = not c
+    return c
+
+
+def edge_distance(x, y, loops):
+    best = math.inf
+    for p in loops:
+        for k in range(len(p)):
+            (x1, y1), (x2, y2) = p[k - 1], p[k]
+            dx, dy = x2 - x1, y2 - y1
+            t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / ((dx * dx + dy * dy) or 1e-9)))
+            best = min(best, math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)))
+    return best
+
+
+def label_point(loops):
+    """A point well inside the shape for the room's name and marks: the biggest loop's centroid when it is inside,
+    otherwise the point of a coarse grid farthest from any edge."""
+    outer = max((p for p in loops if area(p) > 0), key=area, default=None) or max(loops, key=lambda p: abs(area(p)))
+    a = area(outer)
+    cx = sum((outer[k][0] + outer[k - 1][0]) * (outer[k - 1][0] * outer[k][1] - outer[k][0] * outer[k - 1][1]) for k in range(len(outer))) / (6 * a)
+    cy = sum((outer[k][1] + outer[k - 1][1]) * (outer[k - 1][0] * outer[k][1] - outer[k][0] * outer[k - 1][1]) for k in range(len(outer))) / (6 * a)
+    if inside(cx, cy, loops) and edge_distance(cx, cy, loops) > 300:
+        return cx, cy
+    xs, ys = [q[0] for q in outer], [q[1] for q in outer]
+    best, at = -1.0, (cx, cy)
+    for i in range(1, 16):
+        for j in range(1, 16):
+            x = min(xs) + (max(xs) - min(xs)) * i / 16
+            y = min(ys) + (max(ys) - min(ys)) * j / 16
+            if inside(x, y, loops):
+                d = edge_distance(x, y, loops)
+                if d > best:
+                    best, at = d, (x, y)
+    return at
+
+
+def shape_of(room):
+    """[1, label point, loop...] for a room of room-outlines.json, in room-space decimetres; None with no floor."""
+    kind, loops = 1, [lp['points'] for lp in room.get('floor') or [] if abs(area(lp['points'])) >= MIN_LOOP_CM2]
+    if not loops:
+        return None
+    loops = [simplify([tuple(q) for q in p], SIMPLIFY_CM) for p in loops]
+    lx, ly = label_point(loops)
+    dm = lambda v: int(round(v / 10))
+    return [kind, [dm(lx), dm(ly)]] + [[dm(v) for q in p for v in q] for p in loops]
+
+
 def main():
-    if len(sys.argv) != 6:
+    if len(sys.argv) not in (6, 7):
         raise SystemExit(__doc__)
-    jsonl, meta_file, contents_file, selectors_file, out_dir = sys.argv[1:]
+    jsonl, meta_file, contents_file, selectors_file, out_dir = sys.argv[1:6]
+    outlines = {}
+    if len(sys.argv) == 7:
+        outlines = {r['room']: r for r in json.load(open(sys.argv[6]))['rooms']}
     out = Path(out_dir)
     (out / 'data').mkdir(parents=True, exist_ok=True)
     m = Model(meta_file, contents_file, selectors_file)
@@ -47,6 +147,9 @@ def main():
              'groups': [{'key': k, 'label': LABELS[k]} for k in LOCATOR_GROUPS],
              'counts': [{'key': k, 'label': label} for k, label in COUNTS]}
     route_rooms = defaultdict(set)
+    listing = {'biomes': [], 'layouts': []}
+    shape_cache = {}
+    missing = defaultdict(set)
     for generator, (biome, _) in BIOMES.items():
         recs = [r for r in records if r['generator'] == generator]
         names, name_at = [], {}
@@ -101,9 +204,29 @@ def main():
             })
             if not r['extra']:
                 route_rooms[biome].update(r['rooms'][i] for i in r['route'])
+            seen, order = set(), []
+            for i in r['route']:
+                if i not in seen:
+                    seen.add(i)
+                    order.append(ids[i])
+            k = layouts[-1]['k']
+            listing['layouts'].append({
+                'b': len(listing['biomes']), 's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0,
+                'sf': layouts[-1]['sf'], 't': layouts[-1]['t'], 'v': r['variant'], 'rt': order,
+                'k': [k['rooms'], k['mainpath'], k['bossHops'], k['bossMetres'], k['routeHops'], k['routeMetres']],
+                'cr': [k['route'][c] for c, _ in COUNTS], 'cl': [k['layout'][c] for c, _ in COUNTS]})
+        shapes = []
+        for n in names:
+            if n not in shape_cache:
+                shape_cache[n] = shape_of(outlines[n]) if n in outlines else None
+            if outlines and shape_cache[n] is None and not m.non_room(n):
+                missing[biome].add(n)  # no map mesh: drawn around its doors and pickups
+            shapes.append(shape_cache[n])
         data = {'name': biome, 'generator': generator, 'names': names, 'types': [m.type_of(n) for n in names],
-                'walk': [0 if m.non_room(n) else 1 for n in names], 'classes': classes, 'content': content, 'layouts': layouts}
+                'walk': [0 if m.non_room(n) else 1 for n in names], 'shapes': shapes, 'classes': classes, 'content': content,
+                'layouts': layouts}
         s = slug(biome)
+        listing['biomes'].append({'slug': s, 'name': biome, 'names': names, 'types': data['types']})
         text = ('// Generated by research/rooms/scripts/build-viewer.py: the layouts of ' + biome + '.\n'
                 '(window.SRV = window.SRV || { biomes: {} }).biomes[' + json.dumps(s) + '] = '
                 + json.dumps(data, separators=(',', ':')) + ';\n')
@@ -111,6 +234,14 @@ def main():
         index['biomes'].append({'slug': s, 'name': biome, 'layouts': len(layouts),
                                 'firstVisits': sum(1 for x in layouts if not x['x']), 'defaults': sum(1 for x in layouts if x['x']),
                                 'bytes': len(text)})
+    listing['k'] = ['rooms', 'mainpath', 'bossHops', 'bossMetres', 'routeHops', 'routeMetres']
+    listing['counts'] = [c for c, _ in COUNTS]
+    text = ('// Generated by research/rooms/scripts/build-viewer.py: every layout\'s numbers, for the list page.\n'
+            '(window.SRV = window.SRV || { biomes: {} }).list = ' + json.dumps(listing, separators=(',', ':')) + ';\n')
+    (out / 'data' / 'list.js').write_text(text)
+    print(f'list: {len(listing["layouts"])} layouts, {len(text) / 1e6:.2f} MB')
+    for biome, names_missing in missing.items():
+        print(f'{biome}: no map mesh for {len(names_missing)} rooms: {", ".join(sorted(names_missing))}')
     (out / 'data' / 'index.js').write_text('// Generated by research/rooms/scripts/build-viewer.py.\n'
                                            '(window.SRV = window.SRV || { biomes: {} }).index = ' + json.dumps(index, indent=1) + ';\n')
     nick = out / 'nicknames.js'

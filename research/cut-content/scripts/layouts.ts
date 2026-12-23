@@ -122,6 +122,8 @@ export interface Room {
   x: number
   y: number
   z: number
+  /** The room's FMatrix, 16 floats in row order: world = local × m, so wx = x·m[0] + y·m[4] + z·m[8] + m[12] (RE-113). */
+  m: number[]
   parent: number
   tags: string[]
 }
@@ -194,7 +196,7 @@ function readRooms(r: Reader): Room[] {
     r.need(4)
     r.pos += 4 // debug colour
     const name = path.slice(path.lastIndexOf('.') + 1).replace(/^META_/, '')
-    rooms.push({ path, name, x: m[12]!, y: m[13]!, z: m[14]!, parent, tags })
+    rooms.push({ path, name, x: m[12]!, y: m[13]!, z: m[14]!, m, parent, tags })
   }
   return rooms
 }

@@ -78,8 +78,10 @@ uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tm
 ```
 
 ```bash
-uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts
+uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts .claude/tmp/2026-12-23-room-shapes/out/room-outlines.json
 ```
+
+The last argument is the room outlines that `research/reverse-engineering/scripts/room-outlines.mjs` writes (RE-113); see there for its command. Without it the map falls back to padded outlines of each room's doors and pickups.
 
 ## Speedrun layouts
 
@@ -99,21 +101,26 @@ uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp
 
 [`public/layouts/`](../../public/layouts/index.html) is a page for the story layouts runners play, published with the site at https://0-vortex.github.io/returnal-save-editor/layouts/. It shows every first-visit layout (1,250) and, for each of the 93 other story states of biomes 1 to 6, the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Locally, open `public/layouts/index.html` in a browser; it also works from disk.
 
-- **Layouts:** the numbers of `layouts.xlsx` (all 10,000 checked values match), counted on the route or in the whole layout, sortable and filterable by room, template or story flag.
-- **Route tree:** pick the rooms in the order a first visit meets them, until one layout is left. Steps every layout shares are taken for you, so it opens at the first fork. In Overgrown Ruins all 150 layouts share 11 rooms, and the 12th can be any of 9 rooms.
-- **Map:**
-  - each room as the padded outline of its doors and pickup spots, not the in-game shapes;
-  - links through the doors, and the route numbered in the order a run enters each room;
+It has two pages: one list of every layout, and a map per layout that opens in its own tab.
+
+- **The list (`index.html`):** one table of every layout, by biome. It has the numbers of `layouts.xlsx` (all 60,000 values match), counted on the route or in the whole layout.
+  - Sort by any column, search by seed, room, template or story flag, and add number filters such as Resin ≥ 2.
+  - **Route steps:** for one biome, the rooms a run can meet at each step of the route, with how many layouts go each way. Picking one keeps those layouts. Grey steps are the same in every layout left; in Overgrown Ruins all 150 share 11 rooms, and the 12th can be any of 9.
+  - Every filter lives in the page address (`#b=overgrown-ruins&f=maxhealth:ge:2&steps=12:AF_Mainpath_05`), so a filtered list is a link to share or bookmark. The page also keeps the last filters.
+- **The map (`map.html#b=overgrown-ruins&s=1011824799`):**
+  - each room's floor as the game's map mesh has it, seen from above (RE-113);
+  - the route numbered in the order a run enters each room;
   - everything the layout places, each kind its own layer that you can switch on and off;
-  - a hover card per room with its fight, enemy spawn points and hazards, and its fixed pickups.
-  
-  Pieces linked only by a teleporter, an eagle nest or the judge room sit far apart in the world. They're drawn side by side, in route order, joined by a dashed line.
-- **Seed:** copy the seed or a SpeedrunKit line (`["Overgrown Ruins"] = { 1011824799 },`). A link opens one layout (`#b=overgrown-ruins&s=1011824799`).
+  - a hover card per room with its fight, enemy spawn points and hazards, and its fixed pickups;
+  - the numbers beside the map, and the route as a strip of rooms below it.
+
+  Seven rooms have no map mesh: the Derelict Citadel boss arena and six of Abyssal Scar's outer caverns. They're drawn around their doors and pickups, dashed. Pieces linked only by a teleporter, an eagle nest or the judge room sit far apart in the world. They're drawn side by side, in route order, joined by a dashed line. The floors are read from the game files; whether they look like the in-game map is for runners to judge.
+- **Seed:** copy the seed or a SpeedrunKit line (`["Overgrown Ruins"] = { 1011824799 },`). Older links to a layout (`index.html#b=…&s=…`) open its map.
 - **Nicknames:** `public/layouts/nicknames.js` holds the runners' names for rooms, which the page shows. `build-viewer.py` writes it only when it's missing, so edits survive a rebuild.
 
-**Credits.** Runners mapped these layouts by hand long before anything was computed. [lawyerbodoh](https://discord.com/users/640996958823120898) spent a week building a [Miro board](https://miro.com/app/board/uXjVH-hkfgI=/?share_link_id=129087451010) of the Overgrown Ruins route from in-game map crops: every room that can come next, step by step, each with a name. It's the inspiration for the viewer, and the route tree is that board generated from the game files. Biome code names follow [Ben Lincoln's table](https://www.beneaththewaves.net/Projects/Returnal.html).
+**Credits.** Runners mapped these layouts by hand long before anything was computed. [lawyerbodoh](https://discord.com/users/640996958823120898) spent a week building a [Miro board](https://miro.com/app/board/uXjVH-hkfgI=/?share_link_id=129087451010) of the Overgrown Ruins route from in-game map crops: every room that can come next, step by step, each with a name. It's the inspiration for the viewer, and the list's route steps are that board generated from the game files. Biome code names follow [Ben Lincoln's table](https://www.beneaththewaves.net/Projects/Returnal.html).
 
-Not drawn yet: room outlines like the in-game map, and where the room maps' own enemy spawners, pickups and hazards sit (each room shows them as counts). Both need new reading of the room level assets, in the reverse-engineering session.
+Not drawn yet: where the room maps' own enemy spawners, pickups and hazards sit; each room shows them as counts. RE-113 has their positions per room level, but which levels a run loads depends on the variants it rolls.
 
 ## What picks a run's layout
 

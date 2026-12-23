@@ -13,7 +13,7 @@
 //   shortest tour of its BiomeKey rooms that ends at the biome exit: an assumption, not checked;
 // - hops and metres to the boss, along the route, and to each biome exit;
 // - what the layout puts on its locators (pickups, chests, elite enemies), with the room each one is in and where;
-// - geo: each room's position, and each used door with the two rooms it links and where it is (cm, world space).
+// - geo: each room's position and turn, and each used door with the two rooms it links and where it is (cm, world space).
 // Hops and metres are the catalog's: a hop is one room; metres add the straight lines between room origins along
 // the walk (an inferred link adds none). Each JSON line also carries the route's room indices.
 
@@ -129,11 +129,20 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
     locators: spawnsOf(l).map((s, i) => [s.room, s.type, s.actor, cm(places[i]?.X), cm(places[i]?.Y), cm(places[i]?.Z)] as const)
       .filter(([, type, actor]) => actor || /elite/i.test(type)),
     geo: {
-      rooms: l.rooms.map((r) => [cm(r.x), cm(r.y), cm(r.z)]),
+      // x, y, z and the turn about Z as cos, sin (rooms turn about Z only: turn() checks that)
+      rooms: l.rooms.map((r) => [cm(r.x), cm(r.y), cm(r.z), ...turn(r.m, r.name)]),
       links: doors.filter((d) => (d.RoomIndex ?? -1) >= 0 && (d.RoomIndexDest ?? -1) >= 0)
         .map((d) => [d.RoomIndex, d.RoomIndexDest, cm(d.Transform?.WPlane?.X), cm(d.Transform?.WPlane?.Y), cm(d.Transform?.WPlane?.Z)]),
     },
   }
+}
+
+/** A room's turn about Z as [cos, sin], from world = local × m. Throws if the matrix is not a plain turn about Z. */
+function turn(m: number[], name: string): [number, number] {
+  const [c, s] = [m[0]!, m[1]!]
+  const off = [m[4]! + s, m[5]! - c, m[2]!, m[6]!, m[8]!, m[9]!, m[10]! - 1, Math.hypot(c, s) - 1].map(Math.abs)
+  if (Math.max(...off) > 1e-3) throw new Error(`${name}: room matrix is not a turn about Z: ${m.join(', ')}`)
+  return [Math.round(c * 1e5) / 1e5, Math.round(s * 1e5) / 1e5]
 }
 
 function main(): void {

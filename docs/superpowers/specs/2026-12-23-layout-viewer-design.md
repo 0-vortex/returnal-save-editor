@@ -44,3 +44,14 @@ Approaches considered: static SVG files per layout (no interaction, no route tre
 ## Left to the builder
 
 The exact data format, the colours and icons, and how the route line is drawn between doors.
+
+## Revision, 23 Dec 2026: a list and a map tab
+
+The user, after trying the first version: "selecting a seed is incomplete, viewing a seed is incomplete; we ideally want it the other way around, have one list with filters reusable, then every visual map opens in a new tab and that's it". So the page split in two:
+
+- **List (`index.html`):** one table of every layout, grouped by biome, with every count column. Search, number filters (column, ≥ ≤ =, value) and the route steps (the old route tree, now a filter per step) all live in the page address, so a filtered list is a link; the page also keeps the last one. A row opens its map in a new tab.
+- **Map (`map.html#b=&s=`):** the map gets the window, with the numbers in a side panel and the route strip below. The tab title names the seed and biome, so many open tabs stay apart.
+- **Room shapes:** each room's floor from its map mesh (RE-113), placed with the room's turn from the layout. Rooms with no map mesh are drawn around their doors and pickups, dashed.
+
+My calls: biome chips select one biome (Shift- or Cmd-click adds more); route steps show only for one biome; a new sort column orders fewest rooms, metres and fights first and most pickups first.
+

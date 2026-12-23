@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Returnal story layouts</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body class="mappage">
+  <header>
+    <a class="brand" href="index.html" title="The list of every story layout">Returnal <span>story layouts</span></a>
+    <div id="title"></div>
+    <button id="help" class="ghost" aria-label="About this page">?</button>
+  </header>
+
+  <main>
+    <div id="mapwrap">
+      <svg id="map" role="img" aria-label="Layout map"></svg>
+      <div id="legend"></div>
+      <div class="mapbar">
+        <button id="layers" class="ghost" title="Show or hide the layers">Layers</button>
+        <button id="route" class="ghost" title="Zoom to the route">Route</button>
+        <button id="fit" class="ghost" title="Show the whole layout">Fit</button>
+        <button id="rotate" class="ghost" title="Rotate the map 90°">⟳</button>
+        <button id="labels" class="ghost on" title="Room names">Aa</button>
+        <button id="details" class="ghost" title="Show or hide the numbers">Details</button>
+      </div>
+      <div id="tip" hidden></div>
+    </div>
+    <aside id="side"><div id="stats"></div></aside>
+    <div id="strip"></div>
+  </main>
+
+  <dialog id="about">
+    <h2>About these layouts</h2>
+    <div id="about-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="data/index.js"></script>
+  <script src="nicknames.js"></script>
+  <script src="common.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>
