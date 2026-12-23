@@ -152,7 +152,7 @@ New findings of this session (full records below):
 | [RE-077](#re-077) | With `disable_locked_traits` on, the alt-fire draw still leaves out the alt-fires whose biome was never entered: the biome filter runs before the draw and reads no switch | read in code; untested |
 | [RE-078](#re-078) | A launch resumes when the validity file has its flag, fewer than two failed resumes and the current version; the resume point is rewritten at every room change and profile save; on PC only quitting without suspending, death, a restart and the Tower clear it, and losing focus does not | read in code; the Suspend Cycle and quit cases match files the game wrote; two observations unexplained |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
-| [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
+| [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by seventeen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
@@ -770,10 +770,32 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     | `Maps/Generators/BP_AngenLevelGen_CrimsonDesert_TE` | demo or kiosk | the live generator stops two of its steps early (`m 2619`, `m 849`); layouts normally come from the cache, so this needs live generation |
     | `UI/BootMenu/WBP_BootMenu` | trial, developer | RE-015: both always false |
 
-  - **Native code that asks:** `ASocialLobbyDevice::OnWantsFocus` and `ShouldBeInactive` (demo); the restart function of RE-017 (`0x180513b30`); and six unexported functions that read the variable directly (`0x1804ffa60`, which also holds the strings `NonNormalMode` and `DemoMode`; `0x1805003e0`; `0x180501080`; `0x180509570`; `0x18050f330`; `0x1805159b0`), reached from `UTouristSocialManager::HasUnlockedMultiplayer`, `ShowPingTutorial`, `UPauseMenu::ExitToMainMenu` and others. **What those six do is not read.**
+  - **Native code that asks:** `ASocialLobbyDevice::OnWantsFocus` and `ShouldBeInactive` (demo); the restart function of RE-017 (`0x180513b30`); and six reflected functions that read the variable directly (named through their thunks, read 23 Dec):
+
+    | Function | With the variable not 0 |
+    |---|---|
+    | `IsNormalMode()` (`0x180509570`) | false. Native callers: `USocialGhostRecorderComponent::BeginPlay`, the social manager's tick, `UPauseMenu::ExitToMainMenu`, the end of a transition screen; and the nine Blueprints below |
+    | `GetTutorialFlag(Name)` (`0x180501080`) | always true, so every tutorial counts as seen |
+    | `SetTutorialFlag(Name)` (`0x1805159b0`) | does nothing, so no tutorial flag is written |
+    | `OnceTutorialFlag(Name)` (`0x18050f330`) | reports "already set" and writes nothing |
+    | `GetSecondsSinceTutorialFlag(Name)` (`0x1805003e0`) | -1 |
+    | `GetSKUTags()` (`0x1804ffa60`) | a set of names: `NonNormalMode` plus `DemoMode` (1) or `KioskMode` (2); `NormalMode` for 0; `Beta` under a further test (not read). One native caller (`0x1804f9d10`), no package |
+
+  - **Nine more Blueprints ask `IsNormalMode`** (the first search did not include that name):
+
+    | Package | In demo or kiosk mode |
+    |---|---|
+    | `UI/SystemMenu/WBP_SystemMenu` `CanRestartCycle` (`m 50`) | Restart Cycle is not available |
+    | `UI/PauseMenu/WBP_PauseMenu` (`m 1525`, `m 2738`) | every pause-menu tab but the first is removed |
+    | `Maps/AlienForest/SharedSpecials/Setpieces/AF_house_01` `IsHouseEnabled` (`m 35`, `m 173`) | the house is open only if the map was opened with the URL option `HouseEnabled=1` (`GetIntOption` on the game mode's options); normally the house manager decides |
+    | `Gameplay/Game/BPC_GameTransitionScreen` `SelectMedia` (`m 1858`) | the forest intro media instead of the first-death media |
+    | `Gameplay/Doors/BP_AlienForestDoorAltfire` (`m 699`) | the alt-fire tutorial widget loads whatever the tutorial flag says |
+    | `Gameplay/LevelDesign/BP_CavernWallBlockPieceMelee` (`m 53`, `m 860`) | the melee wall skips its tutorial-flag test |
+    | `Cinematics/BP_AFSWCinematicSelector` `PlayAFShipIntro` (`m 168`), `Maps/AlienForest/SharedSpecials/AF_Start_03` (`m 691`) | the first-play branches are skipped |
+    | `Gameplay/Collectibles/Currency/BP_ColCur_Small` (`m 774`, `m 2921`) | the small obolite pickup skips its auto-collect branch |
 - **To test it,** the variable has to be set before the level loads. The route that is confirmed in game for another variable is a line under `[ConsoleVariables]` in the user `Engine.ini` (RE-004); for this variable it is a hypothesis. A run in demo mode can wipe the profile on a manual restart (RE-017), so only with `-saveddirsuffix=` (RE-019) or a backed-up save folder.
 - **Status:** read in code. Untested.
-- **Reproduce:** `/usr/bin/grep -rl --include='*.uasset' --include='*.umap' -E 'IsDemoMode|IsKioskMode|IsTrialMode|IsBetaBuild' .` in the unpacked tree; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180508be0 0x50`.
+- **Reproduce:** `/usr/bin/grep -rl --include='*.uasset' --include='*.umap' -E 'IsDemoMode|IsKioskMode|IsTrialMode|IsBetaBuild|IsNormalMode|GetSKUTags' .` in the unpacked tree; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" 0x180508be0 0x50`.
 - **Date:** 23 Dec 2026.
 
 ### RE-072
@@ -1016,7 +1038,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-014: Tower phase 1 by its launch options (the button is confirmed); a boot option from a profile with `PistolIntro` (the default gun is predicted); why the Tower could not be entered in the `-TTBoot=1` run; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
 - RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
-- RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
+- RE-071: demo mode in game, in a separate save folder; the `Beta` tag's test; the one native caller of `GetSKUTags`.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-078: why the 23 Dec launch in `Saved_RETest` did not resume; why the developer menu drew Resume; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
 - RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
