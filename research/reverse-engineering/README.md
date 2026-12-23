@@ -62,6 +62,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `pe.py DLL native NAME` | The exec thunk registered for a UFunction, for classes whose methods are not exported. |
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
 | `iatrefs.py DLL TEXT…` | The import-table slot of every import whose name contains TEXT, and every place in the code that loads that slot: who uses an imported symbol, without a full listing. |
+| `coverage.py DLL [--tree DIR] FINDINGS.md…` | How much of the game the findings point into: native functions cited, reflected classes and Blueprints named, findings by status. See [Coverage](#coverage). |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
@@ -109,6 +110,26 @@ node .claude/tmp/2026-12-21-fmodel/scripts/uasset.mjs OUT/Content/UI/BootMenu/WB
 ```
 
 Blueprint evidence below cites the asset, the function and the bytecode offset the dump prints (`m 3118` is offset 3118 of that function's script in memory).
+
+## Coverage
+
+**Everything is unpacked; very little of it is read.** Counted on 23 Dec 2026 with `scripts/coverage.py`, against the text of this file and [`developer-menus.md`](developer-menus.md):
+
+| What | Total | Named in a finding |
+|---|---|---|
+| Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
+| Native functions of the game module (those with unwind data) | 54,686 | 151 (0.3%; 0.7% by size) |
+| Reflected native classes | 934 | 37 (4.0%) |
+| Reflected native function names | 2,375 | 67 (2.8%) |
+| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 44 (0.8%) |
+| The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
+
+- **Read completely:** the save format (the editor's schema comes from the reflection data), the layout files (2,379 of 2,379 parse, RE-045), the trait tables ([`weapon-traits.md`](weapon-traits.md)), the launch options and the boot menus' options (RE-016, [`developer-menus.md`](developer-menus.md)).
+- **Read along one path each:** start-up and boot, the developer menus, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
+- **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
+- **Understood, in this folder's sense, is narrower still:** of 83 findings, 30 are confirmed in game in whole or in part, 49 are read in code or files only, 4 are hypotheses.
+- The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
+- **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> README.md developer-menus.md`.
 
 ## Index
 
