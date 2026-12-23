@@ -22,6 +22,12 @@ The save edits (A, B, D1, E2) are what the editor and a PS5 save could use; C an
 
 **Every save edit here is a state that normal play doesn't produce.** A result shows what the game does with that exact file, and anything normal play would have written along the way is an unconfirmed variable. A, B and D1 change one choice in the game's own fresh save. E2's runs 1 and 3 add story flags out of their natural order (see the caveat there).
 
+**Careful with forced seeds** (RE-083: read in the game's code, untested, found after these tests):
+- When `HMQ.LevelGenCacheForcedSeed` names a seed that isn't in the save's story-state folder, the game runs a fallback. It removes that biome's story flags from the profile, sets the biome's fallback flags (only Overgrown Ruins has any: `FirstPlay`, `ChaserIntro`) and searches again.
+- A seed left set when the next biome loads is also such a miss.
+- The runs here used seeds from the right folders on test saves, and the live save was backed up and restored.
+- For a profile that matters, set `HMQ.LevelGenFlagFallback 0` together with the seed, so a miss only fails the load (also untested), and use a copy in a `-saveddirsuffix` folder (H).
+
 Labels as in [`../cut-content/README.md`](../cut-content/README.md): **[files]** checked in the game's or the save's files, **[untested]** a guess. "New game" means a brand-new save (the user's choice), not a new cycle in a save with story progress.
 
 ## Starting point

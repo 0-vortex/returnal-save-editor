@@ -11,6 +11,15 @@
 
 There's no Suspend Cycle in such a start, so play it in one go and leave with the console `quit`. Remove both settings before normal play.
 
+**Careful: a seed the game can't find may rewrite your profile's story flags** (RE-083: read in the game's code, untested).
+- If the forced seed isn't in the folder of the save's story state, the game falls back. It removes that biome's story flags from the profile and searches again.
+- In Overgrown Ruins that drops `BladeIntro`, `ActComplete02`, `FirstTimeSecondPlay`, `AltFireIntroduced`, `SeenMaterializer`, `MistIntroduced`, `ParasiteIntro`, `MistGatePassed`, `CitadelGateVO` and `HouseKeyFound`, and sets `FirstPlay` and `ChaserIntro`.
+- It happens with a seed on a save that isn't fresh (another story state). It also happens with the `Engine.ini` line left in when the next biome loads, because the seed is then looked up in that biome too.
+- So:
+  - use these seeds on a fresh profile, as first visits;
+  - add `HMQ.LevelGenFlagFallback=0` under the same `[ConsoleVariables]` line, so a miss only fails the load (also untested);
+  - back up the save folder first.
+
 **Where the seeds come from:**
 - Each is from the first-visit folder of its biome, the story state a fresh profile has. The six seeds tested in F3 came from these same folders and all hit.
 - Tested in game: Overgrown Ruins `1011824799` and Echoing Ruins `1848330459`. The other picks are untested one by one.
