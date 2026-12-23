@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.13.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.12.0...v1.13.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** one list with filters in the address, and each map in its own tab with real room shapes ([018f2d9](https://github.com/0-vortex/returnal-save-editor/commit/018f2d995b56ba3a76b3f4a00bdafcc4262650f9))
+
 ## [1.12.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.11.0...v1.12.0) (2026-12-23)
 
 ### 🍕 Features
