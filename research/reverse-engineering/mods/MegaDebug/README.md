@@ -1,8 +1,10 @@
-# MegaDebug 0.1.0
+# MegaDebug 0.1.1
 
 A UE4SS Lua mod for Returnal PC that shows the in-game developer menu the game ships with, "Mega Debug". It creates the game's own widget with the engine's stock widget functions and adds it to the viewport. No hooks, no files, no save or flag writes of its own.
 
 **Status: not run yet** (written 23 Dec 2026 from the reading in [`../../README.md`](../../README.md), RE-105 and RE-106). Every call is wrapped, so a call that fails prints a line and nothing else changes.
+
+**0.1.1 (23 Dec 2026):** the key is F2 instead of F9, which is CutRooms' "back to base" key. Keys the other mods hold: F5, F8, Shift+F8 and F9 (CutRooms), F7 (TheiaFight), F6 (SpeedrunKit's planned overlay), Insert (BPModLoaderMod), Ctrl+J, Ctrl+H and Ctrl+Num5 to Num9 (UE4SS's dumps), F3 (LineTraceMod, off). 0.1.0 was never run.
 
 ## Why a mod is needed
 
@@ -20,13 +22,13 @@ Read from the Blueprint, not seen in game. RE-105 has the full table with what e
 With the game closed:
 1. UE4SS must already work (see `research/cut-content/README.md`, section E06).
 2. Copy this `MegaDebug` folder into `Returnal/Binaries/Win64/ue4ss/Mods/`.
-3. For the buttons that run console commands (money, keys, clarity, abilities, first person), a cheat manager must exist: UE4SS's stock `CheatManagerEnablerMod` makes one.
+3. For the buttons that run console commands (money, keys, clarity, abilities, first person), a cheat manager must exist: UE4SS's stock `CheatManagerEnablerMod` makes one (it is on in this machine's `mods.txt`).
 
 ## Use
 
 1. Launch with a separate save folder (`-saveddirsuffix=<name>`) and Steam offline: several buttons write to the save.
 2. Start a cycle. The menu needs a player in a biome.
-3. Open the console with `~` and type `megadebug`, or press F9. The same command takes the menu away again; the menu's own close button does nothing in this build.
+3. Open the console with `~` and type `megadebug`, or press F2. The same command or key takes the menu away again; the menu's own close button does nothing in this build.
 4. `megadebug_info` prints the player controller, whether the menu's class is loaded, whether a cheat manager exists, and changes nothing.
 
 While the menu is up it stops the player's movement every frame; the game is not paused.

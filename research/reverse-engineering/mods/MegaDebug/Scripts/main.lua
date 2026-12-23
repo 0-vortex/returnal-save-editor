@@ -1,4 +1,7 @@
--- MegaDebug 0.1.0 (23 Dec 2026): shows Returnal's own in-game developer menu, "Mega Debug". NOT RUN YET.
+-- MegaDebug 0.1.1 (23 Dec 2026): shows Returnal's own in-game developer menu, "Mega Debug". NOT RUN YET.
+--   0.1.1: the key is F2. F9 is CutRooms' "back to base" key; F5, F7, F8 and F6 belong to CutRooms, TheiaFight
+--          and SpeedrunKit's planned overlay.
+--   0.1.0: megadebug, megadebug_info (never run).
 --
 -- The menu ships as the widget UI/DebugUI/WBP_MegaDebug, inside the HUD's debug screen
 -- UI/DebugUI/WBP_DebugUIBase. In development F6, or both sticks held, ran the cheat command
@@ -7,7 +10,7 @@
 -- (research/reverse-engineering/README.md, RE-105). This mod creates the widget with the engine's
 -- stock widget functions and adds it to the viewport. It changes nothing else: no hooks, no files.
 --
---   megadebug        show the menu, or take it away again (console command, or F9)
+--   megadebug        show the menu, or take it away again (console command, or F2)
 --   megadebug_info   print what the mod can see; changes nothing
 --
 -- The menu's controls are the game's own. Many are empty in this build, and some write to the save:
@@ -133,10 +136,10 @@ RegisterConsoleCommandHandler("megadebug_info", function(FullCommand, Parameters
 end)
 
 -- Key callbacks run off the game thread; the calls themselves must happen on it.
-RegisterKeyBind(Key.F9, function()
+RegisterKeyBind(Key.F2, function()
     ExecuteInGameThread(function()
         Toggle(nil)
     end)
 end)
 
-print(TAG .. " loaded: megadebug (F9), megadebug_info\n")
+print(TAG .. " loaded: megadebug (F2), megadebug_info\n")

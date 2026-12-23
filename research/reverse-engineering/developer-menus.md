@@ -254,7 +254,7 @@ the spawners, slow motion), and five groups write to the save (Reset Save, the d
 buttons, the ciphers box, the challenge buttons).
 
 The full reading, with a table of every control, is RE-105; the cheat commands behind the buttons are RE-106.
-`mods/MegaDebug` 0.1.0 creates the widget from a console command; it is written and not run.
+`mods/MegaDebug` creates the widget from a console command or F2; it is written and not run.
 
 ## The launch option and the buttons
 
@@ -326,15 +326,15 @@ to confirm readings in the real game and to supply what the code does not hold. 
 
 - **Why a person:** whether a widget built for the game's screen stack draws and takes input when a mod adds it to
   the viewport is not something the code decides; it has to be seen. Everything behind the buttons is read (RE-105).
-- **Setup,** with the game closed: the mod [`MegaDebug`](mods/MegaDebug/README.md) 0.1.0 in `ue4ss/Mods/` (a write to
-  the game folder, so it waits for the user's go-ahead), UE4SS's `CheatManagerEnablerMod` on (its folder is in `ue4ss/Mods/`), Steam
+- **Setup,** with the game closed: the mod [`MegaDebug`](mods/MegaDebug/README.md) 0.1.1 in `ue4ss/Mods/` (a write to
+  the game folder, so it waits for the user's go-ahead), UE4SS's `CheatManagerEnablerMod` on (it is, in `mods.txt`), Steam
   offline, a separate save folder (`-saveddirsuffix=REMega`).
 - **Steps,** in a cycle, in any biome:
 
   | Step | The reading says | Refuted by |
   |---|---|---|
   | `megadebug_info` | a player controller, the menu class `loaded`, a cheat manager | `not loaded`: then the class does not come with the HUD and the mod's `LoadAsset` fallback is what counts |
-  | `megadebug` (or F9) | the menu draws over the game; the player stops moving while it is up; the first button has the focus | nothing drawn, or `Create failed` in the log |
+  | `megadebug` (or F2) | the menu draws over the game; the player stops moving while it is up; the first button has the focus | nothing drawn, or `Create failed` in the log |
   | pick a room in the rooms list, press the teleport button | the list holds the layout's room names; the player lands in that room | an empty list, or no movement |
   | `megadebug` again | the menu is gone and the game has input back | the cursor or the focus stays with the menu |
 
