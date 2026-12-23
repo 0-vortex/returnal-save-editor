@@ -979,7 +979,14 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - The `-BootBiome=` starts other than Echoing Ruins offered End Cycle only, and wrote an empty suspend file and no validity file (layout-newgame §F, §G).
   - All 33 game-written validity files in `saves/` have `SusResSaveVersion` 1; 28 have the flag; none has a failure count.
 - **Not explained by this reading:**
-  - On 23 Dec at 02:20 a launch with `-saveddirsuffix=RETest` started a new cycle although the copied validity file had the flag, version 1 and no failure count, and the suspend file named `BC_AlienForest` (layout-newgame's `doorseed/live-now`). By the code only a boot option, `AutoResume` off, a pending invite or a failed integrity check gives that.
+  - **The launch that did not resume** (23 Dec, 02:19:21, `-fullscreen -saveddirsuffix=RETest`; layout-newgame's `notproton-run.log` and its copies in `doorseed/`). The folder held a copy of the live slot's 01:55:27 state: flag set, version 1, no failure count, `BC_AlienForest`, layout `110111011111/63x/3520016752-50`. The game began a new cycle (`31x/3085259015-50`, written 02:20:10). By the code only a boot option, `AutoResume` off, a pending invite, a missing validity object or a failed integrity check gives that. Checked since:
+    - no boot option was on the line;
+    - **the folder is not the cause:** the next launch, 02:23:15, same line, profile, settings and mods, resumed the cycle the game itself had begun at 02:20. The suspend file kept the layout and grew from 453,668 to 989,417 bytes, and no `Engine.ini` forces a seed;
+    - the version check passes: the game's `DefaultGame.ini` has `[/Script/Returnal.SusResValidSaveGame] CurrentSusResSaveVersion=1`, and none of the three user config folders overrides it or names `AutoResume`;
+    - the profile has no `BecomeTheAstronautCinematic` (RE-018);
+    - both suspend files parse cleanly and hold the same fields.
+    - **How the saves are loaded** (read for this): the game instance reads the three files with `UHMQSaveGame::ReadFromMemory` (HMQGame `0x180073010`), which fails only for an empty buffer or an unknown class, and creates a fresh object for each one that did not load (`0x180504ce4`–`0x180504f6e`, then `0x180513840`; mask 1 profile, 2 suspend, 4 validity). A profile of the wrong class replaces all three. So a suspend file that did not load, next to a validity file that did, ends in a failed integrity check and a new cycle. Whether that happened here is not known.
+    - So the cause lies in the 01:55:27 state or in how it reached the game, and it takes the running game to see which check failed.
   - In RE-059's test the developer menu drew Resume without a validity file. There is one such widget, `Button_QuickStart_Resume`, and `DevShowMenu` ends by hiding it unless the flag is set (`m 3582`–`m 3683`, visibility 2).
   - Which reason stops Suspend Cycle in the `-BootBiome=` starts.
   - All three can be read in the running game with [`mods/SuspendInfo`](mods/SuspendInfo/README.md).
