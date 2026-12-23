@@ -200,7 +200,7 @@ New findings of this session (full records below):
 | [RE-081](#re-081) | The layout folder is `LevelGen/<generator>/<one digit per story flag>`, the whole generator tree under `ForceIdenticalLevelGen` (last file, layout 0), the challenge folder in a challenge; a mod can rebuild the name from reflected data | read in code; the folder rule confirmed on three saves (cut-content) |
 | [RE-082](#re-082) | Room dressing and spawner choices draw from the C runtime's `rand()`, like the layout pick; nothing reseeds it after start-up, with or without `-FixedSeed`; no loot Blueprint uses a seeded stream | read in code; the loot pick itself not read |
 | [RE-083](#re-083) | On a layout miss the game removes the biome's story flags from the profile, sets the biome's fallback flags and searches again; a forced seed outside the save's folder is such a miss | read in code; untested |
-| [RE-084](#re-084) | Each layout-folder flag is set by a room's level script or a Blueprint, most of them in play after the layout was chosen; the door and the biome entry set none | read in files; three flags' setters not found |
+| [RE-084](#re-084) | Each layout-folder flag is set by a room's level script or a Blueprint, most of them in play after the layout was chosen; the door and the biome entry set none | read in files; four flags' setters not found |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -1179,12 +1179,13 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   | `CDCave` (CrimsonDesert) | `CD_GateLoop_Low_01` |
   | `IceFirstPlay` (IceComplex) | `IC_Start_00` |
   | `UR_FirstPlay` (UnderwaterRuins) | `UR_Start_00` |
+  | `EyeOfTruthIntro` (UnderwaterRuins) | no literal set found |
 
 - **What it shows:**
   - The first-visit flags of IceComplex and UnderwaterRuins are set by the biome's own start room, so after that biome's layout was chosen: the first visit loads folder `0`, later visits folder `1`.
   - Several Overgrown Ruins flags are set in Crimson Wastes rooms (`ParasiteIntro` and `FirstTimeSecondPlay` in `CD_Start_02`). They change the folder of the next Overgrown Ruins load.
   - Nothing in the door or the biome entry sets a folder flag (RE-079).
-- **Not covered:** a flag set through a variable (a Blueprint with a flag-name property filled in per placed instance, such as `BP_ColPer_FlagBase`), by a sequence, or by native code. That is where `BladeIntro`, `ChaserIntro` and `ActComplete02` must be set; `EyeOfTruthIntro` was not finished in this search.
+- **Not covered:** a flag set through a variable (a Blueprint with a flag-name property filled in per placed instance, such as `BP_ColPer_FlagBase`), by a sequence, or by native code. That is where `BladeIntro`, `ChaserIntro`, `ActComplete02` and `EyeOfTruthIntro` must be set.
 - **Status:** read in files. Which room sets a flag in play is not checked in game.
 - **Method:** a text search of the bytecode dumps (`scripts/bp-index.py` describes them).
 - **Reproduce:** dump every Blueprint package and every map with the asset reader's `--bytecode`, then `grep -l -E "Set(Persistent)?GameplayFlag\([^)]*'<flag>', true" <dumps>`.
