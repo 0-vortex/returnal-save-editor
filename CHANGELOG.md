@@ -5,6 +5,16 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.12.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.11.0...v1.12.0) (2026-12-23)
+
+### 🍕 Features
+
+* **re:** room outlines and actor positions from the game's own room data (RE-113) ([74b0f93](https://github.com/0-vortex/returnal-save-editor/commit/74b0f931ea7e2aefefe98ebc22fc1c31bfb95a00))
+
+### 🐛 Bug Fixes
+
+* **layouts:** credit lawyerbodoh's Miro board as the viewer's inspiration ([99f105f](https://github.com/0-vortex/returnal-save-editor/commit/99f105f25373261580e7db917875eaca2f45b924))
+
 ## [1.11.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.10.0...v1.11.0) (2026-12-23)
 
 ### 🍕 Features
