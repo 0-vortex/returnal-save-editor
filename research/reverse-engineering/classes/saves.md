@@ -236,25 +236,25 @@ Super class `UHMQSaveGame`.
 | `CacheBootUIColours()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `CacheBootValues()` | BlueprintCallable | `0x18052f330` | 154 | calls sub_1807afb80; engine IConsoleManager::SetupSingleton; names "r.BloomQuality", "r.MotionBlurQuality" |  |  |
 | `CacheWeaponTraitsProgress(WeaponName: Name, NewData: Struct<FInventoryWeaponTraitData>, KillCount: Int)` | BlueprintCallable | `0x18052f3d0` | 803 | calls sub_180088020, sub_180087fa0, sub_1800f4cc0, sub_1800f3e50, sub_1808959ac, sub_1800f4fa0 |  |  |
-| `ChangeKBMCursorStyle(NewMouseCursorStyle: Enum<EMouseCursorStyle>)` | BlueprintCallable | thunk `0x1807b1ef0` | 120 | calls UTouristSaveGame::ChangeKBMCursorStyle; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `ChangeKBMCursorStyle(NewMouseCursorStyle: Enum<EMouseCursorStyle>)` | BlueprintCallable | `0x18052fa80` | 16 |  |  |  |
 | `ClearAllFlags()` | BlueprintCallable | `0x180530190` | 146 | calls sub_1808959ac, sub_1800f5c50 |  |  |
 | `ClearFlag(Flag: Name)` → Bool | BlueprintCallable | `0x180530230` | 250 | calls sub_1808959ac, sub_1800f5c50, ~BroadcastDynamicMulticast | read | Removes a name from `GameState.GameplayFlags`, marks the save dirty (priority 3) and broadcasts the flag event. RE-083. |
 | `ConfirmScreenSettings(UserConfirmed: Bool, WorldContextObject: Object)` | BlueprintCallable | `0x1805306e0` | 417 | calls UTouristSaveGame::RequestScreenSettingsChange; engine UEngine::GetGameUserSettings, UGameUserSettings::SetScreenResolution, UGameUserSettings::SetFullscreenMode, UObject::SaveConfig, UGameUserSettings::GetLastConfirmedScreenResolution, UGameUserSettings… |  |  |
 | `GetCollectibleDiscoveryHorizontalPosition(PosX: Float, SizeX: Float, SizeY: Float, RenderAspectRatio: Float, UIAspectRatio: Float, DefaultWidthMidPoint: Float, WidgetSizeX: Float)` → Float | BlueprintCallable | `0x1805376e0` | 190 |  |  |  |
-| `GetDefaultAimDirections(bInvertX: Bool, bInvertY: Bool)` | BlueprintCallable | `0x180538820` | 4 |  |  |  |
+| `GetDefaultAimDirections(bInvertX: Bool, bInvertY: Bool)` | BlueprintCallable | `0x180538820` | 16 |  |  |  |
 | `GetDefaultAudioLanguageCode()` → Str | BlueprintCallable | `0x180538830` | 82 | calls sub_180088020, sub_180087fa0; names "en-US" |  |  |
 | `GetDefaultSubtitleLanguage()` → Str | BlueprintCallable | `0x180538b70` | 82 | calls sub_180088020, sub_180087fa0; names "EnglishUS" |  |  |
 | `GetDefaultSubtitlesEnabled()` → Bool | BlueprintCallable | thunk `0x1807b2640` | 43 | calls AEnemyBase::EnableDeathRewards_Implementation [+76 folded] |  |  |
-| `GetFlag(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x18039dd80` | 41 |  | read | True when the name is in `GameState.GameplayFlags`. |
-| `GetFlagNonTransient(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x180538bd0` | 98 |  |  |  |
+| `GetFlag(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x18039dd80` | 48 |  | read | True when the name is in `GameState.GameplayFlags`. |
+| `GetFlagNonTransient(Flag: Name)` → Bool | BlueprintCallable BlueprintPure | `0x180538bd0` | 112 |  |  |  |
 | `GetGraphicsPreset(Preset: Enum)` → Struct<FGraphicsPreset> | BlueprintCallable | `0x180538c90` | 223 | engine ??0FQualityLevels@Scalability@@QEAA@XZ, UEngine::GetGameUserSettings, UGameUserSettings::GetValuesForPreset, ??1FQualityLevels@Scalability@@QEAA@XZ |  |  |
 | `GetScreenResolutionScaling(WorldContextObject: Object)` → Float | BlueprintCallable BlueprintPure | `0x18053afd0` | 520 | engine UEngine::GetGameUserSettings, IConsoleManager::SetupSingleton, UEngine::GetDynamicResolutionCurrentStateInfos; names "r.ScreenPercentage" |  |  |
 | `GetThingStatsArray()` → Array<FPersistentThingStatistics> | BlueprintCallable BlueprintPure | `0x180784510` | 440 | calls UTouristCharacterAnimEffectTracker::GetTrackedLegs, sub_1800f3b50, sub_1808959ac |  |  |
 | `GetWeaponTraitData(TraitName: Name, Player: Object)` → Struct<FInventoryWeaponTraitData> | BlueprintCallable | `0x18053b5b0` | 306 |  |  |  |
 | `IsMotionBlurAllowed()` → Bool | BlueprintCallable | `0x18053c0f0` | 67 |  |  |  |
-| `IsResolutionScalingRecommendedAsDefault()` → Bool | BlueprintCallable BlueprintPure | `0x18053c900` | 8 |  |  |  |
-| `IsRumbleEnabled()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1807b2b70` | 29 |  |  |  |
-| `IsScreenOptimisationRecommendedAsDefault()` → Bool | BlueprintCallable BlueprintPure | `0x18053ca90` | 8 |  |  |  |
+| `IsResolutionScalingRecommendedAsDefault()` → Bool | BlueprintCallable BlueprintPure | `0x18053c900` | 16 |  |  |  |
+| `IsRumbleEnabled()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1807b2b70` | 32 |  |  |  |
+| `IsScreenOptimisationRecommendedAsDefault()` → Bool | BlueprintCallable BlueprintPure | `0x18053ca90` | 16 |  |  |  |
 | `OnInputBindingsUpdated(WorldContextObject: Object)` |  | `0x18053eb20` | 129 | calls sub_1805ad450, ATouristHUD::HUDControllerSettingsChanged, ~BroadcastDynamicMulticast |  |  |
 | `OnLoaded()` | BlueprintCallable | `0x18052f310` | 28 | calls ~BroadcastDynamicMulticast |  |  |
 | `PopFutureMetaModifiers(OutMetaModifiers: Array<Name>)` | BlueprintCallable | `0x1805412f0` | 195 | calls sub_1800f5db0, sub_1808959ac |  |  |
@@ -262,174 +262,173 @@ Super class `UHMQSaveGame`.
 | `RemoveInputAction(InputActionName: Str)` | BlueprintCallable | `0x1805448b0` | 73 | calls sub_18051edb0 |  |  |
 | `RemoveInputAxis(InputAxisName: Str)` | BlueprintCallable | `0x180544900` | 73 | calls sub_18051ec00 |  |  |
 | `RequestScreenSettingsChange(WorldContextObject: Object, NewMonitorID: Str, NewResolution: Struct, NewWindowMode: Enum<ETouristWindowedMode>, bForceApply: Bool)` | BlueprintCallable | `0x180544bb0` | 1137 | calls ~GetTouristGameInstance, sub_180088020, sub_180087fa0, sub_18051ef60, sub_1804f8fc0, UTouristGameInstance::ParseAspectRatioToIndex, sub_180544a50, sub_18053d990; engine UEngine::GetGameUserSettings, FGenericPlatformStricmp::Stricmp, UGameUserSettings::S… |  |  |
-| `ResetFirstTimeEnterUIs()` | BlueprintCallable | `0x180545260` | 10 |  |  |  |
-| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 25 |  |  |  |
-| `SetADSMouseSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546bf0` | 24 |  |  |  |
-| `SetAimAssistStrengthType(NewValue: Enum<ESettingStrengthType>)` | BlueprintCallable | `0x180546c10` | 20 |  |  |  |
-| `SetAimAxisHelper(NewValue: Float)` | BlueprintCallable | `0x180546c30` | 24 |  |  |  |
-| `SetAimInputXDir(NewValue: Float)` | BlueprintCallable | `0x180546c50` | 24 |  |  |  |
-| `SetAimInputXSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546c70` | 24 |  |  |  |
-| `SetAimInputYDir(NewValue: Float)` | BlueprintCallable | `0x180546c90` | 24 |  |  |  |
-| `SetAimInputYSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546cb0` | 24 |  |  |  |
+| `ResetFirstTimeEnterUIs()` | BlueprintCallable | `0x180545260` | 32 |  |  |  |
+| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 32 |  |  |  |
+| `SetADSMouseSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546bf0` | 32 |  |  |  |
+| `SetAimAssistStrengthType(NewValue: Enum<ESettingStrengthType>)` | BlueprintCallable | `0x180546c10` | 32 |  |  |  |
+| `SetAimAxisHelper(NewValue: Float)` | BlueprintCallable | `0x180546c30` | 32 |  |  |  |
+| `SetAimInputXDir(NewValue: Float)` | BlueprintCallable | `0x180546c50` | 32 |  |  |  |
+| `SetAimInputXSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546c70` | 32 |  |  |  |
+| `SetAimInputYDir(NewValue: Float)` | BlueprintCallable | `0x180546c90` | 32 |  |  |  |
+| `SetAimInputYSensitivity(NewValue: Float)` | BlueprintCallable | `0x180546cb0` | 32 |  |  |  |
 | `SetAllTutorialFlag()` | BlueprintCallable | `0x180546cd0` | 127 | calls UTouristSaveGame::SetFlag |  |  |
-| `SetAltFireIndicatorSettings(NewValue: Bool)` | BlueprintCallable | `0x180546d70` | 20 |  |  |  |
-| `SetAltFireInTrigger(bNewValue: Bool)` | BlueprintCallable | `0x180546d50` | 20 |  |  |  |
+| `SetAltFireIndicatorSettings(NewValue: Bool)` | BlueprintCallable | `0x180546d70` | 32 |  |  |  |
+| `SetAltFireInTrigger(bNewValue: Bool)` | BlueprintCallable | `0x180546d50` | 32 |  |  |  |
 | `SetAudioLanguageCode(LanguageCode: Str)` | BlueprintCallable | `0x1805476f0` | 123 | engine FGenericPlatformStricmp::Stricmp |  |  |
-| `SetAudioOutput(NewValue: Enum<EAudioOutputValues>)` | BlueprintCallable | `0x180547770` | 20 |  |  |  |
-| `SetAudioOutputIndex(NewValue: Int)` | BlueprintCallable | `0x180547790` | 20 |  |  |  |
-| `SetAudioRegion(NewValue: Enum<ESKURegion>)` | BlueprintCallable | `0x1805477b0` | 20 |  |  |  |
-| `SetAutoControllerPreset(bNewValue: Bool)` | BlueprintCallable | `0x1805477d0` | 20 |  |  |  |
-| `SetBackgroundOpacity(NewValue: Int)` | BlueprintCallable | `0x1805477f0` | 20 |  |  |  |
-| `SetBassTuning(NewValue: Int)` | BlueprintCallable | `0x180547810` | 20 |  |  |  |
-| `SetBenchmarkCPU(NewValue: Float)` | BlueprintCallable | `0x180547b40` | 24 |  |  |  |
-| `SetBenchmarkFPS(NewValue: Float)` | BlueprintCallable | `0x180547b60` | 24 |  |  |  |
-| `SetBenchmarkGPU(NewValue: Float)` | BlueprintCallable | `0x180547b80` | 24 |  |  |  |
-| `SetBenchmarkResults(bNewValue: Bool)` | BlueprintCallable | `0x180547ba0` | 20 |  |  |  |
-| `SetBloomDisabled(NewValue: Bool)` | BlueprintCallable | `0x180547bc0` | 20 |  |  |  |
-| `SetCameraShakeModifier(NewValue: Float)` | BlueprintCallable | `0x180547be0` | 24 |  |  |  |
-| `SetClosedCaptionsEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180547c00` | 20 |  |  |  |
-| `SetCollectibleColourTone(NewValue: Int)` | BlueprintCallable | `0x180547c20` | 20 |  |  |  |
-| `SetContrast(NewValue: Float)` | BlueprintCallable | `0x180547c60` | 24 |  |  |  |
-| `SetControllerRotated(bNewValue: Bool)` | BlueprintCallable | `0x180547c80` | 20 |  |  |  |
-| `SetControllerSchemaIndex(NewValue: Int)` | BlueprintCallable | `0x180547ca0` | 20 |  |  |  |
-| `SetControllerVendor(NewValue: Enum<EControllerVendor>)` | BlueprintCallable | `0x180547cc0` | 20 |  |  |  |
-| `SetCorrectColorDefficiency(NewValue: Bool)` | BlueprintCallable | `0x180547ce0` | 20 |  |  |  |
-| `SetCrosshairLineThickness(NewValue: Int)` | BlueprintCallable | `0x180547d00` | 20 |  |  |  |
-| `SetCrosshairScale(NewValue: Int)` | BlueprintCallable | `0x180547d20` | 20 |  |  |  |
-| `SetCurrentAspectRatioIndex(NewValue: Int)` | BlueprintCallable | `0x180547d40` | 20 |  |  |  |
-| `SetCurrentColorBlindness(NewValue: Int)` | BlueprintCallable | `0x180547d60` | 20 |  |  |  |
-| `SetCurrentColorBlindnessStrength(NewValue: Float)` | BlueprintCallable | `0x180547d80` | 24 |  |  |  |
+| `SetAudioOutput(NewValue: Enum<EAudioOutputValues>)` | BlueprintCallable | `0x180547770` | 32 |  |  |  |
+| `SetAudioOutputIndex(NewValue: Int)` | BlueprintCallable | `0x180547790` | 32 |  |  |  |
+| `SetAudioRegion(NewValue: Enum<ESKURegion>)` | BlueprintCallable | `0x1805477b0` | 32 |  |  |  |
+| `SetAutoControllerPreset(bNewValue: Bool)` | BlueprintCallable | `0x1805477d0` | 32 |  |  |  |
+| `SetBackgroundOpacity(NewValue: Int)` | BlueprintCallable | `0x1805477f0` | 32 |  |  |  |
+| `SetBassTuning(NewValue: Int)` | BlueprintCallable | `0x180547810` | 32 |  |  |  |
+| `SetBenchmarkCPU(NewValue: Float)` | BlueprintCallable | `0x180547b40` | 32 |  |  |  |
+| `SetBenchmarkFPS(NewValue: Float)` | BlueprintCallable | `0x180547b60` | 32 |  |  |  |
+| `SetBenchmarkGPU(NewValue: Float)` | BlueprintCallable | `0x180547b80` | 32 |  |  |  |
+| `SetBenchmarkResults(bNewValue: Bool)` | BlueprintCallable | `0x180547ba0` | 32 |  |  |  |
+| `SetBloomDisabled(NewValue: Bool)` | BlueprintCallable | `0x180547bc0` | 32 |  |  |  |
+| `SetCameraShakeModifier(NewValue: Float)` | BlueprintCallable | `0x180547be0` | 32 |  |  |  |
+| `SetClosedCaptionsEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180547c00` | 32 |  |  |  |
+| `SetCollectibleColourTone(NewValue: Int)` | BlueprintCallable | `0x180547c20` | 32 |  |  |  |
+| `SetContrast(NewValue: Float)` | BlueprintCallable | `0x180547c60` | 32 |  |  |  |
+| `SetControllerRotated(bNewValue: Bool)` | BlueprintCallable | `0x180547c80` | 32 |  |  |  |
+| `SetControllerSchemaIndex(NewValue: Int)` | BlueprintCallable | `0x180547ca0` | 32 |  |  |  |
+| `SetControllerVendor(NewValue: Enum<EControllerVendor>)` | BlueprintCallable | `0x180547cc0` | 32 |  |  |  |
+| `SetCorrectColorDefficiency(NewValue: Bool)` | BlueprintCallable | `0x180547ce0` | 32 |  |  |  |
+| `SetCrosshairLineThickness(NewValue: Int)` | BlueprintCallable | `0x180547d00` | 32 |  |  |  |
+| `SetCrosshairScale(NewValue: Int)` | BlueprintCallable | `0x180547d20` | 32 |  |  |  |
+| `SetCurrentAspectRatioIndex(NewValue: Int)` | BlueprintCallable | `0x180547d40` | 32 |  |  |  |
+| `SetCurrentColorBlindness(NewValue: Int)` | BlueprintCallable | `0x180547d60` | 32 |  |  |  |
+| `SetCurrentColorBlindnessStrength(NewValue: Float)` | BlueprintCallable | `0x180547d80` | 32 |  |  |  |
 | `SetCurrentMonitorID(NewValue: Str)` | BlueprintCallable | `0x180547df0` | 123 | engine FGenericPlatformStricmp::Stricmp |  |  |
-| `SetCurrentResolution(NewValue: Struct)` | BlueprintCallable | `0x180547e70` | 45 |  |  |  |
-| `SetCurrentWindowMode(NewValue: Enum<ETouristWindowedMode>)` | BlueprintCallable | `0x180547eb0` | 20 |  |  |  |
-| `SetDamageNumbers(NewValue: Bool)` | BlueprintCallable | `0x180547fb0` | 20 |  |  |  |
-| `SetDefaultQualityPreset(Preset: Enum)` | BlueprintCallable | `0x1805483c0` | 20 |  |  |  |
-| `SetDefaultResolutionScale(NewValue: Float)` | BlueprintCallable | `0x1805483e0` | 24 |  |  |  |
-| `SetDefaultScreenOptimisation(NewValue: Enum)` | BlueprintCallable | `0x180548400` | 20 |  |  |  |
-| `SetDepthOfField(NewValue: Int)` | BlueprintCallable | `0x180548420` | 20 |  |  |  |
-| `SetDisallowAltFireModeIfCantFire(bNewValue: Bool)` | BlueprintCallable | `0x180548440` | 20 |  |  |  |
-| `SetDisplayGamma(NewValue: Float)` | BlueprintCallable | `0x180548460` | 24 |  |  |  |
-| `SetDisplaySDR(NewValue: Float)` | BlueprintCallable | `0x180548480` | 24 |  |  |  |
-| `SetDLSS(NewValue: Enum)` | BlueprintCallable | `0x180547ed0` | 20 |  |  |  |
-| `SetDLSSFrameGen(NewValue: Bool)` | BlueprintCallable | `0x180547ef0` | 20 |  |  |  |
-| `SetDLSSSharpness(NewValue: Float)` | BlueprintCallable | `0x180547f10` | 24 |  |  |  |
-| `SetDualsenseDone()` | BlueprintCallable | `0x1805484a0` | 22 |  |  |  |
-| `SetDynamicHUD(NewValue: Bool)` | BlueprintCallable | `0x1805484e0` | 20 |  |  |  |
-| `SetDynamicRange(NewValue: Int)` | BlueprintCallable | `0x180548500` | 20 |  |  |  |
-| `SetDynResMinScaling(NewValue: Float)` | BlueprintCallable | `0x1805484c0` | 24 |  |  |  |
-| `SetEmissiveIntensity(NewValue: Float)` | BlueprintCallable | `0x180548520` | 24 |  |  |  |
-| `SetEnvironmentVolume(NewValue: Int)` | BlueprintCallable | `0x180548540` | 20 |  |  |  |
-| `SetFilmGrainSettings(NewValue: Float)` | BlueprintCallable | `0x1805486f0` | 24 |  |  |  |
-| `SetFirstChallengeScreenUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548710` | 20 |  |  |  |
-| `SetFirstRayTracingScreenOptimisationNudge(NewValue: Bool)` | BlueprintCallable | `0x180548730` | 20 |  |  |  |
-| `SetFirstShipUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548750` | 20 |  |  |  |
-| `SetFirstSuitUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548770` | 20 |  |  |  |
+| `SetCurrentResolution(NewValue: Struct)` | BlueprintCallable | `0x180547e70` | 64 |  |  |  |
+| `SetCurrentWindowMode(NewValue: Enum<ETouristWindowedMode>)` | BlueprintCallable | `0x180547eb0` | 32 |  |  |  |
+| `SetDamageNumbers(NewValue: Bool)` | BlueprintCallable | `0x180547fb0` | 32 |  |  |  |
+| `SetDefaultQualityPreset(Preset: Enum)` | BlueprintCallable | `0x1805483c0` | 32 |  |  |  |
+| `SetDefaultResolutionScale(NewValue: Float)` | BlueprintCallable | `0x1805483e0` | 32 |  |  |  |
+| `SetDefaultScreenOptimisation(NewValue: Enum)` | BlueprintCallable | `0x180548400` | 32 |  |  |  |
+| `SetDepthOfField(NewValue: Int)` | BlueprintCallable | `0x180548420` | 32 |  |  |  |
+| `SetDisallowAltFireModeIfCantFire(bNewValue: Bool)` | BlueprintCallable | `0x180548440` | 32 |  |  |  |
+| `SetDisplayGamma(NewValue: Float)` | BlueprintCallable | `0x180548460` | 32 |  |  |  |
+| `SetDisplaySDR(NewValue: Float)` | BlueprintCallable | `0x180548480` | 32 |  |  |  |
+| `SetDLSS(NewValue: Enum)` | BlueprintCallable | `0x180547ed0` | 32 |  |  |  |
+| `SetDLSSFrameGen(NewValue: Bool)` | BlueprintCallable | `0x180547ef0` | 32 |  |  |  |
+| `SetDLSSSharpness(NewValue: Float)` | BlueprintCallable | `0x180547f10` | 32 |  |  |  |
+| `SetDualsenseDone()` | BlueprintCallable | `0x1805484a0` | 32 |  |  |  |
+| `SetDynamicHUD(NewValue: Bool)` | BlueprintCallable | `0x1805484e0` | 32 |  |  |  |
+| `SetDynamicRange(NewValue: Int)` | BlueprintCallable | `0x180548500` | 32 |  |  |  |
+| `SetDynResMinScaling(NewValue: Float)` | BlueprintCallable | `0x1805484c0` | 32 |  |  |  |
+| `SetEmissiveIntensity(NewValue: Float)` | BlueprintCallable | `0x180548520` | 32 |  |  |  |
+| `SetEnvironmentVolume(NewValue: Int)` | BlueprintCallable | `0x180548540` | 32 |  |  |  |
+| `SetFilmGrainSettings(NewValue: Float)` | BlueprintCallable | `0x1805486f0` | 32 |  |  |  |
+| `SetFirstChallengeScreenUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548710` | 32 |  |  |  |
+| `SetFirstRayTracingScreenOptimisationNudge(NewValue: Bool)` | BlueprintCallable | `0x180548730` | 32 |  |  |  |
+| `SetFirstShipUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548750` | 32 |  |  |  |
+| `SetFirstSuitUIEnter(NewValue: Bool)` | BlueprintCallable | `0x180548770` | 32 |  |  |  |
 | `SetFlag(Flag: Name)` → Bool | BlueprintCallable | `0x180548790` | 653 | calls AEnemyManager::AddNonEnemyThreatAggroed, ~BroadcastDynamicMulticast; names "SunOrnamentFound", "xenoglyph", "BP_ColCur_Clarity_C", "clarity_used", "MaxAdrenalineCompleted", "FieldMedic" … | partly | Adds a name to `GameState.GameplayFlags` if it is not there, marks the save dirty and broadcasts the flag event. The handling of some names in between (`SunOrnamentFound`, `xenoglyph`, `clarity_used` and others) is not read. |
-| `SetFocusDialogue(NewValue: Int)` | BlueprintCallable | `0x180548a20` | 20 |  |  |  |
-| `SetFocusPartyChat(NewValue: Int)` | BlueprintCallable | `0x180548a40` | 20 |  |  |  |
-| `SetFocusSFX(NewValue: Int)` | BlueprintCallable | `0x180548a60` | 20 |  |  |  |
-| `SetFOVModifier(NewValue: Int)` | BlueprintCallable | `0x180548560` | 20 |  |  |  |
-| `SetFramesPerSecLimit(NewValue: Float)` | BlueprintCallable | `0x180548a80` | 24 |  |  |  |
-| `SetFSR(NewValue: Enum)` | BlueprintCallable | `0x180548580` | 20 |  |  |  |
-| `SetGameDataCategory(NewValue: Enum<EGameDataCategory>)` | BlueprintCallable | `0x180548aa0` | 20 |  |  |  |
-| `SetGameDataDone()` | BlueprintCallable | `0x180548ac0` | 22 |  |  |  |
+| `SetFocusDialogue(NewValue: Int)` | BlueprintCallable | `0x180548a20` | 32 |  |  |  |
+| `SetFocusPartyChat(NewValue: Int)` | BlueprintCallable | `0x180548a40` | 32 |  |  |  |
+| `SetFocusSFX(NewValue: Int)` | BlueprintCallable | `0x180548a60` | 32 |  |  |  |
+| `SetFOVModifier(NewValue: Int)` | BlueprintCallable | `0x180548560` | 32 |  |  |  |
+| `SetFramesPerSecLimit(NewValue: Float)` | BlueprintCallable | `0x180548a80` | 32 |  |  |  |
+| `SetFSR(NewValue: Enum)` | BlueprintCallable | `0x180548580` | 32 |  |  |  |
+| `SetGameDataCategory(NewValue: Enum<EGameDataCategory>)` | BlueprintCallable | `0x180548aa0` | 32 |  |  |  |
+| `SetGameDataDone()` | BlueprintCallable | `0x180548ac0` | 32 |  |  |  |
 | `SetGameLanguage(NewValue: Str)` | BlueprintCallable | `0x180548ae0` | 123 | engine FGenericPlatformStricmp::Stricmp |  |  |
-| `SetGamepadAltFireInTrigger(NewValue: Bool)` | BlueprintCallable | `0x180548b80` | 20 |  |  |  |
-| `SetGamepadType(WorldContextObject: Object, NewControllerVendor: Enum<EControllerVendor>)` | BlueprintCallable | `0x180548ba0` | 64 | calls UTouristSaveGame::TransmitInputType |  |  |
-| `SetGameResumeHelpDone()` | BlueprintCallable | `0x180548b60` | 22 |  |  |  |
-| `SetGraphicSettingsDone()` | BlueprintCallable | `0x180548bf0` | 22 |  |  |  |
-| `SetHDREnabled(bNewValue: Bool)` | BlueprintCallable | `0x180548c20` | 20 |  |  |  |
-| `SetHearingImpairedMode(bNewValue: Bool)` | BlueprintCallable | `0x180548c40` | 20 |  |  |  |
-| `SetHorizontalSafeZonePadding(NewValue: Float)` | BlueprintCallable | `0x180548c60` | 24 |  |  |  |
-| `SetInitialDisplayGammaDone()` | BlueprintCallable | `0x180548c80` | 22 |  |  |  |
-| `SetInitialGameToPlayerConsentDone()` | BlueprintCallable | `0x180548ca0` | 22 |  |  |  |
-| `SetInitialSettingsDone()` | BlueprintCallable | `0x180548cc0` | 22 |  |  |  |
+| `SetGamepadAltFireInTrigger(NewValue: Bool)` | BlueprintCallable | `0x180548b80` | 32 |  |  |  |
+| `SetGamepadType(WorldContextObject: Object, NewControllerVendor: Enum<EControllerVendor>)` | BlueprintCallable | `0x180548ba0` | 80 | calls UTouristSaveGame::TransmitInputType |  |  |
+| `SetGameResumeHelpDone()` | BlueprintCallable | `0x180548b60` | 32 |  |  |  |
+| `SetGraphicSettingsDone()` | BlueprintCallable | `0x180548bf0` | 32 |  |  |  |
+| `SetHDREnabled(bNewValue: Bool)` | BlueprintCallable | `0x180548c20` | 32 |  |  |  |
+| `SetHearingImpairedMode(bNewValue: Bool)` | BlueprintCallable | `0x180548c40` | 32 |  |  |  |
+| `SetHorizontalSafeZonePadding(NewValue: Float)` | BlueprintCallable | `0x180548c60` | 32 |  |  |  |
+| `SetInitialDisplayGammaDone()` | BlueprintCallable | `0x180548c80` | 32 |  |  |  |
+| `SetInitialGameToPlayerConsentDone()` | BlueprintCallable | `0x180548ca0` | 32 |  |  |  |
+| `SetInitialSettingsDone()` | BlueprintCallable | `0x180548cc0` | 32 |  |  |  |
 | `SetInputType(WorldContextObject: Object, InputKey: Struct)` | BlueprintCallable | `0x180548ce0` | 39 | engine FKey::IsGamepadKey |  |  |
-| `SetInteractPress(bNewValue: Bool)` | BlueprintCallable | `0x180548d10` | 20 |  |  |  |
-| `SetIsCheckpointActive(bNewValue: Bool)` | BlueprintCallable | `0x180548d90` | 20 |  |  |  |
-| `SetIsControllerUsed(NewValue: Bool)` | BlueprintCallable | `0x180548db0` | 20 |  |  |  |
-| `SetIsPlaystationControllerUsed(NewValue: Bool)` | BlueprintCallable | `0x180548dd0` | 20 |  |  |  |
-| `SetKeyboardBaseIndex(NewValue: Int)` | BlueprintCallable | `0x180548df0` | 20 |  |  |  |
-| `SetKeyboardSchemaIndex(NewValue: Int)` | BlueprintCallable | `0x180548e10` | 20 |  |  |  |
-| `SetLeftDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180548e30` | 24 |  |  |  |
-| `SetLeftOuterDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180548e50` | 24 |  |  |  |
-| `SetLockOnType(NewValue: Enum<ELockOnType>)` | BlueprintCallable | `0x180548e70` | 20 |  |  |  |
-| `SetLookAxisHelper(NewValue: Float)` | BlueprintCallable | `0x180548e90` | 24 |  |  |  |
-| `SetLookInputXSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548eb0` | 24 |  |  |  |
-| `SetLookInputYSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548ed0` | 24 |  |  |  |
-| `SetMidnightMode(NewValue: Bool)` | BlueprintCallable | `0x180548f10` | 20 |  |  |  |
-| `SetMinimapDistance(NewValue: Float)` | BlueprintCallable | `0x180548f30` | 24 |  |  |  |
-| `SetMonoMix(NewValue: Bool)` | BlueprintCallable | `0x180548f50` | 20 |  |  |  |
-| `SetMotionBlurDisabled(NewValue: Bool)` | BlueprintCallable | `0x180548f70` | 20 |  |  |  |
-| `SetMouseInputXDir(NewValue: Float)` | BlueprintCallable | `0x180548f90` | 24 |  |  |  |
-| `SetMouseInputYDir(NewValue: Float)` | BlueprintCallable | `0x180548fb0` | 24 |  |  |  |
-| `SetMouseSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548fd0` | 24 |  |  |  |
-| `SetMouseSize(NewValue: Float)` | BlueprintCallable | `0x180548ff0` | 24 |  |  |  |
-| `SetNIS(NewValue: Enum)` | BlueprintCallable | `0x180549010` | 20 |  |  |  |
-| `SetPauseOnFocusLost(bNewValue: Bool)` | BlueprintCallable | `0x180549300` | 20 |  |  |  |
-| `SetPerformanceAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x180549320` | 24 |  |  |  |
-| `SetPerformanceHUDSettings(NewValue: Enum)` | BlueprintCallable | `0x180549340` | 20 |  |  |  |
-| `SetPlaybackVolume(NewValue: Int)` | BlueprintCallable | `0x180549360` | 20 |  |  |  |
-| `SetPoppiesCollected(NewValue: Int)` | BlueprintCallable | `0x180549380` | 20 |  |  |  |
-| `SetPrecompilationDone()` | BlueprintCallable | `0x1805493a0` | 22 |  |  |  |
-| `SetPsnDone()` | BlueprintCallable | `0x1805493c0` | 22 |  |  |  |
-| `SetQualityPreset(Preset: Enum)` | BlueprintCallable | `0x1805493e0` | 20 |  |  |  |
-| `SetRaytracedAudioEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549440` | 20 |  |  |  |
-| `SetRayTracedReflectionQuality(NewValue: Int)` | BlueprintCallable | `0x180549400` | 20 |  |  |  |
-| `SetRaytracedReflectionsEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549460` | 20 |  |  |  |
-| `SetRayTracedShadowQuality(NewValue: Int)` | BlueprintCallable | `0x180549420` | 20 |  |  |  |
-| `SetRaytracedShadowsEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549480` | 20 |  |  |  |
-| `SetReflex(NewValue: Enum)` | BlueprintCallable | `0x1805494a0` | 20 |  |  |  |
-| `SetRenderAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x1805494c0` | 24 |  |  |  |
-| `SetResolutionQualityNormalized(NewValue: Float)` | BlueprintCallable | `0x1805494e0` | 24 |  |  |  |
-| `SetRightDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180549500` | 24 |  |  |  |
-| `SetRightOuterDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180549520` | 24 |  |  |  |
-| `SetRiskyInteract(NewValue: Enum<EInteractType>)` | BlueprintCallable | `0x180549540` | 20 |  |  |  |
-| `SetRumbleEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180549560` | 83 |  |  |  |
-| `SetScreenOptimisation(NewValue: Enum)` | BlueprintCallable | `0x1805495c0` | 20 |  |  |  |
-| `SetScreenReader(bNewValue: Bool)` | BlueprintCallable | `0x1805495e0` | 20 |  |  |  |
-| `SetScreenSpaceReflectionEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549600` | 20 |  |  |  |
-| `SetShowControllerWarning(bNewValue: Bool)` | BlueprintCallable | `0x180549620` | 20 |  |  |  |
-| `SetShowWindowsPerformance(NewValue: Struct<FSettingShowWindowsPerformance>)` | BlueprintCallable | `0x180549640` | 118 |  |  |  |
-| `SetSpeakerColour(NewValue: Int)` | BlueprintCallable | `0x1805496c0` | 20 |  |  |  |
-| `SetSpeakerNameEnabled(NewValue: Bool)` | BlueprintCallable | `0x1805496e0` | 20 |  |  |  |
-| `SetSprintInputType(NewValue: Enum<ESprintInputType>)` | BlueprintCallable | `0x180549700` | 20 |  |  |  |
-| `SetStartOnline(NewValue: Bool)` | BlueprintCallable | `0x180549720` | 20 |  |  |  |
-| `SetSticksSwapped(bNewValue: Bool)` | BlueprintCallable | `0x180549740` | 20 |  |  |  |
-| `SetSubtitlesColour(NewValue: Int)` | BlueprintCallable | `0x180549760` | 20 |  |  |  |
-| `SetSubtitlesEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180549780` | 20 |  |  |  |
+| `SetInteractPress(bNewValue: Bool)` | BlueprintCallable | `0x180548d10` | 32 |  |  |  |
+| `SetIsCheckpointActive(bNewValue: Bool)` | BlueprintCallable | `0x180548d90` | 32 |  |  |  |
+| `SetIsControllerUsed(NewValue: Bool)` | BlueprintCallable | `0x180548db0` | 32 |  |  |  |
+| `SetIsPlaystationControllerUsed(NewValue: Bool)` | BlueprintCallable | `0x180548dd0` | 32 |  |  |  |
+| `SetKeyboardBaseIndex(NewValue: Int)` | BlueprintCallable | `0x180548df0` | 32 |  |  |  |
+| `SetKeyboardSchemaIndex(NewValue: Int)` | BlueprintCallable | `0x180548e10` | 32 |  |  |  |
+| `SetLeftDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180548e30` | 32 |  |  |  |
+| `SetLeftOuterDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180548e50` | 32 |  |  |  |
+| `SetLockOnType(NewValue: Enum<ELockOnType>)` | BlueprintCallable | `0x180548e70` | 32 |  |  |  |
+| `SetLookAxisHelper(NewValue: Float)` | BlueprintCallable | `0x180548e90` | 32 |  |  |  |
+| `SetLookInputXSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548eb0` | 32 |  |  |  |
+| `SetLookInputYSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548ed0` | 32 |  |  |  |
+| `SetMidnightMode(NewValue: Bool)` | BlueprintCallable | `0x180548f10` | 32 |  |  |  |
+| `SetMinimapDistance(NewValue: Float)` | BlueprintCallable | `0x180548f30` | 32 |  |  |  |
+| `SetMonoMix(NewValue: Bool)` | BlueprintCallable | `0x180548f50` | 32 |  |  |  |
+| `SetMotionBlurDisabled(NewValue: Bool)` | BlueprintCallable | `0x180548f70` | 32 |  |  |  |
+| `SetMouseInputXDir(NewValue: Float)` | BlueprintCallable | `0x180548f90` | 32 |  |  |  |
+| `SetMouseInputYDir(NewValue: Float)` | BlueprintCallable | `0x180548fb0` | 32 |  |  |  |
+| `SetMouseSensitivity(NewValue: Float)` | BlueprintCallable | `0x180548fd0` | 32 |  |  |  |
+| `SetMouseSize(NewValue: Float)` | BlueprintCallable | `0x180548ff0` | 32 |  |  |  |
+| `SetNIS(NewValue: Enum)` | BlueprintCallable | `0x180549010` | 32 |  |  |  |
+| `SetPauseOnFocusLost(bNewValue: Bool)` | BlueprintCallable | `0x180549300` | 32 |  |  |  |
+| `SetPerformanceAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x180549320` | 32 |  |  |  |
+| `SetPerformanceHUDSettings(NewValue: Enum)` | BlueprintCallable | `0x180549340` | 32 |  |  |  |
+| `SetPlaybackVolume(NewValue: Int)` | BlueprintCallable | `0x180549360` | 32 |  |  |  |
+| `SetPoppiesCollected(NewValue: Int)` | BlueprintCallable | `0x180549380` | 32 |  |  |  |
+| `SetPrecompilationDone()` | BlueprintCallable | `0x1805493a0` | 32 |  |  |  |
+| `SetPsnDone()` | BlueprintCallable | `0x1805493c0` | 32 |  |  |  |
+| `SetQualityPreset(Preset: Enum)` | BlueprintCallable | `0x1805493e0` | 32 |  |  |  |
+| `SetRaytracedAudioEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549440` | 32 |  |  |  |
+| `SetRayTracedReflectionQuality(NewValue: Int)` | BlueprintCallable | `0x180549400` | 32 |  |  |  |
+| `SetRaytracedReflectionsEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549460` | 32 |  |  |  |
+| `SetRayTracedShadowQuality(NewValue: Int)` | BlueprintCallable | `0x180549420` | 32 |  |  |  |
+| `SetRaytracedShadowsEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549480` | 32 |  |  |  |
+| `SetReflex(NewValue: Enum)` | BlueprintCallable | `0x1805494a0` | 32 |  |  |  |
+| `SetRenderAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x1805494c0` | 32 |  |  |  |
+| `SetResolutionQualityNormalized(NewValue: Float)` | BlueprintCallable | `0x1805494e0` | 32 |  |  |  |
+| `SetRightDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180549500` | 32 |  |  |  |
+| `SetRightOuterDeadzoneLimit(NewValue: Float)` | BlueprintCallable | `0x180549520` | 32 |  |  |  |
+| `SetRiskyInteract(NewValue: Enum<EInteractType>)` | BlueprintCallable | `0x180549540` | 32 |  |  |  |
+| `SetRumbleEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180549560` | 96 |  |  |  |
+| `SetScreenOptimisation(NewValue: Enum)` | BlueprintCallable | `0x1805495c0` | 32 |  |  |  |
+| `SetScreenReader(bNewValue: Bool)` | BlueprintCallable | `0x1805495e0` | 32 |  |  |  |
+| `SetScreenSpaceReflectionEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549600` | 32 |  |  |  |
+| `SetShowControllerWarning(bNewValue: Bool)` | BlueprintCallable | `0x180549620` | 32 |  |  |  |
+| `SetShowWindowsPerformance(NewValue: Struct<FSettingShowWindowsPerformance>)` | BlueprintCallable | `0x180549640` | 128 |  |  |  |
+| `SetSpeakerColour(NewValue: Int)` | BlueprintCallable | `0x1805496c0` | 32 |  |  |  |
+| `SetSpeakerNameEnabled(NewValue: Bool)` | BlueprintCallable | `0x1805496e0` | 32 |  |  |  |
+| `SetSprintInputType(NewValue: Enum<ESprintInputType>)` | BlueprintCallable | `0x180549700` | 32 |  |  |  |
+| `SetStartOnline(NewValue: Bool)` | BlueprintCallable | `0x180549720` | 32 |  |  |  |
+| `SetSticksSwapped(bNewValue: Bool)` | BlueprintCallable | `0x180549740` | 32 |  |  |  |
+| `SetSubtitlesColour(NewValue: Int)` | BlueprintCallable | `0x180549760` | 32 |  |  |  |
+| `SetSubtitlesEnabled(bNewValue: Bool)` | BlueprintCallable | `0x180549780` | 32 |  |  |  |
 | `SetSubtitlesMode(NewValue: Str)` | BlueprintCallable | `0x1805497a0` | 123 | engine FGenericPlatformStricmp::Stricmp |  |  |
-| `SetSubtitlesSize(NewValue: Int)` | BlueprintCallable | `0x180549820` | 20 |  |  |  |
-| `SetTestAgreementDone()` | BlueprintCallable | `0x180549840` | 71 |  |  |  |
-| `SetToggleAltFire(NewValue: Bool)` | BlueprintCallable | `0x180549890` | 20 |  |  |  |
-| `SetTrebleTuning(NewValue: Int)` | BlueprintCallable | `0x1805498b0` | 20 |  |  |  |
-| `SetTriggersSwapped(bNewValue: Bool)` | BlueprintCallable | `0x1805498d0` | 20 |  |  |  |
-| `SetTutorialsEnabled(bNewValue: Bool)` | BlueprintCallable | `0x1805498f0` | 20 |  |  |  |
-| `SetUIAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x180549910` | 24 |  |  |  |
-| `SetUIColorPreset(NewValue: Int)` | BlueprintCallable | `0x180549930` | 20 |  |  |  |
-| `SetUIContrast(NewValue: Float)` | BlueprintCallable | `0x180549950` | 24 |  |  |  |
-| `SetUIHidableElements(NewValue: Struct<FSettingHideUIElements>)` | BlueprintCallable | `0x180549970` | 174 |  |  |  |
-| `SetUIVFXDisabled(NewValue: Bool)` | BlueprintCallable | `0x180549a30` | 20 |  |  |  |
-| `SetUltrawideCinematicVideoSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a50` | 20 |  |  |  |
-| `SetUltrawideHUDSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a70` | 20 |  |  |  |
-| `SetUltrawideVideoSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a90` | 20 |  |  |  |
-| `SetVerticalSafeZonePadding(NewValue: Float)` | BlueprintCallable | `0x180549ad0` | 24 |  |  |  |
-| `SetVolumeController(NewValue: Float)` | BlueprintCallable | `0x180549af0` | 24 |  |  |  |
-| `SetVolumeEffects(NewValue: Float)` | BlueprintCallable | `0x180549b10` | 24 |  |  |  |
-| `SetVolumeHaptics(NewValue: Float)` | BlueprintCallable | `0x180549b30` | 24 |  |  |  |
-| `SetVolumeMaster(NewValue: Float)` | BlueprintCallable | `0x180549b50` | 24 |  |  |  |
-| `SetVolumeMusic(NewValue: Float)` | BlueprintCallable | `0x180549b70` | 24 |  |  |  |
-| `SetVolumePartyChat(NewValue: Float)` | BlueprintCallable | `0x180549b90` | 24 |  |  |  |
-| `SetVolumeVO(NewValue: Float)` | BlueprintCallable | `0x180549bb0` | 24 |  |  |  |
-| `SetVrsMode(NewValue: Enum)` | BlueprintCallable | `0x180549bd0` | 20 |  |  |  |
-| `SetVSyncEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549ab0` | 20 |  |  |  |
-| `SetWindowsPerformanceFontSize(NewValue: Int)` | BlueprintCallable | `0x180549bf0` | 20 |  |  |  |
-| `SetXeSS(NewValue: Enum)` | BlueprintCallable | `0x180549c10` | 20 |  |  |  |
+| `SetSubtitlesSize(NewValue: Int)` | BlueprintCallable | `0x180549820` | 32 |  |  |  |
+| `SetTestAgreementDone()` | BlueprintCallable | `0x180549840` | 80 |  |  |  |
+| `SetToggleAltFire(NewValue: Bool)` | BlueprintCallable | `0x180549890` | 32 |  |  |  |
+| `SetTrebleTuning(NewValue: Int)` | BlueprintCallable | `0x1805498b0` | 32 |  |  |  |
+| `SetTriggersSwapped(bNewValue: Bool)` | BlueprintCallable | `0x1805498d0` | 32 |  |  |  |
+| `SetTutorialsEnabled(bNewValue: Bool)` | BlueprintCallable | `0x1805498f0` | 32 |  |  |  |
+| `SetUIAspectRatioPadding(NewValue: Float)` | BlueprintCallable | `0x180549910` | 32 |  |  |  |
+| `SetUIColorPreset(NewValue: Int)` | BlueprintCallable | `0x180549930` | 32 |  |  |  |
+| `SetUIContrast(NewValue: Float)` | BlueprintCallable | `0x180549950` | 32 |  |  |  |
+| `SetUIHidableElements(NewValue: Struct<FSettingHideUIElements>)` | BlueprintCallable | `0x180549970` | 192 |  |  |  |
+| `SetUIVFXDisabled(NewValue: Bool)` | BlueprintCallable | `0x180549a30` | 32 |  |  |  |
+| `SetUltrawideCinematicVideoSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a50` | 32 |  |  |  |
+| `SetUltrawideHUDSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a70` | 32 |  |  |  |
+| `SetUltrawideVideoSettings(NewValue: Enum)` | BlueprintCallable | `0x180549a90` | 32 |  |  |  |
+| `SetVerticalSafeZonePadding(NewValue: Float)` | BlueprintCallable | `0x180549ad0` | 32 |  |  |  |
+| `SetVolumeController(NewValue: Float)` | BlueprintCallable | `0x180549af0` | 32 |  |  |  |
+| `SetVolumeEffects(NewValue: Float)` | BlueprintCallable | `0x180549b10` | 32 |  |  |  |
+| `SetVolumeHaptics(NewValue: Float)` | BlueprintCallable | `0x180549b30` | 32 |  |  |  |
+| `SetVolumeMaster(NewValue: Float)` | BlueprintCallable | `0x180549b50` | 32 |  |  |  |
+| `SetVolumeMusic(NewValue: Float)` | BlueprintCallable | `0x180549b70` | 32 |  |  |  |
+| `SetVolumePartyChat(NewValue: Float)` | BlueprintCallable | `0x180549b90` | 32 |  |  |  |
+| `SetVolumeVO(NewValue: Float)` | BlueprintCallable | `0x180549bb0` | 32 |  |  |  |
+| `SetVrsMode(NewValue: Enum)` | BlueprintCallable | `0x180549bd0` | 32 |  |  |  |
+| `SetVSyncEnabled(NewValue: Bool)` | BlueprintCallable | `0x180549ab0` | 32 |  |  |  |
+| `SetWindowsPerformanceFontSize(NewValue: Int)` | BlueprintCallable | `0x180549bf0` | 32 |  |  |  |
+| `SetXeSS(NewValue: Enum)` | BlueprintCallable | `0x180549c10` | 32 |  |  |  |
 | `TransmitInputType(WorldContextObject: Object)` | BlueprintCallable | `0x180551cc0` | 266 | calls sub_1807b1210, ATouristPlayerController::WarningNewController, sub_1805ad450, ATouristHUD::HUDControllerSettingsChanged, ~BroadcastDynamicMulticast; engine UGameplayStatics::GetPlayerController |  |  |
 | `UpdateControllerRebindings()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `UpdateHudControllerSettings()` | Event BlueprintCallable BlueprintEvent | Blueprint only |  |  |  |  |
 | `UpdateWeaponTraitData(NewData: Struct<FInventoryWeaponTraitData>, Player: Object)` | BlueprintCallable | `0x180553ea0` | 491 | calls UTouristGameplayStatics::IsChallengeMode, sub_1800f4cc0, UInventory::GetSavedSkillTree, sub_1800f3e50, sub_1808959ac |  |  |
-| `ChangeKBMCursorStyle` (not reflected) | | `0x18052fa80` | 1 |  |  |  |
 | `MarkAsDirty` (not reflected) | | `0x18053ce00` | 65 | calls ~BroadcastDynamicMulticast; engine UHMQSaveGame::MarkAsDirty | read | While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts. |
 | `Serialize` (not reflected) | | `0x1807b1080` | 39 | calls sub_180545fd0; engine FArchiveUObjectFromStructuredArchive::FArchiveUObjectFromStructuredArchive |  |  |
 
@@ -444,13 +443,13 @@ Super class `UObject`.
 
 | Function | Flags | Code | Size | Calls and names (extracted) | Read | What it does |
 |---|---|---|---|---|---|---|
-| `BlockSaving(value: Bool)` | BlueprintCallable | thunk `0x18075c3d0` | 132 | calls USuspendAndResume::BlockSaving; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `BlockSaving(value: Bool)` | BlueprintCallable | `0x1804b1460` | 16 |  |  |  |
 | `CanResumePointBeCreated()` → Struct<FResumePointCreationResult> | BlueprintCallable BlueprintPure | `0x1804b25f0` | 6318 | calls sub_180088020, sub_180087fa0, sub_1800f4cc0, ~GetProfileSave, UBiomeManager::Get, ATouristGameState::Get, ??$StaticEnum@W4EBiomeState@@@@YAPEAVUEnum@@XZ, UCharacterAnimAction_Montage::GetSegments, UTouristMultiplayerStatics::IsMultiplayerClient, ~GetTou… |  |  |
 | `CanResumeWithInitialPayload()` → Bool | BlueprintCallable BlueprintPure | `0x1804b3ea0` | 32 | calls sub_1804f4c80 |  |  |
 | `ClearSuspendData()` | BlueprintCallable | `0x1804b4870` | 73 | calls sub_1804f4c80, sub_1804f4d20, sub_18075bfa0, sub_18075bfe0 |  |  |
 | `Get(WorldContextObject: Object)` → Object | Static BlueprintCallable BlueprintPure | `0x1804c15b0` | 104 | calls ~GetTouristGameInstance |  |  |
-| `GetAutoSaveMode()` → Byte | BlueprintCallable BlueprintPure | thunk `0x18075c5c0` | 26 |  |  |  |
-| `IsBiomeReady()` → Bool | BlueprintCallable BlueprintPure | `0x1804cb210` | 17 | calls UTouristGameplayStatics::IsBiomeReadyForPlay |  |  |
+| `GetAutoSaveMode()` → Byte | BlueprintCallable BlueprintPure | thunk `0x18075c5c0` | 32 |  |  |  |
+| `IsBiomeReady()` → Bool | BlueprintCallable BlueprintPure | `0x1804cb210` | 32 | calls UTouristGameplayStatics::IsBiomeReadyForPlay |  |  |
 | `IsResumingRestorePoint(Context: Object)` → Bool | Static BlueprintCallable | `0x1804cb660` | 102 | calls USuspendAndResume::Get |  |  |
 | `IsSavingSuspendData(Context: Object)` → Bool | Static BlueprintCallable | `0x1804cb770` | 102 | calls USuspendAndResume::Get |  |  |
 | `LoadPlayerSuspendData()` |  | `0x1804cc490` | 61 | calls sub_1804f4c80, USuspendAndResume::HandleCycleFlagsLoad, USuspendAndResume::HandlePlayerDataLoad |  |  |
@@ -461,18 +460,17 @@ Super class `UObject`.
 | `OnLocalPlayerUnpossessed(Pawn: Object)` |  | `0x1804cdab0` | 412 | calls sub_1808959a6, sub_1808959ac, sub_1800c7250; names "::", "&USuspendAndResume::OnPlayerDeath" |  |  |
 | `OnMultiplayerStateChanged()` |  | `0x1804cdc50` | 147 | calls ~GetTouristGameInstance, UTouristMultiplayerStatics::IsMultiplayerClient, USuspendAndResume::ClearSuspendData [+1 folded], sub_1804f4d20 |  |  |
 | `OnPlayerDeath(Character: Object, DamageEvent: Struct<FTouristDamageEvent>)` |  | `0x1804b4870` | 73 | calls sub_1804f4c80, sub_1804f4d20, sub_18075bfa0, sub_18075bfe0 |  |  |
-| `OnPlayerRoomChanged(PlayerState: Object, NewRoomIndex: Int, OldRoomIndex: Int)` |  | `0x1804cdcf0` | 3 | calls USuspendAndResume::AutoSave |  |  |
+| `OnPlayerRoomChanged(PlayerState: Object, NewRoomIndex: Int, OldRoomIndex: Int)` |  | `0x1804cdcf0` | 16 | calls USuspendAndResume::AutoSave |  |  |
 | `OnRestartGame()` |  | `0x1804cdd00` | 21 | calls ATouristGameState::Get |  |  |
 | `PCQuitWithSuspendAllowed(bAllowed: Bool)` | BlueprintCallable | `0x1804cdd70` | 76 | calls sub_1804f4d20 |  |  |
 | `ResumeCompleted()` | BlueprintCallable | `0x1804d7750` | 423 | calls UTouristGameplayStatics::GetTouristFogManager, UTouristFogManagerComponent::ClearPlayerLocationOverride, UTouristGameplayStatics::GetLocalThirdPersonPlayerCharacter, UHealthComponent::RequestInvulnerabilityDisable, sub_1804f4d20, ~BroadcastDynamicMultic… |  |  |
 | `ResumeStarted()` | BlueprintCallable | `0x1804d7900` | 239 | calls sub_1804f4d20, ATouristGameState::Get, UTouristGameplayStatics::GetLocalThirdPersonPlayerCharacter, UHealthComponent::RequestInvulnerabilityEnable |  |  |
 | `SaveSuspendData()` |  | `0x1804d8490` | 405 | calls UBiomeManager::Get, sub_1804f4c80, sub_1804f4d20, sub_18075bfa0, sub_18075bfe0, USuspendAndResume::HandleProgressionManagerSave, USuspendAndResume::HandleSublevelSelectorSave, USuspendAndResume::HandleMasterOverseerSave, USuspendAndResume::HandleBiomeTr… |  |  |
 | `SetAutoSaveMode(AutoSaveMode: Byte)` | BlueprintCallable | `0x1804dba80` | 49 | calls USuspendAndResume::DisconnectAutoSaveMode, USuspendAndResume::ConnectAutoSaveMode |  |  |
-| `SetQuitWithSuspendAllowed(bAllowed: Bool)` | BlueprintCallable | thunk `0x18075d0a0` | 132 | calls USuspendAndResume::SetQuitWithSuspendAllowed; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `SetQuitWithSuspendAllowed(bAllowed: Bool)` | BlueprintCallable | `0x1804dc810` | 16 |  |  |  |
 | `ValidateResumePointIntegrity()` → Bool | BlueprintCallable | `0x1804e7380` | 335 | calls sub_1804f4c80, sub_1804f4d20, USuspendAndResume::ClearSuspendData [+1 folded] |  |  |
-| `GetAutoSaveMode` (not reflected) | | `0x1800d4020` | 1 |  |  |  |
+| `GetAutoSaveMode` (not reflected) | | `0x1800d4020` | 16 |  |  |  |
 | `AutoSave` (not reflected) | | `0x1804b07c0` | 339 | calls ~GetProfileSave, ATouristGameState::Get, UMasterOverseer::Get, sub_1804f4c80, USuspendAndResume::CanResumePointBeCreated, USuspendAndResume::SaveSuspendData; engine FDateTime::Now |  |  |
-| `BlockSaving` (not reflected) | | `0x1804b1460` | 1 |  |  |  |
 | `ConnectAutoSaveMode` (not reflected) | | `0x1804b57c0` | 409 | calls sub_18040d740, sub_1808959a6, sub_1800f4cc0, sub_1800c7250; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z; names "::", "&ThisClass::OnPlayerRoomChanged" |  |  |
 | `CreateResumePoint` (not reflected) | | `0x1804b6a30` | 106 | calls ATouristGameState::Get, UMasterOverseer::Get, sub_1804f4c80, USuspendAndResume::CanResumePointBeCreated, USuspendAndResume::SaveSuspendData; engine FDateTime::Now |  |  |
 | `DisconnectAutoSaveMode` (not reflected) | | `0x1804b8cb0` | 331 | calls sub_18040d740, sub_1808959a6, sub_1808959ac, sub_1800c7250; names "::", "&ThisClass::OnPlayerRoomChanged" |  |  |
@@ -497,9 +495,8 @@ Super class `UObject`.
 | `HandleSublevelSelectorSave` (not reflected) | | `0x1804c7910` | 323 | calls UMasterOverseer::Get, UMasterOverseer::GetActiveBiome, UMasterOverseer::GetBiomeData, UMasterOverseer::GetRoomSublevelSelector |  |  |
 | `Initialize` (not reflected) | | `0x1804c81b0` | 1504 | calls USuspendAndResume::DisconnectAutoSaveMode, USuspendAndResume::ConnectAutoSaveMode, USuspendAndResume::UpdateSystemCallbacks, sub_1808959a6, sub_18008f410, ATouristPlayerController::HasPossessedPawn, USuspendAndResume::OnLocalPlayerPossessed, ~GetTourist… |  |  |
 | `InvalidateSuspendData` (not reflected) | | `0x1804caca0` | 71 | calls sub_1804f4d20 |  |  |
-| `IsAutoSaveModeFlagActive` (not reflected) | | `0x1804cb200` | 9 |  |  |  |
+| `IsAutoSaveModeFlagActive` (not reflected) | | `0x1804cb200` | 16 |  |  |  |
 | `SetIsResumedCycle` (not reflected) | | `0x1804dc5d0` | 26 | calls ATouristGameState::Get |  |  |
-| `SetQuitWithSuspendAllowed` (not reflected) | | `0x1804dc810` | 1 |  |  |  |
 | `ShouldCreateResumePointDuringSaving` (not reflected) | | `0x1804dc9d0` | 262 | calls UBiomeManager::Get, UBiomeManager::GetAndCacheBootMode, UTouristMultiplayerStatics::IsMultiplayerClient, ~GetTouristGameInstance, sub_18053c910 |  |  |
 | `ShouldPostponeSaving` (not reflected) | | `0x1804dcbf0` | 225 | calls USuspendAndResume::ShouldCreateResumePointDuringSaving, sub_1804f4d20, USuspendAndResume::CanResumePointBeCreated |  |  |
 | `TeleportPlayerToSuspendLocation` (not reflected) | | `0x1804e3820` | 317 | calls sub_1804f4c80, UTouristGameplayStatics::GetLocalThirdPersonPlayerCharacter, UTouristGameplayStatics::EasyPlayerTeleport |  |  |
@@ -518,7 +515,7 @@ Super class `UHMQSaveGame`.
 
 | Function | Flags | Code | Size | Calls and names (extracted) | Read | What it does |
 |---|---|---|---|---|---|---|
-| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 25 |  |  |  |
+| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 32 |  |  |  |
 | `Serialize [+1 folded]` (not reflected) | | `0x18075c0a0` | 39 | calls sub_180514650; engine FArchiveUObjectFromStructuredArchive::FArchiveUObjectFromStructuredArchive |  |  |
 
 ## USusResValidSaveGame
@@ -536,5 +533,5 @@ Super class `UHMQSaveGame`, config `Game`.
 
 | Function | Flags | Code | Size | Calls and names (extracted) | Read | What it does |
 |---|---|---|---|---|---|---|
-| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 25 |  |  |  |
+| `ResetGameData()` | Event BlueprintEvent | thunk `0x18075ce10` | 32 |  |  |  |
 

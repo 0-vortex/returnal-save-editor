@@ -49,18 +49,18 @@ Super class `AHMQGameState`, config `Game`.
 | `CheckMapComplete()` → Bool | Event BlueprintCallable BlueprintEvent BlueprintPure | thunk `0x1807981b0` | 47 |  |  |  |
 | `CompleteTimer()` |  | `0x180530590` | 326 | calls UBiomeManager::GetAndCacheBootMode, ATouristGameState::CheckMapComplete, UBiomeManager::Get, ~BroadcastDynamicMulticast; engine FTimerManager::FindTimer, FTimerManager::InternalClearTimer, UHMQScreenBlueprintLibrary::UnlockLoadingScreen |  |  |
 | `GetDebugString(OutString: Str, OutNeedsToUpdateEveryFrame: Bool)` | BlueprintCallable | `0x1805385f0` | 558 | calls sub_1808959b2, sub_1801717b0, sub_180088020; engine QueryPerformanceCounter, FGenericPlatformTime::GetSecondsPerCycle |  |  |
-| `GetLevelGenerationSeed()` → Int | BlueprintCallable BlueprintPure | thunk `0x18079b2c0` | 43 | calls ATouristGameState::GetLevelGenerationSeed |  |  |
+| `GetLevelGenerationSeed()` → Int | BlueprintCallable BlueprintPure | `0x180538ff0` | 16 |  |  |  |
 | `GetLevelGenParameters()` → Struct<FLevelGenParameters> | BlueprintCallable BlueprintPure | `0x180796d60` | 233 | calls sub_18037f2a0, sub_1801866d0, sub_1800f44c0, sub_1808959ac, AEnemyManager::GetEnemies |  |  |
-| `GetMinimapPainter()` → Object | BlueprintCallable BlueprintPure | thunk `0x1806d1270` | 29 |  |  |  |
-| `GetRoomActivationManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18079bb80` | 29 |  |  |  |
+| `GetMinimapPainter()` → Object | BlueprintCallable BlueprintPure | thunk `0x1806d1270` | 32 |  |  |  |
+| `GetRoomActivationManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18079bb80` | 32 |  |  |  |
 | `HandleGameTransitionScreenFinish(GameTransitionScreen: Object)` |  | `0x180502c40` | 276 | calls sub_1808959ac, sub_1800f5bc0; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z |  |  |
 | `IsFastBooting()` → Bool | BlueprintCallable BlueprintPure | `0x18053be40` | 53 | calls UBiomeManager::Get, UBiomeManager::GetAndCacheBootMode |  |  |
 | `IsGameplayReady()` → Bool | BlueprintCallable BlueprintPure | `0x18053be80` | 122 | calls UTouristGameplayStatics::IsGameTransitionScreenActive, UBiomeManager::GetAndCacheBootMode |  |  |
 | `IsGeneratedMap()` → Bool | BlueprintCallable BlueprintPure | `0x18053bf00` | 65 | calls UBiomeManager::GetAndCacheBootMode |  |  |
-| `IsMapComplete()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18079d530` | 43 | calls ATouristGameState::IsMapComplete |  |  |
-| `IsMapReadyNEW()` → Bool | BlueprintCallable BlueprintPure | `0x180530180` | 9 |  |  |  |
-| `IsResumedCycle()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18079dac0` | 29 |  |  |  |
-| `LockMapCompletion()` | BlueprintCallable | thunk `0x18079e0b0` | 22 | calls ATouristGameState::LockMapCompletion |  |  |
+| `IsMapComplete()` → Bool | BlueprintCallable BlueprintPure | `0x18053c0e0` | 16 |  |  |  |
+| `IsMapReadyNEW()` → Bool | BlueprintCallable BlueprintPure | `0x180530180` | 16 |  |  |  |
+| `IsResumedCycle()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18079dac0` | 32 |  |  |  |
+| `LockMapCompletion()` | BlueprintCallable | `0x18053cbd0` | 16 |  |  |  |
 | `NotifyGameStarting()` | BlueprintCallable | `0x18053de80` | 384 | calls ATouristGameState::OnRep_CurrentGameState; engine AActor::GetLocalRole |  |  |
 | `OnBiomeChanged(NewBiome: Enum<EBiome>)` |  | `0x18053e220` | 51 | engine UWorld::InternalGetNetMode |  |  |
 | `OnBiomeStateChanged(Biome: Enum<EBiome>, NewBiomeState: Enum<EBiomeState>)` |  | `0x18053e260` | 329 | calls UBiomeManager::GetAndCacheBootMode, ~GetTouristGameInstance, sub_180507510, ~BroadcastDynamicMulticast, sub_1800f5ce0, ATouristGameState::SerializeGeneratedMap, UTouristGameplayStatics::SetSavingDisabledWithId, ATouristGameState::ProcessBiomeStateChange… |  |  |
@@ -71,33 +71,33 @@ Super class `AHMQGameState`, config `Game`.
 | `OnRep_CurrentGameState()` |  | `0x18053fe80` | 1849 | calls sub_18040b4b0, sub_18053ce50, APlayerCharacter::SetWantsToFire, sub_180088020, sub_180087fa0, ATouristGameState::PostLevelEndStats, UTouristGameplayStatics::IsChallengeMode, sub_18041f6d0, UTouristGameplayStatics::GetLocalPlayerController, ATouristPlaye… |  |  |
 | `OnRep_HostLoadTransitionInfo()` |  | `0x1805405c0` | 205 | calls UBiomeTransitionManager::LoadAndShowBiomeWithBin_Async |  |  |
 | `OnRep_HostTransitionInfo()` |  | `0x180540690` | 198 | calls UBiomeTransitionManager::EnterBiomeWithBin_Async |  |  |
-| `OnRep_HostUnloadTransitionInfo()` |  | `0x180540760` | 98 | calls UBiomeTransitionManager::HideAndUnloadBiome_Async |  |  |
+| `OnRep_HostUnloadTransitionInfo()` |  | `0x180540760` | 112 | calls UBiomeTransitionManager::HideAndUnloadBiome_Async |  |  |
 | `OnRep_MatchId()` |  | `0x1805407d0` | 61 | calls UTouristSocialManager::Get, UTouristSocialManager::QueueMatchForReview |  |  |
 | `ProcessBiomeStateChanged(Biome: Enum<EBiome>, NewBiomeState: Enum<EBiomeState>)` | Event BlueprintEvent | Blueprint only |  |  |  |  |
-| `PushDebugString(String: Str, Duration: Float)` | BlueprintCallable | `0x1800c6350` | 4 |  |  |  |
+| `PushDebugString(String: Str, Duration: Float)` | BlueprintCallable | `0x1800c6350` | 16 |  |  |  |
 | `ResetBiome(bComplete: Bool)` | Event BlueprintEvent | Blueprint only |  |  |  |  |
 | `ResetCycle()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
 | `SetCurrentGameState(NewGameState: Enum<EGameState>)` | BlueprintCallable | `0x180547da0` | 80 | calls ATouristGameState::OnRep_CurrentGameState; engine AActor::GetLocalRole |  |  |
 | `ShouldReset(ActorToReset: Object)` → Bool | Event BlueprintEvent | thunk `0x18079f490` | 152 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `StartPlayers(StartTransform: Struct, bAlwaysTeleport: Bool)` | BlueprintCallable | `0x18054ba20` | 2322 | calls ATouristGameState::TeleportPlayersToTransforms, sub_180089cb0, sub_1808959b8, sub_1803f2880, sub_1803f6250, sub_1803f4690, UTouristSocialManager::Get, UTouristSocialManager::IsConnectedAndInGame [+1 folded], sub_180088020, sub_180087fa0, sub_18051f300; … |  |  |
 | `TriggerGameOver()` | BlueprintCallable | `0x180551dd0` | 131 | calls ATouristGameState::OnRep_CurrentGameState; engine AActor::GetLocalRole |  |  |
-| `UnlockMapCompletion()` | BlueprintCallable | `0x180551fb0` | 16 |  |  |  |
-| `GetAudioManagerClass` (not reflected) | | `0x1800d4010` | 11 |  |  |  |
-| `GetBiomeManager` (not reflected) | | `0x1800d4560` | 1 |  |  |  |
-| `GetClientMapDataRequestState` (not reflected) | | `0x1800d4610` | 1 |  |  |  |
-| `GetCurrentGameState` (not reflected) | | `0x1800d5380` | 1 |  |  |  |
-| `GetEnemyManagerClass` (not reflected) | | `0x1800d5c70` | 11 |  |  |  |
-| `GetEnemyMessageManager` (not reflected) | | `0x1800d5c80` | 1 |  |  |  |
-| `GetHeightFogPresets` (not reflected) | | `0x1800d5ea0` | 1 |  |  |  |
-| `GetHouseManager` (not reflected) | | `0x1800d5f30` | 65 |  |  |  |
-| `GetLevelGenParameters` (not reflected) | | `0x1800d5fd0` | 1 |  |  |  |
-| `GetMasterOverseer` (not reflected) | | `0x1800d8030` | 1 |  |  |  |
-| `GetMinimapPainter` (not reflected) | | `0x1800d80c0` | 1 |  |  |  |
-| `GetPlayerFluidManagerClass` (not reflected) | | `0x1800d91b0` | 11 |  |  |  |
-| `GetProgressManager` (not reflected) | | `0x1800d92a0` | 1 |  |  |  |
-| `GetRoomActivationManager` (not reflected) | | `0x1800d9420` | 1 |  |  |  |
-| `IsResumedCycle` (not reflected) | | `0x1800df7d0` | 1 |  |  |  |
-| `__PPO__bContinueNextLevelImmediately [+1 folded]` (not reflected) | | `0x18010a2f0` | 1 |  |  |  |
+| `UnlockMapCompletion()` | BlueprintCallable | `0x180551fb0` | 32 |  |  |  |
+| `GetAudioManagerClass` (not reflected) | | `0x1800d4010` | 16 |  |  |  |
+| `GetBiomeManager` (not reflected) | | `0x1800d4560` | 16 |  |  |  |
+| `GetClientMapDataRequestState` (not reflected) | | `0x1800d4610` | 16 |  |  |  |
+| `GetCurrentGameState` (not reflected) | | `0x1800d5380` | 16 |  |  |  |
+| `GetEnemyManagerClass` (not reflected) | | `0x1800d5c70` | 16 |  |  |  |
+| `GetEnemyMessageManager` (not reflected) | | `0x1800d5c80` | 16 |  |  |  |
+| `GetHeightFogPresets` (not reflected) | | `0x1800d5ea0` | 16 |  |  |  |
+| `GetHouseManager` (not reflected) | | `0x1800d5f30` | 80 |  |  |  |
+| `GetLevelGenParameters` (not reflected) | | `0x1800d5fd0` | 16 |  |  |  |
+| `GetMasterOverseer` (not reflected) | | `0x1800d8030` | 16 |  |  |  |
+| `GetMinimapPainter` (not reflected) | | `0x1800d80c0` | 16 |  |  |  |
+| `GetPlayerFluidManagerClass` (not reflected) | | `0x1800d91b0` | 16 |  |  |  |
+| `GetProgressManager` (not reflected) | | `0x1800d92a0` | 16 |  |  |  |
+| `GetRoomActivationManager` (not reflected) | | `0x1800d9420` | 16 |  |  |  |
+| `IsResumedCycle` (not reflected) | | `0x1800df7d0` | 16 |  |  |  |
+| `__PPO__bContinueNextLevelImmediately [+1 folded]` (not reflected) | | `0x18010a2f0` | 16 |  |  |  |
 | `BeginPlay` (not reflected) | | `0x18052d530` | 623 | calls UBiomeManager::GetAndCacheBootMode, ~GetTouristGameInstance, sub_180507510; engine AActor::BeginPlay, UHMQScreenBlueprintLibrary::LockLoadingScreen, FTimerManager::InternalSetTimer |  |  |
 | `DefaultTimer` (not reflected) | | `0x180532070` | 1087 | calls sub_180089cb0, sub_18045f1a0, sub_18073a000, ATouristGameState::ReceiveGeneratedMapData, sub_18073a050; engine AGameState::DefaultTimer, UWorld::InternalGetNetMode, AActor::GetLevel, UObject::IsSelected, UWorld::GetActiveLevelCollection, ULevel::GetWorld |  |  |
 | `DeserializeGeneratedMap` (not reflected) | | `0x1805324b0` | 452 | calls sub_1800f49d0, sub_1808959b8, UTouristHelperLibrary::DeserializeObject; engine FNameEntryId::FromValidEName |  |  |
@@ -105,15 +105,12 @@ Super class `AHMQGameState`, config `Game`.
 | `Get` (not reflected) | | `0x180536e70` | 244 | engine UEngine::GetWorldFromContextObject |  |  |
 | `GetCurrentMapId` (not reflected) | | `0x1805377d0` | 146 | names "%s:%d" |  |  |
 | `GetCurrentMapName` (not reflected) | | `0x180537870` | 31 |  |  |  |
-| `GetCurrentMapSeed` (not reflected) | | `0x180537890` | 1 |  |  |  |
-| `GetLevelGenerationSeed` (not reflected) | | `0x180538ff0` | 1 |  |  |  |
+| `GetCurrentMapSeed` (not reflected) | | `0x180537890` | 16 |  |  |  |
 | `GetRestorableLocation` (not reflected) | | `0x18053ae00` | 289 | calls sub_180442530, sub_18037f2a0, sub_1803393c0 |  |  |
-| `IsMapComplete` (not reflected) | | `0x18053c0e0` | 1 |  |  |  |
-| `LockMapCompletion` (not reflected) | | `0x18053cbd0` | 1 |  |  |  |
 | `NotifyLightSystemOfMapDataReady` (not reflected) | | `0x18053e000` | 492 | calls sub_18040d740, sub_1808959a6, sub_1800c7250, sub_1800f4cc0; engine FModuleManager::Get, ??8@YA_NUFNameEntryId@@W4EName@@@Z; names "::", "&ATGGIRenderingManager::ActiveRoomChanged" |  |  |
 | `OnMapGenerated_Immediate` (not reflected) | | `0x18053ed70` | 38 | calls ~BroadcastDynamicMulticast |  |  |
 | `OnPlayerDeath` (not reflected) | | `0x18053f3a0` | 2648 | calls sub_180089cb0, ATouristGameState::TriggerGameOver, sub_1807b1000; engine AActor::GetLocalRole, AActor::GetLevel, UObject::IsSelected, UWorld::GetActiveLevelCollection, ULevel::GetWorld |  |  |
-| `OverrideContinueNextLevelImmediately` (not reflected) | | `0x180540df0` | 1 |  |  |  |
+| `OverrideContinueNextLevelImmediately` (not reflected) | | `0x180540df0` | 16 |  |  |  |
 | `PostInitializeComponents` (not reflected) | | `0x1805413c0` | 1261 | calls sub_1808959a6, sub_1800f4cc0, sub_1800c7250, UTouristHelperLibrary::GetFullRandomInt, ATouristGameState::UpdateLevelGenParameters, sub_18051d6d0, sub_18051d160, sub_18051dc40, AAudioManager::Get, ABeamManager::Get, sub_18011e2d0, APlayerFluidManager::Ge… |  |  |
 | `PostLevelEndStats` (not reflected) | | `0x1805418b0` | 4658 | calls sub_18040e550, UBiomeManager::GetCurrentBiomeMap, ULevelGenMapIngame::GetRoomName, sub_180529c90, sub_180088020, sub_180087fa0, sub_1808959ac, sub_1800d2430, sub_180089cb0, UTouristSocialManager::Get, UTouristSocialManager::IsConnectedAndInGame [+1 fold… |  |  |
 | `ReceiveGeneratedMapData` (not reflected) | | `0x180543d60` | 1516 | calls sub_1800f5ce0, sub_1808959ac, sub_180089cb0, ALevelGenBaseActor::IsShutDownInitiated, sub_18045f1a0, sub_18073a000, ATouristGameState::DeserializeGeneratedMap, ALevelGenBaseActor::SetMapDataReceivedFromServer; engine AActor::GetLevel, UObject::IsSelecte… |  |  |
@@ -152,7 +149,7 @@ Super class `AGameMode`, config `Game`.
 | `HandleBiomeStateChanged(Biome: Enum<EBiome>, NewBiomeState: Enum<EBiomeState>)` |  | `0x180502640` | 549 | calls UBiomeManager::Get, sub_1808959a6, sub_1808959ac, sub_1800c7250, ATouristGameState::SetCurrentGameState; engine UHMQScreenGameViewportClient::TryGetInstance, UHMQScreenGameViewportClient::IsScreenFadedOut, UHMQScreenGameViewportClient::FadeIn; names "::… |  |  |
 | `HandleGameTransitionScreenFinish(GameTransitionScreen: Object)` |  | thunk `0x18078cd10` | 130 | calls ATouristGameMode::HandleGameTransitionScreenFinish [+1 folded]; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `OnBootLevelReady(BootScreenClass: Class)` | BlueprintCallable | `0x18050d630` | 284 | calls sub_180088020, sub_180087fa0, ~GetTouristGameInstance, UTouristGameplayStatics::GetLocalPlayerController; engine UHMQScreenBlueprintLibrary::HideLoadingScreen, UHMQGameBlueprintLibrary::ResetHMQLevelScripts, UHMQScreenBlueprintLibrary::IsScreenFading, U… |  |  |
-| `AbortLeavingMap` (not reflected) | | `0x1804edcb0` | 14 |  |  |  |
+| `AbortLeavingMap` (not reflected) | | `0x1804edcb0` | 32 |  |  |  |
 | `BiomeRestartGamePrepare` (not reflected) | | `0x1804f0a30` | 1007 | calls UBiomeManager::Get, UTouristSocialManager::Get, USocialChallengeManager::IsReturningFromChallenge, sub_1801ad430, sub_1808959a6, sub_1800f4cc0, sub_1800c7250, UBiomeManager::GetRestartBiome, UBiomeManager::GetBiomeConfigByBiome, sub_1801a9ac0, ATouristG… |  |  |
 | `BiomeRestartGameStart` (not reflected) | | `0x1804f0e20` | 728 | calls UBiomeManager::Get, ATouristGameState::ResetLevel, sub_1808959a6, sub_1800f4cc0, sub_1800c7250, ABiomeLoader::Get, UBiomeManager::GetRestartBiome, UBiomeManager::SetRestartBiome, ABiomeLoader::PerformBiomeTransition, UBiomeManager::GetBiomeConfigByBiome… |  |  |
 | `CanPlayerConnect` (not reflected) | | `0x1804f16a0` | 103 | calls UTouristSocialManager::Get, UTouristSocialManager::GetMultiplayerState, UTouristSocialManager::GetActiveLobbyDevice, UTouristSocialManager::InJoinableArea, UTouristSocialManager::HasUnlockedMultiplayer |  |  |
@@ -240,44 +237,44 @@ Super class `UHMQGameInstance`, config `Game`.
 |---|---|---|---|---|---|---|
 | `ConsumeFixedLevelGenParameters()` → Struct<FLevelGenParameters> | BlueprintCallable | `0x18037eff0` | 678 | engine ??4FLargeInteger@@QEAAAEBU0@AEBU0@@Z |  |  |
 | `DefineFixedDungeonSeed(NewSeed: Int)` | BlueprintCallable | thunk `0x18077ddc0` | 126 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `DoSaveGameImGui()` |  | thunk `0x18060cbd0` | 22 | calls ?GetCategoryStats@MemoryMgr@AK@@YAXJAEAUCategoryStats@12@@Z [+467 folded] |  |  |
+| `DoSaveGameImGui()` |  | thunk `0x18060cbd0` | 32 | calls ?GetCategoryStats@MemoryMgr@AK@@YAXJAEAUCategoryStats@12@@Z [+467 folded] |  |  |
 | `EnabledFixedLevelGenParameters(Params: Struct<FLevelGenParameters>, bEnable: Bool, bSticky: Bool)` | BlueprintCallable | `0x1800a9620` | 113 | calls sub_1800f3be0, sub_1808959ac |  |  |
 | `EnableFixedDungeonSeed(bEnable: Bool, bSticky: Bool)` | BlueprintCallable | thunk `0x18077de40` | 198 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `GetActivitiesManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e370` | 29 |  |  |  |
+| `GetActivitiesManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e370` | 32 |  |  |  |
 | `GetAllDisplayIDs()` → Array<Str> | BlueprintCallable BlueprintPure | `0x1804f5c50` | 142 | calls sub_1800f4cc0 |  |  |
 | `GetAllDisplayNames()` → Array<Str> | BlueprintCallable BlueprintPure | `0x1804f5ce0` | 1237 | calls sub_18008f000, sub_18011d0c0, sub_1800f5170, sub_1800ebe80, sub_1800cc0e0, sub_1800f4cc0, sub_18009e660; engine FGenericPlatformStricmp::Stricmp |  |  |
 | `GetAvailableResolutionsForAspectRatio(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>, AspectRatioIndex: Int)` → Array<Struct> | BlueprintCallable | `0x1804f6de0` | 289 | calls sub_1804f6f10, sub_1800f3be0, sub_1808959ac |  |  |
 | `GetAvailableResolutionsForMonitor(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>)` → Array<FSupportedResolutionsTableRow> | BlueprintCallable | `0x18077d120` | 177 |  |  |  |
 | `GetAvailableResolutionsFromSaveGame()` → Array<Struct> | BlueprintCallable | `0x1804f72e0` | 75 | calls UTouristGameInstance::GetAvailableResolutionsForAspectRatio |  |  |
-| `GetBootMenuState()` → Enum<EBootMenuState> | BlueprintCallable BlueprintPure | thunk `0x18077e810` | 29 |  |  |  |
-| `GetCollectibleManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e860` | 29 |  |  |  |
+| `GetBootMenuState()` → Enum<EBootMenuState> | BlueprintCallable BlueprintPure | thunk `0x18077e810` | 32 |  |  |  |
+| `GetCollectibleManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e860` | 32 |  |  |  |
 | `GetDisplayMaximumSupportedResolution(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>, OutMaxSupportedAspectRatio: Float)` → Struct | BlueprintCallable | `0x1804f9250` | 608 | calls sub_1804f9100, UTouristGameInstance::IsResolutionSupported |  |  |
-| `GetEntitlementManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e9f0` | 29 |  |  |  |
-| `GetFixedDungeonSeed()` → Int | BlueprintCallable BlueprintPure | thunk `0x18077ea10` | 28 |  |  |  |
-| `GetInfluxManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ec70` | 29 |  |  |  |
-| `GetLanguageCodesDataTable()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ec90` | 29 |  |  |  |
-| `GetLootManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ecb0` | 29 |  |  |  |
-| `GetNativeActivitiesManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077eda0` | 29 |  |  |  |
+| `GetEntitlementManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077e9f0` | 32 |  |  |  |
+| `GetFixedDungeonSeed()` → Int | BlueprintCallable BlueprintPure | thunk `0x18077ea10` | 32 |  |  |  |
+| `GetInfluxManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ec70` | 32 |  |  |  |
+| `GetLanguageCodesDataTable()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ec90` | 32 |  |  |  |
+| `GetLootManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077ecb0` | 32 |  |  |  |
+| `GetNativeActivitiesManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077eda0` | 32 |  |  |  |
 | `GetNonSupportedResolutionValues(MaxResolution: Struct)` → Array<FSupportedResolutionsTableRow> | BlueprintCallable | `0x18077d120` | 177 |  |  |  |
 | `GetNonSupportedResolutionValuesForAspectRatio(MaxResolution: Struct, AspectRatioIndex: Int)` → Array<Struct> | BlueprintCallable | `0x1804fcd20` | 239 | calls sub_1804fc990, sub_1800f3be0, sub_1808959ac |  |  |
-| `GetPerformanceOverlay()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077efe0` | 29 |  |  |  |
+| `GetPerformanceOverlay()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077efe0` | 32 |  |  |  |
 | `GetPrimaryDisplayID()` → Str | BlueprintCallable BlueprintPure | `0x1804fd8d0` | 120 |  |  |  |
 | `GetSaveInfo(SaveTimeStamp: Struct, CurrentSaveRequest: Enum, bBusy: Bool, bEnabled: Bool, LatestSaveSizeKiloBytes: Int, LatestSaveSizeMaxKiloBytes: Int)` | BlueprintCallable | `0x180500250` | 386 |  |  |  |
-| `GetShipLogData()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2b0` | 29 |  |  |  |
-| `GetSocialManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2d0` | 29 |  |  |  |
-| `GetSuspendAndResume()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2f0` | 29 |  |  |  |
-| `GetSystemDialogManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f310` | 29 |  |  |  |
-| `GetTimelessTowerManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f4a0` | 29 |  |  |  |
-| `IsDungeonSeedFixed()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1806daf30` | 29 |  |  |  |
-| `IsLevelGenParametersFixed()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18077f750` | 29 |  |  |  |
+| `GetShipLogData()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2b0` | 32 |  |  |  |
+| `GetSocialManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2d0` | 32 |  |  |  |
+| `GetSuspendAndResume()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f2f0` | 32 |  |  |  |
+| `GetSystemDialogManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f310` | 32 |  |  |  |
+| `GetTimelessTowerManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x18077f4a0` | 32 |  |  |  |
+| `IsDungeonSeedFixed()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1806daf30` | 32 |  |  |  |
+| `IsLevelGenParametersFixed()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18077f750` | 32 |  |  |  |
 | `IsResolutionSupported(ResolutionToCheck: Struct)` → Bool |  | `0x180509bd0` | 507 | calls ??$StaticStruct@UFSupportedResolutionsTableRow@@@@YAPEAVUScriptStruct@@XZ [+1 folded]; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z, GetTypeHash |  |  |
-| `IsTechDebugSingleLevelSet()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18077f810` | 32 |  |  |  |
+| `IsTechDebugSingleLevelSet()` → Bool | BlueprintCallable BlueprintPure | thunk `0x18077f810` | 48 |  |  |  |
 | `OnMonitorConfigChanged()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
-| `OnSaveGameChanged(SavePriority: Enum)` |  | `0x18050e070` | 38 |  |  |  |
-| `OnSusResSaveGameChanged(SavePriority: Enum)` |  | `0x18050eee0` | 38 |  |  |  |
-| `OnSusResValidSaveGameChanged(SavePriority: Enum)` |  | `0x18050ef10` | 38 |  |  |  |
+| `OnSaveGameChanged(SavePriority: Enum)` |  | `0x18050e070` | 48 |  |  |  |
+| `OnSusResSaveGameChanged(SavePriority: Enum)` |  | `0x18050eee0` | 48 |  |  |  |
+| `OnSusResValidSaveGameChanged(SavePriority: Enum)` |  | `0x18050ef10` | 48 |  |  |  |
 | `ParseAspectRatioToIndex(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>, AspectRatio: Float)` → Int | BlueprintCallable BlueprintPure | `0x18050f6e0` | 223 | calls sub_1804f6f10 |  |  |
-| `ParseDisplayModeToIndex(DisplayMode: Enum<ETouristWindowedMode>)` → Int | BlueprintCallable BlueprintPure | thunk `0x18077fe30` | 160 | calls UTouristGameInstance::ParseDisplayModeToIndex; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `ParseDisplayModeToIndex(DisplayMode: Enum<ETouristWindowedMode>)` → Int | BlueprintCallable BlueprintPure | `0x18050f7c0` | 16 |  |  |  |
 | `ParseMonitorToIndex(MonitorID: Str)` → Int | BlueprintCallable BlueprintPure | `0x18050f7d0` | 339 | calls sub_1800f4cc0 |  |  |
 | `ParseResolutionToIndex(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>, AspectRatioIndex: Int, Resolution: Struct)` → Int | BlueprintCallable BlueprintPure | `0x18050f930` | 209 | calls UTouristGameInstance::GetAvailableResolutionsForAspectRatio |  |  |
 | `PerformInitialConnection()` | BlueprintCallable | `0x18050fa10` | 88 | calls UTouristSocialManager::IsConnectedAndInGame [+1 folded] |  |  |
@@ -285,5 +282,4 @@ Super class `UHMQGameInstance`, config `Game`.
 | `SetBootMenuState(NewBootMenuState: Enum<EBootMenuState>)` | BlueprintCallable | thunk `0x180780760` | 118 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `UpdateEpicOverlayLanguage()` |  | `0x18051b2a0` | 413 | calls sub_1804e7920; engine FInternationalization::Get, FInternationalization::GetCurrentCulture, FOnlineSubsystemEpic::UpdateEpicOverlayLanguage; names "Epic" |  |  |
 | `UpdateNonSupportedResolutionValues(MonitorID: Str, DisplayMode: Enum<ETouristWindowedMode>)` | BlueprintCallable | `0x18051c020` | 180 | calls UTouristGameInstance::GetDisplayMaximumSupportedResolution, sub_1804fc990 |  |  |
-| `ParseDisplayModeToIndex` (not reflected) | | `0x18050f7c0` | 1 |  |  |  |
 

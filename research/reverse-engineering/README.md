@@ -142,7 +142,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | # | Area | Classes | Named code | State on 23 Dec |
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | 23 of 28 functions read; the five left write layout files (the developers' offline generator) |
-| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); 15 functions noted |
+| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the boot environment not started |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | three functions noted |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |

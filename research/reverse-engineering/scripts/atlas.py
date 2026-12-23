@@ -445,9 +445,11 @@ def build(dll, listing, out):
                 a = int(line[:9], 16)
             except ValueError:
                 continue
-            parts = line.split('\t')
-            if len(parts) < 3:
+            parts = line.rstrip('\n').split('\t')
+            if len(parts) < 2:
                 continue
+            if len(parts) < 3:
+                parts.append('')
             if parts[1] == 'movq' and '# 0x' in parts[2]:
                 r = int(parts[2][parts[2].index('# 0x') + 4:].split()[0], 16)
                 if r in m.iat:

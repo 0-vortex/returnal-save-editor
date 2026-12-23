@@ -52,3 +52,36 @@
 0x1804f2d20	read	Returns the profile save. RE-081.
 0x1804fd4a0	read	`GetFlag` on the profile save. RE-081.
 0x18008d270	partly	Calls every function bound to a dynamic multicast delegate through `ProcessEvent`.
+0x1800d3fe0	read	Returns `m_biomeConfig`.
+0x1800d4530	read	Returns `m_biomeBootEnvironment`.
+0x1800d4570	read	Returns `m_biomeMap`.
+0x1800d4580	read	Returns `BiomeTransitionManager`.
+0x1800d4590	read	The cached boot mode (`+0x1c1`, valid when `+0x1c0`), else `GetAndCacheBootMode`.
+0x1800d47c0	read	Returns the current biome (`+0x170`).
+0x1800d5340	read	Returns the current biome's state (`+0x172`).
+0x1800d8e10	read	Returns the static `OverrideBiome`.
+0x1800f9d40	read	Sets the static `OverrideBiome`.
+0x1800d8f00	read	Returns a static name, the tag of per-biome components.
+0x1800d9400	read	`GetBiomeConfigByBiome(GetRestartBiome())`.
+0x180105c50	read	`SetRestartBiome(GetRestartBiome())`.
+0x1802d7990	read	Sets `OverrideRestartBiomeConfig` to the config of the given biome.
+0x1802d79b0	read	Sets `OverrideRestartBiomeConfig`.
+0x1802c2320	read	The biome manager of a context object: the game state's `+0x578`.
+0x1802c26b0	read	An array of all fifteen `EBiome` values, 0 to 14.
+0x1802c2d70	partly	Works the boot mode out from the current level's name (three name prefixes and one exact name, held in static texts whose values are not read) and caches it.
+0x1802c3dc0	read	The current biome's map (`m_biomeMap`) through the game state.
+0x1802c3ee0	read	`GetBiomeDisplayNameFromId` of the current biome.
+0x1802cd090	partly	Stores the transition manager. With an `OverrideBiome` set it enters that biome at once (`EnterBiome` or `SetCurrentBiome` by transition system); the boot-mode test in front of that is not decoded.
+0x1802b0ab0	partly	Applies the current biome's material substitutions to what it is given; the helper is not read.
+0x1802ce520	partly	After a room loaded: removes objects by timeline and applies material substitutions for the current biome; the helpers are not read.
+0x1802d2cc0	partly	Removes objects that belong to the other timeline of the current biome; the helper is not read.
+0x1802cfeb0	partly	Destroys the generator that shut down when a console variable (`0x180f4e368`) is on, then runs the waiting shutdown callbacks (`+0x1a8`).
+0x1802ddf00	read	Reads `ActComplete01` and `ActComplete02` and does nothing with them in this build.
+0x1802c8d20	read	The override config's biome when one is set. Otherwise AlienForest without `ActComplete01`, Swamp with it and without `ActComplete02`, and with both Swamp if `SwampMode` is set, else AlienForest. RE-007.
+0x1802c3270	read	The first loaded `UBiomeConfig` object whose `Biome` is the one asked for; nothing for `NoBiome`.
+0x1802d6660	read	Transition system 1: sets previous and current biome and the state, records the biome for crash reports, sets `OverrideRestartBiomeConfig` to the restart biome's config, broadcasts `OnBiomeChanged` and `OnBiomeStateChanged`. How `OverrideBiome` changes the biome it is given is not decoded.
+0x1802d69b0	read	Transition system 2: keeps the callback it is given, sets state 3 (`Shutdown`) and broadcasts, shuts the generator down with `OnLevelGenActorShutdown` as its callback, shuts the boot environment down, clears generator, map, environment and config.
+0x1802ca690	read	Looks a biome up in a static table of time-travel counterparts; the table's contents are not read.
+0x1802ca870	partly	The biome whose name prefix (a static table, not read) the given name starts with.
+0x1802caa10	read	`GuessBiomeFromName` of an actor's level name, or of the world's name.
+0x1802cab10	read	The current biome if one is set, else `GuessBiomeFromWorldName`.

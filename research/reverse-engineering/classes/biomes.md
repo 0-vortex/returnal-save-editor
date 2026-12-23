@@ -25,62 +25,61 @@ Super class `UActorComponent`, config `Game`.
 | `EnterBiome(NewBiome: Enum<EBiome>, NewBiomeConfig: Object, NewBootEnvironment_Sink: Object)` | BlueprintCallable | `0x1802b91c0` | 624 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ, sub_180088020, sub_180087fa0, ~BroadcastDynamicMulticast; engine FCsvProfiler::RecordEventfInternal; names "[Biome] %s", "Biome" | read | Sets previous and current biome, the state (1 for a real biome, 0 for none), the config and the boot environment, then broadcasts `OnBiomeChanged` and `OnBiomeStateChanged`. RE-079. |
 | `GetAllBiomeNames()` → Array<Name> | Static BlueprintCallable BlueprintPure | `0x1802c2560` | 322 | calls sub_1800f5ce0, sub_1800f49d0, sub_1800f5db0, ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ, AEnemyManager::AddNonEnemyThreatAggroed |  |  |
 | `GetAllBiomeNameStrings()` → Array<Str> | Static BlueprintCallable BlueprintPure | `0x1802c23f0` | 366 | calls sub_1800f5ce0, sub_1800f49d0, sub_1800f5e20, ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ, sub_1800f4cc0 |  |  |
-| `GetAllBiomes()` → Array<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802c26b0` | 106 | calls sub_1800f5ce0, sub_1800f49d0 |  |  |
+| `GetAllBiomes()` → Array<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802c26b0` | 106 | calls sub_1800f5ce0, sub_1800f49d0 | read | An array of all fifteen `EBiome` values, 0 to 14. |
 | `GetBiomeBootEnvironment(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | thunk `0x180637bc0` | 130 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `GetBiomeConfig(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | thunk `0x180637c50` | 130 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `GetBiomeConfigByBiome(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | `0x1802c3270` | 365 | calls sub_180635410; engine GetObjectsOfClass |  |  |
+| `GetBiomeConfigByBiome(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | `0x1802c3270` | 365 | calls sub_180635410; engine GetObjectsOfClass | read | The first loaded `UBiomeConfig` object whose `Biome` is the one asked for; nothing for `NoBiome`. |
 | `GetBiomeDisplayNameFromId(Id: Enum<EBiome>)` → Text | Static BlueprintCallable BlueprintPure | `0x1802c33e0` | 348 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ; names "<UNKNOWN: %s>" |  |  |
 | `GetBiomeLevelGen(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | thunk `0x180637e10` | 130 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `GetBiomeLevelNameFromId(Id: Enum<EBiome>)` → Name | Static BlueprintCallable BlueprintPure | `0x1802c3540` | 122 | calls sub_1808936fe; names "invalid unordered_map<K, T> key" |  |  |
 | `GetBiomeMap(Biome: Enum<EBiome>)` → Object | BlueprintCallable BlueprintPure | thunk `0x180637fb0` | 130 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `GetBiomeNameFromId(Id: Enum<EBiome>)` → Name | Static BlueprintCallable BlueprintPure | `0x1802c35d0` | 96 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ |  |  |
 | `GetBiomeNameStringFromId(Id: Enum<EBiome>)` → Str | Static BlueprintCallable BlueprintPure | `0x1802c3630` | 112 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ |  |  |
-| `GetBiomeTransitionManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x180638160` | 29 |  |  |  |
-| `GetBootMode()` → Enum<EBootMode> | BlueprintCallable BlueprintPure | `0x1802c2d70` | 227 | engine FGenericPlatformStricmp::Stricmp |  |  |
-| `GetCurrentBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | thunk `0x1806381d0` | 29 |  |  |  |
+| `GetBiomeTransitionManager()` → Object | BlueprintCallable BlueprintPure | thunk `0x180638160` | 32 |  |  |  |
+| `GetBootMode()` → Enum<EBootMode> | BlueprintCallable BlueprintPure | `0x1802c2d70` | 227 | engine FGenericPlatformStricmp::Stricmp | partly | Works the boot mode out from the current level's name (three name prefixes and one exact name, held in static texts whose values are not read) and caches it. |
+| `GetCurrentBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | thunk `0x1806381d0` | 32 |  |  |  |
 | `GetCurrentBiomeName()` → Name | BlueprintCallable BlueprintPure | `0x1802c3df0` | 100 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ |  |  |
 | `GetCurrentBiomeNameString()` → Str | BlueprintCallable BlueprintPure | `0x1802c3e60` | 116 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ |  |  |
-| `GetCurrentBiomeNameText()` → Text | BlueprintCallable BlueprintPure | `0x1802c3ee0` | 33 | calls UBiomeManager::GetBiomeDisplayNameFromId |  |  |
-| `GetCurrentBiomeState()` → Enum<EBiomeState> | BlueprintCallable BlueprintPure | thunk `0x1806382d0` | 29 |  |  |  |
-| `GetOverrideBiome()` → Enum<EBiome> | Static BlueprintCallable | thunk `0x180638310` | 27 |  |  |  |
-| `GetPerBiomeComponentsTag()` → Name | Static BlueprintCallable BlueprintPure | thunk `0x180638330` | 27 |  |  |  |
-| `GetRestartBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | `0x1802c8d20` | 281 | calls UTouristGameplayStatics::GetPersistentGameplayFlag; names "ActComplete01", "ActComplete02", "SwampMode" |  |  |
-| `GetRestartBiomeConfig()` → Object | BlueprintCallable BlueprintPure | `0x1802c3270` | 365 | calls sub_180635410; engine GetObjectsOfClass |  |  |
-| `GetTimetravelCounterpartBiome(Id: Enum<EBiome>)` → Enum<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802ca690` | 116 | calls sub_1808936fe; names "invalid unordered_map<K, T> key" |  |  |
-| `GuessBiomeFromName(Name: Str)` → Enum<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802ca870` | 406 | calls sub_1800d2430 |  |  |
-| `GuessBiomeFromWorldName(WorldContextObject: Object)` → Enum<EBiome> | Static BlueprintCallable | `0x1802caa10` | 251 | calls UBiomeManager::GuessBiomeFromName; engine AActor::GetLevel, UEngine::GetWorldFromContextObject |  |  |
-| `GuessCurrentBiome(WorldContextObject: Object)` → Enum<EBiome> | BlueprintCallable BlueprintPure | `0x1802cab10` | 224 | calls UBiomeManager::GuessBiomeFromWorldName |  |  |
-| `LevelGenRoomPostLoadPostprocess(Room: Object)` |  | `0x1802ce520` | 139 | calls sub_180093dc0, sub_1802a6050, sub_1802a1ce0; engine UActorComponent::GetWorld_Uncached |  |  |
-| `OnLevelGenActorShutdown(LevelGen: Object)` |  | `0x1802cfeb0` | 115 | calls sub_1801bf090; engine AActor::Destroy |  |  |
-| `SetCurrentBiome(NewBiome: Enum<EBiome>)` | BlueprintCallable | `0x1802d6660` | 507 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ, sub_180088020, sub_180087fa0, UBiomeManager::GetRestartBiome, UBiomeManager::GetBiomeConfigByBiome, ~BroadcastDynamicMulticast; names "Biome" |  |  |
+| `GetCurrentBiomeNameText()` → Text | BlueprintCallable BlueprintPure | `0x1802c3ee0` | 33 | calls UBiomeManager::GetBiomeDisplayNameFromId | read | `GetBiomeDisplayNameFromId` of the current biome. |
+| `GetCurrentBiomeState()` → Enum<EBiomeState> | BlueprintCallable BlueprintPure | thunk `0x1806382d0` | 32 |  |  |  |
+| `GetOverrideBiome()` → Enum<EBiome> | Static BlueprintCallable | thunk `0x180638310` | 32 |  |  |  |
+| `GetPerBiomeComponentsTag()` → Name | Static BlueprintCallable BlueprintPure | thunk `0x180638330` | 32 |  |  |  |
+| `GetRestartBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | `0x1802c8d20` | 281 | calls UTouristGameplayStatics::GetPersistentGameplayFlag; names "ActComplete01", "ActComplete02", "SwampMode" | read | The override config's biome when one is set. Otherwise AlienForest without `ActComplete01`, Swamp with it and without `ActComplete02`, and with both Swamp if `SwampMode` is set, else AlienForest. RE-007. |
+| `GetRestartBiomeConfig()` → Object | BlueprintCallable BlueprintPure | `0x1802c3270` | 365 | calls sub_180635410; engine GetObjectsOfClass | read | The first loaded `UBiomeConfig` object whose `Biome` is the one asked for; nothing for `NoBiome`. |
+| `GetTimetravelCounterpartBiome(Id: Enum<EBiome>)` → Enum<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802ca690` | 116 | calls sub_1808936fe; names "invalid unordered_map<K, T> key" | read | Looks a biome up in a static table of time-travel counterparts; the table's contents are not read. |
+| `GuessBiomeFromName(Name: Str)` → Enum<EBiome> | Static BlueprintCallable BlueprintPure | `0x1802ca870` | 406 | calls sub_1800d2430 | partly | The biome whose name prefix (a static table, not read) the given name starts with. |
+| `GuessBiomeFromWorldName(WorldContextObject: Object)` → Enum<EBiome> | Static BlueprintCallable | `0x1802caa10` | 251 | calls UBiomeManager::GuessBiomeFromName; engine AActor::GetLevel, UEngine::GetWorldFromContextObject | read | `GuessBiomeFromName` of an actor's level name, or of the world's name. |
+| `GuessCurrentBiome(WorldContextObject: Object)` → Enum<EBiome> | BlueprintCallable BlueprintPure | `0x1802cab10` | 224 | calls UBiomeManager::GuessBiomeFromWorldName | read | The current biome if one is set, else `GuessBiomeFromWorldName`. |
+| `LevelGenRoomPostLoadPostprocess(Room: Object)` |  | `0x1802ce520` | 139 | calls sub_180093dc0, sub_1802a6050, sub_1802a1ce0; engine UActorComponent::GetWorld_Uncached | partly | After a room loaded: removes objects by timeline and applies material substitutions for the current biome; the helpers are not read. |
+| `OnLevelGenActorShutdown(LevelGen: Object)` |  | `0x1802cfeb0` | 115 | calls sub_1801bf090; engine AActor::Destroy | partly | Destroys the generator that shut down when a console variable (`0x180f4e368`) is on, then runs the waiting shutdown callbacks (`+0x1a8`). |
+| `SetCurrentBiome(NewBiome: Enum<EBiome>)` | BlueprintCallable | `0x1802d6660` | 507 | calls ??$StaticEnum@W4EBiome@@@@YAPEAVUEnum@@XZ, sub_180088020, sub_180087fa0, UBiomeManager::GetRestartBiome, UBiomeManager::GetBiomeConfigByBiome, ~BroadcastDynamicMulticast; names "Biome" | read | Transition system 1: sets previous and current biome and the state, records the biome for crash reports, sets `OverrideRestartBiomeConfig` to the restart biome's config, broadcasts `OnBiomeChanged` and `OnBiomeStateChanged`. How `OverrideBiome` changes the biome it is given is not decoded. |
 | `SetCurrentBiomeState(NewBiomeState: Enum<EBiomeState>)` | BlueprintCallable | `0x1802d6860` | 47 | calls ~BroadcastDynamicMulticast | read | Sets the state and broadcasts `OnBiomeStateChanged`. |
 | `SetCurrentBiomeStateToRunning(LevelGen_Sink: Object)` | BlueprintCallable | `0x1802d6890` | 77 | calls ALevelGenBaseActor::GetFinishedMap, ~BroadcastDynamicMulticast | read | Stores the generator and its finished map, sets state 2 (`Running`) and broadcasts. |
 | `SetCurrentBiomeStateToShutdown()` | BlueprintCallable | `0x1802d68e0` | 60 | calls UBiomeManager::SetCurrentBiomeStateToShutdown_BiomeTransitionSystem2, UBiomeManager::SetCurrentBiomeStateToShutdown_BiomeTransitionSystem1 | read | Calls the shutdown variant of the transition system in use (1 or 2). |
 | `SetOverrideBiome(Biome: Enum<EBiome>)` | Static BlueprintCallable | thunk `0x180639240` | 106 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `SetRestartBiome(NewRestartBiome: Enum<EBiome>)` | BlueprintCallable | `0x1802d7990` | 27 | calls UBiomeManager::GetBiomeConfigByBiome |  |  |
-| `SetRestartBiomeConfig(NewBiomeConfig: Object)` | BlueprintCallable | thunk `0x180639330` | 130 | calls UBiomeManager::SetRestartBiomeConfig; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `GetBiomeConfig` (not reflected) | | `0x1800d3fe0` | 1 |  |  |  |
-| `GetBiomeBootEnvironment [+1 folded]` (not reflected) | | `0x1800d4530` | 1 |  |  |  |
-| `GetBiomeMap` (not reflected) | | `0x1800d4570` | 1 |  |  |  |
-| `GetBiomeTransitionManager` (not reflected) | | `0x1800d4580` | 1 |  |  |  |
-| `GetBootMode` (not reflected) | | `0x1800d4590` | 18 | calls UBiomeManager::GetAndCacheBootMode |  |  |
-| `GetCurrentBiome [+1 folded]` (not reflected) | | `0x1800d47c0` | 1 |  |  |  |
-| `GetCurrentBiomeState` (not reflected) | | `0x1800d5340` | 1 |  |  |  |
-| `GetOverrideBiome` (not reflected) | | `0x1800d8e10` | 1 |  |  |  |
-| `GetPerBiomeComponentsTag` (not reflected) | | `0x1800d8f00` | 11 |  |  |  |
-| `GetRestartBiomeConfig` (not reflected) | | `0x1800d9400` | 30 | calls UBiomeManager::GetRestartBiome, UBiomeManager::GetBiomeConfigByBiome |  |  |
-| `SetOverrideBiome` (not reflected) | | `0x1800f9d40` | 1 |  |  |  |
-| `UpdateRestartBiome` (not reflected) | | `0x180105c50` | 30 | calls UBiomeManager::GetRestartBiome, UBiomeManager::SetRestartBiome |  |  |
-| `__PPO__m_previousBiome [+1 folded]` (not reflected) | | `0x18010a610` | 1 |  |  |  |
-| `ApplyMaterialSubstitutions` (not reflected) | | `0x1802b0ab0` | 88 | calls sub_180093dc0, sub_1802a1ce0; engine UActorComponent::GetWorld_Uncached |  |  |
-| `Get` (not reflected) | | `0x1802c2320` | 31 | calls ATouristGameState::Get |  |  |
-| `GetCurrentBiomeMap` (not reflected) | | `0x1802c3dc0` | 45 | calls ATouristGameState::Get |  |  |
-| `Initialize` (not reflected) | | `0x1802cd090` | 115 | calls UBiomeManager::GetAndCacheBootMode, UBiomeManager::EnterBiome, UBiomeManager::SetCurrentBiome |  |  |
-| `RemoveObjectsByTimeline` (not reflected) | | `0x1802d2cc0` | 61 | calls sub_180093dc0, sub_1802a6050 |  |  |
+| `SetRestartBiome(NewRestartBiome: Enum<EBiome>)` | BlueprintCallable | `0x1802d7990` | 27 | calls UBiomeManager::GetBiomeConfigByBiome | read | Sets `OverrideRestartBiomeConfig` to the config of the given biome. |
+| `SetRestartBiomeConfig(NewBiomeConfig: Object)` | BlueprintCallable | `0x1802d79b0` | 16 |  | read | Sets `OverrideRestartBiomeConfig`. |
+| `GetBiomeConfig` (not reflected) | | `0x1800d3fe0` | 16 |  | read | Returns `m_biomeConfig`. |
+| `GetBiomeBootEnvironment [+1 folded]` (not reflected) | | `0x1800d4530` | 16 |  | read | Returns `m_biomeBootEnvironment`. |
+| `GetBiomeMap` (not reflected) | | `0x1800d4570` | 16 |  | read | Returns `m_biomeMap`. |
+| `GetBiomeTransitionManager` (not reflected) | | `0x1800d4580` | 16 |  | read | Returns `BiomeTransitionManager`. |
+| `GetBootMode` (not reflected) | | `0x1800d4590` | 32 | calls UBiomeManager::GetAndCacheBootMode | read | The cached boot mode (`+0x1c1`, valid when `+0x1c0`), else `GetAndCacheBootMode`. |
+| `GetCurrentBiome [+1 folded]` (not reflected) | | `0x1800d47c0` | 16 |  | read | Returns the current biome (`+0x170`). |
+| `GetCurrentBiomeState` (not reflected) | | `0x1800d5340` | 16 |  | read | Returns the current biome's state (`+0x172`). |
+| `GetOverrideBiome` (not reflected) | | `0x1800d8e10` | 16 |  | read | Returns the static `OverrideBiome`. |
+| `GetPerBiomeComponentsTag` (not reflected) | | `0x1800d8f00` | 16 |  | read | Returns a static name, the tag of per-biome components. |
+| `GetRestartBiomeConfig` (not reflected) | | `0x1800d9400` | 30 | calls UBiomeManager::GetRestartBiome, UBiomeManager::GetBiomeConfigByBiome | read | `GetBiomeConfigByBiome(GetRestartBiome())`. |
+| `SetOverrideBiome` (not reflected) | | `0x1800f9d40` | 16 |  | read | Sets the static `OverrideBiome`. |
+| `UpdateRestartBiome` (not reflected) | | `0x180105c50` | 30 | calls UBiomeManager::GetRestartBiome, UBiomeManager::SetRestartBiome | read | `SetRestartBiome(GetRestartBiome())`. |
+| `__PPO__m_previousBiome [+1 folded]` (not reflected) | | `0x18010a610` | 16 |  |  |  |
+| `ApplyMaterialSubstitutions` (not reflected) | | `0x1802b0ab0` | 88 | calls sub_180093dc0, sub_1802a1ce0; engine UActorComponent::GetWorld_Uncached | partly | Applies the current biome's material substitutions to what it is given; the helper is not read. |
+| `Get` (not reflected) | | `0x1802c2320` | 31 | calls ATouristGameState::Get | read | The biome manager of a context object: the game state's `+0x578`. |
+| `GetCurrentBiomeMap` (not reflected) | | `0x1802c3dc0` | 45 | calls ATouristGameState::Get | read | The current biome's map (`m_biomeMap`) through the game state. |
+| `Initialize` (not reflected) | | `0x1802cd090` | 115 | calls UBiomeManager::GetAndCacheBootMode, UBiomeManager::EnterBiome, UBiomeManager::SetCurrentBiome | partly | Stores the transition manager. With an `OverrideBiome` set it enters that biome at once (`EnterBiome` or `SetCurrentBiome` by transition system); the boot-mode test in front of that is not decoded. |
+| `RemoveObjectsByTimeline` (not reflected) | | `0x1802d2cc0` | 61 | calls sub_180093dc0, sub_1802a6050 | partly | Removes objects that belong to the other timeline of the current biome; the helper is not read. |
 | `SetCurrentBiomeStateToShutdown_BiomeTransitionSystem1` (not reflected) | | `0x1802d6920` | 141 | calls ~BroadcastDynamicMulticast, ALevelGenBaseActor::Shutdown | read | State 3 (`Shutdown`), broadcast, shuts the generator down, clears generator and map. |
-| `SetCurrentBiomeStateToShutdown_BiomeTransitionSystem2` (not reflected) | | `0x1802d69b0` | 447 | calls sub_1800c7190, sub_1802b06a0, ~BroadcastDynamicMulticast, ALevelGenBaseActor::Shutdown, UBiomeBootEnvironment::Shutdown_Force_Async; names "OnLevelGenActorShutdown" |  |  |
-| `SetRestartBiomeConfig` (not reflected) | | `0x1802d79b0` | 1 |  |  |  |
-| `UpdateRestartBiomeGameplayFlags_NonShippingOnly` (not reflected) | | `0x1802ddf00` | 85 | calls UTouristGameplayStatics::GetPersistentGameplayFlag; names "ActComplete01", "ActComplete02" |  |  |
+| `SetCurrentBiomeStateToShutdown_BiomeTransitionSystem2` (not reflected) | | `0x1802d69b0` | 447 | calls sub_1800c7190, sub_1802b06a0, ~BroadcastDynamicMulticast, ALevelGenBaseActor::Shutdown, UBiomeBootEnvironment::Shutdown_Force_Async; names "OnLevelGenActorShutdown" | read | Transition system 2: keeps the callback it is given, sets state 3 (`Shutdown`) and broadcasts, shuts the generator down with `OnLevelGenActorShutdown` as its callback, shuts the boot environment down, clears generator, map, environment and config. |
+| `UpdateRestartBiomeGameplayFlags_NonShippingOnly` (not reflected) | | `0x1802ddf00` | 85 | calls UTouristGameplayStatics::GetPersistentGameplayFlag; names "ActComplete01", "ActComplete02" | read | Reads `ActComplete01` and `ActComplete02` and does nothing with them in this build. |
 
 ## UBiomeTransitionManager
 
@@ -106,22 +105,21 @@ Super class `UObject`, config `Game`.
 | `EnterBiomeFromBiomeTransitionSaveData_Async(WorldContextObject: Object)` | BlueprintCallable | `0x1802b9430` | 271 | calls sub_1804f4c80, sub_1802b9e80; names "None" | read | Copies the suspend save's `BiomeTransitionData` into the manager (`+0x1d0` to `+0x228`) and enters that biome as a `Teleport`. RE-080. |
 | `EnterBiomeWithBin_Async(BiomeConfig: Object, BiomeTransitionType: Enum<EBiomeTransitionType>, RequestedBiomeBinIndex: Int, RequestedStartRoomTransform: Struct, bTeleportPlayerToStartRoom: Bool, BiomeTransitionId: Name, BiomeBootEnvironmentId: Int)` → Enum<EEnterBiome_Async_Result> | BlueprintCallable | `0x1802b9540` | 92 | calls sub_1802b9e80 |  |  |
 | `GetBiomeAnchor(TransitionId: Name, TransitionType: Enum<EBiomeTransitionType>, TransitionSide: Enum<EBiomeTransitionSide>, PlayerIndex: Int)` → Object | BlueprintCallable | `0x1802c2fa0` | 705 | calls sub_180088020, sub_180087fa0, AEnemyManager::AddNonEnemyThreatAggroed, sub_1802a4dc0; names "GetBiomeAnchor() called with TransitionSide = Source, but no BiomeTransitionId was provide", "A BiomeAnchor with BiomeTransitionSide = Source but no BiomeTransi… |  |  |
-| `GetDestinationBootEnvironment()` → Object | BlueprintCallable BlueprintPure | thunk `0x1806382f0` | 29 |  |  |  |
-| `GetTargetBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | thunk `0x1806383d0` | 43 | calls UBiomeTransitionManager::GetTargetBiome |  |  |
+| `GetDestinationBootEnvironment()` → Object | BlueprintCallable BlueprintPure | thunk `0x1806382f0` | 32 |  |  |  |
+| `GetTargetBiome()` → Enum<EBiome> | BlueprintCallable BlueprintPure | `0x1802c9740` | 16 |  |  |  |
 | `HideAndUnloadBiome_Async(BiomeConfig: Object, bDisableUnloadDelaying: Bool)` → Enum<EHideAndUnloadBiome_Async_Result> | BlueprintCallable | `0x1802cbf60` | 820 | calls UBiomeBootEnvironment::RequestUnloadAllLevels, UBiomeBootEnvironment::VisibleCount_Decrement, UBiomeBootEnvironment::UpdateLevelStreamingStates, sub_1802a4210, sub_1800d2430 |  |  |
 | `KeepBiomeLoaded_Async(BiomeConfig: Object, bKeepLoaded: Bool)` | BlueprintCallable | `0x1802cdf70` | 314 | calls sub_18011cfb0, UBiomeBootEnvironment::Create, sub_1801b4490, UBiomeBootEnvironment::InstructLoadAllLevels, UBiomeBootEnvironment::UpdateLevelStreamingStates, UBiomeBootEnvironment::RequestUnloadAllLevels |  |  |
 | `LoadAndShowBiome_Async(BiomeConfig: Object, TransitionType: Enum<EBiomeTransitionType>, bInitiallyHidden: Bool, BiomeTransitionId: Name)` → Enum<ELoadAndShowBiome_Async_Result> | BlueprintCallable | `0x1802ce620` | 117 | calls ~UBiomeTransitionManager::BootDestinationEnvironment |  |  |
 | `LoadAndShowBiomeWithBin_Async(BiomeConfig: Object, TransitionType: Enum<EBiomeTransitionType>, RequestedBiomeBinIndex: Int, RequestedStartRoomTransform: Struct, BiomeTransitionId: Name, BiomeBootEnvironmentId: Int, bInitiallyHidden: Bool)` → Enum<ELoadAndShowBiome_Async_Result> | BlueprintCallable | `0x1802ce5b0` | 109 | calls ~UBiomeTransitionManager::BootDestinationEnvironment |  |  |
 | `OnTargetBiomeAllLevelsStreamingStateChanged_Internal(Caller: Object, StreamingAspect: Enum<EStreamingAspect>, OldState: Enum<EStreamingAspectState>, NewState: Enum<EStreamingAspectState>)` |  | `0x1802d0130` | 549 | calls ~BroadcastDynamicMulticast, sub_180147c90, sub_1800a29e0; engine FTimerManager::InternalSetTimerForNextTick | partly | Like the boot-layer callback, with two other next-tick callbacks; not read further. |
 | `OnTargetBiomeBootLayersStreamingStateChanged_Internal(Caller: Object, StreamingAspect: Enum<EStreamingAspect>, OldState: Enum<EStreamingAspectState>, NewState: Enum<EStreamingAspectState>)` |  | `0x1802d0360` | 418 | calls ~BroadcastDynamicMulticast, sub_180147c90, sub_1800a29e0; engine FTimerManager::InternalSetTimerForNextTick | partly | Broadcasts the manager's own delegate and, for some states, sets a next-tick timer that runs the switch. Which states: not read. RE-079. |
-| `ShowDestinationBootEnvironment()` | BlueprintCallable | `0x1802d7d40` | 8 | calls UBiomeBootEnvironment::VisibleCount_Increment |  |  |
+| `ShowDestinationBootEnvironment()` | BlueprintCallable | `0x1802d7d40` | 16 | calls UBiomeBootEnvironment::VisibleCount_Increment |  |  |
 | `SwitchToCurrentGlobalSublevels()` | BlueprintCallable | `0x1802d8950` | 58 | calls ATouristGameState::Get, sub_1802dbb50 |  |  |
 | `SwitchToDestinationGlobalSublevels()` | BlueprintCallable | `0x1802d8990` | 57 | calls ATouristGameState::Get, sub_1802dbb50 |  |  |
 | `SpawnGenerator` (not reflected) | | `0x1802acd30` | 1100 | calls sub_1800a9520, ATouristGameState::Get, ALevelGenBaseActor::Boot_Async; engine FSoftObjectPath::GetCurrentTag, FSoftObjectPath::ResolveObject, UGameplayStatics::GetAllActorsOfClass, AActor::Destroy, FActorSpawnParameters::FActorSpawnParameters, UWorld::S… | read | Destroys dummy generators, spawns the generator, keeps it at manager `+0x178`, hands a saved layout over (RE-080) and calls `Boot_Async` with `OnGeneratorBooted`. |
 | `OnGeneratorBooted` (not reflected) | | `0x1802ad3f0` | 174 | calls ATouristGameState::Get, UBiomeBootEnvironment::TransientBootLayers_HideAndUnload_Permanent_Async, ALevelGenBaseActor::GetFinishedMap, ~BroadcastDynamicMulticast | read | Unloads the transient boot layers and sets the biome to `Running` with the generator and its map. RE-079. |
 | `RequestGeneratorClass` (not reflected) | | `0x1802b3820` | 719 | calls sub_180088020, sub_180087fa0, sub_1800a9520; engine FSoftObjectPath::FSoftObjectPath, FSoftObjectPath::Reset, ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z, UAssetManager::Get, FSoftObjectPath::~FSoftObjectPath; names "RequestAsyncLoad SingleLambda" | read | Asks the asset manager to load the config's `LevelGeneratorClass`, with `SpawnGenerator` as the callback. |
 | `SwitchToPendingBiome` (not reflected) | | `0x1802b9600` | 2176 | calls ATouristGameState::Get, UTouristMultiplayerStatics::IsMultiplayerClient, sub_180147c90, sub_1800a29e0, UBiomeBootEnvironment::ShowGlobalSublevels, sub_1800a9520, ALevelGenBaseActor::Shutdown, UBiomeBootEnvironment::InheritGlobalSublevels, sub_1802d6300,… | read | The switch: old biome to `Shutdown`, `EnterBiome(NoBiome)`, `EnterBiome(new)`, teleport for a `Teleport`, then the request for the generator's class. RE-079. |
-| `GetTargetBiome` (not reflected) | | `0x1802c9740` | 1 |  |  |  |
 | `BootDestinationEnvironment` (not reflected) | | `0x1802ce6a0` | 3630 | calls ATouristGameState::Get, UBiomeBootEnvironment::InstructLoadAllLevels, UBiomeBootEnvironment::UpdateLevelStreamingStates, UBiomeBootEnvironment::VisibleCount_Increment, sub_1802a4210, UBiomeBootEnvironment::RequestUnloadAllLevels, sub_1802d6300, sub_1800… |  |  |
 
 ## UBiomeBootEnvironment
@@ -145,28 +143,28 @@ Super class `UObject`, config `Game`.
 | `GetBootLayerLevel(PartOfLevelName: Str)` → Object | BlueprintCallable | `0x1802c36a0` | 374 | calls sub_1802cc8e0 |  |  |
 | `GetBootLayerLevelWithRef(LevelRef: SoftObject)` → Object | BlueprintCallable | `0x1802c3820` | 122 | calls UBiomeBootEnvironment::GetBootLayerLevel; engine FSoftObjectPath::~FSoftObjectPath |  |  |
 | `GetBootLayersStreamingAspectState(Aspect: Enum<EStreamingAspect>)` → Enum<EStreamingAspectState> | BlueprintCallable BlueprintPure | `0x1802c38a0` | 419 | calls sub_1800a9c30, sub_1800f6820, sub_1808959b8, sub_1800ebe80 |  |  |
-| `GetStartRoomTransform()` → Struct | BlueprintCallable BlueprintPure | thunk `0x180634e80` | 50 |  |  |  |
+| `GetStartRoomTransform()` → Struct | BlueprintCallable BlueprintPure | thunk `0x180634e80` | 64 |  |  |  |
 | `IsActorPartOfBootLayer(Actor: Object)` → Bool | BlueprintCallable BlueprintPure | `0x1802cdb90` | 331 | calls UBiomeBootEnvironment::GetAllLevelStreamings; engine AActor::GetLevel |  |  |
-| `ShouldBeLoadedAndVisible()` → Bool | BlueprintCallable BlueprintPure | thunk `0x180635170` | 59 |  |  |  |
+| `ShouldBeLoadedAndVisible()` → Bool | BlueprintCallable BlueprintPure | thunk `0x180635170` | 64 |  |  |  |
 | `Shutdown_Force_Async_ConsiderFinish(Caller: Object, StreamingAspect: Enum<EStreamingAspect>, OldState: Enum<EStreamingAspectState>, NewState: Enum<EStreamingAspectState>)` |  | `0x1802d81d0` | 263 | calls sub_180147c90, sub_1800a29e0; engine FTimerManager::InternalSetTimerForNextTick |  |  |
 | `UpdateLevelStreamingStates()` |  | `0x1802dd350` | 302 | calls sub_180088020, sub_180087fa0, sub_180088df0, UBiomeBootEnvironment::GetBootLayersStreamingState_Requery, ~UBiomeBootEnvironment::ReportStreamingState, UBiomeBootEnvironment::GetAllLevelsStreamingState_Requery; names "BootLayers", "AllLevels" | read | Requeries the `BootLayers` and `AllLevels` streaming states and reports each through `ReportStreamingState`. |
-| `WillInheritGlobalSublevels()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1806353f0` | 29 |  |  |  |
-| `GetBiomeConfig` (not reflected) | | `0x1800d4540` | 1 |  |  |  |
-| `GetDistantBiomeSpawnBinId` (not reflected) | | `0x1800d5bb0` | 1 |  |  |  |
+| `WillInheritGlobalSublevels()` → Bool | BlueprintCallable BlueprintPure | thunk `0x1806353f0` | 32 |  |  |  |
+| `GetBiomeConfig` (not reflected) | | `0x1800d4540` | 16 |  |  |  |
+| `GetDistantBiomeSpawnBinId` (not reflected) | | `0x1800d5bb0` | 16 |  |  |  |
 | `GetLevelGeneratorClass` (not reflected) | | `0x1800d5fe0` | 129 | engine FSoftObjectPath::FSoftObjectPath, FSoftObjectPath::Reset, ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z |  |  |
-| `GetStartRoomTransform` (not reflected) | | `0x1800da960` | 26 |  |  |  |
-| `GetUniqueBootEnvironmentId` (not reflected) | | `0x1800dace0` | 1 |  |  |  |
-| `IsShowingGlobalSublevels` (not reflected) | | `0x1800dfbe0` | 1 |  |  |  |
-| `ShouldBeLoaded` (not reflected) | | `0x1800fdaf0` | 8 |  |  |  |
-| `ShouldBeLoadedAndVisible` (not reflected) | | `0x1800fdb00` | 36 |  |  |  |
-| `WillInheritGlobalSublevels` (not reflected) | | `0x180107310` | 1 |  |  |  |
-| `__PPO__BootLayers_Transient [+2 folded]` (not reflected) | | `0x180108f80` | 1 |  |  |  |
-| `__PPO__BusyLandscapeUnloadDelay` (not reflected) | | `0x180108fb0` | 1 |  |  |  |
-| `__PPO__LevelGeneratorClass [+2 folded]` (not reflected) | | `0x180109680` | 1 |  |  |  |
-| `__PPO__GlobalSublevels [+2 folded]` (not reflected) | | `0x1801097d0` | 1 |  |  |  |
-| `__PPO__InitiallyHiddenLevels [+2 folded]` (not reflected) | | `0x180109980` | 1 |  |  |  |
-| `__PPO__StartRoomTransform` (not reflected) | | `0x18010a010` | 1 |  |  |  |
-| `__PPO__UnloadedBootLayers_Transient` (not reflected) | | `0x18010a160` | 1 |  |  |  |
+| `GetStartRoomTransform` (not reflected) | | `0x1800da960` | 32 |  |  |  |
+| `GetUniqueBootEnvironmentId` (not reflected) | | `0x1800dace0` | 16 |  |  |  |
+| `IsShowingGlobalSublevels` (not reflected) | | `0x1800dfbe0` | 16 |  |  |  |
+| `ShouldBeLoaded` (not reflected) | | `0x1800fdaf0` | 16 |  |  |  |
+| `ShouldBeLoadedAndVisible` (not reflected) | | `0x1800fdb00` | 48 |  |  |  |
+| `WillInheritGlobalSublevels` (not reflected) | | `0x180107310` | 16 |  |  |  |
+| `__PPO__BootLayers_Transient [+2 folded]` (not reflected) | | `0x180108f80` | 16 |  |  |  |
+| `__PPO__BusyLandscapeUnloadDelay` (not reflected) | | `0x180108fb0` | 16 |  |  |  |
+| `__PPO__LevelGeneratorClass [+2 folded]` (not reflected) | | `0x180109680` | 16 |  |  |  |
+| `__PPO__GlobalSublevels [+2 folded]` (not reflected) | | `0x1801097d0` | 16 |  |  |  |
+| `__PPO__InitiallyHiddenLevels [+2 folded]` (not reflected) | | `0x180109980` | 16 |  |  |  |
+| `__PPO__StartRoomTransform` (not reflected) | | `0x18010a010` | 16 |  |  |  |
+| `__PPO__UnloadedBootLayers_Transient` (not reflected) | | `0x18010a160` | 16 |  |  |  |
 | `ReportStreamingState` (not reflected) | | `0x1802ac9b0` | 896 | calls ~BroadcastDynamicMulticast, sub_18009d880 | partly | Stores a new streaming state and broadcasts the delegate it is given when the state changed; the details of the comparison are not read. |
 | `CanInheritGlobalSublevels` (not reflected) | | `0x1802b3fe0` | 575 | calls ATouristGameState::Get, sub_18008ff70, UBiomeBootEnvironment::GetLevelPackageNameToLoad; engine UEngine::GetWorldFromContextObject, FSoftObjectPath::FSoftObjectPath, FSoftObjectPath::Reset, ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z, FSoftObjectPath::~FSoft… |  |  |
 | `Create` (not reflected) | | `0x1802b4d10` | 923 | calls sub_180088020, sub_180087fa0, sub_180088df0, sub_180088100, UBiomeBootEnvironment::CanInheritGlobalSublevels, UBiomeBootEnvironment::Init; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z, FObjectInitializer::AssertIfInConstructor; names "BootEnvironment_", "N… |  |  |
@@ -182,18 +180,18 @@ Super class `UObject`, config `Game`.
 | `InheritGlobalSublevels` (not reflected) | | `0x1802cc960` | 1006 | calls sub_1800f3be0, sub_1808959ac, sub_18008ff70, UBiomeBootEnvironment::GetLevelPackageNameToLoad, AEnemyManager::AddNonEnemyThreatAggroed, sub_1808959b2; engine UEngine::GetWorldFromContextObject, FSoftObjectPath::FSoftObjectPath, FSoftObjectPath::Reset, ?… |  |  |
 | `Init` (not reflected) | | `0x1802ccd50` | 828 | calls UTouristGameplayStatics::GetGameTags, UTouristArcadePlayMode::GetAvailableEnemyModifiers, sub_1802ad180, UBiomeBootEnvironment::RegisterAllLevelStreamingHooks, sub_1800f5e20, sub_1808959b8, sub_1800ebe80; engine ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z |  |  |
 | `InstructLoadAllLevels` (not reflected) | | `0x1802cd4e0` | 348 | calls sub_1802cc8e0; engine FTimerManager::FindTimer, FTimerManager::InternalClearTimer |  |  |
-| `IsOperational` (not reflected) | | `0x1802cde60` | 20 |  |  |  |
+| `IsOperational` (not reflected) | | `0x1802cde60` | 32 |  |  |  |
 | `LoadLevelInstance_Deferred` (not reflected) | | `0x1802cf4d0` | 1291 | calls sub_18008ff70, UBiomeBootEnvironment::GetLevelPackageNameToLoad, sub_180089bb0, sub_180088100, sub_180088020, sub_180087fa0, sub_1808959ac; engine UEngine::GetWorldFromContextObject, ??8@YA_NUFNameEntryId@@W4EName@@@Z, FObjectInitializer::AssertIfInCons… |  |  |
 | `LoadedCount_Decrement` (not reflected) | | `0x1802cf9e0` | 44 | calls UBiomeBootEnvironment::RequestUnloadAllLevels, UBiomeBootEnvironment::UpdateLevelStreamingStates |  |  |
 | `LoadedCount_Increment` (not reflected) | | `0x1802cfa10` | 52 | calls UBiomeBootEnvironment::InstructLoadAllLevels, UBiomeBootEnvironment::UpdateLevelStreamingStates |  |  |
 | `LoadedCount_Reset [+1 folded]` (not reflected) | | `0x1802cfa50` | 39 | calls UBiomeBootEnvironment::RequestUnloadAllLevels, UBiomeBootEnvironment::UpdateLevelStreamingStates |  |  |
 | `RegisterAllLevelStreamingHooks` (not reflected) | | `0x1802d0fa0` | 1164 | calls sub_1802cc8e0, sub_1808959a6, sub_1800c7250, sub_1800f4cc0; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z; names "::", "&UBiomeBootEnvironment::UpdateLevelStreamingStates" |  |  |
-| `RequeryStreamingAspectState` (not reflected) | | `0x1802d2ea0` | 1 | calls UBiomeBootEnvironment::RequeryStreamingAspectState_Impl1 |  |  |
+| `RequeryStreamingAspectState` (not reflected) | | `0x1802d2ea0` | 16 | calls UBiomeBootEnvironment::RequeryStreamingAspectState_Impl1 |  |  |
 | `RequeryStreamingAspectState_Impl1` (not reflected) | | `0x1802d2eb0` | 259 | engine ULevelStreaming::IsLevelVisible |  |  |
 | `RequeryStreamingState` (not reflected) | | `0x1802d2fc0` | 672 | calls UBiomeBootEnvironment::RequeryStreamingState, sub_1800a9c30, sub_1800f6820, UTouristGameplayStatics::GetMetaModifierNameSet |  |  |
 | `RequeryStreamingState` (not reflected) | | `0x1802d3260` | 533 | calls UBiomeBootEnvironment::RequeryStreamingAspectState_Impl1, sub_1800f54d0, sub_1800ebe80, sub_1802b8990 |  |  |
 | `RequestUnloadAllLevels` (not reflected) | | `0x1802d3480` | 1134 | calls sub_1802cc8e0, sub_180147c90, sub_1800a29e0; engine AHMQRuntimeLandscape::TryGetInstance, FTimerManager::FindTimer, FTimerManager::InternalSetTimer, FTimerManager::InternalClearTimer, FTimerManager::InternalSetTimerForNextTick |  |  |
-| `SetUnloadDelaying` (not reflected) | | `0x1802d79c0` | 22 | calls UBiomeBootEnvironment::RequestUnloadAllLevels |  |  |
+| `SetUnloadDelaying` (not reflected) | | `0x1802d79c0` | 32 | calls UBiomeBootEnvironment::RequestUnloadAllLevels |  |  |
 | `ShowGlobalSublevels` (not reflected) | | `0x1802d7d50` | 202 | engine ULevelStreaming::SetShouldBeVisible, UGameUserSettings::GetUseHDDOptimizations, UWorld::FlushLevelStreaming |  |  |
 | `Shutdown` (not reflected) | | `0x1802d7e20` | 490 | calls sub_1808959ac, sub_1800f5940, UBiomeBootEnvironment::UnregisterAllLevelStreamingHooks, sub_1802cc920; engine UEngine::GetWorldFromContextObject, UWorld::RemoveStreamingLevel |  |  |
 | `Shutdown_Force_Async` (not reflected) | | `0x1802d8010` | 447 | calls UBiomeBootEnvironment::GetAllLevelsStreamingAspectState, UBiomeBootEnvironment::Shutdown, sub_1802d6300, sub_1808959a6, sub_1800c7250, sub_1800f4cc0, UBiomeBootEnvironment::VisibleCount_Reset_Internal, UBiomeBootEnvironment::RequestUnloadAllLevels, UBio… |  |  |
@@ -202,7 +200,7 @@ Super class `UObject`, config `Game`.
 | `UnregisterLevelInstance` (not reflected) | | `0x1802dd050` | 52 | engine UEngine::GetWorldFromContextObject, UWorld::RemoveStreamingLevel |  |  |
 | `VisibleCount_Decrement` (not reflected) | | `0x1802dfe10` | 268 | calls sub_1802cc8e0, UBiomeBootEnvironment::UpdateLevelStreamingStates; engine ULevelStreaming::SetShouldBeVisible |  |  |
 | `VisibleCount_Increment` (not reflected) | | `0x1802dff20` | 426 | calls sub_1802cc8a0, UBiomeBootEnvironment::UpdateLevelStreamingStates; engine ULevelStreaming::SetShouldBeVisible |  |  |
-| `VisibleCount_Reset` (not reflected) | | `0x1802e00d0` | 1 | calls UBiomeBootEnvironment::VisibleCount_Reset_Internal |  |  |
+| `VisibleCount_Reset` (not reflected) | | `0x1802e00d0` | 16 | calls UBiomeBootEnvironment::VisibleCount_Reset_Internal |  |  |
 | `VisibleCount_Reset_Internal` (not reflected) | | `0x1802e00e0` | 270 | calls sub_1802cc8e0, UBiomeBootEnvironment::UpdateLevelStreamingStates; engine ULevelStreaming::SetShouldBeVisible |  |  |
 
 ## UBiomeConfig

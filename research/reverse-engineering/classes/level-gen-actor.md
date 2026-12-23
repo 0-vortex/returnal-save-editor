@@ -40,13 +40,13 @@ Super class `AActor`, config `Game`.
 | `CompletionEvent__DelegateSignature(Caller: Object)` |  | Blueprint only |  |  |  |  |
 | `ConsiderYieldToGameThread()` | BlueprintCallable | `0x180346660` | 146 | engine FDateTime::Now |  |  |
 | `GenerationDone()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
-| `GetFinishedMap()` → Object | BlueprintCallable BlueprintPure | `0x1803544e0` | 18 |  |  |  |
+| `GetFinishedMap()` → Object | BlueprintCallable BlueprintPure | `0x1803544e0` | 32 |  |  |  |
 | `GetNumberOfTemplateSets()` → Int | Event BlueprintCallable BlueprintEvent | thunk `0x1806b7a90` | 47 |  |  |  |
 | `GetNumberOfTemplatesInSet(SetIndex: Int)` → Int | Event BlueprintCallable BlueprintEvent | thunk `0x1806b7ac0` | 150 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `IsFinished()` → Bool | BlueprintCallable BlueprintPure | `0x180359210` | 6 |  |  |  |
-| `IsShutDownFinished()` → Bool | BlueprintCallable | `0x1803596b0` | 8 |  |  |  |
-| `IsShutDownInitiated()` → Bool | BlueprintCallable | `0x1803596c0` | 8 |  |  |  |
-| `IsShuttingDown()` → Bool | BlueprintCallable | `0x1803596d0` | 8 |  |  |  |
+| `IsFinished()` → Bool | BlueprintCallable BlueprintPure | `0x180359210` | 16 |  |  |  |
+| `IsShutDownFinished()` → Bool | BlueprintCallable | `0x1803596b0` | 16 |  |  |  |
+| `IsShutDownInitiated()` → Bool | BlueprintCallable | `0x1803596c0` | 16 |  |  |  |
+| `IsShuttingDown()` → Bool | BlueprintCallable | `0x1803596d0` | 16 |  |  |  |
 | `MemoryReporting_Collect(ThisRoom: Object, ThisChunk: Struct<FLevelChunk>, ThisType: Int)` |  | thunk `0x1806b8b10` | 314 | calls ?GetCategoryStats@MemoryMgr@AK@@YAXJAEAUCategoryStats@12@@Z [+467 folded]; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `MemoryReporting_Uncollect(ThisRoom: Object, ThisChunk: Struct<FLevelChunk>, ThisType: Int)` |  | thunk `0x1806b8b10` | 314 | calls ?GetCategoryStats@MemoryMgr@AK@@YAXJAEAUCategoryStats@12@@Z [+467 folded]; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `OnAssetsLoaded()` |  | `0x18035d180` | 280 | calls ALevelGenBaseActor::ActivateStreamingBehavior, sub_1800a9520; engine FSoftObjectPath::TryLoad |  |  |
@@ -57,27 +57,27 @@ Super class `AActor`, config `Game`.
 | `OnRoomShutdown(Room: Object)` |  | `0x18035f4b0` | 64 | calls ~BroadcastDynamicMulticast |  |  |
 | `OnStreamFocusSpatialCellChanged(ThisObject: Object, OldCells: Array<Int>, NewCells: Array<Int>, InvZFilterFidelity: Float, OldAABBMin: Struct, OldAABBMax: Struct)` |  | `0x18035f4f0` | 2173 | calls sub_18033a6b0, ALevelGenRoomStreamingActor::ReactToPotentialNewDesiredState |  |  |
 | `PickTemplateIndex(SetIndex: Int)` → Int | Event BlueprintCallable BlueprintEvent | thunk `0x1806b9340` | 150 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `PopAllTemplateSets()` | Event BlueprintCallable BlueprintEvent | thunk `0x180662360` | 25 |  |  |  |
+| `PopAllTemplateSets()` | Event BlueprintCallable BlueprintEvent | thunk `0x180662360` | 32 |  |  |  |
 | `PrepareAngenRoomDataOnTetraGridContainers(Room: Object)` |  | `0x180361910` | 866 | calls sub_180093dc0, sub_1800dd0b0; engine UTGGIDataComponent::SetRoomId |  |  |
 | `RemoveAllRoomsFromWorld()` | BlueprintCallable | `0x180365320` | 96 | calls ALevelGenRoomStreamingActor::AddAllLevelsToWorld |  |  |
-| `SetFinishedMap(Map: Object)` |  | thunk `0x1806b9be0` | 130 | calls ALevelGenBaseActor::SetFinishedMap; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
-| `SetRandomSeed(RandomSeed: Int)` | BlueprintCallable | `0x180368370` | 7 |  | read | Initialises the generator's random stream with the seed. |
-| `SetStreamingHeuristic(eHeuristic: Enum<EStreamingHeuristic>)` | BlueprintCallable | `0x1803684c0` | 38 |  |  |  |
-| `SetStreamingLODBehavior(eLODBehavior: Enum<EStreamingLODBehavior>)` | BlueprintCallable | thunk `0x1806b9d70` | 120 | calls ALevelGenBaseActor::SetStreamingLODBehavior; engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
+| `SetFinishedMap(Map: Object)` |  | `0x180367ab0` | 16 |  |  |  |
+| `SetRandomSeed(RandomSeed: Int)` | BlueprintCallable | `0x180368370` | 16 |  | read | Initialises the generator's random stream with the seed. |
+| `SetStreamingHeuristic(eHeuristic: Enum<EStreamingHeuristic>)` | BlueprintCallable | `0x1803684c0` | 48 |  |  |  |
+| `SetStreamingLODBehavior(eLODBehavior: Enum<EStreamingLODBehavior>)` | BlueprintCallable | `0x1803684f0` | 16 |  |  |  |
 | `SetTemplateByIndex(SetIndex: Int, IndexWithinSet: Int)` → Bool | Event BlueprintCallable BlueprintEvent | thunk `0x1806b9df0` | 198 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `Shutdown()` | BlueprintCallable | `0x18036a6f0` | 60 | calls ALevelGenBaseActor::Shutdown |  |  |
 | `FCompletionEvent_DelegateWrapper` (not reflected) | | `0x1800d2010` | 24 | calls ~BroadcastDynamicMulticast |  |  |
 | `ForceLoadedMap` (not reflected) | | `0x1800d2b90` | 47 | engine LowLevelFatalErrorHandler, FDebug::ProcessFatalError; names "ALevelGenBaseActor::GenerateMap", "Pure virtual not implemented (%s)", "D:\TeamCity\Work\Build\Game\Source\Returnal\Game\LevelGen/LevelGenBaseActor.h" |  |  |
 | `GenerateMap` (not reflected) | | `0x1800d3030` | 49 | engine LowLevelFatalErrorHandler, FDebug::ProcessFatalError; names "ALevelGenBaseActor::GenerateMap", "Pure virtual not implemented (%s)", "D:\TeamCity\Work\Build\Game\Source\Returnal\Game\LevelGen/LevelGenBaseActor.h" |  |  |
-| `GetFinishedMapUnsafe [+1 folded]` (not reflected) | | `0x1800d5cb0` | 1 |  |  |  |
-| `IsWaitingMapDataFromServer` (not reflected) | | `0x1800e0220` | 27 |  |  |  |
-| `__PPO__AllRoomInfos [+3 folded]` (not reflected) | | `0x180108d00` | 1 |  |  |  |
-| `__PPO__AllStreamingFocusObjects` (not reflected) | | `0x180108d10` | 1 |  |  |  |
-| `__PPO__FinishedMap [+5 folded]` (not reflected) | | `0x1801096e0` | 1 |  |  |  |
-| `__PPO__GeneratorUpdateTimeslice [+2 folded]` (not reflected) | | `0x1801097c0` | 1 |  |  |  |
-| `__PPO__InitialLoadLevels [+2 folded]` (not reflected) | | `0x180109970` | 1 |  |  |  |
-| `__PPO__NetworkActor [+7 folded]` (not reflected) | | `0x180109d60` | 1 |  |  |  |
-| `__PPO__RoomInfos [+3 folded]` (not reflected) | | `0x180109f70` | 1 |  |  |  |
+| `GetFinishedMapUnsafe [+1 folded]` (not reflected) | | `0x1800d5cb0` | 16 |  |  |  |
+| `IsWaitingMapDataFromServer` (not reflected) | | `0x1800e0220` | 32 |  |  |  |
+| `__PPO__AllRoomInfos [+3 folded]` (not reflected) | | `0x180108d00` | 16 |  |  |  |
+| `__PPO__AllStreamingFocusObjects` (not reflected) | | `0x180108d10` | 16 |  |  |  |
+| `__PPO__FinishedMap [+5 folded]` (not reflected) | | `0x1801096e0` | 16 |  |  |  |
+| `__PPO__GeneratorUpdateTimeslice [+2 folded]` (not reflected) | | `0x1801097c0` | 16 |  |  |  |
+| `__PPO__InitialLoadLevels [+2 folded]` (not reflected) | | `0x180109970` | 16 |  |  |  |
+| `__PPO__NetworkActor [+7 folded]` (not reflected) | | `0x180109d60` | 16 |  |  |  |
+| `__PPO__RoomInfos [+3 folded]` (not reflected) | | `0x180109f70` | 16 |  |  |  |
 | `ActivateConnectingRooms` (not reflected) | | `0x18033c030` | 2390 | calls sub_1800f54d0, sub_1800ebe80, sub_1800ca190, ALevelGenRoomStreamingActor::ReactToPotentialNewDesiredState, sub_1808959a6, sub_1800c7250, sub_1800f4cc0, ALevelGenBaseActor::ActivateConnectingRooms, sub_1800d2430, sub_1800f6820, sub_1808959b8; engine ??8@… |  |  |
 | `ActivateStreamingBehavior` (not reflected) | | `0x18033ca90` | 2395 | calls sub_1800f5db0, UBiomeManager::Get, ATouristGameState::Get, ATouristGameState::IsFastBooting, sub_1800f98c0, ALevelGenRoomStreamingActor::Setup, sub_1808959a6, sub_1800f4cc0, sub_1800c7250, USuspendAndResume::IsResumingRestorePoint, sub_1804f4c80, AEnemy… |  |  |
 | `BeginPlay` (not reflected) | | `0x180342740` | 764 | calls UBiomeManager::Get, UBiomeManager::GetAndCacheBootMode, UBiomeManager::EnterBiome, UBiomeManager::SetCurrentBiome, ALevelGenBaseActor::KickoffGeneratorLoad; engine AActor::GetGameInstance, AActor::BeginPlay, AActor::GetComponentByClass, UWorld::Internal… | partly | In the Shelter boot mode enters its own biome; calls `AActor::BeginPlay`; ends in `KickoffGeneratorLoad`. The part in between is not read. RE-079. |
@@ -108,10 +108,8 @@ Super class `AActor`, config `Game`.
 | `RegisterStreamingFocusObject` (not reflected) | | `0x180363a50` | 766 | calls sub_1808959a6, sub_1800c7250, sub_1800f4cc0, sub_1800f5280, sub_1800f3e50, sub_1808959ac, AEnemyManager::AddNonEnemyThreatAggroed; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z, USpatialGrid::RegisterGridObject; names "::", "&ALevelGenBaseActor::OnStreamFoc… |  |  |
 | `RegisterStreamingFocusObject` (not reflected) | | `0x180363d50` | 850 | calls sub_1808959a6, sub_1800c7250, sub_1800f4cc0, sub_1800f5280, sub_1800f3e50, sub_1808959ac, AEnemyManager::AddNonEnemyThreatAggroed; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z, USpatialGrid::RegisterGridObject; names "::", "&ALevelGenBaseActor::OnStreamFoc… |  |  |
 | `RunLevelGeneration` (not reflected) | | `0x180366f10` | 110 | engine FDateTime::Now |  |  |
-| `SetFinishedMap` (not reflected) | | `0x180367ab0` | 1 |  |  |  |
-| `SetMapDataReceivedFromServer` (not reflected) | | `0x180368100` | 38 | calls ALevelGenBaseActor::OnGenerationCompleted |  |  |
-| `SetShouldKickoffOnLoad` (not reflected) | | `0x180368380` | 1 |  |  |  |
-| `SetStreamingLODBehavior` (not reflected) | | `0x1803684f0` | 1 |  |  |  |
+| `SetMapDataReceivedFromServer` (not reflected) | | `0x180368100` | 48 | calls ALevelGenBaseActor::OnGenerationCompleted |  |  |
+| `SetShouldKickoffOnLoad` (not reflected) | | `0x180368380` | 16 |  |  |  |
 | `SetStreamingMode` (not reflected) | | `0x180368500` | 157 | calls ALevelGenBaseActor::UpdateStreamerPositionInternal |  |  |
 | `Shutdown` (not reflected) | | `0x18036a430` | 701 | calls sub_180088020, sub_180087fa0, sub_180088df0, sub_1808959a6, sub_18040d740, sub_1808959ac, sub_1800c7250, ULevelGenMapIngame::DestroyRegisteredShutdownActors, sub_1800f4cc0, ALevelGenRoomStreamingActor::Shutdown; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z… |  |  |
 | `SpawnGeneratedLocators` (not reflected) | | `0x18036aaf0` | 433 | calls ULevelGenMapIngame::SpawnLocatorActors |  |  |
@@ -123,7 +121,7 @@ Super class `AActor`, config `Game`.
 | `Tick` (not reflected) | | `0x18036c000` | 289 | calls ALevelGenRoomStreamingActor::IsReadyToBeGarbageCollected; engine AActor::Tick, UEngine::ForceGarbageCollection, AActor::SetActorTickEnabled |  |  |
 | `UpdateStreamerPosition` (not reflected) | | `0x18036cd50` | 221 | calls ALevelGenBaseActor::UpdateStreamerPositionInternal |  |  |
 | `UpdateStreamerPositionInternal` (not reflected) | | `0x18036ce30` | 11465 | calls sub_180357880, sub_1803338b0, APlayerCharacter::GetCameraTransform, sub_1803322d0; engine APlayerState::GetPawn, FRotator::Quaternion, USpatialGrid::UpdateGridObject |  |  |
-| `UpdateStreamingFocusObject` (not reflected) | | `0x18036fb00` | 13 | engine USpatialGrid::UpdateGridObject |  |  |
+| `UpdateStreamingFocusObject` (not reflected) | | `0x18036fb00` | 32 | engine USpatialGrid::UpdateGridObject |  |  |
 | `UpdateStreamingFocusObject` (not reflected) | | `0x18036fb20` | 160 | engine USpatialGrid::UpdateGridObject |  |  |
 | `UpdateStreamingFocusObject` (not reflected) | | `0x18036fbc0` | 261 | engine USpatialGrid::UpdateGridObject |  |  |
 | `GenerationDone` (not reflected) | | `0x1806b67d0` | 58 |  |  |  |
@@ -164,39 +162,39 @@ Super class `ALevelGenBaseActor`, config `Game`.
 | Function | Flags | Code | Size | Calls and names (extracted) | Read | What it does |
 |---|---|---|---|---|---|---|
 | `AddRoomExplicit(RoomSelectionRules: Array<Object>, Transform: Struct, GenerationTags: Array<Name>, OutRoomId: Int, DebugColor: Struct)` → Bool | BlueprintCallable | `0x18033d860` | 853 | calls AAngenLevelGenActor::ReturnAngenRuleToPool, sub_1802f9c60, AAngenLevelGenActor::ExecRoomSelectionRulesSingle, sub_1802f9d30, ULevelGenMap::AddRoomImpl, AEnemyManager::AddNonEnemyThreatAggroed, sub_180325bf0; engine FLinearColor::ToFColor |  |  |
-| `AngenRandomBool()` → Bool | BlueprintCallable BlueprintPure | `0x18033f3c0` | 59 |  |  |  |
-| `AngenRandomIntegerInRange(Min: Int, Max: Int)` → Int | BlueprintCallable BlueprintPure | `0x18033f400` | 81 |  |  |  |
+| `AngenRandomBool()` → Bool | BlueprintCallable BlueprintPure | `0x18033f3c0` | 64 |  |  |  |
+| `AngenRandomIntegerInRange(Min: Int, Max: Int)` → Int | BlueprintCallable BlueprintPure | `0x18033f400` | 96 |  |  |  |
 | `AssignMapLocatorActors(LocatorSelectionRules: Array<Object>, ActorClass: SoftClass, CollisionHandlingMethod: Enum, SpawnBehavior: Enum<ELevelGenLocatorSpawnBehavior>, DebugName: Name, OutNumberChanged: Int, OutSelectedTransforms: Array<Struct>)` | BlueprintCallable | `0x1803420a0` | 444 | calls sub_1800f63b0, sub_1802f9d60, AAngenLevelGenActor::ExecLocatorSelectionRules, sub_1802f9e30; engine FSoftObjectPath::~FSoftObjectPath, ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z |  |  |
 | `AssignMapLocatorManyActors(LocatorSelectionRules: Array<Object>, ActorClasses: Array<SoftClass>, CollisionHandlingMethod: Enum, SpawnBehavior: Enum<ELevelGenLocatorSpawnBehavior>, DebugName: Name, OutNumberChanged: Int, OutSelectedTransforms: Array<Struct>)` | BlueprintCallable | `0x180342260` | 493 | calls sub_1800f63b0, sub_1802f9d60, AAngenLevelGenActor::ExecLocatorSelectionRules, sub_1802f9e30; engine ??4FSoftObjectPath@@QEAAAEAU0@AEBU0@@Z |  |  |
 | `CloseDoors(MapDoorSelectionRules: Array<Object>, AmountClosed: Int)` | BlueprintCallable | `0x180345df0` | 169 | calls sub_1802f9e50, AAngenLevelGenActor::ExecMapDoorSelectionRulesSingle, ULevelGenMap::CloseDoor, sub_1802f9e30 |  |  |
-| `DebugRetryPointEnd(bSucceeded: Bool)` | BlueprintCallable | `0x1803490a0` | 19 | calls sub_1802fa430 |  |  |
-| `DebugRetryPointNext()` | BlueprintCallable | `0x1803490c0` | 8 | calls sub_1802fa650 |  |  |
+| `DebugRetryPointEnd(bSucceeded: Bool)` | BlueprintCallable | `0x1803490a0` | 32 | calls sub_1802fa430 |  |  |
+| `DebugRetryPointNext()` | BlueprintCallable | `0x1803490c0` | 16 | calls sub_1802fa650 |  |  |
 | `DebugRetryPointStart(DebugName: Name, DebugColor: Struct, TryCount: Int)` | BlueprintCallable | `0x1803490d0` | 39 | calls sub_1802fa720 |  |  |
 | `DebugSetCurrentPlayerRoom(RoomIndex: Int)` |  | `0x180349100` | 44 | calls sub_18031bf00 |  |  |
 | `DoDebugImgui()` |  | `0x180349e10` | 103 | calls sub_1802f7c70, sub_1803155f0, ALevelGenBaseActor::RegenerateLevel |  |  |
 | `FindMapLocators(LocatorSelectionRules: Array<Object>, OutNumberFound: Int, OutSelectedTransforms: Array<Struct>)` | BlueprintCallable | `0x18034f690` | 189 | calls sub_1800f63b0, sub_1802f9f70, AAngenLevelGenActor::ExecLocatorSelectionRules, sub_1802f9e30 |  |  |
 | `FindRooms(RoomSelectionRules: Array<Object>)` → Array<Str> | BlueprintCallable | `0x18034f850` | 337 | calls sub_1802f9ff0, AAngenLevelGenActor::ExecRoomSelectionRules, sub_1800f4cc0, sub_1802f9e30 |  |  |
-| `ForgetGenerationState(Handle: Int)` | BlueprintCallable | `0x180350150` | 8 | calls sub_180364d10 |  |  |
+| `ForgetGenerationState(Handle: Int)` | BlueprintCallable | `0x180350150` | 16 | calls sub_180364d10 |  |  |
 | `GenerateLevelLayout()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
 | `GenerateLevelLayoutPhase2()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
 | `GenerateLevelLayoutPhaseLocators()` | Event BlueprintEvent | Blueprint only |  |  |  |  |
-| `IsInFailureMode()` → Bool | BlueprintCallable BlueprintPure | `0x180359230` | 15 |  |  |  |
+| `IsInFailureMode()` → Bool | BlueprintCallable BlueprintPure | `0x180359230` | 32 |  |  |  |
 | `PopFailureModeStack()` → Bool | BlueprintCallable | `0x180361360` | 47 | calls sub_1802172f0 |  |  |
 | `PushFailureModeStack()` | BlueprintCallable | `0x180361e60` | 111 | calls sub_1800f49d0; engine GInitRunaway |  |  |
 | `RemoveMapLocators(LocatorSelectionRules: Array<Object>, DebugName: Name, OutNumberChanged: Int, OutSelectedTransforms: Array<Struct>)` | BlueprintCallable | `0x1803658b0` | 206 | calls sub_1800f63b0, sub_1802fa390, AAngenLevelGenActor::ExecLocatorSelectionRules, ULevelGenMap::RemoveLocators, sub_1802f9e30 |  |  |
 | `RestoreGenerationState(Handle: Int)` | BlueprintCallable | `0x1803666c0` | 1510 | calls AAngenLevelGenActor::ForAllGlobalAngenRules, sub_1803338e0, ULevelGenMap::CopyProperties, AEnemyManager::GetEnemies, sub_1800d2430, AAngenLevelGenActor::ReturnAngenRuleToPool, sub_1800f5e20, sub_1808959b8, sub_1800ebe80 |  |  |
 | `ReturnAngenRulesToPool(MapDoorSelectRules: Array<Object>, RoomSelectRules: Array<Object>, RoomDoorSelectRules: Array<Object>)` | BlueprintCallable | `0x180366e30` | 220 | calls AAngenLevelGenActor::ReturnAngenRuleToPool |  |  |
 | `ReturnAngenRuleToPool(AngenRule: Object)` | BlueprintCallable | `0x180366cb0` | 379 | calls sub_18034f1d0, sub_1808959b2, AEnemyManager::AddNonEnemyThreatAggroed |  |  |
-| `SetFailureMode()` | BlueprintCallable | `0x1803678b0` | 15 |  |  |  |
+| `SetFailureMode()` | BlueprintCallable | `0x1803678b0` | 32 |  |  |  |
 | `StoreGenerationState()` → Int | BlueprintCallable | `0x18036b570` | 1075 | calls ULevelGenMap::CopyProperties, sub_1800f3be0, sub_1808959ac, AAngenLevelGenActor::ForAllGlobalAngenRules, sub_180326790; engine FObjectInitializer::AssertIfInConstructor; names "NewObject with empty name can't be used to create default subobjects (inside… |  |  |
 | `TryAddRoomConnected(MapDoorSelectionRules: Array<Object>, RoomSelectionRules: Array<Object>, RoomDoorSelectionRules: Array<Object>, GenerationTags: Array<Name>, DebugColor: Struct, OutRoomId: Int)` → Bool | BlueprintCallable | `0x18036c8d0` | 643 | calls sub_1802f9b50, AAngenLevelGenActor::ExecMapDoorSelectionRulesSingle, sub_1802f9c20, AAngenLevelGenActor::ExecRoomSelectionRulesSingle, AAngenLevelGenActor::ExecRoomDoorSelectionRulesSingle, ULevelGenMap::AddRoomIfNotOverlapping, AEnemyManager::AddNonEne… |  |  |
-| `__PPO__GenStates [+1 folded]` (not reflected) | | `0x180109350` | 1 |  |  |  |
-| `__PPO__DebugInfo [+4 folded]` (not reflected) | | `0x180109490` | 1 |  |  |  |
-| `__PPO__DebugPlayerRoomIndex [+1 folded]` (not reflected) | | `0x1801094a0` | 1 |  |  |  |
-| `__PPO__FailureModeStack [+3 folded]` (not reflected) | | `0x1801096a0` | 1 |  |  |  |
-| `__PPO__GenStateAllocationId` (not reflected) | | `0x1801097b0` | 1 |  |  |  |
-| `__PPO__MapInGeneration [+4 folded]` (not reflected) | | `0x180109b50` | 1 |  |  |  |
-| `__PPO__bDeepDebugCapture [+3 folded]` (not reflected) | | `0x18010a380` | 1 |  |  |  |
+| `__PPO__GenStates [+1 folded]` (not reflected) | | `0x180109350` | 16 |  |  |  |
+| `__PPO__DebugInfo [+4 folded]` (not reflected) | | `0x180109490` | 16 |  |  |  |
+| `__PPO__DebugPlayerRoomIndex [+1 folded]` (not reflected) | | `0x1801094a0` | 16 |  |  |  |
+| `__PPO__FailureModeStack [+3 folded]` (not reflected) | | `0x1801096a0` | 16 |  |  |  |
+| `__PPO__GenStateAllocationId` (not reflected) | | `0x1801097b0` | 16 |  |  |  |
+| `__PPO__MapInGeneration [+4 folded]` (not reflected) | | `0x180109b50` | 16 |  |  |  |
+| `__PPO__bDeepDebugCapture [+3 folded]` (not reflected) | | `0x18010a380` | 16 |  |  |  |
 | `BeginPlay` (not reflected) | | `0x1803426b0` | 106 | calls ALevelGenBaseActor::BeginPlay, sub_18060d360; engine FObjectInitializer::AssertIfInConstructor; names "NewObject with empty name can't be used to create default subobjects (inside of UObject de" |  |  |
 | `ExecLocatorSelectionRules` (not reflected) | | `0x18034b5a0` | 1049 | calls sub_1802f6f40, sub_180333a00, sub_1803329b0, sub_1800f5280, sub_1800f6820, sub_1808959b8, sub_1800ebe80; engine FGenericPlatformMemory::Memswap |  |  |
 | `ExecLocatorSelectionRulesSingle` (not reflected) | | `0x18034b9c0` | 172 | calls AAngenLevelGenActor::ExecLocatorSelectionRules |  |  |
@@ -212,8 +210,8 @@ Super class `ALevelGenBaseActor`, config `Game`.
 | `GetOpenDoorsByRoomIndex` (not reflected) | | `0x180355d30` | 157 | calls sub_1800f4a40 |  |  |
 | `GetRoomsByType` (not reflected) | | `0x1803571e0` | 280 | calls AEnemyManager::AddNonEnemyThreatAggroed |  |  |
 | `ResetDebugInfo` (not reflected) | | `0x180366120` | 98 | calls sub_18060d360; engine FObjectInitializer::AssertIfInConstructor; names "NewObject with empty name can't be used to create default subobjects (inside of UObject de" |  |  |
-| `Tick` (not reflected) | | `0x18036bff0` | 1 | calls ALevelGenBaseActor::Tick |  |  |
-| `UpdateStreamerPosition` (not reflected) | | `0x18036cd40` | 1 | calls ALevelGenBaseActor::UpdateStreamerPosition |  |  |
+| `Tick` (not reflected) | | `0x18036bff0` | 16 | calls ALevelGenBaseActor::Tick |  |  |
+| `UpdateStreamerPosition` (not reflected) | | `0x18036cd40` | 16 | calls ALevelGenBaseActor::UpdateStreamerPosition |  |  |
 | `GenerateLevelLayout` (not reflected) | | `0x180613700` | 58 |  |  |  |
 | `GenerateLevelLayoutPhase2` (not reflected) | | `0x180613740` | 58 |  |  |  |
 | `GenerateLevelLayoutPhaseLocators` (not reflected) | | `0x180613780` | 58 |  |  |  |
