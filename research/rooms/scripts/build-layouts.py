@@ -5,209 +5,33 @@ route to the boss and what lies on it, for sorting and filtering. Values, not fo
 
 SPEEDRUN.jsonl comes from speedrun.ts; the other three inputs are build.py's (README, Rebuild).
 
-A room's map content counts from its main level and the sublevels that always load in the biome. Room variants are
-rolled each run (R08), so enemy spawn points and hazards are given as the lowest and highest a run can roll: the
-variants the room's selector allows in the biome, with the biome's own story flags unset (a first visit) and other
-biomes' flags taken as possibly set. Pickups are the layout's own (on its locators) plus the fixed ones in the room
-maps; what a variant may add is not counted.
+What a room holds, and how room variants are counted, is speedrun_model.py's.
 """
 import json
-import re
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build  # noqa: E402  (CONTENT_RULES, NON_ROOM_TYPES, GENERATOR_DATA, TEMPLATES, read_tsv)
+from speedrun_model import BIOMES, COUNTS, GROUPS, Model, template_names  # noqa: E402
 
 from openpyxl import Workbook  # noqa: E402
 from openpyxl.styles import Alignment, Font  # noqa: E402
 from openpyxl.utils import get_column_letter  # noqa: E402
-
-# generator -> (sheet name, EBiome index: bit n of a selector's AllowedInBiomes)
-BIOMES = {
-    'AlienForest': ('Overgrown Ruins', 1),
-    'CrimsonDesert_TE': ('Crimson Wastes', 4),
-    'Citadel': ('Derelict Citadel', 3),
-    'Swamp': ('Echoing Ruins', 2),
-    'IceComplex': ('Fractured Wastes', 7),
-    'UnderwaterRuins': ('Abyssal Scar', 5),
-}
-
-# Pickup groups by class name (without BP_ and _C); the first match wins. Names after the class names, not checked in game.
-GROUPS = [
-    ('malignant', 'malignant', r'Cursed'),
-    ('healing', 'healing (Silphium)', r'^ColHP(_Small|_Medium|_Large|_Full)?$'),
-    ('maxhealth', 'max health (Resin)', r'^ColHP_MaxHPUp(Small|Med|Medium|Large)?$'),
-    ('obolites', 'obolites', r'^ColCur_(Small|Medium|Large|XL|Mega)$'),
-    ('clarity', 'Clarity', r'^ColCur_Clarity$'),
-    ('calibrators', 'calibrators', r'^ColPro_'),
-    ('parasites', 'parasites', r'^ColArt_RandomParasite$'),
-    ('artifacts', 'artifacts', r'^ColArt_'),
-    ('consumables', 'consumables', r'^ColCon_'),
-    ('weapons', 'weapons', r'^ColWpn_'),
-    ('keys', 'keys', r'^ColKey_'),
-    ('chests', 'chests', r'^(SmallChest|KeyChest)$'),
-]
-GROUP_RX = [(key, re.compile(rx)) for key, _, rx in GROUPS]
-# Other things worth a look, listed by class name in the "other" column. Left out: doors, blockers, portals, the shop's
-# item boxes (the shops column counts shop rooms) and xeno-glyph samples (lore).
-OTHER_RX = re.compile(r'^(Col(?!_XenoglyphSample)\w+|ItemBox|UnlockItemBox|RoomReward\w*|StatUpgradeShrine|ParasiteExtractor|Slotmachine|'
-                      r'SacrificialArea|CD_OboliteNode|\w*GraverobberGrave\w*|Bedroll|Destructible_TreasureWall)$')
-
-
-def short(cls):
-    return re.sub(r'^BP_', '', re.sub(r'_C$', '', cls))
-
-
-def group_of(name):
-    for key, rx in GROUP_RX:
-        if rx.search(name):
-            return key
-    return None
 
 
 def main():
     if len(sys.argv) != 6:
         raise SystemExit(__doc__)
     jsonl, meta_file, contents_file, selectors_file, out = sys.argv[1:]
-    layouts = [json.loads(line) for line in open(jsonl) if line.strip()]
-
-    meta = {m['name'].lower(): m for m in json.load(open(meta_file))}
-    non_room = lambda name: (meta.get(name.lower()) or {}).get('type', '') in build.NON_ROOM_TYPES
-    type_of = lambda name: (meta.get(name.lower()) or {}).get('type', '')
-
-    # ---- each level's content: enemy spawn points, fights, hazards, pickups by group, other things
-    rules = [(re.compile(rx), kind) for rx, kind, _ in build.CONTENT_RULES]
-    level_vec = defaultdict(Counter)    # level (lower) -> key -> count
-    level_other = defaultdict(Counter)  # level (lower) -> class -> count
-    room_levels = defaultdict(set)      # room (lower) -> levels (lower)
-    for r in build.read_tsv(contents_file):
-        cls, n = r['class'], int(r['count'])
-        kind = next((k for rx, k in rules if rx.match(cls)), None)
-        if not kind:
-            continue
-        lv = r['level'].lower()
-        room_levels[r['room'].lower()].add(lv)
-        if kind == 'enemy spawns':
-            level_vec[lv]['enemies'] += n
-        elif kind == 'fight':
-            level_vec[lv]['fights'] += n
-        elif kind == 'hazards':
-            level_vec[lv]['hazards'] += n
-        elif kind in ('pickups', 'items'):
-            name = short(cls)
-            g = group_of(name)
-            if g:
-                level_vec[lv][g] += n
-            elif OTHER_RX.match(name):
-                level_other[lv][name] += n
-
-    # ---- room selectors, by room (as build.py names them)
-    selectors = defaultdict(list)
-    for r in build.read_tsv(selectors_file):
-        named = r['selector'].removeprefix('BP_').removesuffix('_Selector')
-        room = named if named.lower() in meta else (r['room_level'] or named)
-        selectors[room.lower()].append({**r, 'mask': int(r['allowed_in_biomes'] or 0),
-                                        'required': r['required_flags'].split(), 'forbidden': r['forbidden_flags'].split()})
-
-    models = {}
-
-    def model(room, generator):
-        """(fixed content, fixed other things, the set's options) of a room in the biome's first visit."""
-        key = (room.lower(), generator)
-        if key in models:
-            return models[key]
-        bit = BIOMES[generator][1]
-        unset = {f.lower() for f in build.GENERATOR_DATA[generator]['flags']}
-        entries = selectors.get(room.lower(), [])
-        in_selector = {e['sublevel'].lower() for e in entries}
-        base, other, options = Counter(), Counter(), []
-        for lv in room_levels.get(room.lower(), ()):
-            if lv not in in_selector:
-                base.update(level_vec[lv])
-                other.update(level_other[lv])
-        chance = ''
-        for e in entries:
-            if e['required_instance_flags'] or e['forbidden_instance_flags']:
-                continue  # Tower phase entries
-            allowed = (e['mask'] == 0 or e['mask'] & (1 << bit)) and not {f.lower() for f in e['required']} & unset
-            if not allowed:
-                continue
-            lv = e['sublevel'].lower()
-            if e['type'] == 'SingleVariation':
-                options.append(level_vec.get(lv, Counter()))
-                chance = e['selection_chance'] or chance
-            else:  # always loads, or loads with the others
-                base.update(level_vec.get(lv, Counter()))
-                other.update(level_other.get(lv, Counter()))
-        if options and chance and float(chance) < 100:
-            options.append(Counter())
-        models[key] = (base, other, options)
-        return models[key]
-
-    def tally(rec, rooms):
-        """Counts over a set of room indices of one layout."""
-        names = rec['rooms']
-        c, lo, hi, other = Counter(), Counter(), Counter(), Counter()
-        for i in rooms:
-            base, oth, options = model(names[i], rec['generator'])
-            c.update(base)
-            other.update(oth)
-            vals = [o['enemies'] for o in options] or [0]
-            lo['enemies'] += min(vals)
-            hi['enemies'] += max(vals)
-            # a room with hazards: in its fixed content, or in every (min) or any (max) variant it may roll
-            lo['hazard_rooms'] += 1 if base['hazards'] or (options and all(o['hazards'] for o in options)) else 0
-            hi['hazard_rooms'] += 1 if base['hazards'] or any(o['hazards'] for o in options) else 0
-            t = type_of(names[i])
-            if re.search('reward', t, re.I) or re.search('_Reward', names[i], re.I):
-                c['reward_rooms'] += 1
-            if t == 'Shop' or re.search('Shop', names[i], re.I):
-                c['shops'] += 1
-        inside = set(rooms)
-        for room, ltype, actor in rec['locators']:
-            if room not in inside:
-                continue
-            if re.search('elite', ltype, re.I):
-                c['elites'] += 1
-                continue
-            name = short(actor)
-            g = group_of(name)
-            if g:
-                c[g] += 1
-                if ltype == 'HookShotBonus':
-                    c['grapple'] += 1
-            elif OTHER_RX.match(name):
-                other[name] += 1
-        c['enemies_min'] = c['enemies'] + lo['enemies']
-        c['enemies_max'] = c['enemies'] + hi['enemies']
-        c['hazard_rooms_min'] = lo['hazard_rooms']
-        c['hazard_rooms_max'] = hi['hazard_rooms']
-        return c, ', '.join(f'{k} x{n}' if n > 1 else k for k, n in sorted(other.items(), key=lambda kv: (-kv[1], kv[0])))
-
-    # ---- template names of a first-visit variant
-    def templates(generator, folder, variant):
-        if not variant:
-            return '(no templates)'
-        names = build.GENERATOR_DATA[generator]['flags']
-        flags = dict(zip(names, (d == '1' for d in folder)))
-        entries = build.TEMPLATES.get(generator, [])
-        sets = [None] * (max((e[0] for e in entries), default=-1) + 1)
-        for e in entries:
-            if e[4](flags):
-                sets[e[0]] = e
-        return ' + '.join(s[2][int(ch)] for ch, s in zip(variant, sets) if s is not None and ch != 'x')
+    # first visits only; the story-state defaults (extra) are for the viewer
+    layouts = [r for r in (json.loads(line) for line in open(jsonl) if line.strip()) if not r.get('extra')]
+    m = Model(meta_file, contents_file, selectors_file)
 
     file_size = Counter()
     for rec in layouts:
         file_size[(rec['generator'], rec['folder'], rec['variant'], rec['file'])] += 1
-
-    COUNTS = [('fights', 'room fights'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
-              ('elites', 'elite enemy spots'), ('hazard_rooms_min', 'rooms with hazards, min'), ('hazard_rooms_max', 'rooms with hazards, max')] + \
-             [(k, label) for k, label, _ in GROUPS] + \
-             [('grapple', 'pickups on grapple spots'), ('reward_rooms', 'reward rooms'), ('shops', 'shops')]
 
     wb = Workbook()
     readme = wb.active
@@ -230,16 +54,16 @@ def main():
             fname = f"{r['file']}-{size}.biolayout"
             path = '/'.join(p for p in ('../../Content/LevelGen', f"Default__BP_AngenLevelGen_{generator}_C", r['folder'], r['variant'], fname) if p)
             rnd = lambda x: None if x is None else int(round(x))
-            row = [r['seed'], r['variant'] or '-', templates(generator, r['folder'], r['variant']), fname, r['index'], r['folder'],
-                   sum(1 for n in r['rooms'] if not non_room(n)), len(r['mainpath']), r['bossHops'], rnd(r['bossMetres']),
+            row = [r['seed'], r['variant'] or '-', template_names(generator, r['folder'], r['variant']), fname, r['index'], r['folder'],
+                   sum(1 for n in r['rooms'] if not m.non_room(n)), len(r['mainpath']), r['bossHops'], rnd(r['bossMetres']),
                    r['routeHops'], rnd(r['routeMetres']), r['via'] or None]
             by_name = {e['name']: e for e in r['exits']}
             for x in exit_names:
                 e = by_name.get(x)
                 ok = e is not None and e['hops'] >= 0
                 row += [e['hops'] if ok else None, rnd(e['metres']) if ok else None]
-            on_route, route_other = tally(r, sorted(set(r['route'])))
-            whole, whole_other = tally(r, range(len(r['rooms'])))
+            on_route, route_other = m.tally(r, sorted(set(r['route'])))
+            whole, whole_other = m.tally(r, range(len(r['rooms'])))
             row += [on_route[k] for k, _ in COUNTS] + [route_other or None]
             row += [whole[k] for k, _ in COUNTS] + [whole_other or None, path]
             rows.append(row)

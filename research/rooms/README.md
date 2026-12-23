@@ -63,14 +63,22 @@ node_modules/.bin/tsx research/rooms/scripts/contents.ts .claude/tmp/2026-12-21-
 uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv
 ```
 
-The speedrun workbook takes two more steps, using the same files:
+The speedrun workbook and the layout viewer take four more steps, using the same files. First each story state's default layout (SpeedrunKit's rule), then the layouts with their routes and geometry, then the two outputs:
 
 ```bash
-node_modules/.bin/tsx research/rooms/scripts/speedrun.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen .claude/tmp/2026-12-21-layouts/room-types.tsv .claude/tmp/2026-12-21-rooms/speedrun.jsonl
+python3 -I research/rooms/scripts/story-defaults.py .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-rooms/story-defaults.tsv
+```
+
+```bash
+node_modules/.bin/tsx research/rooms/scripts/speedrun.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen .claude/tmp/2026-12-21-layouts/room-types.tsv .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/story-defaults.tsv
 ```
 
 ```bash
 uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv research/rooms/layouts.xlsx
+```
+
+```bash
+uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv research/rooms/viewer
 ```
 
 ## Speedrun layouts
@@ -85,7 +93,25 @@ uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tm
   - Enemy spawn points and rooms with hazards are given as min–max over the room variants a first visit can roll.
   - Pickup names are read from class names (Resin = `ColHP_MaxHPUp…` and so on) and are candidates until checked in game.
 
-`speedrun.ts` takes the routes from the layout decoder. Its rooms and metres to the boss, first-visit routes and exits match the layout catalog for all 1,250 layouts, Fractured Wastes' key tour aside. `build-layouts.py` adds the room contents from the same data as rooms.xlsx.
+`speedrun.ts` takes the routes from the layout decoder. Its rooms and metres to the boss, first-visit routes and exits match the layout catalog for all 1,250 layouts, Fractured Wastes' key tour aside. `build-layouts.py` adds the room contents from the same data as rooms.xlsx, through `speedrun_model.py`, which the viewer shares.
+
+## Layout viewer
+
+[`viewer/`](viewer/index.html) is a page for the story layouts runners play. It shows every first-visit layout (1,250) and, for each of the 93 other story states of biomes 1 to 6, the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Open `viewer/index.html` in a browser; it also works from disk.
+
+- **Layouts:** the numbers of `layouts.xlsx` (all 10,000 checked values match), counted on the route or in the whole layout, sortable and filterable by room, template or story flag.
+- **Route tree:** pick the rooms in the order a first visit meets them, until one layout is left. Steps every layout shares are taken for you, so it opens at the first fork. In Overgrown Ruins all 150 layouts share 11 rooms, and the 12th can be any of 9 rooms.
+- **Map:**
+  - each room as the padded outline of its doors and pickup spots, not the in-game shapes;
+  - links through the doors, and the route numbered in the order a run enters each room;
+  - everything the layout places, each kind its own layer that you can switch on and off;
+  - a hover card per room with its fight, enemy spawn points and hazards, and its fixed pickups.
+  
+  Pieces linked only by a teleporter, an eagle nest or the judge room sit far apart in the world. They're drawn side by side, in route order, joined by a dashed line.
+- **Seed:** copy the seed or a SpeedrunKit line (`["Overgrown Ruins"] = { 1011824799 },`). A link opens one layout (`#b=overgrown-ruins&s=1011824799`).
+- **Nicknames:** `viewer/nicknames.js` holds the runners' names for rooms, which the page shows. `build-viewer.py` writes it only when it's missing, so edits survive a rebuild.
+
+Not drawn yet: room outlines like the in-game map, and where the room maps' own enemy spawners, pickups and hazards sit (each room shows them as counts). Both need new reading of the room level assets, in the reverse-engineering session.
 
 ## What picks a run's layout
 

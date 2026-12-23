@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Returnal story layouts</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Returnal <span>story layouts</span></div>
+    <nav id="biomes" aria-label="Biome"></nav>
+    <form id="find" class="find" autocomplete="off">
+      <input id="seed" placeholder="Seed" inputmode="numeric" aria-label="Seed">
+      <button type="submit">Show</button>
+    </form>
+    <button id="help" class="ghost" aria-label="About this page">?</button>
+  </header>
+
+  <main>
+    <aside id="side">
+      <div class="tabs" role="tablist">
+        <button data-tab="list" class="on" role="tab">Layouts</button>
+        <button data-tab="tree" role="tab">Route tree</button>
+      </div>
+
+      <section id="list" class="pane">
+        <div class="filters">
+          <select id="scope" aria-label="Which layouts">
+            <option value="first">First visits</option>
+            <option value="defaults">Other story states (SpeedrunKit defaults)</option>
+            <option value="all">All</option>
+          </select>
+          <select id="where" aria-label="Count on">
+            <option value="route">on the route</option>
+            <option value="layout">in the whole layout</option>
+          </select>
+          <input id="filter" placeholder="Filter: room, template, story flag" aria-label="Filter">
+        </div>
+        <div id="chips" class="chips"></div>
+        <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+        <div id="count" class="count"></div>
+      </section>
+
+      <section id="tree" class="pane" hidden>
+        <p class="hint">Pick the rooms in the order a first visit meets them. Each pick keeps the layouts whose route goes that way, until one is left.</p>
+        <div id="path" class="chips"></div>
+        <div id="options"></div>
+        <details id="board-wrap">
+          <summary>Every step at once</summary>
+          <div id="board"></div>
+        </details>
+      </section>
+    </aside>
+
+    <section id="view">
+      <div id="title"></div>
+      <div id="mapwrap">
+        <svg id="map" role="img" aria-label="Layout map"></svg>
+        <div id="legend"></div>
+        <div class="mapbar">
+          <button id="layers" class="ghost" title="Show or hide the layers">Layers</button>
+          <button id="fit" class="ghost">Fit</button>
+          <button id="rotate" class="ghost" title="Rotate the map 90°">⟳</button>
+          <button id="labels" class="ghost on" title="Room names">Aa</button>
+        </div>
+        <div id="tip" hidden></div>
+        <div id="notice" hidden></div>
+      </div>
+      <div id="strip"></div>
+      <details id="details" open><summary>Details</summary><div id="stats"></div></details>
+    </section>
+  </main>
+
+  <dialog id="about">
+    <h2>About these layouts</h2>
+    <div id="about-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="data/index.js"></script>
+  <script src="nicknames.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>
