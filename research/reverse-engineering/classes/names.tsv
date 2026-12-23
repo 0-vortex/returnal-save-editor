@@ -55,3 +55,4 @@
 0x180553ac0	UTouristSaveGame::UpdateThingStats
 0x180553a90	UTouristSaveGame::UpdateThingStats (short form)
 0x1805039b0	UTouristGameInstance::HasCycleFlag
+0x180412410	UProgressManager::IncreaseCombatRoomActivations

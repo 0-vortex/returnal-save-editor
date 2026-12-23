@@ -57,3 +57,5 @@ BP_GameState:DifficultyStepper	partly	Tower only. On a biome change: counts the 
 BP_GameState:ResetCycle	read	Runs the event graph's cycle reset. RE-107.
 BP_GameState:ResetBiome	read	Runs the event graph's biome reset. RE-107.
 BP_GameState:OnCurrentGameStateChanged	read	Runs the event graph's state switch. RE-107.
+BP_RoomSpawner:ExecuteUbergraph_BP_RoomSpawner	partly	`HandleSpawning` acts on a player's activation only. Amounts step up with the number of combat rooms already activated. An encounter template is drawn at random from the unused cards 0 to 6 of the biome's deck; one that does not fit is discarded and marked used. Story flags (`BladeIntro`, `AltFireIntroduced`, `MistGatePassed`) and the room's size gate the templates. Read in outline. RE-112.
+BP_RoomSpawner:HandleSpawning	read	Runs the event graph's spawning for the activation type. RE-112.

@@ -22,6 +22,7 @@ sheet game-state.md 'Game state, mode and instance' ATouristGameState ATouristGa
 sheet menus.md 'Behind the developer menus: benchmark, tweakables, statics' UBenchmarkManager UHMQTweakableBlueprintLibrary UTouristGameplayStatics
 sheet hud-progress.md 'HUD, progress and what an overlay reads' ATouristHUD UProgressManager UProficiencyComponent USessionTimeWidget ATouristPlayerState
 sheet cheats.md 'The cheat manager and the debug statics' UTouristCheatManager UDebugGameplayStatics
+sheet rooms-overseers.md 'Rooms: activation, overseers, lockdown' UAngenRoomActivationManager UMasterOverseer ARoomOverseer URoomLockdownControlComponent
 
 # ---- Blueprint sheets, when the Blueprint index is given
 bp=${2:-}
@@ -38,3 +39,4 @@ bpsheet bp-generator.md 'Generator and save Blueprints' BP_AngenLevelGen_AlienFo
 bpsheet bp-menus.md 'The developer menus' WBP_BootMenu WBP_MainMenu WBP_DebugSettingsMenu WBP_BenchmarkResult
 bpsheet bp-hud.md 'Text widgets and the session timer' WBP_BorderHeadingText WBP_DecorationText WBP_Watermark_Name WBP_SessionTime WBP_HUDPerformance WBP_OverlayHUD
 bpsheet bp-megadebug.md 'Mega Debug and the cheat manager' WBP_DebugUIBase WBP_MegaDebug WBP_MegaDebugEntitlements WBP_MegaDebugPlayerLoadout WBP_MegaDebugAimAssist BP_CheatManager
+bpsheet bp-spawners.md 'Room spawner Blueprints' BP_RoomSpawner BP_RoomOverseerEmpty BP_RoomSpawner_Intro BP_RoomSpawner_Swamp BP_TheiaEnemySpawner

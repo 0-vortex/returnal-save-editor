@@ -556,3 +556,36 @@
 0x180553a90	read	Calls the full update with no object.
 0x180553ac0	partly	Nothing for a count of 0 or in challenge mode. Resolves the thing's name (ship-log lookups), finds or adds its entry in `Stats.ThingStats`, raises the counter, records data points, marks the profile dirty at the given priority and broadcasts. Read by its branches and calls. RE-109.
 0x180500f00	read	The counter of the thing statistic of that name; 0 without one.
+
+0x1801be360	partly	Binds `OnBiomeChanged` and `OnBiomeStateChanged` (biome manager), `OnRoomActivated` and `OnRoomDeactivated` (activation manager), `OnEnemyKilled` (enemy manager) and `OnResumeCompleted` (suspend and resume); runs `HandleBiomeStateRunning` for a biome already running; single-room set-up for a map that is not generated. Read by its calls. RE-110.
+0x1801de470	read	For a biome not named Persistent: `ATouristGameMode::NukeAllNonPersistentActors`; resets the active biome's data. RE-111.
+0x1801de550	read	Shutdown: `HandleBiomeStateShutdown`. Running: `HandleBiomeStateRunning` with the current generator. Otherwise resets the biome's data.
+0x1801d3f80	partly	Builds a record per room, binds to six events of every room streaming actor, starts deactivation timers, registers room-spawned actors; during a resume with a usable resume point loads the saved persistence data; broadcasts the initialisation-complete event. Read by its calls. RE-110.
+0x1801e4360	partly	Starts the room's deactivation timer, caches its actors and marks it game-ready. Read by its calls. RE-110.
+0x1801e3bf0	partly	If the room is really hiding: captures its actors into the snapshot of its sublevel fingerprint, destroys despawnable orphans and marks it not game-ready. Read by its calls. RE-111.
+0x1801e4110	partly	If the room is not shown: resets part of its record and prunes dead references. Read by its calls.
+0x1801e3840	partly	Authority, shown room: clears the deactivation timer, makes sure a snapshot exists for the current fingerprint and restores the room's state from it. Read by its calls. RE-111.
+0x1801e4040	read	`StartRoomDeactivationTimer`.
+0x1801e4050	read	Unless the room is active again: despawns its despawnables into the snapshot. RE-111.
+0x1801dea10	partly	Takes the enemy off its room's threat list; with none left calls `UProgressManager::SetRoomCleared`. Read by its calls. RE-110.
+0x1801eae50	read	Sets the record's flag; ready: broadcasts `OnRoomGameReady` and places the room's extra actors; not ready: broadcasts `OnRoomGameUnready` and removes them. RE-110.
+0x1801e7e70	partly	Captures every room's snapshot and writes the active biome's data into the suspend data. Read by its calls. RE-111.
+0x1801dd150	read	If the resume point is usable for the running biome: restores the saved data, reloads the rooms, applies never-LOD actor data and loads the actors alive in rooms that never unloaded. RE-111.
+0x1801dc4f0	partly	The saved biome must be the active one and every saved room name must equal the current map's name for that index. Read by its calls and one comparison. RE-111.
+0x1801ed6c0	partly	Despawns an actor through its despawnable component into the room's snapshot; three refusal reasons are named in its texts. RE-111.
+0x1801e6db0	partly	Respawns an actor from the room's snapshot and removes it from the snapshot. RE-111.
+0x1801e7030	partly	Applies the snapshot of the room's current fingerprint to the room's actors. Read by its calls. RE-111.
+0x1804b0ab0	partly	Binds to the biome manager's two events, initialises in a matching biome, binds `OnBiomeStateChangedInitializations` to the master overseer and the Blueprint event `HandleEnemyCountChanged` to the enemy manager. Read by its calls. RE-110.
+0x1804ca840	partly	In a biome on `ActiveBiomes`: binds `RoomCleared` to the progress manager's `OnRoomCleared` and `RoomActivated` to the room activation component; enables its tick. Read by its calls. RE-110.
+0x1804ae5a0	read	In a matching biome: `Spawn` with the activation type.
+0x1804d82c0	read	`Spawn`.
+0x1804c41e0	read	The progress manager's `CombatRoomActivations` (`+0x200`); in single-room mode with auto spawn the debug counter `DebugRoomsSpawned`. RE-112.
+0x1804cb6d0	read	No enemies in the room and none waiting to spawn, by the enemy manager. RE-110.
+0x1804d82e0	read	For its own room: `ScheduleRoomCompletion`.
+0x1804d8320	read	Calls the Blueprint event `AllEnemiesKilled` and clears its timer. RE-110.
+0x1800b8a50	partly	Needs a valid index and a game-ready room: adds it to `ActiveRooms`; the first time also to `SpawnedRooms`, spawning its locator actors and waking its locators and activation components; updates deactivations; broadcasts `OnRoomActivated`. Read by its calls. RE-110.
+0x1800f9c50	read	Stores the room and activates it. RE-110.
+0x1800e80b0	partly	Solves the open-area connectome and activates the room or its open neighbours. Read by its calls. RE-110.
+0x1800c7f80	partly	Removes the room from the active set and broadcasts `OnRoomDeactivated`. Read by its calls.
+0x1804dd980	partly	The activation handler: collects the room's spawner spheres and areas, drops those outside the room, records the activation type as handled, calls the Blueprint event `HandleSpawning`, and raises the progress manager's combat-room counters. Read by its calls. RE-110.
+0x180412410	read	Adds 1 to `CombatRoomActivations` (`+0x200`) and `TotalCombatRoomActivations` (`+0x418`) and sends `combat_room_activations_increased`. RE-110.

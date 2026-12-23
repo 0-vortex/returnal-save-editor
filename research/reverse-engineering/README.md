@@ -122,17 +122,17 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 290 (0.5%; 1.1% by size) |
-| Reflected native classes | 934 | 60 (6.4%) |
-| Reflected native function names | 2,375 | 158 (6.7%) |
-| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 75 (1.3%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 307 (0.6%; 1.1% by size) |
+| Reflected native classes | 934 | 63 (6.7%) |
+| Reflected native function names | 2,375 | 181 (7.6%) |
+| Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 78 (1.4%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
 - **Read completely:** the save format (the editor's schema comes from the reflection data), the layout files (2,379 of 2,379 parse, RE-045), the trait tables ([`weapon-traits.md`](weapon-traits.md)), the launch options and the boot menus' options (RE-016, [`developer-menus.md`](developer-menus.md)).
 - **Read to the effect of every control:** the two boot-time developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there; Mega Debug's own controls by what they call (RE-105), its panels not.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 109 findings, 31 are confirmed in game in whole or in part, 74 are read in code or files only, 4 are hypotheses. The class notes hold 430 functions read and 127 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 112 findings, 31 are confirmed in game in whole or in part, 77 are read in code or files only, 4 are hypotheses. The class notes hold 444 functions read and 145 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -150,7 +150,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | `USuspendAndResume` read: 52 of 59 functions, 7 in part (RE-078, RE-098); the save pump in the game instance's tick read; the profile's 222 accessors not read. Blueprints: `BP_SaveGame`'s decks, reset and intro timers read; the saving-disabled set and the transient save with its flag rules read (RE-108) |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state's state machine, resets and biome handler read (21 of 80 named functions, 3 in part; RE-107), its map serialisation for clients, `StartPlayers` and the statistics not; the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part; the cheat manager's 158 commands sorted into with code and empty, none read beyond that (RE-106); the HUD, progress manager and the values an overlay reads (RE-101 to RE-104); the statics that write flags, tutorials and thing statistics read (RE-109), the other 250 or so statics not |
-| 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
+| 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | the chain from activation to spawn and clear, room persistence and the base spawner's template deck read in outline (RE-110 to RE-112); the spawn placement, deactivation, lockdown and 29 of 30 spawner Blueprints not |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
 | later | Interface, audio, animation, cinematics; assets, animations, scenes | | | not planned |
@@ -230,6 +230,9 @@ New findings of this session (full records below):
 | [RE-107](#re-107) | The game state's six states, who sets each and what a change does natively and in `BP_GameState`; the path from a death to the game-over screen; what `ResetCycle` and `ResetBiome` clear | read in code; untested |
 | [RE-108](#re-108) | No save is scheduled while a set of names on the game instance is not empty (`GameState` between biomes, `TransientSave` in a daily challenge or for a co-op client); the profile's `InitialInventoryData` and `InitialGameState` are the backup a transient save restores from | read in code; untested |
 | [RE-109](#re-109) | Five kinds of flag and where each lives: persistent gameplay flags, tutorial flags and thing statistics in the profile, cycle flags in the suspend file, game-instance flags and counters in memory only; nothing is counted in challenge mode | read in code; untested. "Memory only" is a hypothesis |
+| [RE-110](#re-110) | A room wakes up through four parts: the activation manager (a player enters, or a neighbour across an open area), the master overseer (game-ready rooms, enemy counts, cleared), the room overseer in the sublevel (30 Blueprint spawners; `HandleSpawning`), and the lockdown component | read in code, in outline; untested |
+| [RE-111](#re-111) | A room's state survives streaming as a snapshot of its despawnable actors, one per sublevel variant; the suspend file holds the active biome's snapshots, and a resume applies them only to the same layout | read in code, in outline; untested |
+| [RE-112](#re-112) | The base room spawner draws an encounter template from a per-biome deck, scales amounts by the number of combat rooms already activated, reads story flags, and uses plain random draws; the deck is not the layout template deck | read in code, in outline; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1671,6 +1674,59 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180514d30 0x1805147d0 0x18050f240 0x180553dd0 0x180553ac0`; `python3 -I scripts/atlas.py enum atlas.json EPersistentThingType`; `python3 -I scripts/pe.py "$G/Returnal-HMQGame-Win64-Shipping.dll" export 'UHMQGameInstance@@'`.
 - **Date:** 23 Dec 2026.
 
+### RE-110
+
+- **Question:** what makes a room "wake up" and spawn its enemies, and who decides when it is cleared?
+- **Answer:** four parts in a chain, all on the game state or in the room's sublevel. Read by each function's calls, not line by line.
+  - **1. The room activation manager** (`UAngenRoomActivationManager`, the game state's `RoomActivationManager`, `+0x438`) holds the set of active rooms (`ActiveRooms`, `+0x1c0`) and the rooms that were ever activated (`SpawnedRooms`, `+0x170`). `ActivateRoom(WorldContextObject, RoomIndex, ActivationEventType)` (`0x1800b8a50`, reflected) needs the master overseer to call the room game-ready. The first time a room is activated it spawns the room's locator actors (`ULevelGenMapIngame::SpawnLocatorActors`) and wakes the room's activation components; every time it re-evaluates deactivations and broadcasts `OnRoomActivated` (`+0x150`). The event types (`ERoomActivationEventType`): PlayerActivation 0, AdjacentActivation 1, ArenaActivation 2, ManualActivation 3, Deactivation 4.
+    - A player entering a room activates it (`SetLocalPlayerRoom`, `0x1800f9c50`). A room that becomes game-ready activates itself or its neighbours across open areas (`OnRoomGameReady`, `ActivateAdjacentOpenAreas`, through `FOpenAreaConnectome::SolveConnectome`).
+    - `UpdateRoomDeactivations` (`0x180106450`, 3.3 KB, not read) deactivates rooms no player is connected to and broadcasts `OnRoomDeactivated` (`+0x160`).
+  - **2. The master overseer** (`UMasterOverseer`, the game state's `MasterOverseer`, `+0x440`) keeps one record per room (`FRoomPersistenceData`) in its biome data (`BiomeMaps`, `+0x198`). When a biome reaches Running (`HandleBiomeStateRunning`, `0x1801d3f80`) it builds the records and binds itself to six of every room streaming actor's events (RE-095): loaded, begin show, shown, begin hide, hidden, begin shutdown. A room is **game-ready** from `OnRoomShown` (`SetRoomGameReady`, which broadcasts `OnRoomGameReady` and places the room's extra actors) until `OnRoomBeginHide`.
+    - It counts enemies per room (`AdjustRoomEnemyCount`, `OnRoomEnemyCountChanged`), and on a kill (`OnEnemyKilled`, `0x1801dea10`) takes the enemy off the room's threat list; with none left it calls `UProgressManager::SetRoomCleared`.
+    - `bAllEnemySpawnsBlocked` (`+0x150`) and each record's `bAllSpawnsBlocked` block spawning (`BlockEnemySpawnsForAllRooms`, `AreAllSpawnsblocked`, the room overseer's `SetRoomEnemySpawningBlocked`).
+  - **3. The room overseer** (`ARoomOverseer`, an actor in the room's sublevel; 30 Blueprint classes derive from it, `BP_RoomSpawner` and its biome, arena and wave variants, `BP_TheiaEnemySpawner`, `BP_RoomOverseerEmpty`). It initialises only in the biomes on its `ActiveBiomes` list (`InitializeOverseer`, `0x1804ca840`), binds `RoomActivated` to its `RoomActivation` component and `RoomCleared` to the progress manager's `OnRoomCleared`.
+    - On activation `Spawn` (`0x1804dd980`) collects the room's spawner spheres and areas (dropping those outside the room: "Not in room bounds."), notes the activation type as handled in the room's record, calls the Blueprint event **`HandleSpawning(ActivationEventType)`**, and raises the progress manager's combat-room counters (`0x180412410`: `CombatRoomActivations`, `TotalCombatRoomActivations`).
+    - The Blueprint fills categories and asks for spawns: `AddCategorySpawn(Category, SpawnActor, MaterializerSpawnInfo, MinAmount, MaxAmount, SelectionWeight)`, `SetCategoryWeight`, `SpawnRandomCategory`, `SpawnCategory`, and a dozen `RemoveSpawners…` functions (by percent, by distance to the player, keep the furthest). `CategorySpawns` (`+0x420`) holds `FCategorySpawnInfo` entries: category, actor class, minimum, maximum, weight.
+    - Cleared: `IsRoomClear` (`0x1804cb6d0`) is no enemies in the room and none waiting to spawn, by the enemy manager. `RoomCleared` schedules a completion timer whose callback is the Blueprint event `AllEnemiesKilled()`; `SetCompletionDisabled(true)` holds it back.
+  - **4. Lockdown** is a component on the spawner Blueprint (`URoomLockdownControlComponent`: `EnableLockdown(bForce)`, `DisableLockdown`, `bAutoLockdown`, `bLockdownWhenPlayerSeen`, `EnabledInBiomes`); the progress manager keeps which rooms are locked (RE-102's class). Not read.
+- **Hook points this gives a mod** (all through reflection): `RoomOverseer:HandleSpawning` and `:AllEnemiesKilled` as implemented per Blueprint class, the delegates `OnRoomActivated` and `OnRoomDeactivated` of the activation manager, `OnRoomGameReady`, `OnRoomGameUnready` and `OnRoomEnemyCountChanged` of the master overseer.
+- **Not read:** `SpawnCategory` (5.3 KB), `SpawnRandomCategory`, `Respawn` and the spawner-removal functions; `UpdateRoomDeactivations`; the connectome; lockdown; the enemy manager.
+- **Status:** read in code, in outline; untested.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --brief 0x1800b8a50 0x1801d3f80 0x1804dd980 0x1804ca840 0x1801dea10`; `python3 -I scripts/bp-index.py children bp.json RoomOverseer`.
+- **Date:** 23 Dec 2026.
+
+### RE-111
+
+- **Question:** how does a room keep its state (opened things, dead enemies) when it is streamed out, and what of it reaches the suspend file?
+- **Answer:** the master overseer snapshots the room's "despawnable" actors when the room leaves and puts them back when it returns.
+  - **Capture.** At `OnRoomBeginHide` (`0x1801e3bf0`), if the room is really hiding, it takes the room's actors (`GetRoomActors`) and stores those with a `UDespawnableActorComponent` into the room's snapshot (`CaptureRoomActorsIntoExistingRoomSnapshot`; `StoreActorInRoomSnapshot`, `0x1801ed6c0`, calls the component's `Despawn`), then destroys despawnable orphans. A deactivated room is despawned the same way after a timer (`StartRoomDeactivationTimer`, `OnRoomDeactivatedTimer`), unless it became active again.
+  - **One snapshot per sublevel variant.** A snapshot (`FRoomSnapshot`: room index, name, the despawned actors, a fingerprint) is looked up by the room's sublevel fingerprint (`GetRoomSublevelFingerprint`), so a room whose variant changes does not get another variant's actors.
+  - **Restore.** At `OnRoomActivated` (`0x1801e3840`) for a shown room: `RestoreRoomStateFromSnapshot` (`0x1801e7030`) applies the snapshot to the room's actors (`RestoreActorFromSnapshot` calls the component's `Respawn`).
+  - **To the suspend file.** `SavePersistenceDataToSaveGame` (`0x1801e7e70`) captures every room, then writes the active biome's `FBiomeData` into the suspend data's `PersistenceBiomeData`: the biome, the two encounter-template decks (RE-112), the biome difficulty, and the room records with their snapshots. The activation manager adds its `SpawnedRooms` (`AngenRoomActivationData`), the progress manager its room sets (RE-102).
+  - **From the suspend file.** After a biome is Running, when a resume is under way: `LoadPersistenceDataFromSaveGame` (`0x1801dd150`), only if `IsSaveGameResumePointUsableForCurrentlyRunningBiome` (`0x1801dc4f0`) agrees. That test compares the saved biome with the active one and the saved room names with the current map's, room by room: **a resume point is only applied to the same layout it was made on.** It then reloads the rooms, restores never-LOD actors and the actors that were alive in rooms that never unloaded.
+  - **A biome change wipes it.** `OnBiomeChanged` (`0x1801de470`) destroys all non-persistent actors (`ATouristGameMode::NukeAllNonPersistentActors`) and resets the biome data; `ResetAllBiomeData` does the same on a cycle reset (RE-107).
+- **Not read:** the snapshot contents (`FDespawnedActorInfo`) and what a despawnable component saves; the fingerprint; `GetRoomActors` (3.4 KB); the tracked-actor ticks.
+- **Status:** read in code, in outline; untested.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --brief 0x1801e3bf0 0x1801e3840 0x1801e7030 0x1801e7e70 0x1801dd150 0x1801dc4f0`.
+- **Date:** 23 Dec 2026.
+
+### RE-112
+
+- **Question:** how does the base room spawner (`BP_RoomSpawner`) choose what a combat room spawns?
+- **Answer:** from a per-biome deck of encounter templates, scaled by how many combat rooms were already activated, with plain random draws. Read in outline from a 20 KB event graph.
+  - **Only a player's entry counts.** `HandleSpawning` acts on `PlayerActivation` (0) and returns for every other type.
+  - **The ramp.** `ActivatedRoomIndex` is `GetNumberOfActivatedRooms(true)`: the progress manager's `CombatRoomActivations` (`+0x200`), which the suspend file keeps. Amounts step up with it; for example, before `BladeIntro`, the proximity melee spawner asks for 4 to 5 in the first four combat rooms, 6 in the fifth and 7 after.
+  - **Categories** (names passed to the native functions): `GroundMelee`, `GroundMeleeSmall`, `GroundMeleeGroup`, `GroundRanged`, `Flying`, `MeleeSponge`, `GameplayModifier`.
+  - **The template deck.** The graph declares cards 0 to 6 allowed (`UMasterOverseer::DefineAllowedTemplateCards`), takes the unused ones (`GetUnusedTemplateCards`) and draws one with `RandomInteger`. A template that does not fit is discarded and another drawn (`DiscardTemplate`, which marks the card used); the one that runs is marked used (`UseTemplateCard`). The decks live in the master overseer's biome data (`UsedTemplateCardDeck`, `AllowedTemplateCardDeck`), so an encounter type does not repeat until the deck is freed (`FreeTemplateCards`), and a resumed cycle continues the same deck (RE-111).
+  - **Templates seen:** chaser and turret (once `AltFireIntroduced`), teleporter and spore wizard (large rooms only), teleporter and turret (after `MistGatePassed`, not in large rooms), spawning over time, a ground melee group (with an enemy obelisk at 25% once `BladeIntro` is set and more than two combat rooms were activated), an elite (20%, `BladeIntro`, large rooms, after more than four), and a crystal lizard (10%, `BladeIntro`).
+  - **Story flags steer it:** `BladeIntro`, `AltFireIntroduced` and `MistGatePassed` are read as persistent gameplay flags (RE-109), so the profile changes what spawns.
+  - **Randomness:** `RandomInteger`, `RandomIntegerInRange` and `RandomBoolWithWeight` of the engine's math library, not the generator's stream. **Hypothesis:** like the trait roll (RE-067), encounters do not repeat with a fixed layout seed.
+  - **These are not the layout template decks.** The profile's template decks (RE-048, RE-085) pick a layout's variant folder; these cards pick an encounter and live in the suspend file.
+- **Not read:** which card number is which template; the other 29 spawner Blueprints (each biome, arena and wave has its own); `SpawnTurretChasers`; the enemy classes per category beyond the two seen (`BP_ForestChaserLarge_C`, `BP_ForestTurret_C`).
+- **Status:** read in code, in outline; untested.
+- **Reproduce:** `python3 -I scripts/bp-index.py pkg bp.json Gameplay/Spawner/Roomspawners/BP_RoomSpawner`; the event graph of `<bpdump>/Gameplay~Spawner~Roomspawners~BP_RoomSpawner.txt` from `m 12836` (`HandleSpawning`), `m 5717` (the draw) and `m 17843` to `m 19454` (the templates); `python3 -I scripts/atlas.py skel atlas.json --full 0x180412410`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1731,6 +1787,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
 - RE-097: which ini callers allow a cheat variable; variables of the other modules.
 - RE-098: the write task and what happens to it at exit.
+- RE-110 to RE-112: read in outline only. Unread: `SpawnCategory` and the spawner-removal functions, `UpdateRoomDeactivations`, lockdown, the enemy manager, what a despawnable saves, the other 29 spawner Blueprints and which card is which template. Untested: that encounters differ on a fixed layout seed.
 - RE-109: whether game-instance flags and counters reach a save by another path (compare a save written mid-Tower); the statistics' data points.
 - RE-107, RE-108: nothing tried in game. Unread: the death handler's co-op conditions, `ResetLevel`, `StartPlayers`, the map serialisation for clients; who sets the second save gate (`+0x4a0`); whether a profile can be written during a transient save.
 - RE-099: the restart's unread functions; an in-game check that a forced restart biome holds for one restart only.
