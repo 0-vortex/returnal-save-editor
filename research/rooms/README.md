@@ -63,6 +63,30 @@ node_modules/.bin/tsx research/rooms/scripts/contents.ts .claude/tmp/2026-12-21-
 uv run --with openpyxl python research/rooms/scripts/build.py .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/out .claude/tmp/2026-12-21-layouts/catalog-shipped.tsv .claude/tmp/2026-12-21-layouts/levelgen-structs.json research/rooms/rooms.xlsx .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv
 ```
 
+The speedrun workbook takes two more steps, using the same files:
+
+```bash
+node_modules/.bin/tsx research/rooms/scripts/speedrun.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen .claude/tmp/2026-12-21-layouts/room-types.tsv .claude/tmp/2026-12-21-rooms/speedrun.jsonl
+```
+
+```bash
+uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv research/rooms/layouts.xlsx
+```
+
+## Speedrun layouts
+
+[`layouts.xlsx`](layouts.xlsx) is for speedrunners. It lists every layout a run can get on its first visit to each biome: 1,250 layouts, one sheet per biome, one row per layout, to sort and filter. Its Read me sheet explains each column. In short:
+
+- **Seed and Layout path:** how to get that layout. On PC, `HMQ.LevelGenCacheForcedSeed=<seed>` gives it to a new cycle. In a suspend file, `LayoutPath` and `LayoutSeed` give it on resume. Both are confirmed in game.
+- **Rooms and metres to the boss, and the route:** the route includes the first-visit detours, Derelict Citadel's tower climb and Abyssal Scar's Delphic Visor.
+  - Fractured Wastes' first-visit layouts have no boss room. There the route is the shortest tour of the layout's three `BiomeKey` rooms, ending at the biome exit. That's an assumption, not checked.
+  - Metres are straight lines between room centres, a rough guide.
+- **On the route and in the whole layout:** room fights, elite enemy spots, pickups by kind, chests, reward rooms and shops.
+  - Enemy spawn points and rooms with hazards are given as min–max over the room variants a first visit can roll.
+  - Pickup names are read from class names (Resin = `ColHP_MaxHPUp…` and so on) and are candidates until checked in game.
+
+`speedrun.ts` takes the routes from the layout decoder. Its rooms and metres to the boss, first-visit routes and exits match the layout catalog for all 1,250 layouts, Fractured Wastes' key tour aside. `build-layouts.py` adds the room contents from the same data as rooms.xlsx.
+
 ## What picks a run's layout
 
 Read in the game files on 21 Dec 2026. R01–R04 confirmed steps 2 and 3 in game for Overgrown Ruins, the refill and the resume included, and that editing a deck picks the variant. R09 confirmed the same in Echoing Ruins, and that the file and the layout inside it are new picks each run (see Tests). Details and sources are in the Rules sheet.

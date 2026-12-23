@@ -270,7 +270,7 @@ export function parseFile(bytes: Uint8Array): LayoutFile {
 
 // ---- analysis
 
-interface Spawn {
+export interface Spawn {
   room: number
   type: string
   actor: string
@@ -284,7 +284,7 @@ function doorsOf(l: Layout, key: string): { from: number; to: number; type: stri
   })
 }
 
-function spawnsOf(l: Layout): Spawn[] {
+export function spawnsOf(l: Layout): Spawn[] {
   const list = (l.map.Locators as Record<string, Value>[] | undefined) ?? []
   return list.map((s) => {
     const obj = l.objects[s.Locator as number]
@@ -328,7 +328,8 @@ function groupLinks(l: Layout, adj: number[][], typeOf: (k: number) => string): 
   return links
 }
 
-export function walk(l: Layout, start: number, typeOf: (k: number) => string = () => ''): { hops: number[]; metres: number[] } {
+/** Also the room each room is reached from on that walk (`parent`, -1 for the start and unreached rooms). */
+export function walk(l: Layout, start: number, typeOf: (k: number) => string = () => ''): { hops: number[]; metres: number[]; parent: number[] } {
   const adj = l.rooms.map(() => [] as number[])
   for (const d of doorsOf(l, 'UsedDoors')) {
     if (d.from >= 0 && d.to >= 0 && d.from < adj.length && d.to < adj.length) {
@@ -344,6 +345,7 @@ export function walk(l: Layout, start: number, typeOf: (k: number) => string = (
   }
   const hops = l.rooms.map(() => -1)
   const metres = l.rooms.map(() => -1)
+  const parent = l.rooms.map(() => -1)
   hops[start] = 0
   metres[start] = 0
   const queue = [start]
@@ -352,13 +354,14 @@ export function walk(l: Layout, start: number, typeOf: (k: number) => string = (
     for (const b of adj[a]!) {
       if (hops[b] !== -1) continue
       hops[b] = hops[a]! + 1
+      parent[b] = a
       const ra = l.rooms[a]!
       const rb = l.rooms[b]!
       metres[b] = metres[a]! + (linked.has(`${a}-${b}`) ? 0 : Math.hypot(rb.x - ra.x, rb.y - ra.y, rb.z - ra.z) / 100)
       queue.push(b)
     }
   }
-  return { hops, metres }
+  return { hops, metres, parent }
 }
 
 function countBy<T>(items: T[], key: (t: T) => string): string {
@@ -386,7 +389,7 @@ const COLUMNS = [
 ]
 
 // Generation tags are FNames, so case varies (shipped `MainPath`, generated `Mainpath`).
-const hasTag = (r: Room, tag: string): boolean => r.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
+export const hasTag = (r: Room, tag: string): boolean => r.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
 
 /** The start room: tagged Start, else of room type Start, else the first room (the generator's root). */
 export function startOf(l: Layout, typeOf: (k: number) => string): number {
@@ -407,7 +410,7 @@ export function startOf(l: Layout, typeOf: (k: number) => string): number {
  * - UnderwaterRuins with EyeOfTruthIntro unset: the Delphic Visor first, in
  *   `UR_EyeOfTruthPlatform_00`; the run walks on from there.
  */
-function detourOf(l: Layout, generator: string, flags: string, hops: number[], typeOf: (k: number) => string): { via: number; resume: number; teleport: boolean } | null {
+export function detourOf(l: Layout, generator: string, flags: string, hops: number[], typeOf: (k: number) => string): { via: number; resume: number; teleport: boolean } | null {
   if (generator === 'Citadel' && flags === '0') {
     const ends = l.rooms.map((r, k) => ({ r, k })).filter(({ r, k }) => hasTag(r, 'Mainpath') && !r.tags.some((t) => /tower/i.test(t)) && hops[k]! >= 0)
     const via = ends.sort((a, b) => hops[b.k]! - hops[a.k]!)[0]?.k
