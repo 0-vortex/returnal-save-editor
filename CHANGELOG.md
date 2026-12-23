@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.14.1](https://github.com/0-vortex/returnal-save-editor/compare/v1.14.0...v1.14.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **layouts:** version every file the pages load, so a cached mix can't blank the list ([3a35326](https://github.com/0-vortex/returnal-save-editor/commit/3a3532634fe50e9d20b4bbdbc83236dea36f4c12))
+
 ## [1.14.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.13.0...v1.14.0) (2026-12-23)
 
 ### 🍕 Features
