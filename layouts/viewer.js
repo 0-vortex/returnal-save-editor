@@ -661,7 +661,13 @@ function readHash() {
 }
 
 function about() {
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text)
   const items = [
+    ['Credits', ['Runners mapped these layouts by hand long before anything was computed. ',
+      link('https://discord.com/users/640996958823120898', 'lawyerbodoh'), ' spent a week building a ',
+      link('https://miro.com/app/board/uXjVH-hkfgI=/?share_link_id=129087451010', 'Miro board'),
+      ' of the Overgrown Ruins route from in-game map crops: every room that can come next, step by step, each with a name. It is the inspiration for this page, and its route tree is that board generated from the game files. ',
+      'Biome code names follow ', link('https://www.beneaththewaves.net/Projects/Returnal.html', 'Ben Lincoln\'s table'), '.']],
     ['What', `Every layout a run can get on its first visit to each biome (1,250), and for every other story state of biomes 1 to 6 the one layout SpeedrunKit gives it by default: the shortest route, or with none the most max-health pickups. Built ${INDEX.built} from the PC game files (build of 25 Apr 2023).`],
     ['Map', 'Rooms are drawn as the outline of their doors and pickup spots, not as the in-game map draws them: the real room shapes are not read yet. Lines link rooms through their doors; the amber line is the route, numbered in the order a run enters each room. A dashed amber line has no door: a teleporter, an eagle nest, or the Derelict Citadel judge room. Pieces joined only that way sit far apart in the world; they are drawn side by side, in route order. Up is the world\'s +X; ⟳ rotates.'],
     ['Route', 'From the start room to the boss, through the first-visit detours of Derelict Citadel (the tower climb, then the teleport to the bridge) and Abyssal Scar (the Delphic Visor first). Fractured Wastes layouts have no boss room: there the route is the shortest tour of the three key rooms, ending at the biome exit, which is an assumption. Metres are straight lines between room centres: a rough guide.'],
@@ -690,6 +696,7 @@ function init() {
   lb.classList.toggle('on', state.labels)
   lb.addEventListener('click', () => { state.labels = !state.labels; lb.classList.toggle('on', state.labels); savePrefs(); drawScreen() })
   $('#help').addEventListener('click', about)
+  $('#credits').addEventListener('click', (e) => { e.preventDefault(); about() })
   const lg = $('#layers')
   const showLegend = () => { $('#legend').hidden = !state.legend; lg.classList.toggle('on', state.legend) }
   showLegend()
