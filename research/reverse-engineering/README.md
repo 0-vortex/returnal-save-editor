@@ -61,6 +61,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `pe.py DLL prop NAME` | Reflected properties named `NAME`: type and byte offset in the owner, with the owner's other property names. |
 | `pe.py DLL native NAME` | The exec thunk registered for a UFunction, for classes whose methods are not exported. |
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
+| `iatrefs.py DLL TEXT…` | The import-table slot of every import whose name contains TEXT, and every place in the code that loads that slot: who uses an imported symbol, without a full listing. |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
@@ -149,6 +150,7 @@ New findings of this session (full records below):
 | [RE-074](#re-074) | The trait table is read at every roll; the daily challenge reads it too; `MulticastSetupWeaponForPlayer` is the one reflected native function before every roll; the debug spawner needs `ClearTraits()` first | read in code; the hook point and the read at every roll **confirmed in game** (23 Dec, SpeedrunKit 0.1.0); the challenge's read and the debug spawner untested |
 | [RE-076](#re-076) | The daily challenge's loadout is drawn from the trait table when the challenge states refresh (on connect, on request, at a period change), before a challenge starts; the checks and hooks a mod has for challenge mode and the Tower | read in code; untested |
 | [RE-077](#re-077) | With `disable_locked_traits` on, the alt-fire draw still leaves out the alt-fires whose biome was never entered: the biome filter runs before the draw and reads no switch | read in code; untested |
+| [RE-078](#re-078) | A launch resumes when the validity file has its flag, fewer than two failed resumes and the current version; the resume point is rewritten at every room change and profile save; on PC only quitting without suspending, death, a restart and the Tower clear it, and losing focus does not | read in code; the Suspend Cycle and quit cases match files the game wrote; two observations unexplained |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by eight Blueprints and about ten native functions, mostly once at begin play | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -900,6 +902,64 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `sh scripts/bp.sh <dump of BP_PlayerWeaponWithTraits> FilterTraitsByAltFireUnlocks`, and the same for `GetWeightedRandomTrait`, `GiveWeightedRandomGrindableTrait`, `GiveTrait` and `FindTraits`; `sh scripts/bp.sh <dump of BPC_PlayerWeaponProgressManager> ExecuteUbergraph_BPC_PlayerWeaponProgressManager`; `sh scripts/bp.sh <dump of BPL_PlayerWeaponUtils> UnlockAltFireTraitGlobally`.
 - **Date:** 23 Dec 2026.
 
+### RE-078
+
+- **Question:** when does a launch resume a suspended cycle, what creates the resume point, and what clears it? Three open points hang on it: the Resume button of RE-059, a launch in a test folder that did not resume (23 Dec), and the starts that cannot be suspended (RE-012).
+- **Answer.** The suspend file is a crash-protection resume point that the game rewrites as you play. The small validity file says whether it may be used.
+  1. **The validity file** is `USusResValidSaveGame` (the game instance's `+0x388`; the suspend save is `+0x380`). Saved fields: `bSuspendAndResumeDataValid` (`+0x70`), `ResumeFailureCount` (`+0x74`), `SusResSaveVersion` (`+0x78`). `CurrentSusResSaveVersion` (`+0x7c`) is a config value and is not saved.
+  2. **What a launch needs to resume** (`WBP_BootMenu`, continuing RE-011): no boot option (RE-012); a validity object; no pending invite; `SuspendAndResume.AutoResume` on (default 1) and the valid flag set (`m 4401`–`m 4726`). `LaunchBiome` then asks `ValidateResumePointIntegrity()` (`m 9404`; native `0x1804e7380`): fewer than 2 failed resumes, the saved version equal to the current one, and a biome config in the suspend save (`BiomeTransitionData.BiomeConfig`, `+0x220`). If that fails the function clears the suspend data and the menu starts a new cycle (`m 9612`). While the game is still downloading, only a cycle in Overgrown Ruins or Echoing Ruins resumes (`CanResumeWithInitialPayload`, `0x1804b3ea0`: biome 1 or 2); any other gets the prompt `WBP_BootSusResIinitialPayload`.
+  3. **A resume counts itself.** `ResumeStarted` (`0x1804d7900`) adds 1 to `ResumeFailureCount` and saves the validity file; `ResumeCompleted` (`0x1804d7750`) sets it to 0 and saves. A launch that dies during a resume leaves 1; after two of those the next launch starts a new cycle. The valid flag is not touched by a resume, so the same point resumes again until a newer one replaces it.
+  4. **What creates a resume point:** `SaveSuspendData` (`0x1804d8490`), only while the biome state is 2. It resets both saves, sets the valid flag, copies the current version and gathers the cycle. It runs:
+     - when the player changes room (`OnPlayerRoomChanged`, `0x1804cdcf0` → `AutoSave`, `0x1804b07c0`; `SuspendAndResume.InitialAutoSaveMode` 1);
+     - with every profile save while `SuspendAndResume.SaveParity` is on (default 1; `0x180519771`–`0x18051979e`). While the current point is valid and no new one can be made, the profile save waits (`ShouldPostponeSaving`, `0x1804dcbf0`);
+     - through `CreateResumePoint` (`0x1804b6a30`): when the PC quit dialog opens (`WBP_QuitGame` `m 1807`), on the pause menu's suspend option (`WBP_SystemMenu` `m 14245`), before a benchmark (`WBP_GraphicsSettings` `m 9508`), and from the developers' debug menu.
+  5. **When no resume point can be made.** `CanResumePointBeCreated` (`0x1804b25f0`) collects every reason that applies, as short tags, checked in this order:
+
+     | Tag | Means (read at the check) |
+     |---|---|
+     | `Resuming` | a resume is under way (`+0x39`) |
+     | `Background` | the point was invalidated by a focus loss (`+0x3c`; never on PC, step 7) |
+     | `Out of Bounds` | the out-of-bounds manager is handling the player |
+     | `Saving Manually Blocked` | `BlockSaving(true)` (`+0x3f`) |
+     | `NoSave`, `NoBiomeManager`, `NoGameState` | a missing object |
+     | `Biome<state>` | the biome state is not 2 |
+     | `MPClient`, `MPClient disconnecting` | a co-op client |
+     | `Tower` | the Tower |
+     | `Dead` | no living player, or the player's health says dead |
+     | `1stPerson`, `WrongController` | first-person view, or another controller class |
+     | `Combat` | an aggroed enemy within `SuspendAndResume.CombatRange` |
+     | `Hazard`, `NoEnemyMgr` | another aggroed threat; no enemy manager |
+     | `Dmg`, `NoHealth` | damage pending or taken a moment ago; no health component |
+     | `Cine` | a cinematic |
+     | the movement mode, `NoCharMove` | not walking (falling, flying); no movement component |
+     | `NoSafeLocSet`, `SafeLocFar`, `NoSafeLocComp` | no safe spot recorded yet; further from it than `SuspendAndResume.MaxSafeLocationDistance` |
+     | `GameplayTag` | the player carries a blocking gameplay tag |
+     | `NoChar`, `NoController` | a missing object |
+     | `Challenge` | a daily challenge |
+     | `MPState` | a multiplayer session state other than 1 or 9 |
+     | `Lockdown`, `NoProgressMgr` | a room the player is in is locked down |
+
+     The pause menu offers Suspend Cycle only with no reason (`WBP_SystemMenu` `m 13172`); its own text for the other case is "You cannot create a suspend point right now. If you close the game, you will restart your cycle." In boot mode 0 no resume point is made during saving at all (`ShouldCreateResumePointDuringSaving`, `0x1804dc9d0`).
+  6. **What clears it on PC:**
+     - **quitting without suspending.** The quit dialog makes a resume point when it opens. Holding its suspend option calls `PCQuitWithSuspendAllowed(true)`, holding the other calls `PCQuitWithSuspendAllowed(false)` (`WBP_QuitGame` `m 682`, `m 1010`). The native function (`0x1804cdd70`) clears the flag and saves at once for `false`;
+     - **`ClearSuspendData`** (`0x1804b4870`; `OnPlayerDeath` is the same code; it calls `ResetGameData` on both saves): the player's death, `RestartGame` when the flag is set (`0x180513ddb`), a failed integrity check, the Tower elevator (`BP_MistElevatorNode_Tower` `m 1102`), the download prompt, and a co-op client's state change;
+     - **entering the Tower:** `OnBiomeChanged` (`0x1804cd640`) resets both saves for biome 13 or 14.
+  7. **Losing focus does not clear it on PC.** `SuspendAndResume.InvalidateOnDeactivate` and `InvalidateOnBackground` (both 1) bind handlers that clear the flag when the application is deactivated or goes to the background and set it again on return (`UpdateSystemCallbacks`, `0x1804e7200`; the help texts name the PS button and the PS overlay). Nothing in this build fires those four `FCoreDelegates`: all 59 uses, in the executable and nine modules (Engine 22, Returnal 16, the executable 4, UdpMessaging 4, InstallBundleManager 4, HMQGame 2, HMQScreen 2, TcpMessaging 2, HTTP 2, RenderCore 1), add or remove a listener, and Core, which owns them, only destroys them. `InvalidateSuspendData` and `TryRevalidateSuspendData` have no caller.
+  8. **For a test:** a copied save resumes if its validity file has the flag. The flag is there after Suspend Cycle, and by this reading also after the game is closed by any other means than "quit without suspending" while a resume point exists (not tested). It is gone after a death, a restart, the Tower, or that quit.
+- **In game, from earlier runs** (other sessions' records; the files re-read here):
+  - After a quit without suspending the validity file held only `SusResSaveVersion`; after Suspend Cycle it had the flag (cut-content §3, 20–21 Dec; layout-newgame §A–§C: "`bSuspendAndResumeDataValid = 1` and no `ResumeFailureCount`").
+  - The `-BootBiome=` starts other than Echoing Ruins offered End Cycle only, and wrote an empty suspend file and no validity file (layout-newgame §F, §G).
+  - All 33 game-written validity files in `saves/` have `SusResSaveVersion` 1; 28 have the flag; none has a failure count.
+- **Not explained by this reading:**
+  - On 23 Dec at 02:20 a launch with `-saveddirsuffix=RETest` started a new cycle although the copied validity file had the flag, version 1 and no failure count, and the suspend file named `BC_AlienForest` (layout-newgame's `doorseed/live-now`). By the code only a boot option, `AutoResume` off, a pending invite or a failed integrity check gives that.
+  - In RE-059's test the developer menu drew Resume without a validity file. There is one such widget, `Button_QuickStart_Resume`, and `DevShowMenu` ends by hiding it unless the flag is set (`m 3582`–`m 3683`, visibility 2).
+  - Which reason stops Suspend Cycle in the `-BootBiome=` starts.
+  - All three can be read in the running game with [`mods/SuspendInfo`](mods/SuspendInfo/README.md).
+- **Method:** disassembly of the Returnal module's exported `USuspendAndResume` methods; the Blueprint bytecode of the ten packages that name them (a byte search of all 112,793 package headers); the import uses of the four delegates in every module that names them.
+- **Status:** read in code. The Suspend Cycle and quit cases match files the game wrote. Not tested: closing the game by other means, the failure count, the reasons one by one.
+- **Reproduce:** `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" '?ValidateResumePointIntegrity@USuspendAndResume@@QEAA_NXZ'`, and the same for `SaveSuspendData`, `AutoSave`, `CanResumePointBeCreated`, `ResumeStarted`, `ResumeCompleted`, `PCQuitWithSuspendAllowed`, `ClearSuspendData`, `OnBiomeChanged`, `UpdateSystemCallbacks` (their decorated names: `python3 -I scripts/pe.py DLL export SuspendAndResume`); `python3 -I scripts/iatrefs.py DLL ApplicationWillDeactivateDelegate ApplicationHasReactivatedDelegate ApplicationWillEnterBackgroundDelegate ApplicationHasEnteredForegroundDelegate` for each module; `sh scripts/bp.sh <dump of WBP_QuitGame> ExecuteUbergraph_WBP_QuitGame`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -940,6 +1000,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 | Mod | Does | Status |
 |---|---|---|
 | [`mods/BootMenu`](mods/BootMenu/README.md) 0.1.0 | calls the boot screen's own `DevShowMenu` (RE-059) | works in game (22 Dec 2026, layout-newgame §I); installed for that test and removed after it |
+| [`mods/SuspendInfo`](mods/SuspendInfo/README.md) 0.1.0 | the console command `suspend_info` prints the validity and suspend saves as held in memory, the game's reasons why no resume point can be made, and whether the developer menu's Resume button is hidden (RE-078). Getters only | not run yet |
 
 A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `enabled.txt`, a version, and install steps written for someone who has never seen this repo. It may call the game's functions and print; it may not write files, saves or flags. The existing read-out mod is LayoutCheck 1.0.0 (`biome_cache`, `biome_info`, `biome_enter`); since 23 Dec 2026 it lives in its own repository, `returnal-mods/LayoutCheck`, not in this one. BootMenu stays here, next to the findings it serves (the user's decision, 23 Dec 2026).
 
@@ -951,6 +1012,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
+- RE-078: why the 23 Dec launch in `Saved_RETest` did not resume; why the developer menu drew Resume; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
 - RE-077: when `OnBiomeChanged` fires relative to the new biome's first pickups.
 - RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
