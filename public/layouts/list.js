@@ -3,6 +3,7 @@
 'use strict'
 
 const LIST = SRV.list
+if (!LIST || !LIST.sets) throw new Error('the list data is from another version of the page')
 const B = LIST.biomes
 // categories in run order: Overgrown Ruins' tutorial and true biome 1, each other biome's first visit, other story states
 const SETS = LIST.sets

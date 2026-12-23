@@ -136,3 +136,5 @@ svg text { font-family: inherit; }
 .stepno { font-size: 9.5px; font-weight: 800; fill: #071012; pointer-events: none; }
 .stepno-g { pointer-events: none; }
 .icon { cursor: pointer; }
+
+#broken { background: #3a2a0c; border-bottom: 1px solid #7c5c1e; color: #f0c674; padding: 10px 14px; line-height: 1.45; }

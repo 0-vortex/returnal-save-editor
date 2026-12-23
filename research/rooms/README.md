@@ -81,7 +81,7 @@ uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tm
 uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts .claude/tmp/2026-12-23-room-shapes/out/room-outlines.json
 ```
 
-The last argument is the room outlines that `research/reverse-engineering/scripts/room-outlines.mjs` writes (RE-113); see there for its command. Without it the map falls back to padded outlines of each room's doors and pickups.
+The last argument is the room outlines that `research/reverse-engineering/scripts/room-outlines.mjs` writes (RE-113); see there for its command. Without it the map falls back to padded outlines of each room's doors and pickups. Each build also stamps a version on every file the pages load (`?v=` in `index.html` and `map.html`), so a browser never mixes files of two versions from its cache; GitHub Pages lets browsers keep each file for ten minutes. After editing a page file by hand, run `python3 research/rooms/scripts/build-viewer.py --stamp public/layouts`.
 
 ## Speedrun layouts
 
