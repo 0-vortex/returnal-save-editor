@@ -152,7 +152,7 @@ New findings of this session (full records below):
 | [RE-077](#re-077) | With `disable_locked_traits` on, the alt-fire draw still leaves out the alt-fires whose biome was never entered: the biome filter runs before the draw and reads no switch | read in code; untested |
 | [RE-078](#re-078) | A launch resumes when the validity file has its flag, fewer than two failed resumes and the current version; the resume point is rewritten at every room change and profile save; on PC only quitting without suspending, death, a restart and the Tower clear it, and losing focus does not | read in code; the Suspend Cycle and quit cases match files the game wrote; two observations unexplained |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
-| [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by seventeen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
+| [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
 
@@ -781,7 +781,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     | `GetSecondsSinceTutorialFlag(Name)` (`0x1805003e0`) | -1 |
     | `GetSKUTags()` (`0x1804ffa60`) | a set of names: `NonNormalMode` plus `DemoMode` (1) or `KioskMode` (2); `NormalMode` for 0; `Beta` under a further test (not read). One native caller (`0x1804f9d10`), no package |
 
-  - **Nine more Blueprints ask `IsNormalMode`** (the first search did not include that name):
+  - **Nine Blueprints ask `IsNormalMode`** (the first search did not include that name; `AF_Start_03` is also in the table above, so sixteen packages ask in all):
 
     | Package | In demo or kiosk mode |
     |---|---|
