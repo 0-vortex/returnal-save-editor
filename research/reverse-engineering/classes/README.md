@@ -7,6 +7,7 @@ One sheet per area of the game module, for reading it class by class. `build.sh`
 | [`level-gen-cache.md`](level-gen-cache.md) | `ULevelGenCache`: which layout file is chosen and loaded |
 | [`biomes.md`](biomes.md) | `UBiomeManager`, `UBiomeTransitionManager`, `UBiomeBootEnvironment`, `UBiomeConfig` |
 | [`level-gen-actor.md`](level-gen-actor.md) | `ALevelGenBaseActor`, `AAngenLevelGenActor`: the generator |
+| [`level-gen-rooms.md`](level-gen-rooms.md) | the room sublevel selector, the room streaming actor and the map |
 | [`saves.md`](saves.md) | `UTouristSaveGame`, `USuspendAndResume` and the two suspend saves |
 | [`game-state.md`](game-state.md) | `ATouristGameState`, `ATouristGameMode`, `UTouristGameInstance` |
 | [`bp-biomes.md`](bp-biomes.md) | the Blueprints of the biome doors and of the generator, from the Blueprint index |

@@ -144,7 +144,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
-| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); room streaming, the map and the sublevel selector not started |
+| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
@@ -202,6 +202,7 @@ New findings of this session (full records below):
 | [RE-083](#re-083) | On a layout miss the game removes the biome's story flags from the profile, sets the biome's fallback flags and searches again; a forced seed outside the save's folder is such a miss | read in code; untested |
 | [RE-084](#re-084) | Each layout-folder flag is set by a room's level script or a Blueprint, most of them in play after the layout was chosen; the door and the biome entry set none | read in files; four flags' setters not found |
 | [RE-085](#re-085) | The template pick is Blueprint code called through reflection: the generator's `GetTemplateSet` and `PickTemplateIndex`, and decks in the profile that refill shuffled and skip stale entries | read in code; the decks confirmed in game by the rooms session (RE-048) |
+| [RE-086](#re-086) | A room's sublevel variant: a `rand()` roll against the selector's chance, then a pick by weight among the dressings whose flag conditions hold; a used list avoids repeats | read in code, in outline; the data side is RE-053 |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -1204,6 +1205,20 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **The index in the folder name** is the entry's position in the set as the Blueprint lists it. Overgrown Ruins, set 1: `Well` 0, `Flat` 1, `Hex` 2, `MoodInteract` 3, `Tower` 4; without `BladeIntro` the set is `Flat` 0, `Hex` 1, `Tower` 2.
 - **Status:** read in code. The decks' behaviour is confirmed in game by the rooms session (RE-048); the hook and the stale-entry rule are untested.
 - **Reproduce:** dump `Maps/Generators/BP_AngenLevelGen_AlienForest` and `Gameplay/Game/BP_SaveGame` with `--bytecode` and read `GetTemplateSet`, `PickTemplateIndex`, `PickLevelGenTemplate`, `PopLevelGenTemplate`, `ShuffleLevelGenElements`; `python3 -I scripts/atlas.py skel atlas.json 0x1806b7030 0x180357520`.
+- **Date:** 23 Dec 2026.
+
+### RE-086
+
+- **Question:** how does a room pick its sublevel variant ("dressing"), in native code? (RE-053 has the data side from the rooms session.)
+- **Answer** (`ULevelGenRoomSublevelSelectorBase`, read in outline):
+  - **The data** is reflected. The selector has `SublevelDressings` (an array of `FLevelDressing`), `DressingSelectionMethod` (`OncePerBiome` 0, `EveryRoomLoad` 1, `None` 2), `DressingSelectionChance`, `bRandomDressing` and `bDifferentRoomEachLoad`. A dressing has `LevelName`, `DressingType` (`SingleVariation` 0, `AlwaysLoadInAllowedBiomes` 1, `MultiVariation` 2), `AllowedInBiomes` (a bit mask), `RequiredGameplayFlags`, `ForbiddenGameplayFlags`, the same two for game-instance flags, and `OccurrenceWeight`.
+  - **Allowed** means the flag conditions hold (`FLevelDressing::AreFlagConditionsMet`, `0x180385d20`: required flags set and forbidden ones not, read from the persistent flags) for the current biome.
+  - **The pick** (`PrepareForLevelLoads`, `0x1803a1fe0`) happens once per selector until it is reset. A `rand()` roll in percent is compared with `DressingSelectionChance` (`0x1803a21f6`–`0x1803a220c`): above it the room gets no dressing. Otherwise `GetNextSingleVariationSublevelDressingIndex` (`0x1803958a0`) names one of the allowed single-variation dressings; with `bRandomDressing` it is drawn by `OccurrenceWeight` through `UTouristHelperLibrary::GetFullRandomInt`, which is `rand()` again.
+  - **No repeat:** with `bDifferentRoomEachLoad` the previous pick goes into a used list and is left out next time; the list starts again when everything was used. The list is written to and read from the save (`SaveSublevelSelectorDataToSaveGame`, `LoadSublevelSelectorDataFromSaveGame`, not read).
+  - **So a forced layout seed does not fix the variant** (RE-082): both draws are `rand()`.
+- **Not read:** the path without `bRandomDressing`, the time-travel dressings, the two save functions.
+- **Status:** read in code, in outline. "A new pick each run" is confirmed in game by the rooms session (RE-053).
+- **Reproduce:** `python3 -I scripts/atlas.py sheet atlas.json ULevelGenRoomSublevelSelectorBase`; `atlas.py skel atlas.json 0x1803a1fe0 0x1803958a0 0x180385d20`; `atlas.py enum atlas.json EDressingSelectionMethod EDressingType`.
 - **Date:** 23 Dec 2026.
 
 ### RE-059

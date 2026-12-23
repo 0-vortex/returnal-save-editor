@@ -155,3 +155,13 @@
 0x1806b6810	read	Calls the Blueprint implementation of `GetNumberOfTemplateSets` through `ProcessEvent`.
 0x1806b7080	read	Calls the Blueprint implementation of `PopAllTemplateSets` through `ProcessEvent`.
 0x1806b70c0	read	Calls the Blueprint implementation of `SetTemplateByIndex` through `ProcessEvent`.
+0x1803a1fe0	partly	Picks the room's dressing once (flag `+0x1c8`): rolls `rand()` as a percentage against `DressingSelectionChance`; above it the room gets no dressing, otherwise the one `GetNextSingleVariationSublevelDressingIndex` names. With `bDifferentRoomEachLoad` it first remembers the previous pick in a used list (`+0x1f0`). RE-086.
+0x180390c90	read	The dressings whose `AreFlagConditionsMet` holds for the current biome manager's state.
+0x180385d20	read	True when every `RequiredGameplayFlags` entry is a set persistent flag, no `ForbiddenGameplayFlags` entry is, and the same for the two game-instance flag sets.
+0x1803958a0	partly	The candidates are the allowed single-variation dressings, without the used ones under `bDifferentRoomEachLoad`. With `bRandomDressing` one is drawn by `OccurrenceWeight` through `GetFullRandomInt`; the other path, which picks without a draw, is not decoded.
+0x1803977f0	partly	The allowed dressings that are not in the used list; when all are used the list starts again. Read in outline.
+0x1803aa1d0	partly	Decides for one sublevel name whether it loads: it is the selected dressing, or one of the allowed always-load dressings. Read in outline.
+0x1803a8c30	partly	Stores the selected dressing (`+0xe8`) and, under `bDifferentRoomEachLoad`, adds it to the used list.
+0x1803a3f80	read	Clears the selected dressing and the selected flag (`+0x1c8`) and resets its index table.
+0x1803931f0	read	The current biome, through the biome manager.
+0x18039e7d0	partly	True for a level name that carries a `_Dressing` part in a certain place; the test is not decoded.

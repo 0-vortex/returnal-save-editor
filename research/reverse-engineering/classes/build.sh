@@ -16,6 +16,7 @@ sheet() {
 sheet level-gen-cache.md 'Layout cache' ULevelGenCache
 sheet biomes.md 'Biomes' UBiomeManager UBiomeTransitionManager UBiomeBootEnvironment UBiomeConfig
 sheet level-gen-actor.md 'The level generator' ALevelGenBaseActor AAngenLevelGenActor
+sheet level-gen-rooms.md 'Room sublevels and streaming' ULevelGenRoomSublevelSelectorBase ALevelGenRoomStreamingActor ULevelGenMap ULevelGenMapIngame
 sheet saves.md 'Saves and suspend' UTouristSaveGame USuspendAndResume USusResSaveGame USusResValidSaveGame
 sheet game-state.md 'Game state, mode and instance' ATouristGameState ATouristGameMode UTouristGameInstance
 
