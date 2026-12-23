@@ -62,7 +62,7 @@ def main():
                 e = by_name.get(x)
                 ok = e is not None and e['hops'] >= 0
                 row += [e['hops'] if ok else None, rnd(e['metres']) if ok else None]
-            on_route, route_other = m.tally(r, sorted(set(r['route'])))
+            on_route, route_other = m.tally(r, sorted(set(r['route']) | set(r.get('climb', []))))
             whole, whole_other = m.tally(r, range(len(r['rooms'])))
             row += [on_route[k] for k, _ in COUNTS] + [route_other or None]
             row += [whole[k] for k, _ in COUNTS] + [whole_other or None, path]
@@ -113,7 +113,7 @@ def main():
                   'the boss. Overgrown Ruins and Crimson Wastes go straight to the boss. A route teleports where that saves the walk, a teleport '
                   'counted as 60 m when choosing (5 to 10 s); Route metres are the metres walked, and Route via names the stops and teleports. '
                   'The Route columns count what is in the route\'s rooms.'),
-        ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Rooms that can lock down: rooms with a fight spawner that runs in the biome, each room once (BP_RoomSpawner_Swamp runs in Echoing Ruins only, the relay spawner in Overgrown Ruins only); whether a visit locks down is a chance not read yet. '
+        ('Route and Layout counts', 'Route: in the rooms of the route. Layout: in all rooms. Rooms that lock down: on every first visit or when their arena starts; rooms that may lock down: the encounter drawn decides. Both from the reverse-engineering session\'s table (lockdown-rooms.tsv, read in the game\'s code, not tried in game), except Overgrown Ruins\' relay rooms, which runners saw lock every time. Each room counts once: a cleared room stays cleared. '
                                     'Enemy spawn points: the spawn spheres, closets and proximity spawners in the room maps, where enemies can '
                                     'appear, not how many come; compare them within one biome. Elite enemy spots: the layout\'s EliteEnemy '
                                     'locators. Rooms with hazards: rooms whose map has hazard actors (beams, spike grids, thorn vines ...). '

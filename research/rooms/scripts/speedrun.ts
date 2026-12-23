@@ -241,6 +241,15 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
       keyTour = `${best.order.map((k) => `${l.rooms[k]!.name} (room ${k})`).join(' > ')} > ${l.rooms[exit]!.name}`
     }
   }
+  // Derelict Citadel's central tower: CI_CentralTower_Base_00, Bottom_00 and Top_00 share one origin, so the walk goes
+  // from the base straight to the top room. A climb passes the bottom room and both floors (the lower floor's hooks
+  // are at the start of the climb, the runners say), which have no doors of their own: they are listed as the
+  // route's climb, counted with the route's rooms, and change neither its rooms, its metres nor its line on the map.
+  const towerRoom = (re: RegExp): number => l.rooms.findIndex((r) => re.test(r.name))
+  const towerBase = towerRoom(/^CI_CentralTower_Base/i), towerTop = towerRoom(/^CI_CentralTower_Top/i)
+  const climb = towerBase >= 0 && towerTop >= 0 && route.includes(towerBase) && route.includes(towerTop)
+    ? [towerRoom(/^CI_CentralTower_Bottom/i), towerRoom(/^CI_CentralTower_Floor_0[56]$/i), towerRoom(/^CI_CentralTower_Floor_0[01]$/i)].filter((x) => x >= 0 && !route.includes(x))
+    : []
   // locators in file order; spawnsOf reads the same list in the same order
   const places = ((l.map.Locators as { Transform?: { Translation?: Point } }[] | undefined) ?? []).map((s) => s.Transform?.Translation)
   const doors = (l.map.UsedDoors as { RoomIndex?: number; RoomIndexDest?: number; Transform?: { WPlane?: Point } }[] | undefined) ?? []
@@ -252,7 +261,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
     bossHops: boss !== undefined && w.hops[boss]! >= 0 ? w.hops[boss] : null,
     bossMetres: boss !== undefined && w.metres[boss]! >= 0 ? w.metres[boss] : null,
     via: stopsVia ? `stops: ${stopsVia}` : detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : '',
-    route, routeHops, routeMetres,
+    route, routeHops, routeMetres, ...(climb.length ? { climb } : {}),
     exits: exits.map((k) => ({ room: k, name: l.rooms[k]!.name, hops: w.hops[k], metres: w.metres[k] })),
     locators: spawnsOf(l).map((s, i) => [s.room, s.type, s.actor, cm(places[i]?.X), cm(places[i]?.Y), cm(places[i]?.Z)] as const)
       .filter(([, type, actor]) => actor || /elite/i.test(type)),

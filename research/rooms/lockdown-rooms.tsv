@@ -1,0 +1,141 @@
+biome	room	spawner	canBeLockedDown	locks	basis
+AlienForest	AF_Flat_00	BP_RoomSpawnerRoomClearRelay	true	every first visit	fixed modifier room: the enemy modifier
+AlienForest	AF_MainpathLarge_00	BP_RoomSpawnerRoomClearRelay	true	every first visit	fixed modifier room, large: a brute materializer, and the enemy modifier once BladeIntro is set
+AlienForest	AF_MainpathLarge_01	BP_RoomSpawnerRoomClearRelay	true	every first visit	fixed modifier room, large: a brute materializer, and the enemy modifier once BladeIntro is set
+AlienForest	AF_Mainpath_01	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags (vast room)
+AlienForest	AF_Mainpath_02	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags (vast room)
+AlienForest	AF_Mainpath_03	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_04	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_05	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_06	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags (vast room)
+AlienForest	AF_Mainpath_07	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_11	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_13	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags (vast room)
+AlienForest	AF_Mainpath_15	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_16	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_17	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Mainpath_18	BP_RoomSpawnerRoomClearRelay	true	by template	template drawn in the graph; carriers depend on the template and on story flags
+AlienForest	AF_Well_00	BP_RoomSpawnerRoomClearRelay	true	every first visit	fixed modifier room: the enemy modifier
+CrimsonDesert	CD_Adrenaline_00	BP_RoomSpawner_CrimsonDesert	true	no	0 of 1 templates carry one
+CrimsonDesert	CD_Asc_Connector_03	BP_RoomSpawner_CrimsonDesert	true	no	0 of 3 templates carry one
+CrimsonDesert	CD_Asc_Large_01	BP_RoomSpawner_CrimsonDesert	true	every first visit	4 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Asc_Large_02	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Asc_MiniArena_00	BP_RoomSpawner_CrimsonDesert	true	no	0 of 2 templates carry one
+CrimsonDesert	CD_Asc_Reward_02	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Asc_Vast_01	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Asc_Vast_02	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Cave_Connector_01	BP_RoomSpawner_CrimsonDesert	true	no template entries	
+CrimsonDesert	CD_Cave_GateTop_Left_00	BP_RoomSpawner_CrimsonDesert	true	no	0 of 4 templates carry one
+CrimsonDesert	CD_Cave_GateTop_Right_00	BP_RoomSpawner_CrimsonDesert	true	no	0 of 4 templates carry one
+CrimsonDesert	CD_Cave_Haz_Connector_00	BP_RoomSpawner_CrimsonDesert	true	no template entries	
+CrimsonDesert	CD_Cave_Secondary_02	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Cave_Secret_01	BP_RoomSpawner_CrimsonDesert	true	no template entries	
+CrimsonDesert	CD_Cave_Secret_02	BP_RoomSpawner_CrimsonDesert	true	no template entries	
+CrimsonDesert	CD_Cave_Small_01	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Cave_Vast_01	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Connector_Gate_01	BP_RoomSpawner_CrimsonDesert	false	no	0 of 4 templates carry one
+CrimsonDesert	CD_Connector_Gate_02	BP_RoomSpawner_CrimsonDesert	true	no	0 of 3 templates carry one
+CrimsonDesert	CD_Desert_Connector_01	BP_RoomSpawner_CrimsonDesert	false	no	0 of 3 templates carry one; laser template: none
+CrimsonDesert	CD_Desert_Connector_02	BP_RoomSpawner_CrimsonDesert	false	no	0 of 3 templates carry one
+CrimsonDesert	CD_Desert_Connector_03	BP_RoomSpawner_CrimsonDesert	false	no	0 of 4 templates carry one
+CrimsonDesert	CD_Desert_Large_01	BP_RoomSpawner_CrimsonDesert	false	no	the room is marked as not lockable (was: by template)
+CrimsonDesert	CD_Desert_Large_02	BP_RoomSpawner_CrimsonDesert	false	no	the room is marked as not lockable (was: by template)
+CrimsonDesert	CD_Desert_Secondary_01	BP_RoomSpawner_CrimsonDesert	false	no	the room is marked as not lockable (was: by template)
+CrimsonDesert	CD_Desert_Secondary_02	BP_RoomSpawner_CrimsonDesert	false	no	the room is marked as not lockable (was: by template)
+CrimsonDesert	CD_Desert_Small_01	BP_RoomSpawner_CrimsonDesert	false	no	0 of 4 templates carry one
+CrimsonDesert	CD_Desert_Vast_01	BP_RoomSpawner_CrimsonDesert	false	no	the room is marked as not lockable (was: by template)
+CrimsonDesert	CD_GateLoop_High_01	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 3 templates carry one (modifier)
+CrimsonDesert	CD_GateLoop_High_03	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 3 templates carry one (modifier)
+CrimsonDesert	CD_GateLoop_Low_01	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_GateLoop_Low_02	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_GateLoop_SpiralStairs_00	BP_RoomSpawner_CrimsonDesert	true	no template entries	
+CrimsonDesert	CD_In_Secondary_01	BP_RoomSpawner_CrimsonDesert	true	by template	2 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Sec_Asc_01	BP_RoomSpawner_CrimsonDesert	true	no	0 of 2 templates carry one; laser template: none
+CrimsonDesert	CD_Sec_Asc_02	BP_RoomSpawner_CrimsonDesert	true	by template	1 of 4 templates carry one (modifier)
+CrimsonDesert	CD_Teleporter_01	BP_RoomSpawner_CrimsonDesert	true	no	0 of 3 templates carry one
+CrimsonDesert	CD_Teleporter_02	BP_RoomSpawner_CrimsonDesert	true	no	0 of 3 templates carry one
+CrimsonDesert	CD_Teleporter_03	BP_RoomSpawner_CrimsonDesert	true	no	0 of 4 templates carry one
+CrimsonDesert	CD_Teleporter_End_02	BP_RoomSpawner_CrimsonDesert	true	no	0 of 1 templates carry one
+Citadel	CI_CentralTower_Base_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_CentralTower_Floor_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_CentralTower_Floor_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_CentralTower_Floor_01	BP_RoomSpawner_CitadelMainpath	true	every first visit	CentralTower#2 template: one lockdown-exception enemy modifier
+Citadel	CI_CentralTower_Floor_05	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_CentralTower_Floor_06	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_End_01	BP_RoomSpawner_CitadelMainpath	true	every first visit	GrandFinale template: two lockdown-exception enemy modifiers
+Citadel	CI_Climb_Mainpath_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_04	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_05	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_08	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_10	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_11	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_12	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Mainpath_17	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Skeleton_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Climb_Skeleton_02	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Connector_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Corridor_06	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Layered_End_00	BP_RoomSpawner_CitadelMainpath	true	every first visit	GrandFinale template: two lockdown-exception enemy modifiers
+Citadel	CI_Layered_SideRoom_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Layered_SideRoom_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Layered_Skeleton_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Layered_Skeleton_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Reward_Balcony	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Reward_Open	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_Reward_Statue	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SidePath_End_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SidePath_End_02	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SidePath_End_03	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SideTower_00	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SideTower_01	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Citadel	CI_SideTower_02	BP_RoomSpawner_CitadelMainpath	true	no	no carrier that is enabled in the Citadel
+Swamp	AF_Introduction_Chaser	BP_RoomSpawner_Swamp	true	no	0 of 1 templates carry one
+Swamp	AF_MainpathLarge_00	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	AF_MainpathLarge_01	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	AF_Mainpath_01	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	AF_Mainpath_03	BP_RoomSpawner_Swamp	true	by template	1 of 4 templates carry one (materializer)
+Swamp	AF_Mainpath_06	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	AF_Mainpath_11	BP_RoomSpawner_Swamp	true	by template	1 of 4 templates carry one (materializer)
+Swamp	AF_Mainpath_13	BP_RoomSpawner_Swamp	true	by template	1 of 4 templates carry one (materializer)
+Swamp	AF_Mainpath_16	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	AF_PreBoss_02	BP_RoomSpawner_Swamp	true	no	0 of 3 templates carry one
+Swamp	AF_Reward_opened	BP_RoomSpawner_Swamp	true	no	0 of 2 templates carry one
+Swamp	AF_Tiny_03	BP_RoomSpawner_Swamp	true	no	0 of 1 templates carry one
+Swamp	AF_Tiny_04	BP_RoomSpawner_Swamp	true	no	0 of 2 templates carry one
+Swamp	AF_Tiny_05	BP_RoomSpawner_Swamp	true	no	0 of 4 templates carry one
+Swamp	AF_Well_00	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	SW_Adrenaline_00	BP_RoomSpawner_Swamp	true	no	0 of 1 templates carry one
+Swamp	SW_Connector_01	BP_RoomSpawner_Swamp	true	no	0 of 2 templates carry one
+Swamp	SW_Large_00	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	SW_Large_01	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	SW_Large_02	BP_RoomSpawner_Swamp	true	by template	2 of 5 templates carry one (materializer, modifier)
+Swamp	SW_Mainpath_08	BP_RoomSpawner_Swamp	true	by template	2 of 4 templates carry one (materializer, modifier)
+Swamp	SW_Mainpath_14	BP_RoomSpawner_Swamp	true	by template	1 of 4 templates carry one (modifier)
+Swamp	SW_Reward_00	BP_RoomSpawner_Swamp	true	no	0 of 4 templates carry one
+Swamp	SW_Small_00	BP_RoomSpawner_Swamp	true	no	0 of 3 templates carry one
+Swamp	SW_Small_01	BP_RoomSpawner_Swamp	true	no	0 of 3 templates carry one
+Swamp	SW_Small_02	BP_RoomSpawner_Swamp	true	no	0 of 3 templates carry one
+Swamp	SW_Vista_00	BP_RoomSpawner_Swamp	true	by template	1 of 4 templates carry one (modifier)
+Swamp	SW_Vista_03	BP_RoomSpawner_Swamp	true	no	0 of 4 templates carry one
+IceComplex	CD_Asc_Connector_03	BP_RoomSpawner_IceNew	true	by template	1 of 3 templates carry one (materializer)
+IceComplex	CD_Asc_Large_01	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	CD_Asc_Vast_01	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	CD_Cave_Secondary_02	BP_RoomSpawner_IceNew	true	no	0 of 4 templates carry one
+IceComplex	CD_Cave_Small_01	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	CD_Cave_Small_02	BP_RoomSpawner_IceNew	true	by template	1 of 3 templates carry one (materializer)
+IceComplex	CD_Cave_Vast_01	BP_RoomSpawner_IceNew	true	by template	2 of 4 templates carry one (materializer, modifier)
+IceComplex	CD_GateLoop_Low_01	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	CD_Sec_Asc_02	BP_RoomSpawner_IceNew	true	by template	1 of 3 templates carry one (materializer)
+IceComplex	IC_Asc_Large_02	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	IC_Asc_Vast_02	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	IC_Cave_Reward_02	BP_RoomSpawner_IceNew	true	by template	2 of 3 templates carry one (materializer, modifier)
+IceComplex	IC_Cave_Vast_01	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+IceComplex	IC_Corridor_01	BP_RoomSpawner_IceNew	true	no	0 of 3 templates carry one
+IceComplex	IC_EliteRoom_00	BP_RoomSpawner_IceNew	true	by template	2 of 4 templates carry one (materializer)
+IceComplex	IC_Mainpath_03	BP_RoomSpawner_IceNew	true	by template	3 of 4 templates carry one (materializer, modifier)
+other	AF_Arena_00	BP_ArenaWaveTracker	true	every arena start	the wave tracker switches its own lockdown on and off
+other	CD_Cave_Arena_01	BP_ArenaWaveTracker	true	every arena start	the wave tracker switches its own lockdown on and off
+other	CI_Arena_04	BP_ArenaWaveTracker	true	every arena start	the wave tracker switches its own lockdown on and off
+other	IC_Cave_Arena_01	BP_ArenaWaveTracker	true	every arena start	the wave tracker switches its own lockdown on and off
+other	TT_Combat_06	BP_ArenaWaveTracker	false	no	the wave tracker switches its own lockdown on and off
+other	UR_Arena_00	BP_ArenaWaveTracker	true	every arena start	the wave tracker switches its own lockdown on and off

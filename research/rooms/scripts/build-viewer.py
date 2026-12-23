@@ -249,9 +249,9 @@ def main():
                 key = f'{ids[i]}|{r["folder"]}'
                 if key not in content:
                     c = m.room_counts(n, generator, r['folder'])
-                    # f: 2 locks down every time, 1 can lock down, 0 no fight
-                    content[key] = {'f': 2 if c['lockdown_sure'] else c['fights'], 'e': list(c['enemies']), 'h': list(c['hazards']), 'p': c['pickups'], 'o': c['other']}
-            on_route, route_other = m.tally(r, sorted(set(r['route'])))
+                    # lk: every (first visit), arena (start), seen (in play), drawn (by the encounter) or '': lt, the table's words
+                    content[key] = {'lk': c['lockdown'][0], 'lt': c['lockdown'][1], 'e': list(c['enemies']), 'h': list(c['hazards']), 'p': c['pickups'], 'o': c['other']}
+            on_route, route_other = m.tally(r, sorted(set(r['route']) | set(r.get('climb', []))))
             whole, whole_other = m.tally(r, range(len(r['rooms'])))
             loc = []
             for room, ltype, actor, x, y, z in r['locators']:

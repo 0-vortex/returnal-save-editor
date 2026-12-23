@@ -52,7 +52,7 @@ DOOR_KINDS = [('door_boss', r'EmptyBossDoorway'), ('door_exit', r'DoorBiomeExit'
 DOOR_LABELS = {'door_main': 'doors', 'door_optional': 'optional doors', 'door_locked': 'locked doors', 'door_arena': 'arena doors',
                'door_exit': 'biome exit doors', 'door_boss': 'boss doorways'}
 
-COUNTS = [('fights', 'rooms that can lock down'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
+COUNTS = [('fights', 'rooms that lock down'), ('fights_maybe', 'rooms that may lock down'), ('enemies_min', 'enemy spawn points, min'), ('enemies_max', 'enemy spawn points, max'),
           ('elites', 'elite enemy spots'), ('hazard_rooms_min', 'rooms with hazards, min'), ('hazard_rooms_max', 'rooms with hazards, max')] + \
          [(k, label) for k, label, _ in GROUPS] + \
          [('grapple', 'pickups on grapple spots'), ('reward_rooms', 'reward rooms'), ('shops', 'shops')]
@@ -83,16 +83,40 @@ def template_names(generator, folder, variant):
     return ' + '.join(s[2][int(ch)] for ch, s in zip(variant, sets) if s is not None and ch != 'x')
 
 
-# Rooms that can lock down (RE-115, and the runners): a room whose levels hold a room overseer that fights, that is
-# any BP_RoomSpawner class, the relay spawner included, or BP_TheiaEnemySpawner; BP_RoomOverseerEmpty doesn't. A
-# spawner starts only in the biomes on its ActiveBiomes list: BP_RoomSpawner_Swamp, which AF rooms carry for Echoing
-# Ruins, is Swamp only. The relay spawner is tagged AlienForest and counts in Overgrown Ruins only, where the runners
-# saw AF_Flat_00 and the big room before the portal (AF_MainpathLarge) lock down. A room counts once, however many
-# spawners it has; whether a visit does lock down is a chance not read yet.
+# Room overseers (the spawner classes): skipped as content. Whether a room locks down comes from the lockdown table.
 LOCKDOWN_RX = re.compile(r'^BP_(RoomSpawner.*|TheiaEnemySpawner)_C$')
-LOCKDOWN_BIOMES = {'BP_RoomSpawner_Swamp_C': {'Swamp'}, 'BP_RoomSpawnerRoomClearRelay_C': {'AlienForest'}}
-# Rooms that lock down every time, from the runners' play (the user, 23 Dec 2026): Overgrown Ruins' relay rooms.
-LOCKDOWN_SURE = {('BP_RoomSpawnerRoomClearRelay_C', 'AlienForest')}
+
+# Which rooms lock down, per biome (research/rooms/lockdown-rooms.tsv, a copy of the reverse-engineering session's
+# table, RE-134 to RE-137 and research/reverse-engineering/lockdowns.md: read in the game's code, not tried in game).
+# A room locks only while a carrier is in it (an enemy modifier, a materializer, an arena wave tracker); its spawner
+# runs once per stay in the biome, so a room locks at most once on a route. A row's biome is the one its spawner runs
+# in: Echoing Ruins' rows cover the AF rooms it borrows, Fractured Wastes' the CD rooms. Arena rows are under "other".
+# A room the table doesn't list never locks.
+TABLE_BIOME = {'AlienForest': 'AlienForest', 'CrimsonDesert_TE': 'CrimsonDesert', 'Citadel': 'Citadel', 'Swamp': 'Swamp',
+               'IceComplex': 'IceComplex', 'UnderwaterRuins': 'UnderwaterRuins'}
+LOCKDOWN_ORDER = ['', 'drawn', 'arena', 'seen', 'every']
+# From the runners' play (the user, 23 Dec 2026): every relay room in Overgrown Ruins locks down, though the code
+# reading has the 13 AF_Mainpath_* ones draw a template.
+SEEN_LOCKING = {('AlienForest', 'BP_RoomSpawnerRoomClearRelay')}
+
+
+def load_lockdowns(path=Path(__file__).resolve().parent.parent / 'lockdown-rooms.tsv'):
+    """(table biome, room lower) -> (kind, what the table says): kind is every, arena, seen, drawn or ''."""
+    out = {}
+    for r in build.read_tsv(str(path)):
+        locks = r['locks'].strip()
+        if r['canBeLockedDown'].strip().lower() != 'true' or locks.startswith('no'):
+            kind = ''
+        elif locks.startswith('every first visit'):
+            kind = 'every'
+        elif locks.startswith('every arena start'):
+            kind = 'arena'
+        else:
+            kind = 'seen' if (r['biome'], r['spawner']) in SEEN_LOCKING else 'drawn'
+        key = (r['biome'], r['room'].lower())
+        if key not in out or LOCKDOWN_ORDER.index(kind) > LOCKDOWN_ORDER.index(out[key][0]):
+            out[key] = (kind, locks)
+    return out
 
 
 class Model:
@@ -104,12 +128,10 @@ class Model:
         self.level_vec = defaultdict(Counter)    # level (lower) -> key -> count
         self.level_other = defaultdict(Counter)  # level (lower) -> class -> count
         self.room_levels = defaultdict(set)      # room (lower) -> levels (lower)
-        self.level_spawners = defaultdict(Counter)  # level (lower) -> lockdown spawner class -> count
+        self.lockdowns = load_lockdowns()
         for r in build.read_tsv(contents_file):
             cls, n = r['class'], int(r['count'])
             if LOCKDOWN_RX.match(cls):
-                self.room_levels[r['room'].lower()].add(r['level'].lower())
-                self.level_spawners[r['level'].lower()][cls] += n
                 continue
             kind = next((k for rx, k in rules if rx.match(cls)), None)
             if not kind:
@@ -135,6 +157,11 @@ class Model:
                                                  'required': r['required_flags'].split(), 'forbidden': r['forbidden_flags'].split()})
         self.models = {}
 
+    def lockdown(self, room, generator):
+        """(kind, what the table says) for a room in a biome: every, arena, seen, drawn, or '' when it never locks."""
+        return (self.lockdowns.get((TABLE_BIOME[generator], room.lower()))
+                or self.lockdowns.get(('other', room.lower())) or ('', ''))
+
     def type_of(self, name):
         return (self.meta.get(name.lower()) or {}).get('type', '')
 
@@ -153,12 +180,10 @@ class Model:
         entries = self.selectors.get(room.lower(), [])
         in_selector = {e['sublevel'].lower() for e in entries}
         base, other, options = Counter(), Counter(), []
-        spawners = Counter()
         for lv in self.room_levels.get(room.lower(), ()):
             if lv not in in_selector:
                 base.update(self.level_vec[lv])
                 other.update(self.level_other[lv])
-                spawners.update(self.level_spawners[lv])
         chance = ''
         for e in entries:
             if e['required_instance_flags'] or e['forbidden_instance_flags']:
@@ -175,12 +200,11 @@ class Model:
             else:  # always loads, or loads with the others
                 base.update(self.level_vec.get(lv, Counter()))
                 other.update(self.level_other.get(lv, Counter()))
-                spawners.update(self.level_spawners.get(lv, Counter()))
         if options and chance and float(chance) < 100:
             options.append(Counter())
-        active = [c for c, n in spawners.items() if n and generator in LOCKDOWN_BIOMES.get(c, {generator})]
-        base['fights'] = 1 if active else 0
-        base['lockdown_sure'] = 1 if any((c, generator) in LOCKDOWN_SURE for c in active) else 0
+        kind, _ = self.lockdown(room, generator)
+        base['fights'] = 1 if kind in ('every', 'arena', 'seen') else 0
+        base['fights_maybe'] = 1 if kind == 'drawn' else 0
         self.models[key] = (base, other, options)
         return self.models[key]
 
@@ -190,7 +214,7 @@ class Model:
         vals = [o['enemies'] for o in options] or [0]
         return {
             'fights': base['fights'],
-            'lockdown_sure': base['lockdown_sure'],
+            'lockdown': self.lockdown(room, generator),
             'enemies': (base['enemies'] + min(vals), base['enemies'] + max(vals)),
             'hazards': (1 if base['hazards'] or (options and all(o['hazards'] for o in options)) else 0,
                         1 if base['hazards'] or any(o['hazards'] for o in options) else 0),
