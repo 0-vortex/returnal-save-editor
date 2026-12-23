@@ -265,8 +265,11 @@ function drawScreen() {
 function focusRoom(i) {
   const r = geo.rooms[i]
   const W = map.clientWidth, H = map.clientHeight
-  const sc = Math.max(state.view.s, Math.min(W, H) / 9000)
-  state.view = { s: sc, tx: W / 2 - r.c[0] * sc, ty: H / 2 - r.c[1] * sc }
+  // half the old close-up (180 m across the view, not 90), and never so close that the room leaves the screen
+  const [x0, y0, x1, y1] = r.box
+  const whole = Math.min(W / Math.max((x1 - x0) * 1.3, 1), H / Math.max((y1 - y0) * 1.3, 1))
+  const sc = Math.min(Math.min(W, H) / 18000, whole)
+  state.view = { s: sc, tx: W / 2 - ((x0 + x1) / 2) * sc, ty: H / 2 - ((y0 + y1) / 2) * sc }
   applyView()
   hot(i)
 }
