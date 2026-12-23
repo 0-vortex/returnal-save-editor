@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.15.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.14.1...v1.15.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** Derelict Citadel's central tower, fast or slow ([1bf08cc](https://github.com/0-vortex/returnal-save-editor/commit/1bf08cc7813ab8c551f4bd5217deb937c657e51c))
+
 ## [1.14.1](https://github.com/0-vortex/returnal-save-editor/compare/v1.14.0...v1.14.1) (2026-12-23)
 
 ### 🐛 Bug Fixes
