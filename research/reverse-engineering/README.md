@@ -144,7 +144,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
-| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | three functions noted |
+| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); room streaming, the map and the sublevel selector not started |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
@@ -201,6 +201,7 @@ New findings of this session (full records below):
 | [RE-082](#re-082) | Room dressing and spawner choices draw from the C runtime's `rand()`, like the layout pick; nothing reseeds it after start-up, with or without `-FixedSeed`; no loot Blueprint uses a seeded stream | read in code; the loot pick itself not read |
 | [RE-083](#re-083) | On a layout miss the game removes the biome's story flags from the profile, sets the biome's fallback flags and searches again; a forced seed outside the save's folder is such a miss | read in code; untested |
 | [RE-084](#re-084) | Each layout-folder flag is set by a room's level script or a Blueprint, most of them in play after the layout was chosen; the door and the biome entry set none | read in files; four flags' setters not found |
+| [RE-085](#re-085) | The template pick is Blueprint code called through reflection: the generator's `GetTemplateSet` and `PickTemplateIndex`, and decks in the profile that refill shuffled and skip stale entries | read in code; the decks confirmed in game by the rooms session (RE-048) |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -238,7 +239,7 @@ Earlier findings, indexed with their honest status. The source keeps the detail;
 | RE-045 | The `.biolayout` format; layout 0's seed is the file id and layout k's is table entry k-1 | read in code (files): all 2,379 shipped files parse, 5 of 5 suspend files name that layout's rooms | cut-content §6a++, `layouts.ts` |
 | RE-046 | A suspended cycle's `LayoutPath` + `LayoutSeed` choose the layout on resume | confirmed in game (CS, CF, A, B); the code path is RE-004 | cut-content §3, layout-newgame |
 | RE-047 | The layout folder spells the story flags, in the reflected order of `<Biome>LevelGenInfo` | read in code (files), 3 of 3 saves; holds in every R-series run; the function that builds the name is re-read in RE-081 (`GetGameFlagString`, `0x180354840`) | cut-content §6a++ |
-| RE-048 | The template decks in `SaveProfile.sav` choose the variant folder; a resume removes a template too | confirmed in game (R01–R04, R09; R02). The pop on every successful load is re-read: `PopAllTemplateSets` at `0x18035b1ff` | rooms |
+| RE-048 | The template decks in `SaveProfile.sav` choose the variant folder; a resume removes a template too | confirmed in game (R01–R04, R09; R02). The pop on every successful load is re-read: `PopAllTemplateSets` at `0x18035b1ff`. The pick itself is re-read in RE-085 | rooms |
 | RE-049 | "The variant file is drawn with even odds" | **refuted** by the code (RE-002): even per layout, not per file | cut-content §6a++, rooms |
 | RE-050 | A loose `.biolayout` under `Content/LevelGen` loads when `LayoutPath` names it | confirmed in game (B) | layout-newgame §B |
 | RE-051 | CL hung because "the saved room state belongs to the old layout" | **refuted** (CS and CF rebuilt the room data). "Its seed was not in the file" is a hypothesis that the code supports: a failed `LoadSpecificLayout` skips `OnGenerationCompleted` (`0x1803599b8`) | cut-content §3 CL |
@@ -1189,6 +1190,20 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Status:** read in files. Which room sets a flag in play is not checked in game.
 - **Method:** a text search of the bytecode dumps (`scripts/bp-index.py` describes them).
 - **Reproduce:** dump every Blueprint package and every map with the asset reader's `--bytecode`, then `grep -l -E "Set(Persistent)?GameplayFlag\([^)]*'<flag>', true" <dumps>`.
+- **Date:** 23 Dec 2026.
+
+### RE-085
+
+- **Question:** how is the template part of a layout folder picked, in code? (RE-048 has it from play; the rooms session transcribed the sets into [`../rooms/scripts/templates.json`](../rooms/scripts/templates.json).)
+- **Answer.** This reading agrees with that table set for set, and adds the path:
+  - **The native side only dispatches.** `ALevelGenBaseActor::PickTemplateIndex`, `GetNumberOfTemplateSets`, `GetNumberOfTemplatesInSet`, `PopAllTemplateSets` and `SetTemplateByIndex` look their Blueprint implementation up by name and call it through `ProcessEvent` (`0x1806b7030`, `0x1806b6810`, `0x1806b6860`, `0x1806b7080`, `0x1806b70c0`). `ULevelGenCache::GetTemplates` calls them once per set (`0x180357520`), only when no seed is locked (RE-005). So the pick is Blueprint code, and a hook on it fires.
+  - **The Blueprint side is in each biome's generator** (`BP_AngenLevelGen_<Biome>`): `GetTemplateSet(Index)` returns the set for the current flags, and nothing in challenge mode; `PickTemplateIndex` returns -1 for an empty set, which is the `x` of the folder name (`GetTemplateString`, `0x180357450`). Citadel's generator has no sets.
+  - **The decks are in the profile** (`BP_SaveGame.PickLevelGenTemplate`): one array per biome and set. An empty deck is refilled with the whole set, shuffled, and the profile is marked dirty. The pick is the deck's first entry; it is removed later, by `PopAllTemplateSets` after a successful load (`0x18035b1ff`).
+  - **A stale deck entry is skipped:** if the deck's first entry is not in the current set, `PickTemplateIndex` pops it and picks again (`m 609`–`m 697`). A flag change that swaps the set therefore empties the old deck one entry at a time.
+  - **The shuffle** is the engine's `Array_Shuffle` (`ShuffleLevelGenElements` `m 220`), so it draws from the same `rand()` as the rest (RE-082).
+  - **The index in the folder name** is the entry's position in the set as the Blueprint lists it. Overgrown Ruins, set 1: `Well` 0, `Flat` 1, `Hex` 2, `MoodInteract` 3, `Tower` 4; without `BladeIntro` the set is `Flat` 0, `Hex` 1, `Tower` 2.
+- **Status:** read in code. The decks' behaviour is confirmed in game by the rooms session (RE-048); the hook and the stale-entry rule are untested.
+- **Reproduce:** dump `Maps/Generators/BP_AngenLevelGen_AlienForest` and `Gameplay/Game/BP_SaveGame` with `--bytecode` and read `GetTemplateSet`, `PickTemplateIndex`, `PickLevelGenTemplate`, `PopLevelGenTemplate`, `ShuffleLevelGenElements`; `python3 -I scripts/atlas.py skel atlas.json 0x1806b7030 0x180357520`.
 - **Date:** 23 Dec 2026.
 
 ### RE-059

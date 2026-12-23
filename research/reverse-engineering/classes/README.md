@@ -10,6 +10,7 @@ One sheet per area of the game module, for reading it class by class. `build.sh`
 | [`saves.md`](saves.md) | `UTouristSaveGame`, `USuspendAndResume` and the two suspend saves |
 | [`game-state.md`](game-state.md) | `ATouristGameState`, `ATouristGameMode`, `UTouristGameInstance` |
 | [`bp-biomes.md`](bp-biomes.md) | the Blueprints of the biome doors and of the generator, from the Blueprint index |
+| [`bp-generator.md`](bp-generator.md) | the six biome generators' Blueprints, `BP_SaveGame`, `BP_GameState`, `BP_GameInstance` |
 | [`notes.tsv`](notes.tsv) | what was read: address, `read` or `partly`, what the function does |
 | [`bp-notes.tsv`](bp-notes.tsv) | the same for Blueprint functions: `Package:Function`, status, text |
 | [`names.tsv`](names.tsv) | names given here to functions the module does not name |

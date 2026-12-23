@@ -132,3 +132,26 @@
 0x1802d7e20	read	Marks itself shut down (`+0x10c`), gives its bin back to the transition manager, removes its streaming callbacks and removes all its streaming levels from the world.
 0x1802d8010	read	Shuts down at once if all its levels are already unloaded. Otherwise it marks itself, binds `Shutdown_Force_Async_ConsiderFinish` to its all-levels event, hides everything, drops the load count to zero and requests the unload.
 0x1802d81d0	partly	When the unload is reported done it sets a next-tick timer whose callback (`0x1802b3c60`, not read) finishes the shutdown.
+0x1802b4d10	partly	Takes the next id from a static counter, makes a new `UBiomeBootEnvironment` named `BootEnvironment_…`, asks `CanInheritGlobalSublevels` and calls `Init`. The name's parts are not decoded.
+0x1802ccd50	partly	Stores the transition manager (`+0x100`), the bin (`+0x108`), the config (`+0x50`), the generator class reference, the inherit flag (`+0x1c8`) and the id (`+0x1cc`); creates its level instances with a helper (`0x1802ad180`, not read), the global sublevels only when it does not inherit them; registers the streaming callbacks.
+0x1802c7690	partly	Builds the package name a level instance is loaded under, from the level's path, its short name and a suffix; the suffix is not decoded.
+0x180343300	read	Keeps the completion callback it is given (`+0x520`); `FinishedLoading` calls it.
+0x180359af0	partly	Sets the status `Loading Generator`, makes the map object (`+0x5a0`) and asks the asset manager to load every `LevelGenRoomInfo` asset; `OnGeneratorLoaded` runs when they are in.
+0x18035d180	partly	Stores two things it is handed and calls `ActivateStreamingBehavior`; not read further.
+0x18035d380	partly	Collects the loaded room infos (`+0x3d0`), builds the room filter, and calls `KickoffGeneration` when the flag `+0x3da` is set; then marks the generator ready (`+0x369`) and broadcasts. 1,672 bytes, read in outline.
+0x180359e10	partly	The live generation, used when no stored layout is loaded: makes the map if needed and starts a generator thread with two wait events.
+0x18035d2a0	partly	Stores the result. One branch changes the seed and calls `KickoffGeneration` again; the other tells the game state (`OnMapGenerated_Immediate`), force-loads assets and rebuilds the room bounds tree. Which result takes which branch is not decoded.
+0x180366f10	read	Runs the generation itself through a virtual function (`+0x670`) with the stream's seed, between two busy-flag writes (`+0x3c0`).
+0x1806b67d0	read	Calls the Blueprint event `GenerationDone`.
+0x180346600	read	Calls `FinishedLoading` once the initial rooms are counted down (`+0x3e8`) and the two wait flags (`+0x5a9`, `+0x5a8`) allow it.
+0x180358220	read	Clears the wait for the first locator actors (`+0x5a8`) and calls `FinishedLoading` if nothing else is waited for.
+0x18034fc40	partly	Runs once: lets a pending map change commit, makes the room streaming actors react, broadcasts, calls the Blueprint event `GenerationDone` and then the boot callback (`+0x520`, RE-079). Read in outline.
+0x18035dd00	partly	A room's shown event: unbinds itself from that room, counts it off and calls `FinishedLoading` when all initial rooms are shown.
+0x18035da10	partly	A room's loaded event: unbinds itself, binds `OnInitialRoomShown` to the room and asks the room to be shown.
+0x18036a430	partly	Sets the status `Shutting down Generator`, unbinds `OnPlayerRoomChanged`, destroys the map's registered actors, keeps the callback and shuts every room streaming actor down.
+0x18036a6f0	read	`Shutdown` with no callback.
+0x1806b7030	read	Calls the Blueprint implementation of `PickTemplateIndex` through `ProcessEvent`: the template decks are Blueprint code (`BP_AngenLevelGen`).
+0x1806b6860	read	Calls the Blueprint implementation of `GetNumberOfTemplatesInSet` through `ProcessEvent`.
+0x1806b6810	read	Calls the Blueprint implementation of `GetNumberOfTemplateSets` through `ProcessEvent`.
+0x1806b7080	read	Calls the Blueprint implementation of `PopAllTemplateSets` through `ProcessEvent`.
+0x1806b70c0	read	Calls the Blueprint implementation of `SetTemplateByIndex` through `ProcessEvent`.

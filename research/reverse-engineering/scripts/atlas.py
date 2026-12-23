@@ -6,8 +6,11 @@
   python3 -I atlas.py sheet OUT.json [--notes NOTES.tsv] [--names NAMES.tsv] CLASS...
                                                        a class sheet in markdown for each class
   python3 -I atlas.py fn OUT.json 0xADDR...            what one function calls and names
-  python3 -I atlas.py skel OUT.json [--full] 0xADDR... a function's listing without the bookkeeping: calls by
-                                                       name, tests and jumps, field and string uses
+  python3 -I atlas.py skel OUT.json [--full|--brief] 0xADDR...
+                                                       a function's listing without the bookkeeping: calls by
+                                                       name, tests and jumps, field and string uses; --brief
+                                                       keeps calls, tests against constants or fields, stores
+                                                       to fields and strings only
   python3 -I atlas.py enum OUT.json NAME...            an enum's names and values
   python3 -I atlas.py find OUT.json TEXT               classes, structs, enums and functions named like TEXT
 
@@ -583,7 +586,11 @@ REGS = r'%(?:[re]?[abcd]x|[re]?[sd]il?|[re]?[sb]pl?|r\d+[dwb]?|[abcd][lh]|[xy]mm
 REGONLY = re.compile(rf'^{REGS}(?:, {REGS})*$')
 
 
-def skel(A, addr, full=False):
+QUIET = re.compile(r'FString|FMemory|FName::FName|FWeakObjectPtr|FSoftObjectPath|__security|sub_18008[78]|sub_1800f[3-5]|'
+                   r'sub_1808959|Memcpy|GetCurrentThreadId|FText::|~FText|FScriptArray|sub_180893df0')
+
+
+def skel(A, addr, full=False, brief=False):
     """A function's listing with the bookkeeping left out: calls by name, tests and jumps, field and string uses."""
     f = A['funcs'].get(addr)
     if not f or not f['at']:
@@ -592,6 +599,7 @@ def skel(A, addr, full=False):
     m = Module(A['dll'])
     start = int(addr, 16)
     out = [f'{label(A, addr)} at 0x{addr}, {f["size"]} bytes']
+    last_kind = ''
     # the function's pieces in the listing, joined where one ends as the next begins
     pieces = []
     for a0, off in sorted(f['at']):
@@ -652,6 +660,23 @@ def skel(A, addr, full=False):
                             strs[ref] = m.text_at(ref) if m.in_data(ref) else None
                         note = f'  ; "{strs[ref]}"' if strs[ref] else f'  ; 0x{ref:x}'
                     op = re.sub(r'0x[0-9a-f]+\(%rip\)', '[rip]', op)
+                if brief:
+                    is_jcc = mn.startswith('j') and mn not in ('jmp', 'jmpq')
+                    if mn in ('call', 'jmp', 'jmpq'):
+                        keep = not QUIET.search(op) and not op.startswith('->')
+                    elif is_jcc:
+                        keep = last_kind == 'cmp'
+                    elif re.match(r'cmp|test', mn):
+                        keep = '$' in op or '(' in op or '[rip]' in op
+                    elif mn == 'retq':
+                        keep = last_kind != 'ret'
+                    elif note:
+                        keep = True
+                    else:
+                        keep = bool(re.search(r', (0x[0-9a-f]+)?\(%r', op)) and not mn.startswith('v') and not mn.startswith('lea')
+                    if not keep:
+                        continue
+                    last_kind = 'cmp' if re.match(r'cmp|test', mn) else 'ret' if mn == 'retq' else 'other'
                 out.append(f'  +0x{a - start:<5x} {mn:<8} {op}{note}' if a >= start else f'  0x{a:x} {mn:<8} {op}{note}')
     return '\n'.join(out)
 
@@ -760,8 +785,9 @@ def main():
             print(sheet(A, c, notes))
     elif cmd == 'skel':
         full = bool(args and args[0] == '--full')
-        for a in args[1 if full else 0:]:
-            print(skel(A, a.lower().replace('0x', ''), full))
+        brief = bool(args and args[0] == '--brief')
+        for a in args[1 if full or brief else 0:]:
+            print(skel(A, a.lower().replace('0x', ''), full, brief))
     elif cmd == 'fn':
         for a in args:
             a = a.lower().replace('0x', '')
