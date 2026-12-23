@@ -5,6 +5,13 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.17.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.2...v1.17.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** lockdowns from the reverse-engineering table, always or maybe ([a3b7c54](https://github.com/0-vortex/returnal-save-editor/commit/a3b7c54ced56b931c19370c698475d12c0781ff0))
+* **layouts:** rank layouts by a score with teleports and expected lockdowns ([6672aea](https://github.com/0-vortex/returnal-save-editor/commit/6672aea03aec4888c5893ad4dfcea68931ee4fb5))
+
 ## [1.16.2](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.1...v1.16.2) (2026-12-23)
 
 ### 🐛 Bug Fixes
