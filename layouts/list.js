@@ -37,7 +37,7 @@ const COLS = [
     title: 'Derelict Citadel\'s central tower, a reading not checked in game: fast with the lower floor CI_CentralTower_Floor_05 (6 grapple hooks and a floater), slow with Floor_06 (1 and 1). Route metres don\'t count its climb.' },
   { key: 'routeHops', label: 'Rooms', title: 'rooms on the route', get: num('routeHops') },
   { key: 'routeMetres', label: 'Metres', title: 'route metres: straight lines between room centres', get: num('routeMetres') },
-  { key: 'fights', label: 'Lockdowns', title: 'lockdown rooms: rooms that lock you in until their enemies are dead. Counted from the fight spawners in each room\'s levels in the game files, not checked in game.' },
+  { key: 'fights', label: 'Lockdowns', title: 'rooms that can lock down: a fight spawner in the room runs in this biome. Whether a visit does lock down is a chance not known yet.' },
   { key: 'enemies', label: 'Enemy pts', title: 'enemy spawn points, min–max over room variants (filters use the min)', get: cnt('enemies_min'), show: (l) => range(cnt('enemies_min')(l), cnt('enemies_max')(l)) },
   { key: 'hazards', label: 'Hazard rooms', title: 'rooms with hazards, min–max over room variants (filters use the min)', get: cnt('hazard_rooms_min'), show: (l) => range(cnt('hazard_rooms_min')(l), cnt('hazard_rooms_max')(l)) },
   { key: 'elites', label: 'Elites', pic: 'elites' },
