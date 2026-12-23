@@ -125,3 +125,10 @@
 0x1802d7d50	read	Sets the flag `+0x10d` and makes every global sublevel visible that is not in the list at `+0xe0`; with the HDD optimisation setting on it then flushes level streaming.
 0x1802dd050	read	Removes a streaming level from the world.
 0x1802e00d0	read	Jumps to `VisibleCount_Reset_Internal`.
+0x1802dfe10	read	Takes one off the visible count (`+0x114`); when nothing wants it shown any more, makes every level of its three lists not visible. Then updates the streaming states.
+0x1802dff20	read	Adds one to the visible count; from zero it makes its boot-layer levels visible, except those listed at `+0xe0`, and its global sublevels too while `+0x10d` is set. Then updates the streaming states.
+0x1802e00e0	partly	Sets the visible count to the value given and makes every level not visible, then updates the streaming states; how the flag `+0x1d0` changes the value is not decoded.
+0x1802cd4e0	read	Clears a waiting unload timer (`+0x1c0`) and tells every level of its three lists that it should be loaded.
+0x1802d7e20	read	Marks itself shut down (`+0x10c`), gives its bin back to the transition manager, removes its streaming callbacks and removes all its streaming levels from the world.
+0x1802d8010	read	Shuts down at once if all its levels are already unloaded. Otherwise it marks itself, binds `Shutdown_Force_Async_ConsiderFinish` to its all-levels event, hides everything, drops the load count to zero and requests the unload.
+0x1802d81d0	partly	When the unload is reported done it sets a next-tick timer whose callback (`0x1802b3c60`, not read) finishes the shutdown.
