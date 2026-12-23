@@ -27,3 +27,4 @@
 0x1802ad530	CollectGarbageAfterUnload
 0x1802b3c70	SwitchWhenBootLayersReady
 0x1802cc2a0	UBiomeTransitionManager::OnTargetBiomeUnloaded
+0x180332090	FindRoomStreamingActorOfLevel

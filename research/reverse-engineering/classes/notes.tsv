@@ -240,3 +240,114 @@
 0x1802c23f0	partly	The enum names of ids 0 to 14, as strings; by its calls.
 0x1802c3540	read	Looks the id up in a static table of room-name prefixes built at start-up (`AF_`, `SW_`, `CI_`, `CD_`, `UR_`, `IC_`, `NM_`, `DM_`, `TT_`). An id that is not in the table throws `invalid unordered_map<K, T> key`: a crash, not an empty answer. RE-094.
 0x1802c33e0	read	Looks the id up in a static table of display texts built at start-up (keys `Biome.AlienForest` … in the namespace `Menu`, texts like `ALIEN FOREST`); an id without an entry gives `<UNKNOWN: name>`.
+0x1803523f0	read	The active count (`+0x3bc`): how many requests want the room loaded. RE-095.
+0x1803578d0	read	The visible count (`+0x3c0`): how many requests want the room shown. RE-095.
+0x180358160	read	The flag `+0x3d0`: a chunk of this room got a LOD level at set-up.
+0x180359220	read	The transition in progress (`+0x3d5`) is 3, hiding.
+0x1803595a0	read	True when the state (`+0x3d4`) is above `Hidden`. With three states that is `Visible`: as compiled it answers the same as `IsShown`. RE-095.
+0x1803595b0	read	The transition in progress is 1, loading.
+0x180359690	read	The transition in progress is 2, showing.
+0x1803596a0	read	The state is `Visible` (2).
+0x180359700	read	The transition in progress is 4, unloading.
+0x1803596e0	read	The state is `Unloaded` (0) and no transition is in progress.
+0x1800def00	read	A transition is in progress (`+0x3d5` is not 0).
+0x1806be990	read	The reflected entry: a transition is in progress.
+0x1800df300	read	The force-reload mark (`+0x3d3`).
+0x1806be9f0	read	The reflected entry: the force-reload mark.
+0x18036c8c0	read	Sets the force-reload mark and reacts: the desired state is `Unloaded` until the room has unloaded, then the counts decide again. Called by the overseer's `ReloadRoom` and `ResetAndReloadRoom` and by `TouristHelperLibrary.TriggerForceLevelReload`. RE-095.
+0x180354220	read	The state the room should be in: `Unloaded` while shutting down or while a force reload waits for the unload; else `Visible` with a visible count above zero, `Hidden` (loaded) with an active count above zero, else `Unloaded`. RE-095.
+0x180361ed0	read	Does nothing while the world tears down or a transition is in progress. Otherwise one step toward the desired state: `Visible` → `BeginHide`, `Hidden` → `BeginShow` or `BeginUnload`, `Unloaded` → `BeginLoad`. First gives `HandleReloadingWithNoImmediateGC` its chance. RE-095.
+0x180358200	read	Unless shutting down: active count up, then react.
+0x180349130	read	Unless `bNeverDecrementActiveCount` or shutting down: active count down, then react.
+0x18036a410	read	Unless shutting down: visible count up, then react.
+0x1803581d0	read	Unless `bNeverDecrementVisibleCount` or shutting down: visible count down, then react.
+0x18035c910	read	Up: active and visible count each up, reacting after each. Down: visible then active down, each unless its never-decrement flag is set. Called by `TouristGameplayStatics.ModifyRoomActiveCountAtLocation`.
+0x180365ef0	read	Lifts the two never-decrement flags and takes the visible count, then the active count, down to zero one by one, reacting each time; then puts the flags back. While shutting down it only zeroes both counts.
+0x1806befb0	read	The reflected entry: calls the virtual `Reset`.
+0x180357e70	read	Only with the engine's `s.ForceGCAfterLevelStreamedOut` off. While the world is updating level streaming it asks for a secondary tick and waits. A room that is unloading but wanted again is taken back at once: `OnRoomUnloaded` is broadcast, `BeginLoad` runs, streaming is updated, and if every level is still in memory the room is `Hidden` again and `OnRoomLoaded` is broadcast. RE-095.
+0x180342510	read	With `Tourist.Online.UseLevelStreamingNetworkActor` on (default): waits, ticking, until the level-gen network actor exists and says the room can load (`CanLoadRoom(RoomIndex)`); on a client also for `Tourist.Online.ClientLevelLoadDelay` seconds when that is above zero (default 0). Then `DoBeginLoad`. RE-095.
+0x1803498e0	partly	Transition 1 (loading). Counts the load, stamps `RequestLoadAt` and the start time, calls the selector's `PrepareForLevelLoads` (the dressing pick, RE-086). Per chunk it asks the selector `ShouldLoadLevel`; on a server the answer is stored in the network actor's cache entry (`bLoadLevel`), a client takes it from there. Sets each level's should-be-loaded and tells the player controllers. Chunks marked `NeverLODs` are set to load without asking. Seen through its calls; the bookkeeping of pending levels is not read. RE-095.
+0x18035e0c0	read	Ignored while the world tears down. When every level is loaded: stamps `LoadedAt`, state `Hidden`, no transition, broadcasts `OnRoomLoaded`, reacts.
+0x180342d50	partly	Transition 2 (showing). Stamps `RequestVisibleAt`, broadcasts `OnRoomBeginShow`. Per chunk it asks the selector `ShouldShowLevel`, synced through the network actor's cache entry like the load (`bShowLevel`, `bFullyCalculated`), sets the level's should-be-visible and tells the player controllers. The Tower LOD fix branch is not decoded.
+0x18035e1d0	partly	Ignored while the world tears down. Shows chunks that were waiting (`bPendingVisibility`). When every level is visible: stamps `VisibleAt`, state `Visible`, no transition, broadcasts `OnRoomShown`, then reacts (inlined). The LOD part in the middle is not decoded.
+0x180342450	read	Transition 3 (hiding). Broadcasts `OnRoomBeginHide`; every chunk not marked `NeverLODs` gets should-be-visible off; the player controllers are told.
+0x18035e040	read	When no level is visible any more: state `Hidden`, no transition, broadcasts `OnRoomHidden`, reacts.
+0x1803430c0	partly	Transition 4 (unloading). Stamps `RequestUnloadAt`, broadcasts `OnRoomBeginUnload`; every chunk not marked `NeverLODs` gets should-be-loaded off. On a server the room's cache entries lose `bFullyCalculated`. The pending-level bookkeeping is not read.
+0x18035e520	read	When every level is unloaded: stamps `UnloadedAt`, clears the other four time stamps, the force-reload mark, the state and the transition, broadcasts `OnRoomUnloaded`. While shutting down with no LOD level left it calls `ShutdownFinished`; otherwise it reacts.
+0x18036c130	read	Three jobs, each stopping the tick when done. While a load waits on the network actor: tries `BeginLoad` again. When the shutdown has finished: `Reset`, `RemoveAllLevelsFromWorld`, broadcasts `OnRoomShutdown`. For a force reload with `s.ForceGCAfterLevelStreamedOut` off: once every level has streamed out, forces a garbage collection.
+0x18036c2a0	read	Turns the secondary tick off and reacts.
+0x18036a730	partly	Marks the room as shutting down (`+0x3c8`) and broadcasts `OnRoomBeginShutdown`. Every level, the `NeverLODs` chunks included, gets should-be-visible and should-be-loaded off, with `OnLevelUnloaded` bound to the ones not yet bound. A room already unloaded and idle finishes at once; otherwise it reacts and the unload runs. The LOD levels' part is skimmed.
+0x18036a9b0	read	Sets the shutdown-finished flag (`+0x3c9`), clears the shutting-down flag and turns the tick on; `Tick` does the rest.
+0x180349510	partly	Releases two shared references and calls `AActor::Destroyed`. Not read further.
+0x18036aa10	read	Static. Begins a deferred spawn of the class, calls `Setup` and finishes the spawn.
+0x180342c70	read	`AActor::BeginPlay`; a room named `AF_TimelessTower_00` gets the Tower LOD flag (`+0x4a0`).
+0x1803688f0	partly	Stores the map, the in-game map and the room index; clears the flags; binds the room activation manager's `OnRoomShown` and `OnRoomBeginHide` to its own events of those names; duplicates the room's sublevel selector for itself (`Selector`). Then one chunk for the room's main level and one per sublevel of the room's two sublevel lists, the second list marked (`NeverLODs`); `bHasLODs` and `bContainsBootLayers` are set from the results. Which room data the two lists are is not decoded.
+0x180368f60	partly	Makes one chunk: a `ULevelStreamingDynamic` with a unique instance name (a time stamp and `(i<n>…)`), an `EventProxy` object, not loaded and not visible, with `OnLevelLoaded`, `OnLevelUnloaded`, `OnLevelShown` and `OnLevelHidden` bound; a priority for `_Dressing` levels; the LOD level through `SetupLevelLODs`; adds it to the world. It reads the biome manager's current config (`+0x180`) without a null check: the crash of the Debug Start Menu's Ice Complex button (RE-075).
+0x180369900	partly	Makes a chunk's LOD level: guesses the biome from the level name (and its time-travel counterpart), builds `<path>/<name><suffix>_LevelInstance_<i>_b<n>`, creates a second `ULevelStreamingDynamic` and binds `OnLODLevelLoaded` and `OnLODLevelUnloaded`. Seen through its calls.
+0x18033c990	read	When the LOD switch (`+0x3d1`) changes: every chunk's LOD level gets should-be-loaded and should-be-visible set to the new value, and a `NeverLODs` chunk that is not set to load is loaded and shown in full. The player controllers are told.
+0x180353160	partly	-1 when LODs are off or the room has none. Otherwise it counts the chunks with a LOD level and how many of those are visible; the value it derives is not decoded.
+0x18035df20	read	Counts a loaded LOD level (`+0x3c4`). While shutting down, once all `LevelsForLODStreaming` are in, it sets every level not to be loaded.
+0x18035dfc0	read	Counts a LOD level off. While shutting down, with none left and the room unloaded, the shutdown is finished.
+0x18033d5f0	partly	Adds each chunk's levels to the world with the visibility and load wish given, once (`+0x3d2`). By its calls.
+0x18036fcd0	read	True when a static switch (`0x180f4eee0`) is on and the room is the Tower's (`+0x4a0`) or the biome flag `+0x3d6` is 1.
+0x180359150	read	A chunk not marked `NeverLODs` has a visible level.
+0x1803419e0	read	Every chunk's level is unloaded or gone. Chunks marked `NeverLODs` only count while shutting down.
+0x180341970	read	Every chunk not marked `NeverLODs` that should be loaded has its level in memory.
+0x180341a40	read	Every chunk not marked `NeverLODs` that should be visible, or waits to be, is visible.
+0x18036a2e0	read	A chunk not marked `NeverLODs` should be visible or waits to be.
+0x180346790	read	The level given is the full level or the LOD level of one of the chunks.
+0x180355c40	partly	Counts chunks by their should-be-loaded; by its calls.
+0x180355cb0	partly	Counts chunks by their should-be-loaded and loaded level; by its calls.
+0x180359560	read	True for no level, for a level in the engine state 1 (unloaded), or for one that should not be loaded and is in state 0 (removed).
+0x1803595c0	partly	With `s.ForceGCAfterLevelStreamedOut` off: `IsLevelStreamingReadyToBeGarbageCollected` for every chunk's two levels. The branch with it on is not read.
+0x18033d4b0	read	Adds every chunk's full level and LOD level to the world's streaming levels and notes that it did (`+0x3d2`).
+0x180365290	read	Removes every chunk's full level and LOD level from the world's streaming levels.
+0x1803685a0	partly	Finds the chunk whose level name is the text given and sets its level's should-be-visible, telling the player controllers. The `NeverLODs` branch is not decoded.
+0x18035d040	read	For every player controller: `LevelStreamingStatusChanged` with the level's should-be-loaded and should-be-visible.
+0x18035d120	partly	Calls the other `NotifyPlayerControllers`; its own test is not read.
+0x180354df0	partly	Returns the cached `NetworkActor` (`+0x498`) or finds the `ALevelGenNetworkActor` in the world and caches it, with an actor-spawned handler while there is none yet. Seen through its calls.
+0x180357380	partly	A debug colour for the room's state: green, yellow, orange, magenta while loading, turquoise or brown by LOD, red. Which state has which colour is not decoded.
+0x1800d3f60	read	Returns `StreamingHandles`, the room's chunks (`FLevelChunk`: `LevelName`, `FullLevel`, `FullLevelEventProxy`, `HLODLevel`, `NeverLODs`, `bPendingVisibility`).
+0x1800d7f90	read	The loaded level of the first chunk, or null.
+0x1800d8ca0	read	`NumTimesLoaded`.
+0x1800d8cb0	read	`NumTimesUnloaded`.
+0x1800d9450	read	The room object of this room's instance in the map (`Map.Rooms[RoomIndex].Room`).
+0x1800d9470	read	This room's instance in the map (`Map.Rooms[RoomIndex]`, 0x1b0 bytes each).
+0x1800d9490	read	The room's name (`+0x30` of the room object).
+0x1800d94c0	read	The room instance's `RoomTrn`.
+0x1800d3c40	partly	Collects through a helper over the chunks; the helper is not read.
+0x1801094b0	read	Generated accessor for a private property: returns the member's byte offset.
+0x180109820	read	Generated accessor for a private property: returns the member's byte offset.
+0x180109a80	read	Generated accessor for a private property: returns the member's byte offset.
+0x180109d90	read	Generated accessor for a private property: returns the member's byte offset.
+0x18010a020	read	Generated accessor for a private property: returns the member's byte offset.
+0x18010a550	read	Generated accessor for a private property: returns the member's byte offset.
+0x1803684c0	read	Stores the heuristic (`+0x338`: `Everything` 0, `TwoDeepConnections` 1, `Distance` 2, the default). On a template object without a spatial grid `Distance` becomes `TwoDeepConnections`. No shipped Blueprint calls it.
+0x18036bed0	read	`LoadInitialAndAlwaysVisibleRooms`, then binds `OnPlayerRoomChanged`: with this heuristic the rooms follow the player's room.
+0x180356590	read	The number of rooms in the map data.
+0x180355670	read	The map data's `MapBounds`.
+0x180356150	read	The room at a position, from the room bounds tree (`FLevelGenRoomBoundsTree::GetRoomIndexAtPosition`).
+0x180356170	read	Every room at a position, from the room bounds tree.
+0x180363460	read	Rebuilds the room bounds tree from the map data.
+0x1803551e0	read	The `RoomIndex` of the room streaming actor that holds the level; -1 for none.
+0x1803524c0	read	The room of the actor's level; -1 for an actor whose level belongs to no room, such as one in the persistent level.
+0x180352540	partly	`GetRoomName` of the actor's room; by its calls.
+0x180349640	partly	-1 for a missing actor. Otherwise the room at the actor's position from the bounds tree, and the room of the actor's level as the other source; the order of the two is not decoded.
+0x1803566a0	read	The index of the room whose name equals the text, ignoring case; -1 for none.
+0x180356920	partly	The room's name, or `<unknown>` for an index out of range; by its calls.
+0x180356bf0	read	`RoomLevels[RoomIndex]`, the room's streaming actor; null for an index out of range or an actor being destroyed.
+0x180357080	read	The room instance's transform for a valid index; the identity otherwise.
+0x1803570f0	partly	`GetRoomIndexByName`, then that room's transform; by its calls.
+0x1803636e0	read	Adds a weak reference to the actor to `CleanupActors`.
+0x180349480	read	Destroys every actor in `CleanupActors` that still exists and empties the list. Called at the generator's shutdown.
+0x180356c60	partly	Finds a place to teleport into a room from the map's doors; a door named `Emptydoor` is treated apart. Seen through its calls only.
+0x1803542a0	partly	The location and rotation at the door between two rooms, moved off the door by the offset given. Seen through its calls only.
+0x1803528c0	partly	Picks one of the room's neighbours (`ULevelGenMap::GetRoomNeighbors`); the measure is not read.
+0x18035e690	partly	A locator's actor has spawned: records it in its spawn group and, when the group's loader has more, starts the next (`LoadAndSpawn`). Seen through its calls.
+0x18036acb0	partly	For each locator of the map whose sublevel variant is in use (the selector's dressing strings against the overseer's room fingerprint): spawns an `ALevelGenLocatorActorLoader` with a new GUID, which loads and spawns the locator's actor. Seen through its calls.
+0x18033d6e0	read	`AddRoomImpl` with no parent door (-1).
+0x1803678a0	read	Sets `b2DCollisionsForRooms`.
+0x180344e70	read	True when the second room is in the first room's neighbour set (`GetRoomNeighbors`).
+0x180348370	partly	`CloseAllDoors`, then makes locators with a `DoorType` of `Door` or `DoorBlocked` from the map's door lists. By its strings and calls.
+0x180344d60	partly	Works out an offset from the map bounds and calls `ApplyTransform`. By its calls.
+0x18033d6f0	partly	`CalculateRoomConnectTrn` for the door pair, `AddRoomImpl`, then moves the doors it used between the door lists. By its calls.

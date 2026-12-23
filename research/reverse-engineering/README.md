@@ -120,9 +120,9 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 207 (0.4%; 0.9% by size) |
-| Reflected native classes | 934 | 42 (4.5%) |
-| Reflected native function names | 2,375 | 87 (3.7%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 211 (0.4%; 0.9% by size) |
+| Reflected native classes | 934 | 44 (4.7%) |
+| Reflected native function names | 2,375 | 113 (4.8%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
@@ -130,7 +130,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 94 findings, 31 are confirmed in game in whole or in part, 59 are read in code or files only, 4 are hypotheses.
+- **Understood, in this folder's sense, is narrower still:** of 95 findings, 31 are confirmed in game in whole or in part, 60 are read in code or files only, 4 are hypotheses. The class notes hold 270 functions read and 82 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -145,7 +145,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
-| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started |
+| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy and the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
@@ -213,6 +213,7 @@ New findings of this session (full records below):
 | [RE-092](#re-092) | A boot environment reports each of its levels as away, transitioning or present, for loading and for visibility. A teleport's switch runs on the tick after the destination's boot layers are all shown | read in code |
 | [RE-093](#re-093) | What a boot environment loads and lets go of: boot layers by game tag, transient layers dropped once the generator has booted, global sublevels moved over from the old biome instead of reloaded, an unload delay while the landscape is busy | read in code |
 | [RE-094](#re-094) | `UBiomeManager` has a static `OverrideBiome` no shipped content sets; its four per-biome getters ignore the biome they are given; `GetBiomeLevelNameFromId` throws for a biome without a room prefix | read in code |
+| [RE-095](#re-095) | A room loads and shows by two counts: an active count above zero means loaded, a visible count above zero means shown; the room actor moves one step at a time (unloaded, hidden, visible) and broadcasts ten events on the way. In co-op the server's choice of sublevels is replicated | read in code; the policy that changes the counts is not read |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -946,7 +947,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **In game** (22–23 Dec 2026, the layout session's `devmenu` runs, checked here in their saves and logs):
   - Swamp (run 1) and Timeless Tower (run 2) did what the rows say: the Swamp button wrote exactly the flags of `-BootBiome=Swamp` and arrived with a valid suspended cycle; the Timeless Tower button loaded biome 13 with layout `TimelessTower_Phase1_C/00/x0x/645814981`, the phase 1 that RE-014 had open.
   - Reaper Boss (run 3) and Theia Prototype (run 4) opened their maps in boot mode 0 with no biome, as read. **But the profile gained 16 and 45 flags, which my reading of the buttons did not predict.** The buttons write none; the boss in the opened map does. Read after the runs: every `BP_BossBase` that finds itself in boot mode 0 calls the cheat manager's `ApplyLoadout` with its own `PlayerLoadout` (`m 6488` → `ApplyPlayerPreset`). The base loadout clears all gameplay flags first (`ClearAllGameplayFlags`, `SaveGame.ClearAllFlags()`), then sets its flag list and the eight flags of `UTouristSaveGame::SetAllTutorialFlag` (the list at `0x180e83a60`), and gives a weapon, items and Clarity. The numbers fit: Reaper's loadout has the base list of 12 flags plus 4 tutorial flags not in it; Theia's is the Citadel loadout with 21, plus the same 4, plus the discovery and collected flags of the items it gives.
-  - Ice Complex of the Debug Start Menu (run 5) **crashed** about 2 s into the load: access violation reading `0xf0`. The report's stack is `ALevelGenBaseActor::OnAssetsLoaded` (`0x18035d180`) → `ActivateStreamingBehavior` (`0x18033ca90`) → `ALevelGenRoomStreamingActor::Setup` (`0x1803688f0`) → `SetupLevelChunk` (`0x180368f60`), which at `0x18036967a`–`0x180369693` takes a pointer from the biome manager (`+0x180`, next to the current biome at `+0x170`) and copies the string at its `+0xf0`. With no biome entered that pointer is null. The same kind of fault as Debug_Minimal (RE-014): a developer path that assumes a biome is set up.
+  - Ice Complex of the Debug Start Menu (run 5) **crashed** about 2 s into the load: access violation reading `0xf0`. The report's stack is `ALevelGenBaseActor::OnAssetsLoaded` (`0x18035d180`) → `ActivateStreamingBehavior` (`0x18033ca90`) → `ALevelGenRoomStreamingActor::Setup` (`0x1803688f0`) → `SetupLevelChunk` (`0x180368f60`), which at `0x18036967a`–`0x180369693` takes a pointer from the biome manager (`+0x180`, the current biome's config, next to the current biome at `+0x170`) and copies the string at its `+0xf0`, the config's `LevelLODSuffix` (RE-095). With no biome entered that pointer is null, and the read lands on `0xf0`. The same kind of fault as Debug_Minimal (RE-014): a developer path that assumes a biome is set up.
   - House 1 (run 6) opened the house map in boot mode 0; the only flag gained was `A1_AF_135_HouseA`.
   - So on a real profile these two buttons would wipe the story flags. The runs were in `Saved_RETest`; the live save and Steam's stats file did not change. The Theia run moved an achievement counter in that test profile (`GainClarity`).
 - **Read on 23 Dec:** why Resume showed (RE-089); what a missing map does (RE-088: no fall back inside the map loader, but the game's disconnect handling, which loads the boot map again); what Reset Save Game resets (RE-090); where the Benchmark button returns (RE-091); the debug settings' dead controls (RE-087).
@@ -1343,6 +1344,24 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180637bc0 0x180639240 0x1802c3540`; `python3 -I scripts/bp-index.py who bp.json SetOverrideBiome` (0 calls).
 - **Date:** 23 Dec 2026.
 
+### RE-095
+
+- **Question:** how does a room get loaded, shown, hidden and unloaded?
+- **Answer** (`ALevelGenRoomStreamingActor`, one actor per room; 82 of its 83 functions read, 19 of them in part):
+  - **Two counts decide** (`GetDesiredTargetState`, `0x180354220`). An active count (`+0x3bc`) and a visible count (`+0x3c0`). Visible count above zero: the room should be `Visible` (2). Else active count above zero: `Hidden` (1), which means loaded and not shown. Else `Unloaded` (0). `IncrementActiveCount`, `DecrementActiveCount`, `Show` and `Hide` change one count and react; `bNeverDecrementActiveCount` and `bNeverDecrementVisibleCount` block the way down.
+  - **One step at a time** (`ReactToPotentialNewDesiredState`, `0x180361ed0`). The state (`+0x3d4`) only moves to its neighbour, through a transition (`+0x3d5`: 1 loading, 2 showing, 3 hiding, 4 unloading), and nothing new starts while one runs. Each transition sets the levels' should-be-loaded or should-be-visible and ends in the matching level event: `OnLevelLoaded` → `Hidden`, `OnLevelShown` → `Visible`, `OnLevelHidden` → `Hidden`, `OnLevelUnloaded` → `Unloaded`, each only when every level of the room has got there, and each reacts again.
+  - **Ten events** a mod can bind: `OnRoomBeginLoad`, `OnRoomLoaded`, `OnRoomBeginShow`, `OnRoomShown`, `OnRoomBeginHide`, `OnRoomHidden`, `OnRoomBeginUnload`, `OnRoomUnloaded`, `OnRoomBeginShutdown`, `OnRoomShutdown` (`+0x300` to `+0x390`).
+  - **The levels.** A room is a list of chunks (`StreamingHandles`, `FLevelChunk`): the main level and each sublevel, every one a `ULevelStreamingDynamic` with a unique instance name, and for some a LOD level. At a load the room's sublevel selector picks the variant (`PrepareForLevelLoads`, RE-086) and answers per chunk whether to load it (`ShouldLoadLevel`) and later whether to show it (`ShouldShowLevel`). Chunks marked `NeverLODs` stay out of this: they are loaded once and leave only at shutdown.
+  - **Co-op.** With `Tourist.Online.UseLevelStreamingNetworkActor` (default on) the server writes each answer into a replicated cache entry (`FLevelLoadNetworkCacheEntry`: room, level name hash, `bLoadLevel`, `bShowLevel`, `bFullyCalculated`) and a client takes it from there, and a load waits until the network actor says the room can load (`BeginLoad`, `0x180342510`). `Tourist.Online.ClientLevelLoadDelay` (default 0) delays a client's loads.
+  - **Force reload.** `TriggerForceReload` makes the desired state `Unloaded` until the room has unloaded; then the counts decide again. The overseer's `ReloadRoom` and `ResetAndReloadRoom` use it. With the engine's `s.ForceGCAfterLevelStreamedOut` off, a room wanted again while it unloads is taken back without a reload (`HandleReloadingWithNoImmediateGC`, `0x180357e70`).
+  - **`IsLoaded` is not "loaded".** As compiled it is true only above `Hidden`, the same as `IsShown` (`0x1803595a0`). A loaded, hidden room answers false.
+  - **Who changes the counts.** The generator: `LoadInitialAndAlwaysVisibleRooms`, `ActivateConnectingRooms`, `DeactivateConnectingRooms`, `OnPlayerRoomChanged`, `OnStreamFocusSpatialCellChanged`, by a heuristic (`EStreamingHeuristic`: `Everything` 0, `TwoDeepConnections` 1, `Distance` 2, the default; generator `+0x338`). Also `ARoomOverseer::SpawnCategory`, and `TouristGameplayStatics.ModifyRoomActiveCountAtLocation`, which the mist elevator's Blueprint uses to keep a room in.
+  - **The in-game map** (`ULevelGenMapIngame`) answers which room something is in: `GetActorRoomIndex` goes by the actor's level and gives -1 for an actor in the persistent level; `GetPositionRoomIndex` goes by position through a bounds tree; `GetRoomIndexByName` ignores case; `GetRoomStreamingActorByIndex` gives the actor above.
+- **Not read:** the generator functions that change the counts (about 13 KB: which rooms each heuristic keeps); `Setup`, `SetupLevelChunk`, `SetupLevelLODs`, `DoBeginLoad`, `BeginShow` and `OnLevelShown` line by line; `AreAllRoomsShown`; the map's geometry (`ULevelGenMap`: 15 of 21 functions).
+- **Status:** read in code. Nothing here is tried from a mod.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180354220 0x180361ed0 0x180342510 0x180357e70`; the sheet [`classes/level-gen-rooms.md`](classes/level-gen-rooms.md); `python3 -I scripts/atlas.py enum atlas.json ERoomState EStreamingHeuristic`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1397,6 +1416,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-079: none of the hook points is tried from a mod; a co-op client. (The states a teleport waits for: RE-092.)
 - RE-092, RE-093: `BootDestinationEnvironment` line by line; the fully-unloaded handler's queue; what the game tags are.
 - RE-094: the prefix table's keys; whether `OverrideBiome` does anything useful from a mod.
+- RE-095: the generator's streaming policy (which rooms each heuristic keeps loaded and shown); the set-up and load functions line by line; a mod binding the room events.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.

@@ -62,7 +62,7 @@ Super class `AActor`, config `Game`.
 | `RemoveAllRoomsFromWorld()` | BlueprintCallable | `0x180365320` | 96 | calls ALevelGenRoomStreamingActor::AddAllLevelsToWorld |  |  |
 | `SetFinishedMap(Map: Object)` |  | `0x180367ab0` | 16 |  |  |  |
 | `SetRandomSeed(RandomSeed: Int)` | BlueprintCallable | `0x180368370` | 16 |  | read | Initialises the generator's random stream with the seed. |
-| `SetStreamingHeuristic(eHeuristic: Enum<EStreamingHeuristic>)` | BlueprintCallable | `0x1803684c0` | 48 |  |  |  |
+| `SetStreamingHeuristic(eHeuristic: Enum<EStreamingHeuristic>)` | BlueprintCallable | `0x1803684c0` | 48 |  | read | Stores the heuristic (`+0x338`: `Everything` 0, `TwoDeepConnections` 1, `Distance` 2, the default). On a template object without a spatial grid `Distance` becomes `TwoDeepConnections`. No shipped Blueprint calls it. |
 | `SetStreamingLODBehavior(eLODBehavior: Enum<EStreamingLODBehavior>)` | BlueprintCallable | `0x1803684f0` | 16 |  |  |  |
 | `SetTemplateByIndex(SetIndex: Int, IndexWithinSet: Int)` → Bool | Event BlueprintCallable BlueprintEvent | thunk `0x1806b9df0` | 198 | engine FFrame::Step, FFrame::StepExplicitProperty |  |  |
 | `Shutdown()` | BlueprintCallable | `0x18036a6f0` | 60 | calls ALevelGenBaseActor::Shutdown | read | `Shutdown` with no callback. |
@@ -115,7 +115,7 @@ Super class `AActor`, config `Game`.
 | `SpawnGeneratedLocators` (not reflected) | | `0x18036aaf0` | 433 | calls ULevelGenMapIngame::SpawnLocatorActors |  |  |
 | `StreamingHeuristic_Distance_Start` (not reflected) | | `0x18036b9b0` | 855 | calls ALevelGenBaseActor::LoadInitialAndAlwaysVisibleRooms, sub_1808959a6, sub_18040d740, sub_180145c10, UTouristMultiplayerStatics::IsHostingMultiplayer, sub_1800c7250, sub_1800f4cc0; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z, USpatialGrid::RegisterGridObjec… |  |  |
 | `StreamingHeuristic_Everything_Start` (not reflected) | | `0x18036bd10` | 448 | calls ALevelGenRoomStreamingActor::ReactToPotentialNewDesiredState, sub_1808959a6, sub_1800c7250, sub_1800f4cc0, AEnemyManager::AddNonEnemyThreatAggroed; engine ??8@YA_NUFNameEntryId@@W4EName@@@Z; names "::", "&ALevelGenBaseActor::OnInitialRoomLoaded" |  |  |
-| `StreamingHeuristic_TwoDeepConnections_Start` (not reflected) | | `0x18036bed0` | 151 | calls ALevelGenBaseActor::LoadInitialAndAlwaysVisibleRooms, sub_1808959a6, sub_18040d740, sub_180145c10; names "::", "&ALevelGenBaseActor::OnPlayerRoomChanged" |  |  |
+| `StreamingHeuristic_TwoDeepConnections_Start` (not reflected) | | `0x18036bed0` | 151 | calls ALevelGenBaseActor::LoadInitialAndAlwaysVisibleRooms, sub_1808959a6, sub_18040d740, sub_180145c10; names "::", "&ALevelGenBaseActor::OnPlayerRoomChanged" | read | `LoadInitialAndAlwaysVisibleRooms`, then binds `OnPlayerRoomChanged`: with this heuristic the rooms follow the player's room. |
 | `SyncGameThreadWithGenerator_Finalize` (not reflected) | | `0x18036bf70` | 63 | engine FGenericPlatformProcess::ReturnSynchEventToPool |  |  |
 | `SyncGameThreadWithGenerator_Initialize` (not reflected) | | `0x18036bfb0` | 64 | engine FGenericPlatformProcess::GetSynchEventFromPool |  |  |
 | `Tick` (not reflected) | | `0x18036c000` | 289 | calls ALevelGenRoomStreamingActor::IsReadyToBeGarbageCollected; engine AActor::Tick, UEngine::ForceGarbageCollection, AActor::SetActorTickEnabled |  |  |
