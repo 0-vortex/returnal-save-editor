@@ -8,7 +8,7 @@
    "layouts": 235,
    "firstVisits": 150,
    "defaults": 85,
-   "bytes": 1878903
+   "bytes": 2225774
   },
   {
    "slug": "crimson-wastes",
@@ -16,7 +16,7 @@
    "layouts": 203,
    "firstVisits": 200,
    "defaults": 3,
-   "bytes": 1219274
+   "bytes": 1424121
   },
   {
    "slug": "derelict-citadel",
@@ -24,7 +24,7 @@
    "layouts": 201,
    "firstVisits": 200,
    "defaults": 1,
-   "bytes": 1044114
+   "bytes": 1198020
   },
   {
    "slug": "echoing-ruins",
@@ -32,7 +32,7 @@
    "layouts": 301,
    "firstVisits": 300,
    "defaults": 1,
-   "bytes": 1636045
+   "bytes": 1894310
   },
   {
    "slug": "fractured-wastes",
@@ -40,7 +40,7 @@
    "layouts": 201,
    "firstVisits": 200,
    "defaults": 1,
-   "bytes": 1284935
+   "bytes": 1453758
   },
   {
    "slug": "abyssal-scar",
@@ -48,7 +48,7 @@
    "layouts": 202,
    "firstVisits": 200,
    "defaults": 2,
-   "bytes": 1261944
+   "bytes": 1466094
   }
  ],
  "groups": [
