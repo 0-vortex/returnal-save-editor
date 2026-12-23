@@ -120,9 +120,9 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 187 (0.3%; 0.8% by size) |
-| Reflected native classes | 934 | 40 (4.3%) |
-| Reflected native function names | 2,375 | 75 (3.2%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 207 (0.4%; 0.9% by size) |
+| Reflected native classes | 934 | 42 (4.5%) |
+| Reflected native function names | 2,375 | 87 (3.7%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
@@ -130,7 +130,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 91 findings, 31 are confirmed in game in whole or in part, 56 are read in code or files only, 4 are hypotheses.
+- **Understood, in this folder's sense, is narrower still:** of 94 findings, 31 are confirmed in game in whole or in part, 59 are read in code or files only, 4 are hypotheses.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -144,7 +144,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | # | Area | Classes | Named code | State on 23 Dec |
 |---|---|---|---|---|
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
-| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read but for its eight name getters; the transition manager read but for its two largest functions; the boot environment's 24 small functions read, 29 larger ones left. Blueprints: the door trigger and the old transition component read |
+| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started |
 | 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
@@ -210,6 +210,9 @@ New findings of this session (full records below):
 | [RE-089](#re-089) | The developer menu's Resume is hidden unless the validity save's flag is set at the moment the menu is shown; the 22 Dec files show a resume point was saved between the two showings | read in code; fits the files |
 | [RE-090](#re-090) | Reset Save Game resets all three saves in place: progress gone, settings kept, `BP_SaveGame`'s own variables and the validity save's version kept. It accounts for the 2,992-byte profile of 22 Dec | read in code; fits the files |
 | [RE-091](#re-091) | The developer menu's Benchmark button returns to a normal boot: it passes no screen class, so neither return flag is set | read in code; untested |
+| [RE-092](#re-092) | A boot environment reports each of its levels as away, transitioning or present, for loading and for visibility. A teleport's switch runs on the tick after the destination's boot layers are all shown | read in code |
+| [RE-093](#re-093) | What a boot environment loads and lets go of: boot layers by game tag, transient layers dropped once the generator has booted, global sublevels moved over from the old biome instead of reloaded, an unload delay while the landscape is busy | read in code |
+| [RE-094](#re-094) | `UBiomeManager` has a static `OverrideBiome` no shipped content sets; its four per-biome getters ignore the biome they are given; `GetBiomeLevelNameFromId` throws for a biome without a room prefix | read in code |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1298,6 +1301,48 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805c9620 0x1805a9e90 0x1805c3c40`; `python3 -I scripts/bp-index.py who bp.json StartBenchmark`. In game: launch 2 of [`developer-menus.md`](developer-menus.md), only if the button matters.
 - **Date:** 23 Dec 2026.
 
+### RE-092
+
+- **Question** (RE-079 left it open): which streaming states of the destination's boot layers does a teleport wait for?
+- **Answer:** all boot layers shown. The switch is booked for the next tick when the boot layers' `Visibility` state becomes `Present`.
+  - **The states** (`EStreamingAspect`: `Load` 0, `Visibility` 1; `EStreamingAspectState`: `Away` 0, `Transitioning` 1, `Present` 2). For one streaming level (`RequeryStreamingAspectState_Impl1`, `0x1802d2eb0`): `Away` when it is not wanted and not there, `Present` when it is wanted and there, `Transitioning` in between. "There" is a loaded level for `Load` and `IsLevelVisible` for `Visibility`. A level listed in `InitiallyHiddenLevels` that is loaded and rightly hidden counts as `Present` for visibility.
+  - **Combined** (`RequeryStreamingState`, `0x1802d2fc0`): per aspect the state every level shares, or `Transitioning` as soon as two differ. An environment keeps two such states: its boot layers (`+0x118`: `BootLayers` and `BootLayers_Transient`) and all its levels (`+0x168`: those and `GlobalSublevels`).
+  - **Reported** (`ReportStreamingState`, `0x1802ac9b0`): `UpdateLevelStreamingStates` is bound to each level's four streaming events (`RegisterAllLevelStreamingHooks`, `0x1802d0fa0`) and requeries both states. Each change is broadcast as (caller, aspect, old, new); a direct jump between `Away` and `Present` is sent as two changes through `Transitioning`.
+  - **What the transition manager does with them.** Boot layers (`0x1802d0360`): `Visibility` → `Present` books `SwitchToPendingBiome` for the next tick (`0x1802b3c70`, which checks that the environment's config is still the pending destination). For a destination made with `bInitiallyHidden` it is `Load` → `Present` instead. All levels (`0x1802d0130`): `Visibility` → `Away`, or `Load` from `Present` to `Transitioning`, forces a garbage collection on the next tick; `Load` → `Away` runs the fully-unloaded handler (`0x1802cc2a0`), which shuts the environment down and starts the next queued load request.
+  - **Shown or not** (`ShouldBeLoadedAndVisible`, `0x1800fdb00`): an environment has a load count (`+0x110`) and a visible count (`+0x114`). It is shown while the load count is above zero and the visible count is above zero. One made with `bInitiallyHidden` (`LoadAndShowBiome_Async`'s parameter, kept at `+0x1d0`) starts its visible count at -1 and counts as shown at zero. An entered biome is never made initially hidden (the entry passes false, `0x1802ba601`).
+- **Not read:** the fully-unloaded handler's queue and the replicated records it writes on a server; `BootDestinationEnvironment` line by line.
+- **Status:** read in code.
+- **Reproduce:** `python3 -I scripts/atlas.py enum atlas.json EStreamingAspect EStreamingAspectState`; `atlas.py skel atlas.json --full 0x1802d2eb0 0x1802d0360 0x1802b3c70 0x1800fdb00`; the sheet [`classes/biomes.md`](classes/biomes.md).
+- **Date:** 23 Dec 2026.
+
+### RE-093
+
+- **Question:** what does a biome's boot environment load, and when does it let go of it?
+- **Answer** (`UBiomeBootEnvironment`, every function read but two helpers):
+  - **What it creates** (`Init`, `0x1802ccd50`, and its helper `0x1802ad180`). One streaming level instance per entry of the config's `BootLayers` and `BootLayers_Transient`, and of its `GlobalSublevels` unless those will be inherited. An entry (`FBootLayerConfig`: `Level`, `bShouldStartVisible`, `RequiredGameTag`, `IgnoredGameTag`) is skipped when its required tag is set and not among the game's tags, or its ignored tag is among them. An entry with `bShouldStartVisible` off goes into `InitiallyHiddenLevels`. Each instance (`LoadLevelInstance_Deferred`, `0x1802cf4d0`) is a `ULevelStreamingDynamic` at the start room transform, created not loaded, not visible and not blocking.
+  - **Loading and showing are counted.** `LoadedCount_Increment` tells every level to load; `VisibleCount_Increment` from zero shows the boot layers except the initially hidden ones, and the global sublevels while `ShowGlobalSublevels` is on.
+  - **Transient boot layers leave after the generator has booted.** `TransientBootLayers_HideAndUnload_Permanent_Async` (`0x1802dbc60`) is called from the transition manager's generator-booted callback (`0x1802ad3f0`): each transient layer loses its streaming events, is hidden and told to unload, and moves to `UnloadedBootLayers_Transient`. From then on it does not count in the environment's states.
+  - **Global sublevels are moved, not reloaded, when the next biome can inherit them.** `CanInheritGlobalSublevels` (`0x1802b3fe0`) is true when the console variable `BiomeBootEnvironment.EnableInheritGlobalSublevels` is on (default on, registered as a cheat variable, `0x18001ae40`), a biome is current, and one of the new config's `InheritableGlobalSublevels` is the same package as one of the current environment's global sublevels. At the switch (`0x1802b9600`) `InheritGlobalSublevels` (`0x1802cc960`) then takes each matching level over: `ULevel::ApplyWorldOffset` by the difference of the two start positions, the new start transform on the streaming level, and the level changes lists. The old environment's shutdown no longer unloads it.
+  - **Unloading waits when the landscape is busy.** `RequestUnloadAllLevels(bNow)` (`0x1802d3480`) uses `UnloadDelay`, or `BusyLandscapeUnloadDelay` when a loaded level's runtime landscape is busy (`AHMQRuntimeLandscape`, its counter at `+0x4b8`). With a delay it starts a timer and comes back with `bNow`; without one it tells every level not to be loaded and forces a garbage collection on the next tick.
+  - **The end.** `Shutdown` gives the bin back, removes the streaming events and removes the levels from the world; `Shutdown_Force_Async` does that once everything reports unloaded.
+- **Not read:** `UnregisterAllLevelStreamingHooks` line by line; the numbers in an instance's name; `GetLevelPackageNameToLoad`'s suffix; what `UTouristGameplayStatics::GetGameTags` returns.
+- **Status:** read in code.
+- **Reproduce:** `python3 -I scripts/atlas.py sheet atlas.json --notes classes/notes.tsv UBiomeBootEnvironment`; `atlas.py skel atlas.json --full 0x1802b3fe0 0x1802cc960 0x1802d3480 0x1802dbc60`.
+- **Date:** 23 Dec 2026.
+
+### RE-094
+
+- **Question:** what do the biome manager's remaining functions do, and is there anything in them a mod should know?
+- **Answer:** three things.
+  1. **A static `OverrideBiome` that nothing sets.** `UBiomeManager::SetOverrideBiome` and `GetOverrideBiome` are static and Blueprint-callable; no shipped Blueprint or level script calls either. While it is set, `EnterBiome` (`0x1802b9259`) and `SetCurrentBiome` (`0x1802d6675`) record that biome as current in place of any real biome they are given; the config and the boot environment passed in stay as they are. `Initialize` (`0x1802cd090`) enters the override at once, but only in boot mode 0 (`SingleRoomPIE`). So it relabels the current biome; it does not change what is loaded.
+  2. **Four getters ignore their argument.** `GetBiomeBootEnvironment(Biome)`, `GetBiomeConfig(Biome)`, `GetBiomeLevelGen(Biome)` and `GetBiomeMap(Biome)` return the current biome's object (`+0x178`, `+0x180`, `+0x188`, `+0x190`) whatever biome is passed.
+  3. **One getter can crash.** `GetBiomeLevelNameFromId` (`0x1802c3540`) looks the biome up in a table of room-name prefixes built at start-up (`AF_`, `SW_`, `CI_`, `CD_`, `UR_`, `IC_`, `NM_`, `DM_`, `TT_`) and throws for a biome that has none. `GetBiomeDisplayNameFromId` answers `<UNKNOWN: name>` instead.
+  - Also: `GetCurrentBiome` is `+0x170`, the previous biome `+0x171`, `GetCurrentBiomeState` `+0x172`; `GetPerBiomeComponentsTag` is the name `BiomeComponents`.
+- **Not read:** which biome each prefix belongs to (the table's keys); the six plain name getters beyond their calls.
+- **Status:** read in code. Nothing here is tried from a mod.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180637bc0 0x180639240 0x1802c3540`; `python3 -I scripts/bp-index.py who bp.json SetOverrideBiome` (0 calls).
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1349,7 +1394,9 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-012: why only the Swamp boot can be suspended.
 - RE-088, RE-089, RE-090: one launch settles what the reading leaves (`developer-menus.md`, last section). RE-091: a second, only if the Benchmark button matters. RE-088 also leaves Join Game's time-out and `ShouldRemainInMapOnNetworkError` unread.
 - RE-071: demo mode in game, in a separate save folder; the `Beta` tag's test; the one native caller of `GetSKUTags`.
-- RE-079: none of the hook points is tried from a mod; which boot-layer states a teleport waits for; a co-op client.
+- RE-079: none of the hook points is tried from a mod; a co-op client. (The states a teleport waits for: RE-092.)
+- RE-092, RE-093: `BootDestinationEnvironment` line by line; the fully-unloaded handler's queue; what the game tags are.
+- RE-094: the prefix table's keys; whether `OverrideBiome` does anything useful from a mod.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.

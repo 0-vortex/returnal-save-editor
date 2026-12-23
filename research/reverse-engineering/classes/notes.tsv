@@ -29,7 +29,7 @@
 0x1802d68e0	read	Calls the shutdown variant of the transition system in use (1 or 2).
 0x1802d6920	read	State 3 (`Shutdown`), broadcast, shuts the generator down, clears generator and map.
 0x1802dd350	read	Requeries the `BootLayers` and `AllLevels` streaming states and reports each through `ReportStreamingState`.
-0x1802ac9b0	partly	Stores a new streaming state and broadcasts the delegate it is given when the state changed; the details of the comparison are not read.
+0x1802ac9b0	read	Compares a cached state with a new one, aspect by aspect, stores the new one and broadcasts the event it is given with (caller, aspect, old, new) for each change. A direct jump between `Away` and `Present` is sent as two changes through `Transitioning`. RE-092.
 0x1802b9430	read	Copies the suspend save's `BiomeTransitionData` into the manager (`+0x1d0` to `+0x228`) and enters that biome as a `Teleport`. RE-080.
 0x1802b95a0	read	Calls `EnterBiomeWithBin_Async` with bin -1 and `bTeleportPlayerToStartRoom` set. RE-038.
 0x1802b9e80	partly	Stores the destination; `WalkInDirect` and `WalkInPortal` run the switch at once, `Teleport` first boots the destination's environment. The middle part, which runs on a server for the walk-in types, is only skimmed. RE-079.
@@ -37,8 +37,8 @@
 0x1802b3820	read	Asks the asset manager to load the config's `LevelGeneratorClass`, with `SpawnGenerator` as the callback.
 0x1802acd30	read	Destroys dummy generators, spawns the generator, keeps it at manager `+0x178`, hands a saved layout over (RE-080) and calls `Boot_Async` with `OnGeneratorBooted`.
 0x1802ad3f0	read	Unloads the transient boot layers and sets the biome to `Running` with the generator and its map. RE-079.
-0x1802d0360	partly	Broadcasts the manager's own delegate and, for some states, sets a next-tick timer that runs the switch. Which states: not read. RE-079.
-0x1802d0130	partly	Like the boot-layer callback, with two other next-tick callbacks; not read further.
+0x1802d0360	read	Broadcasts the manager's own boot-layers delegate. Then, for a destination that is not initially hidden: when the `Visibility` aspect becomes `Present`; for an initially hidden one: when the `Load` aspect becomes `Present`; it books the switch for the next tick. RE-092.
+0x1802d0130	read	Broadcasts the manager's own all-levels delegate. `Visibility` to `Away`, or `Load` from `Present` to `Transitioning`: a forced garbage collection next tick. `Load` to `Away`: next tick it calls the fully-unloaded handler (`0x1802cc2a0`). RE-092.
 0x1803597b0	read	Refreshes the level-gen parameters from the profile, broadcasts `OnLevelGenParametersLoaded`, then loads: a held layout path, else a forced seed, else a chosen file. RE-004, RE-081.
 0x180368370	read	Initialises the generator's random stream with the seed.
 0x180342740	partly	In the Shelter boot mode enters its own biome; calls `AActor::BeginPlay`; ends in `KickoffGeneratorLoad`. The part in between is not read. RE-079.
@@ -100,14 +100,14 @@
 0x1806382f0	read	Returns `DestinationBootEnvironment` (`+0x98`); the work is in the thunk.
 0x1802cdf70	read	Finds or creates a boot environment for a biome config in `BootEnvironmentPreloaders` (`+0x118`). To keep it: adds one to its load count (`+0x110`) and instructs it to load all levels. To release it: takes one off and requests the unload.
 0x1802cbf60	partly	Returns 2 when no destination is pending. Otherwise hides the destination environment, takes one off its load count, requests the unload and releases its bin; the bin bookkeeping is not read.
-0x1802ce6a0	partly	The teleport path of an entry and the body of `LoadAndShowBiome…`: creates the destination's boot environment, takes a bin or a biome anchor for it, binds the two streaming callbacks, instructs it to load and shows it. Seen through its calls only; 3,630 bytes not read line by line.
+0x1802ce6a0	partly	The teleport path of an entry and the body of `LoadAndShowBiome…`. A pending environment with the same config (and id) is reused: told to load, states updated, visible count up. Another pending one is asked to unload first. Otherwise it creates the destination's boot environment at a requested bin or at a biome anchor (`GetBiomeAnchor`), on a server also writes a replicated record with a new GUID, binds the two streaming callbacks, instructs the environment to load and raises its visible count. Its last argument is `bInitiallyHidden`. Seen through its calls; 3,630 bytes not read line by line.
 0x1800d4540	read	Returns the biome config (`+0x50`).
 0x1800d5bb0	read	Returns the bin it was given (`+0x108`).
 0x1800d5fe0	read	Copies the config's `LevelGeneratorClass` reference out.
 0x1800dace0	read	Returns its id (`+0x1cc`).
 0x1800dfbe0	read	Returns the flag set by `ShowGlobalSublevels` (`+0x10d`).
 0x1800fdaf0	read	True while the load count (`+0x110`) is above zero.
-0x1800fdb00	partly	True when it should be loaded and the visible count (`+0x114`) or a flag (`+0x1d0`) says shown; the exact test is not decoded.
+0x1800fdb00	read	True when the load count (`+0x110`) is above zero and either the visible count (`+0x114`) is above zero, or the environment was made initially hidden (`+0x1d0`) and the count is exactly zero. An initially hidden environment starts at -1, so one request to show it is enough. RE-092.
 0x180107310	read	Returns the flag `+0x1c8`.
 0x1802c29b0	read	A copy of the cached state of all its levels (`+0x168`).
 0x1802c3a50	read	A copy of the cached state of its boot layers (`+0x118`).
@@ -127,13 +127,13 @@
 0x1802e00d0	read	Jumps to `VisibleCount_Reset_Internal`.
 0x1802dfe10	read	Takes one off the visible count (`+0x114`); when nothing wants it shown any more, makes every level of its three lists not visible. Then updates the streaming states.
 0x1802dff20	read	Adds one to the visible count; from zero it makes its boot-layer levels visible, except those listed at `+0xe0`, and its global sublevels too while `+0x10d` is set. Then updates the streaming states.
-0x1802e00e0	partly	Sets the visible count to the value given and makes every level not visible, then updates the streaming states; how the flag `+0x1d0` changes the value is not decoded.
+0x1802e00e0	read	Sets the visible count to zero, or to -1 for an initially hidden environment, makes every level of its three lists not visible and updates the streaming states.
 0x1802cd4e0	read	Clears a waiting unload timer (`+0x1c0`) and tells every level of its three lists that it should be loaded.
 0x1802d7e20	read	Marks itself shut down (`+0x10c`), gives its bin back to the transition manager, removes its streaming callbacks and removes all its streaming levels from the world.
 0x1802d8010	read	Shuts down at once if all its levels are already unloaded. Otherwise it marks itself, binds `Shutdown_Force_Async_ConsiderFinish` to its all-levels event, hides everything, drops the load count to zero and requests the unload.
-0x1802d81d0	partly	When the unload is reported done it sets a next-tick timer whose callback (`0x1802b3c60`, not read) finishes the shutdown.
-0x1802b4d10	partly	Takes the next id from a static counter, makes a new `UBiomeBootEnvironment` named `BootEnvironment_…`, asks `CanInheritGlobalSublevels` and calls `Init`. The name's parts are not decoded.
-0x1802ccd50	partly	Stores the transition manager (`+0x100`), the bin (`+0x108`), the config (`+0x50`), the generator class reference, the inherit flag (`+0x1c8`) and the id (`+0x1cc`); creates its level instances with a helper (`0x1802ad180`, not read), the global sublevels only when it does not inherit them; registers the streaming callbacks.
+0x1802d81d0	partly	When the unload is reported done it sets a next-tick timer whose callback (`0x1802ac3f0`) unbinds this function from the all-levels event and calls `Shutdown`. The callback's bookkeeping is skimmed.
+0x1802b4d10	partly	Static. Takes the next id from a static counter, makes a new `UBiomeBootEnvironment` named `BootEnvironment_…`, asks `CanInheritGlobalSublevels` and calls `Init`, passing its `bInitiallyHidden` on. The name's parts are not decoded.
+0x1802ccd50	read	Stores the transition manager (`+0x100`), the bin (`+0x108`), the config (`+0x50`), the generator class reference, the start room transform (`+0xb0`), the inherit flag (`+0x1c8`), the initially-hidden flag (`+0x1d0`, which also starts the visible count at -1) and the id (`+0x1cc`). Creates the level instances of the config's boot layers and transient boot layers, and of its global sublevels unless they will be inherited; registers the streaming events. RE-093.
 0x1802c7690	partly	Builds the package name a level instance is loaded under, from the level's path, its short name and a suffix; the suffix is not decoded.
 0x180343300	read	Keeps the completion callback it is given (`+0x520`); `FinishedLoading` calls it.
 0x180359af0	partly	Sets the status `Loading Generator`, makes the map object (`+0x5a0`) and asks the asset manager to load every `LevelGenRoomInfo` asset; `OnGeneratorLoaded` runs when they are in.
@@ -189,3 +189,54 @@
 0x1805c9620	read	`StartBenchmark(ScreenClass)`: stores the class as the screen to return to, pops every screen, opens the benchmark map, and sets `bBenchmarkLaunchedFromSettings` only for a class other than the boot video settings (`0x1805c9834`). With no class nothing is set. RE-091.
 0x1805a9e90	partly	`EndBenchmark`: stops the measuring and clears `bIsInBenchmarkScene`; only with a stored screen class (`0x1805a9ee2`) does it go on to reopen that screen. The reopening half is not read. RE-091.
 0x1805c3c40	read	`ReturnToBoot`: clears the profile's `bGraphicSettingsDone` and returns to the boot map. Called only by `WBP_VideoBootSettings`. RE-091.
+0x1802c36a0	read	Goes through its three level lists and returns the first streaming level whose package name contains the text given; null when none does. Despite the name it searches the transient layers and the global sublevels too.
+0x1802c38a0	read	The cached boot-layers state (`+0x118`) for one aspect (`Load` 0 or `Visibility` 1): `Away` 0, `Transitioning` 1 or `Present` 2. RE-092.
+0x1802c2800	read	The cached all-levels state (`+0x168`) for one aspect. RE-092.
+0x180634e80	read	Returns `StartRoomTransform`.
+0x1800da960	read	Copies `StartRoomTransform` (`+0xb0`) out.
+0x180635170	read	Calls the native of the same name.
+0x1806353f0	read	Returns the flag `+0x1c8`.
+0x1802cdb90	read	False for a missing actor. Otherwise true when the actor's level is the loaded level of one of the environment's streaming levels, in any of its three lists.
+0x180108f80	read	Generated accessor for a private property: returns the member's byte offset.
+0x180108fb0	read	Generated accessor for a private property: returns the member's byte offset.
+0x180109680	read	Generated accessor for a private property: returns the member's byte offset.
+0x1801097d0	read	Generated accessor for a private property: returns the member's byte offset.
+0x180109980	read	Generated accessor for a private property: returns the member's byte offset.
+0x18010a010	read	Generated accessor for a private property: returns the member's byte offset.
+0x18010a160	read	Generated accessor for a private property: returns the member's byte offset.
+0x1802b3fe0	read	Static. False unless the console variable `BiomeBootEnvironment.EnableInheritGlobalSublevels` is on (default on, marked cheat) and a biome is current. Then true when one of the new config's `InheritableGlobalSublevels` resolves to the same package as one of the current environment's global sublevels. RE-093.
+0x1802c2720	read	One array of all its streaming levels: boot layers (`+0x58`), transient boot layers (`+0x68`), global sublevels (`+0x78`).
+0x1802cc960	read	Takes over global sublevels from the environment it is given. For each of that environment's global sublevels that matches one of this config's inheritable ones by package: moves the loaded level by the difference of the two start positions (`ULevel::ApplyWorldOffset`), gives the streaming level this environment's start transform, adds it to this environment's list and removes it from the other's. Nothing is reloaded. Called at the switch. RE-093.
+0x1802cf4d0	read	Static. Makes a `ULevelStreamingDynamic` named `UBiomeBootEnvironment_…_LevelInstance_…` for a level reference: package to load from `GetLevelPackageNameToLoad`, the transform given, a random debug colour, not loaded, not visible, not blocking; adds it to the world. The numbers in the name are not decoded. RE-093.
+0x1802ad180	read	Init's helper. For each `FBootLayerConfig` of a config list: skipped when its `RequiredGameTag` is set and not among the game's tags, or its `IgnoredGameTag` is among them; otherwise a deferred level instance at the start room transform, with its priority set, added to the list given, and to `InitiallyHiddenLevels` when `bShouldStartVisible` is off. RE-093.
+0x1802d0fa0	read	Binds `UpdateLevelStreamingStates` to the four events (loaded, unloaded, shown, hidden) of every streaming level in its three lists.
+0x1802dc900	partly	The reverse of the register, by its size and its four uses of the same function name; not read line by line.
+0x1802d2eb0	read	One level's state for one aspect. `Load`: `Away` when it should not be loaded and has no loaded level, `Present` when it should and has one, else `Transitioning`. `Visibility`: the same with should-be-visible and is-visible; a level in `InitiallyHiddenLevels` that is loaded and rightly hidden counts as `Present`. RE-092.
+0x1802d3260	read	One level's state as a map from aspect to state, by two calls of `RequeryStreamingAspectState`.
+0x1802d2fc0	read	The state of several level lists: per aspect the state all levels share, or `Transitioning` as soon as two differ. RE-092.
+0x1802d3480	read	`RequestUnloadAllLevels(bNow)`. Takes `UnloadDelay`; if a loaded level's runtime landscape is busy it takes `BusyLandscapeUnloadDelay` instead, marks itself as delaying and drops `bNow`. While delaying with a delay above zero and not `bNow`: starts a timer of that length, unless one is running, whose end calls this again with `bNow`. Otherwise: clears the timer, tells every level it should not be loaded, and on the next tick forces a garbage collection (twice, a tick apart, for an initially hidden environment). RE-093.
+0x1802b3df0	read	The delay timer's end: `RequestUnloadAllLevels(true)` if the environment still exists.
+0x1802ad530	read	Next tick after an unload request: `GEngine->ForceGarbageCollection(false)`; for an initially hidden environment it books one more for the tick after.
+0x1802dbc60	read	For every transient boot layer: unbinds the four streaming events, makes it not visible and not to be loaded. Then moves them all to `UnloadedBootLayers_Transient` (`+0xf0`) and empties `BootLayers_Transient`, so they no longer count in the environment's states. Called once the generator has booted. RE-093.
+0x1802b3c70	read	The booked switch: if manager and environment still exist and the environment's config is the pending destination's, `SwitchToPendingBiome`.
+0x1802cc2a0	partly	A target biome has fully unloaded. On a server it writes two replicated transition records on the game state with a new GUID. It shuts the environment down, clears the manager's pending environment and starts the next queued load request through `BootDestinationEnvironment`. Seen through its calls; the queue and the records are not decoded.
+0x1802c2fa0	partly	Collects the registered `UBiomeAnchor` components whose transition type and side are the ones asked and whose `BiomeTransitionIds` hold the id (a `Source` anchor must list ids, a call for `Source` must give one: both cases log an error). Several matches are told apart by `PlayerStartUsageOrder` and the player index. The choice among several is not decoded.
+0x180637bc0	read	Ignores the biome it is given: returns the current biome's boot environment (`+0x178`). RE-094.
+0x180637c50	read	Ignores the biome it is given: returns the current biome's config (`+0x180`). RE-094.
+0x180637e10	read	Ignores the biome it is given: returns the current biome's generator (`+0x188`). RE-094.
+0x180637fb0	read	Ignores the biome it is given: returns the current biome's map (`+0x190`). RE-094.
+0x180638160	read	Returns the transition manager (`+0x168`).
+0x1806381d0	read	Returns the current biome (`+0x170`).
+0x1806382d0	read	Returns the current biome's state (`+0x172`).
+0x180638310	read	Returns the static `OverrideBiome` (`0x180f4df88`). RE-094.
+0x180639240	read	Sets the static `OverrideBiome`. No shipped Blueprint or level script calls it. RE-094.
+0x180638330	read	Returns a static name set at start-up: `BiomeComponents`.
+0x18010a610	read	Generated accessor for a private property: returns the member's byte offset.
+0x1802c35d0	read	The `EBiome` enum's name for an id, as a name.
+0x1802c3630	partly	As `GetBiomeNameFromId`, as a string; by its calls.
+0x1802c3df0	partly	`GetBiomeNameFromId` of the current biome; by its calls.
+0x1802c3e60	partly	`GetBiomeNameStringFromId` of the current biome; by its calls.
+0x1802c2560	partly	The enum names of ids 0 to 14, as names; by its calls.
+0x1802c23f0	partly	The enum names of ids 0 to 14, as strings; by its calls.
+0x1802c3540	read	Looks the id up in a static table of room-name prefixes built at start-up (`AF_`, `SW_`, `CI_`, `CD_`, `UR_`, `IC_`, `NM_`, `DM_`, `TT_`). An id that is not in the table throws `invalid unordered_map<K, T> key`: a crash, not an empty answer. RE-094.
+0x1802c33e0	read	Looks the id up in a static table of display texts built at start-up (keys `Biome.AlienForest` … in the namespace `Menu`, texts like `ALIEN FOREST`); an id without an entry gives `<UNKNOWN: name>`.
