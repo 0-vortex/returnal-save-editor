@@ -8,7 +8,7 @@
    "layouts": 384,
    "listed": 300,
    "defaults": 84,
-   "bytes": 3384168
+   "bytes": 3425325
   },
   {
    "slug": "crimson-wastes",

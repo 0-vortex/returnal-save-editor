@@ -10,7 +10,9 @@
 // - the route from the start room to the boss: the shortest walk through used doors (and the inferred links of
 //   the layout catalog), or for Derelict Citadel and Abyssal Scar the first-visit route through the tower climb or
 //   the Delphic Visor, as the catalog defines it (detourOf). A layout with no boss room (Fractured Wastes) gets the
-//   shortest tour of its BiomeKey rooms that ends at the biome exit: an assumption, not checked;
+//   shortest tour of its BiomeKey rooms that ends at the biome exit: an assumption, not checked. Overgrown Ruins'
+//   true biome 1 gets the cheapest walk through the stops its boss needs, with the teleporters, as a runner gave
+//   them (bossStopsOf); its metres are the ones walked, and the route jumps where it teleports;
 // - hops and metres to the boss, along the route, and to each biome exit;
 // - what the layout puts on its locators (pickups, chests, elite enemies), with the room each one is in and where;
 // - geo: each room's position and turn, and each used door with the two rooms it links and where it is (cm, world space).
@@ -21,7 +23,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import {
   detourOf, hasTag, loadTypes, parseFile, parseLayout, spawnsOf, startOf, walk,
-  type LayoutFile,
+  type Layout, type LayoutFile,
 } from '../../cut-content/scripts/layouts'
 
 /** The story states whose every layout is listed: each biome's first visit (all of its story flags unset) and, for
@@ -58,6 +60,36 @@ function pathTo(parent: number[], to: number): number[] {
 
 const cm = (v: number | undefined): number => Math.round(v ?? 0)
 
+/** Overgrown Ruins' rooms with a teleporter: BP_Teleport_C, or BP_TeleportRoomCleared_C once the room is cleared (the
+ * room contents, contents.tsv of the rooms workbook). */
+const AF_TELEPORTERS = new Set(['af_altar_bosskey_01', 'af_boss_01', 'af_exitcitadel_00', 'af_eyeoftruth_00', 'af_forestconnector_01',
+  'af_forestconnector_02', 'af_preboss_02', 'af_reward_00', 'af_reward_pool', 'af_reward_weaponupgrade', 'af_reward_opened',
+  'af_shophub_00', 'af_flat_00', 'af_vistadrop_00', 'af_well_00'])
+
+/** A teleport's cost in metres, to weigh it against walking when choosing a route: 5 to 10 s (a runner), about 7.5 s
+ * at 8 m/s (an assumption). */
+const TELEPORT_M = 60
+
+/**
+ * Overgrown Ruins' true biome 1 (story state 100100000000): the stops its boss needs, as a runner gave them (the
+ * user, 23 Dec 2026). AF_Altar_00 unlocks the xeno device at AF_Reward_opened; AF_ExitDesert_00, the portal room,
+ * holds the melee sword, and AF_Altar_BossKey_01 opens the boss only after it; AF_Reward_Sacrifice, in the layouts
+ * that have one, holds the item that altar needs. After the sword a run teleports rather than walking back, so the
+ * layout's teleporter rooms come too. null for any other story state, or a layout without those rooms.
+ */
+function bossStopsOf(l: Layout, generator: string, folder: string): { stops: number[]; before: [number, number]; bossKey: number; sacrifice: boolean; teleporters: Set<number> } | null {
+  if (generator !== 'AlienForest' || folder !== '100100000000') return null
+  const find = (re: RegExp): number => l.rooms.findIndex((r) => re.test(r.name))
+  const altar = find(/^AF_Altar_00$/i)
+  const opened = find(/^AF_Reward_opened$/i)
+  const desert = find(/^AF_ExitDesert/i)
+  const sacrifice = find(/^AF_Reward_Sacrifice/i)
+  const bossKey = find(/^AF_Altar_BossKey/i)
+  if (altar < 0 || opened < 0 || desert < 0 || bossKey < 0) return null
+  const teleporters = new Set(l.rooms.map((r, k) => (AF_TELEPORTERS.has(r.name.toLowerCase()) ? k : -1)).filter((k) => k >= 0))
+  return { stops: [altar, opened, desert, ...(sacrifice >= 0 ? [sacrifice] : [])], before: [altar, opened], bossKey, sacrifice: sacrifice >= 0, teleporters }
+}
+
 /** One layout of a file, as a JSON-ready record. */
 function analyse(generator: string, folder: string, variant: string, f: LayoutFile, index: number, types: Map<string, string>, extra: boolean): Record<string, unknown> {
   const l = parseLayout(f.payload(index), true)
@@ -73,7 +105,64 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
   let routeHops: number | null = null
   let routeMetres: number | null = null
   let keyTour = ''
-  if (boss !== undefined && w.hops[boss]! >= 0) {
+  let bossStops = ''
+  const needs = bossStopsOf(l, generator, folder)
+  if (boss !== undefined && w.hops[boss]! >= 0 && needs) {
+    // The stops in the order of lowest cost that keeps AF_Altar_00 before AF_Reward_opened, then the boss key's
+    // altar and the boss. A leg walks, or walks to a teleporter and jumps to one already passed (TELEPORT_M each).
+    const walks = new Map<number, ReturnType<typeof walk>>([[start, w]])
+    const from = (a: number): ReturnType<typeof walk> => { if (!walks.has(a)) walks.set(a, walk(l, a, typeOf)); return walks.get(a)! }
+    type Leg = { cost: number; hops: number; metres: number; rooms: number[]; teleports: number }
+    const leg = (a: number, b: number, passed: Set<number>): Leg | null => {
+      const wa = from(a)
+      let best: Leg | null = wa.hops[b]! >= 0 ? { cost: wa.metres[b]!, hops: wa.hops[b]!, metres: wa.metres[b]!, rooms: pathTo(wa.parent, b), teleports: 0 } : null
+      for (const u of passed) {
+        if (!needs.teleporters.has(u)) continue
+        const wu = from(u)
+        if (wu.hops[b]! < 0) continue
+        for (const t of needs.teleporters) {
+          if (t === u || wa.hops[t]! < 0) continue
+          const metres = wa.metres[t]! + wu.metres[b]!
+          if (!best || metres + TELEPORT_M < best.cost) {
+            best = { cost: metres + TELEPORT_M, hops: wa.hops[t]! + wu.hops[b]!, metres, rooms: [...pathTo(wa.parent, t), ...pathTo(wu.parent, b)], teleports: 1 }
+          }
+        }
+      }
+      return best
+    }
+    const orders = (rest: number[]): number[][] => (rest.length ? rest.flatMap((k) => orders(rest.filter((x) => x !== k)).map((o) => [k, ...o])) : [[]])
+    let best: { order: number[]; cost: number; hops: number; metres: number; rooms: number[]; teleports: number } | null = null
+    for (const order of orders(needs.stops)) {
+      if (order.indexOf(needs.before[0]) > order.indexOf(needs.before[1])) continue
+      const way = [start, ...order, needs.bossKey, boss]
+      const passed = new Set<number>([start])
+      const sum = { order, cost: 0, hops: 0, metres: 0, rooms: [] as number[], teleports: 0 }
+      let ok = true
+      for (let s = 1; s < way.length && ok; s++) {
+        const g = leg(way[s - 1]!, way[s]!, passed)
+        if (!g) { ok = false; break }
+        sum.cost += g.cost
+        sum.hops += g.hops
+        sum.metres += g.metres
+        sum.teleports += g.teleports
+        sum.rooms.push(...g.rooms)
+        for (const k of g.rooms) passed.add(k)
+      }
+      if (ok && (!best || sum.cost < best.cost || (sum.cost === best.cost && sum.hops < best.hops))) best = sum
+    }
+    if (best) {
+      route = best.rooms
+      routeHops = best.hops
+      routeMetres = best.metres
+      bossStops = [...best.order, needs.bossKey].map((k) => `${l.rooms[k]!.name} (room ${k})`).join(' > ')
+        + `; ${best.teleports} teleport${best.teleports === 1 ? '' : 's'}`
+        + (needs.sacrifice ? '' : "; this layout has no AF_Reward_Sacrifice, and where the boss key's item comes from is not known")
+    } else {
+      route = pathTo(w.parent, boss)
+      routeHops = w.hops[boss]!
+      routeMetres = w.metres[boss]!
+    }
+  } else if (boss !== undefined && w.hops[boss]! >= 0) {
     if (detour) {
       const fromWay = walk(l, detour.resume, typeOf)
       if (w.hops[detour.via]! >= 0 && fromWay.hops[boss]! >= 0) {
@@ -125,7 +214,7 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
     start, boss: boss ?? null,
     bossHops: boss !== undefined && w.hops[boss]! >= 0 ? w.hops[boss] : null,
     bossMetres: boss !== undefined && w.metres[boss]! >= 0 ? w.metres[boss] : null,
-    via: detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : '',
+    via: detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : bossStops ? `boss stops: ${bossStops}` : '',
     route, routeHops, routeMetres,
     exits: exits.map((k) => ({ room: k, name: l.rooms[k]!.name, hops: w.hops[k], metres: w.metres[k] })),
     locators: spawnsOf(l).map((s, i) => [s.room, s.type, s.actor, cm(places[i]?.X), cm(places[i]?.Y), cm(places[i]?.Z)] as const)
