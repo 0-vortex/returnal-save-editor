@@ -5,6 +5,27 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.11.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.10.0...v1.11.0) (2026-12-23)
+
+### 🍕 Features
+
+* **research:** layout viewer for the story layouts runners play ([fe83e41](https://github.com/0-vortex/returnal-save-editor/commit/fe83e41d29c7e23bda2419eccdc97154abb1e440))
+* publish the layout viewer with the site at /layouts ([57f752e](https://github.com/0-vortex/returnal-save-editor/commit/57f752eaceb6e7b5ed9e53c2c1107b40f178ef09))
+* **research:** the layout viewer draws like the in-game map ([575a2c5](https://github.com/0-vortex/returnal-save-editor/commit/575a2c59e8fb3caacff5a43cff90a23431f5b958))
+* **research:** the layout viewer opens on the route, and icons scale with the zoom ([6f553c6](https://github.com/0-vortex/returnal-save-editor/commit/6f553c64c71773e779bbf9340a1ca9d88170f3f2))
+
+### 🐛 Bug Fixes
+
+* **re:** MegaDebug 0.1.1, key moved from F9 to F2 ([d229cc6](https://github.com/0-vortex/returnal-save-editor/commit/d229cc62bd6bb1625b6dd9fc714d62ecec4fa48c))
+
+### 📝 Documentation
+
+* **re:** Mega Debug and the cheat manager, read; a mod to open the menu (RE-105, RE-106) ([2151b4b](https://github.com/0-vortex/returnal-save-editor/commit/2151b4bdfb1597d7dbc83c919c71e1579929eea4))
+* **re:** on-screen text, the cycle timer, live values and hookable events (RE-101 to RE-104) ([e13f168](https://github.com/0-vortex/returnal-save-editor/commit/e13f168ec50dc842f427f92de33104a3090ad2ac))
+* **re:** rooms from activation to spawn, room persistence, the encounter deck (RE-110 to RE-112) ([c8fc223](https://github.com/0-vortex/returnal-save-editor/commit/c8fc223ea2ce3f9427556f422da970259327c2f7))
+* **re:** the five kinds of flag and where each is stored (RE-109) ([acc9852](https://github.com/0-vortex/returnal-save-editor/commit/acc9852b717b0579a8ad9861317677cd1c477b8f))
+* **re:** the game state's states and the transient save (RE-107, RE-108) ([1b5d485](https://github.com/0-vortex/returnal-save-editor/commit/1b5d485ee000c2fc6f15293b0644e3c4e4550806))
+
 ## [1.10.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.9.0...v1.10.0) (2026-12-23)
 
 ### 🍕 Features
