@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.16.2](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.1...v1.16.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **layouts:** Overgrown Ruins' relay rooms lock down every time ([eab13f1](https://github.com/0-vortex/returnal-save-editor/commit/eab13f1d7908734ff6402451176078f605d14aa3))
+
 ## [1.16.1](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.0...v1.16.1) (2026-12-23)
 
 ### 🐛 Bug Fixes
