@@ -2,7 +2,7 @@
 
 This folder holds every finding read out of the game itself: its binaries, reflection data, Blueprints, configs and assets. One session owns it. The other research folders ([`../cut-content`](../cut-content/README.md), [`../layout-newgame`](../layout-newgame/README.md), [`../rooms`](../rooms/README.md)) run the in-game tests and link here for how the game works.
 
-**Scope now (the user, 22 Dec 2026):** start-up and boot, from the process's launch options to the first biome. The whole game is to be reversed in time; other areas are indexed here as they were found. One exception so far: the weapon-trait questions of the SpeedrunKit research (RE-060 to RE-063), taken on 22 Dec 2026.
+**Scope now (the user, 23 Dec 2026):** advance coverage. First what the other sessions are touching (layouts and biome entry, saves and suspend, the game state, rooms, weapon traits), then what is next to it. Game code and Blueprints first; assets, animations and scenes later, when there is enough control of the game to want new ones. Before that (22 Dec) the scope was start-up and boot, from the launch options to the first biome. One exception so far: the weapon-trait questions of the SpeedrunKit research (RE-060 to RE-063), taken on 22 Dec 2026.
 
 The aim is to understand the game and use its own mechanisms (console variables, commands, functions as the game and its Blueprints call them), so that a run can be reproduced between sessions, machines and people with as little modification as possible.
 
@@ -63,6 +63,7 @@ In [`scripts/`](scripts), all read-only and with no dependencies beyond Xcode's 
 | `xref.py DLL.asm VA…` | Every call, jump or RIP-relative reference to an address in a full listing, with the function it sits in. |
 | `iatrefs.py DLL TEXT…` | The import-table slot of every import whose name contains TEXT, and every place in the code that loads that slot: who uses an imported symbol, without a full listing. |
 | `coverage.py DLL [--tree DIR] FINDINGS.md…` | How much of the game the findings point into: native functions cited, reflected classes and Blueprints named, findings by status. See [Coverage](#coverage). |
+| `atlas.py build DLL LISTING OUT.json`, then `areas`, `sheet`, `skel`, `fn`, `enum`, `find` | A map of the whole module from its reflection data and a full listing: classes, properties with offsets, functions with their code, structs, enums, and what each function calls. `skel` prints a function without the bookkeeping. See [Coverage](#coverage). |
 | `launch-options.py MODULE…` | Every call to UE's command-line parsers (`FParse::Param`, `Value`, `Bool`) and the game's own wrappers, with the option text passed. |
 | `bp.sh DUMP.txt Function` | One Blueprint function's bytecode from an asset dump, as `offset: statement`. |
 | `bp-trace.py DUMP.txt [Event…]` | Follows an event through the ubergraph (jumps, sequences, delays) and prints the statements it can reach; with no name, every event of the package. |
@@ -129,7 +130,28 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
 - **Understood, in this folder's sense, is narrower still:** of 83 findings, 30 are confirmed in game in whole or in part, 49 are read in code or files only, 4 are hypotheses.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
-- **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> README.md developer-menus.md`.
+- **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
+
+### How coverage advances
+
+- **The map.** `scripts/atlas.py` reads the whole game module once: 885 reflected classes with their super class, properties (type and byte offset) and 5,589 functions (flags, parameters, exec thunk, and for 4,036 of them the code they run), 464 structs, 254 enums with their values, and 41,255 code functions with what each calls and names. It is extracted, not interpreted, and takes seconds to rebuild.
+- **The sheets.** [`classes/`](classes/README.md) has one sheet per area, built from the map. Each function's row ends in two columns that only a reading fills: **Read** (`read` or `partly`) and **What it does**, kept in [`classes/notes.tsv`](classes/notes.tsv). A class is covered when every row is read.
+- **Reading.** `atlas.py skel` prints a function without the bookkeeping (calls by name, tests and jumps, field and string uses), which is what the notes are written from. A claim that matters still becomes a finding here, with its evidence.
+- **Order** (the user, 23 Dec 2026): what is being touched first.
+
+| # | Area | Classes | Named code | State on 23 Dec |
+|---|---|---|---|---|
+| 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | 23 of 28 functions read; the five left write layout files (the developers' offline generator) |
+| 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); 15 functions noted |
+| 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | three functions noted |
+| 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078) |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters |
+| 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
+| 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
+| then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
+| later | Interface, audio, animation, cinematics; assets, animations, scenes | | | not planned |
+
+- **Blueprints** follow the same order: for each area the Blueprints that drive its classes. An index of all 5,576 Blueprint packages (parent class, functions, native functions called) is the next tool to build.
 
 ## Index
 

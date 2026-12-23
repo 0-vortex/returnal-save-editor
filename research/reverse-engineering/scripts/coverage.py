@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How much of the game the findings point into. Read-only.
 
-  python3 -I coverage.py DLL [--tree UNPACKED_DIR] FINDINGS.md [MORE.md ...]
+  python3 -I coverage.py DLL [--tree UNPACKED_DIR] [--notes classes/notes.tsv] FINDINGS.md [MORE.md ...]
 
 Four counts, all against the text of the findings files:
   1. native functions: the module's functions from its unwind table (.pdata: every function with a
@@ -9,7 +9,8 @@ Four counts, all against the text of the findings files:
   2. reflected classes and functions (the module's exported StaticClass getters and exec thunks)
      whose name appears in the findings;
   3. with --tree: Blueprint-named packages (BP_, WBP_, BPC_, ...) of the unpacked tree whose name appears;
-  4. the findings of the first file's index tables, by status.
+  4. the findings of the first file's index tables, by status;
+  5. with --notes: the functions of the class sheets marked read or partly.
 A cited function may be read only in part, and code can be read without being cited: these are rough
 bounds on what was read, not a measure of what is understood. Only "confirmed in game" is that.
 """
@@ -46,6 +47,11 @@ def main():
         i = args.index('--tree')
         tree = args[i + 1]
         del args[i:i + 2]
+    notes = None
+    if '--notes' in args:
+        i = args.index('--notes')
+        notes = args[i + 1]
+        del args[i:i + 2]
     dll, files = args[0], args[1:]
     docs = ''.join(open(f, encoding='utf-8', errors='replace').read() for f in files)
     funcs, text, names = module(dll)
@@ -77,6 +83,18 @@ def main():
         bp = [b for b in pk if re.match(r'^(W?BP[A-Z]{0,3}|ABP)_', b)]
         hit = [b for b in bp if re.search(r'\b' + re.escape(b) + r'\b', docs)]
         print(f'Blueprint packages named:    {pct(len(hit), len(bp))}; all game packages: {total:,}')
+
+    if notes:
+        read = collections.Counter()
+        for line in open(notes, encoding='utf-8'):
+            cols = line.rstrip('\n').split('\t')
+            if len(cols) >= 2 and cols[0].startswith('0x'):
+                read[cols[1]] += 1
+                i = bisect.bisect_right(starts, int(cols[0], 16)) - 1
+                if i >= 0 and cols[1] == 'read':
+                    cited.add(i)
+        print(f'functions in the class notes: ' + ', '.join(f'{v} {k}' for k, v in read.most_common())
+              + f'; with the findings {pct(len(cited), len(funcs))}')
 
     status = {}
     for line in open(files[0], encoding='utf-8'):

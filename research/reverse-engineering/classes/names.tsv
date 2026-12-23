@@ -1,0 +1,16 @@
+# Names this session gave to functions the module does not name. Address, name. Shown in the sheets with a leading ~.
+0x18008d270	BroadcastDynamicMulticast
+0x1803561a0	ListStructPropertyNames
+0x180339650	SerializeIntArray
+0x180339540	SerializeByteArray
+0x18015a6a0	FindChar
+0x180536f70	GetProfileSave
+0x1804f4dc0	GetTouristGameInstance
+0x18053ce00	UTouristSaveGame::MarkAsDirty
+0x1802b9600	UBiomeTransitionManager::SwitchToPendingBiome
+0x1802b3820	UBiomeTransitionManager::RequestGeneratorClass
+0x1802acd30	UBiomeTransitionManager::SpawnGenerator
+0x1802ad3f0	UBiomeTransitionManager::OnGeneratorBooted
+0x1802ac9b0	UBiomeBootEnvironment::ReportStreamingState
+0x1802ce6a0	UBiomeTransitionManager::BootDestinationEnvironment
+0x180893df0	__security_check_cookie

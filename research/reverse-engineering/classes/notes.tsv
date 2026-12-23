@@ -1,0 +1,54 @@
+# What this session read in each function. Address, status (read or partly), what it does.
+0x180344ef0	read	Picks the folder (force-identical, else challenge, else story state plus templates), lists `*.biolayout` in it and picks a file: the last one under force-identical, the one holding the seed when locked, else a weighted draw. RE-005, RE-081.
+0x180345430	read	Weights each file by the number after the `-` of its name (its layout count), draws once from the random source it is given and returns the file at that point of the running total. RE-002.
+0x180345820	read	Returns the last name of the list, or an empty text for an empty list. RE-081.
+0x1803458a0	read	Opens each file of the list, reads its seed table and returns the first file whose table holds `Parameters.RandomSeed`; an empty text if none does. RE-005.
+0x180352790	read	`Content/LevelGen/<generator>/Challenge`.
+0x180354500	read	For a biome and a digit string of the right length, returns the names of the flags whose digit is 1, in folder order, joined with `, `. A wrong length gives `Error: Biome Flags do not match string!`.
+0x180354750	read	`Content/LevelGen/<generator>`. RE-081.
+0x180354840	read	One digit per property of the biome's `<Biome>LevelGenInfo` struct: 1 when the name is in `Parameters.GameState.GameplayFlags`. RE-081.
+0x180354c10	read	The status text of the last load: `<path under Content>/<seed>` after a success, `Error-…` after a failure. A second static text is added when the status is not an error; what it holds is not read.
+0x180356270	read	`Content/LevelGen/<generator>/<flag digits>/<template string>`; the last part only when there are templates.
+0x180357300	read	The number after the `-` of a file name.
+0x180357450	read	Writes each template index as a number, or `x` for a negative one: `63x`, `x2x`.
+0x180357520	read	Asks the generator for one template index per template set (`PickTemplateIndex`).
+0x1803575b0	partly	Moves an index array out of the struct it is given (`+0x20`, count `+0x28`): the templates of an offline pattern.
+0x18035a7b0	read	Chooses a file and loads it. No destination or generator: `Error-A`. No file: the flag fallback and a second choice (RE-083), then `Error-F:<folder>`.
+0x18035aa90	read	Opens the file (`Error-L`), reads the chosen layout's data (`Error-N`), unpacks it, deserialises it into the destination map (`Error-D`), sets the status to `<path>/<seed>`, writes path and seed into the generator (`+0x340`, `+0x350`), rebases the map on the room named `Start` and pops the template decks.
+0x18035b2b0	read	Calls `LoadLevelGen_Internal` with the given path and seed: no folder is built. RE-004.
+0x18035b520	read	Sets `Parameters.RandomSeed` and calls `LoadLevelGen` with `LockToSeed`. RE-004.
+0x180362030	read	Reads the two integer tables at the head of a file (RE-045: the seeds and the data offsets).
+0x1803620b0	read	Reads the head, seeks to one layout's data, reads it as bytes and returns that layout's seed.
+0x1803621f0	read	Opens a file and returns its seed table.
+0x1803678d0	read	Removes the biome's folder flags from the profile, sets the biome config's `MissingLayoutFallbackFlags`, refreshes the level-gen parameters. RE-083.
+0x180367ac0	read	Stores the status text.
+0x1803561a0	read	The property names of a row struct, in order: the biome's folder flags.
+0x1802b91c0	read	Sets previous and current biome, the state (1 for a real biome, 0 for none), the config and the boot environment, then broadcasts `OnBiomeChanged` and `OnBiomeStateChanged`. RE-079.
+0x1802d6860	read	Sets the state and broadcasts `OnBiomeStateChanged`.
+0x1802d6890	read	Stores the generator and its finished map, sets state 2 (`Running`) and broadcasts.
+0x1802d68e0	read	Calls the shutdown variant of the transition system in use (1 or 2).
+0x1802d6920	read	State 3 (`Shutdown`), broadcast, shuts the generator down, clears generator and map.
+0x1802dd350	read	Requeries the `BootLayers` and `AllLevels` streaming states and reports each through `ReportStreamingState`.
+0x1802ac9b0	partly	Stores a new streaming state and broadcasts the delegate it is given when the state changed; the details of the comparison are not read.
+0x1802b9430	read	Copies the suspend save's `BiomeTransitionData` into the manager (`+0x1d0` to `+0x228`) and enters that biome as a `Teleport`. RE-080.
+0x1802b95a0	read	Calls `EnterBiomeWithBin_Async` with bin -1 and `bTeleportPlayerToStartRoom` set. RE-038.
+0x1802b9e80	partly	Stores the destination; `WalkInDirect` and `WalkInPortal` run the switch at once, `Teleport` first boots the destination's environment. The middle part, which runs on a server for the walk-in types, is only skimmed. RE-079.
+0x1802b9600	read	The switch: old biome to `Shutdown`, `EnterBiome(NoBiome)`, `EnterBiome(new)`, teleport for a `Teleport`, then the request for the generator's class. RE-079.
+0x1802b3820	read	Asks the asset manager to load the config's `LevelGeneratorClass`, with `SpawnGenerator` as the callback.
+0x1802acd30	read	Destroys dummy generators, spawns the generator, keeps it at manager `+0x178`, hands a saved layout over (RE-080) and calls `Boot_Async` with `OnGeneratorBooted`.
+0x1802ad3f0	read	Unloads the transient boot layers and sets the biome to `Running` with the generator and its map. RE-079.
+0x1802d0360	partly	Broadcasts the manager's own delegate and, for some states, sets a next-tick timer that runs the switch. Which states: not read. RE-079.
+0x1802d0130	partly	Like the boot-layer callback, with two other next-tick callbacks; not read further.
+0x1803597b0	read	Refreshes the level-gen parameters from the profile, broadcasts `OnLevelGenParametersLoaded`, then loads: a held layout path, else a forced seed, else a chosen file. RE-004, RE-081.
+0x180368370	read	Initialises the generator's random stream with the seed.
+0x180342740	partly	In the Shelter boot mode enters its own biome; calls `AActor::BeginPlay`; ends in `KickoffGeneratorLoad`. The part in between is not read. RE-079.
+0x180530230	read	Removes a name from `GameState.GameplayFlags`, marks the save dirty (priority 3) and broadcasts the flag event. RE-083.
+0x180548790	partly	Adds a name to `GameState.GameplayFlags` if it is not there, marks the save dirty and broadcasts the flag event. The handling of some names in between (`SunOrnamentFound`, `xenoglyph`, `clarity_used` and others) is not read.
+0x18039dd80	read	True when the name is in `GameState.GameplayFlags`.
+0x18053ce00	read	While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts.
+0x180536f70	read	The profile save: the game instance's `+0x378`.
+0x1804f4dc0	read	The game instance of the world a context object belongs to.
+0x180552820	read	Copies the profile's `InventoryData` and `GameState` structs into the game state's level-gen parameters. RE-081.
+0x1804f2d20	read	Returns the profile save. RE-081.
+0x1804fd4a0	read	`GetFlag` on the profile save. RE-081.
+0x18008d270	partly	Calls every function bound to a dynamic multicast delegate through `ProcessEvent`.

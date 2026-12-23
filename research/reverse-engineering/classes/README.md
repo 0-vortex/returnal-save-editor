@@ -1,0 +1,39 @@
+# Class sheets
+
+One sheet per area of the game module, for reading it class by class. `build.sh` writes them from the map that `../scripts/atlas.py` builds; nothing here is typed by hand except the two small files below.
+
+| File | Holds |
+|---|---|
+| [`level-gen-cache.md`](level-gen-cache.md) | `ULevelGenCache`: which layout file is chosen and loaded |
+| [`biomes.md`](biomes.md) | `UBiomeManager`, `UBiomeTransitionManager`, `UBiomeBootEnvironment`, `UBiomeConfig` |
+| [`level-gen-actor.md`](level-gen-actor.md) | `ALevelGenBaseActor`, `AAngenLevelGenActor`: the generator |
+| [`saves.md`](saves.md) | `UTouristSaveGame`, `USuspendAndResume` and the two suspend saves |
+| [`game-state.md`](game-state.md) | `ATouristGameState`, `ATouristGameMode`, `UTouristGameInstance` |
+| [`notes.tsv`](notes.tsv) | what was read: address, `read` or `partly`, what the function does |
+| [`names.tsv`](names.tsv) | names given here to functions the module does not name |
+
+## Reading a sheet
+
+- **Properties:** every reflected property with its byte offset in the object and its type. Exact: they come from the module's own reflection tables.
+- **Functions:** the reflected ones with their parameters and flags (`BlueprintCallable`, `Exec`, `Static`, …), then the other methods the module exports for the class.
+- **Code** is where the function's body is. For a reflected function it is the call its exec thunk makes; where a thunk makes several, the pick is a guess. `thunk` means the body is in the thunk itself, `Blueprint only` that there is no native code.
+- **Calls and names** lists what the function calls and the strings it refers to, from the listing. A name like `sub_180…` is a function the module does not name; `[+N folded]` means the linker merged several identical functions at that address, so the name shown is only one of them.
+- **Read** and **What it does** are empty until someone read the function. `read`: all of it. `partly`: the text says what was left out.
+
+## Rebuilding
+
+```bash
+python3 -I ../scripts/atlas.py build "$G/Returnal-Returnal-Win64-Shipping.dll" returnal.asm atlas.json
+```
+
+```bash
+sh build.sh atlas.json
+```
+
+`returnal.asm` is the full listing (`objdump -d --no-show-raw-insn`), as in the main README. To read one function:
+
+```bash
+python3 -I ../scripts/atlas.py skel atlas.json 0x18035a7b0
+```
+
+Addresses are valid only for the build named in the main README.
