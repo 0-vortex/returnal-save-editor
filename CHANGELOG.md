@@ -5,6 +5,37 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.10.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.9.0...v1.10.0) (2026-12-23)
+
+### 🍕 Features
+
+* **research:** layouts.xlsx, the first-visit layouts for speedrunners ([2fb8a7d](https://github.com/0-vortex/returnal-save-editor/commit/2fb8a7de4f2f1ef92597c00cbacf05c174dc0301))
+
+### 📝 Documentation
+
+* **re:** a coverage section and the script that counts it ([1326e1d](https://github.com/0-vortex/returnal-save-editor/commit/1326e1d5f1a27f45ea8f6b7b2dd886620440205a))
+* **re:** a map of the game module, class sheets and the first 53 functions read ([a80e1a0](https://github.com/0-vortex/returnal-save-editor/commit/a80e1a0645b52eb7b0e1615e7d02c2f4e1009f74))
+* in-game testing only for what the code can't predict; never click through every option ([53d1ec5](https://github.com/0-vortex/returnal-save-editor/commit/53d1ec59279fe15b46ff7a65e23e2f1699a9b4ad))
+* **research:** plan to finish the developer-menu series, with a reason for every skipped button ([fd207c8](https://github.com/0-vortex/returnal-save-editor/commit/fd207c8f48e5537d06915b9bf9efe2e8a778ba84))
+* **re:** RE-005, a leftover forced seed would also run the flag fallback ([ec676e5](https://github.com/0-vortex/returnal-save-editor/commit/ec676e5927316c44fcd209127e27a080c8574025))
+* **re:** RE-078, the unresumed state was probably left with the console quit ([ceb9720](https://github.com/0-vortex/returnal-save-editor/commit/ceb97202be0599db28b40ee8216304503bb4608a))
+* **re:** RE-078, what the kept files rule out for the launch that did not resume ([796c0fd](https://github.com/0-vortex/returnal-save-editor/commit/796c0fdffa1dcb97f6ef2faab0aaa9ef3705344c))
+* **re:** RE-079 to RE-082, the order of a biome entry and what a layout mod can hook ([40e2b06](https://github.com/0-vortex/returnal-save-editor/commit/40e2b0665a6847f2cad973f798ac588793d4cb28))
+* **re:** RE-081 names RE-047 as the rule it re-reads ([4c62e83](https://github.com/0-vortex/returnal-save-editor/commit/4c62e83fda5df51b39ec84c40297504b83523a57))
+* **re:** RE-081, the folder is built at the load from the profile's flags; where a mod reads them ([9942ae4](https://github.com/0-vortex/returnal-save-editor/commit/9942ae45daaf554848ccd44d2c15b9ed3dcc33c2))
+* **re:** RE-084, the last flag of the search ([a3771b0](https://github.com/0-vortex/returnal-save-editor/commit/a3771b02fc95880134d34d647146d8aab599f92e))
+* **re:** RE-084, where each layout-folder flag is set ([ee3adac](https://github.com/0-vortex/returnal-save-editor/commit/ee3adac980c1f2155094c9a6a23f03bd53f6f988))
+* **re:** RE-086, how a room picks its sublevel variant ([75bbc1a](https://github.com/0-vortex/returnal-save-editor/commit/75bbc1a53459b6d5163fd20e582fdd1bc3d27bf6))
+* **research:** rooms workbook takes in the reverse-engineering findings ([86f7bb4](https://github.com/0-vortex/returnal-save-editor/commit/86f7bb4098276bbd8b668fa0e7d7104032228f76))
+* **re:** seven more boot environment functions read ([254c3ca](https://github.com/0-vortex/returnal-save-editor/commit/254c3ca23296b82eb5ef3bc3ded70f3703f7ab2e))
+* **re:** the biome manager read, 33 more functions in the class notes ([e763aff](https://github.com/0-vortex/returnal-save-editor/commit/e763aff9526a16363e98b5a96a4c2ed8a598b651))
+* **re:** the biome switch comes before the generator; RE-083, a layout miss rewrites the profile's flags ([4a8d4f5](https://github.com/0-vortex/returnal-save-editor/commit/4a8d4f5a88b2adbd1fa0e1da697b551a649a66ae))
+* **re:** the generator's life and the template pick; RE-085 ([725e96f](https://github.com/0-vortex/returnal-save-editor/commit/725e96f9f5d21de2ffafb584ce4413bf79a99b9f))
+* **re:** the layout cache complete, a Blueprint index, the door trigger read ([554fcb4](https://github.com/0-vortex/returnal-save-editor/commit/554fcb433a8163b80416b2b87b6673d0d5bd9d27))
+* **research:** the remaining developer-menu buttons are read in code, not clicked (test sheet points to developer-menus.md) ([dacdd24](https://github.com/0-vortex/returnal-save-editor/commit/dacdd247025aab1aa884a96fec18365a7ec8df89))
+* **re:** the save and transition-screen Blueprints, calls by name in the Blueprint index ([76c9a04](https://github.com/0-vortex/returnal-save-editor/commit/76c9a0423d54d00226326df6907a0ad32a1b8594))
+* **research:** warn that a forced seed outside the story-state folder may rewrite story flags (RE-083) ([204da93](https://github.com/0-vortex/returnal-save-editor/commit/204da939c37e8b63cfebcd4df2db7c44adac9ed7))
+
 ## [1.9.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.8.0...v1.9.0) (2026-12-23)
 
 ### 🐛 Bug Fixes
