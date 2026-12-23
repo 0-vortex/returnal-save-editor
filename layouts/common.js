@@ -86,6 +86,69 @@ function pic(key, size = 16) {
   return sv
 }
 
+// ---- recognising rooms: a colour per room kind, lighter where higher, and a card per room drawn the same way up
+const KINDS = [
+  ['start', 'start', '#e8c547'], ['story', 'story and tutorial', '#7f9a5a'], ['corridor', 'corridor', '#3f6f86'],
+  ['room', 'main room', '#2f8478'], ['lockdown', 'locks down', '#b4583c'], ['reward', 'reward', '#8a63c9'],
+  ['shop', 'shop', '#c9952f'], ['preboss', 'pre-boss', '#d0762e'], ['boss', 'boss', '#d8424f'], ['exit', 'biome exit', '#4a86d4'],
+]
+const KIND_COLOUR = Object.fromEntries(KINDS.map(([k, , c]) => [k, c]))
+const STORY_TYPES = new Set(['Introduction', 'Prologue', 'PrologueTest', 'Story', 'StoryChurch', 'Tutorial', 'MoodInteract'])
+const CORRIDOR_TYPES = new Set(['Tiny', 'Corridor', 'ForestConnector', 'StoryCorridor'])
+/** A room's kind from its type, name, lockdown and role in the layout (start, boss, exit), for its colour. */
+function kindOf(type, name, lk, role = '') {
+  if (role === 'start' || type === 'Start') return 'start'
+  if (role === 'boss' || type === 'Boss' || type === 'JudgeBoss') return 'boss'
+  if (role === 'exit' || type === 'BiomeExit' || /_Exit/.test(name)) return 'exit'
+  if (type === 'PreBoss') return 'preboss'
+  if (type === 'Shop' || /Shop/i.test(name)) return 'shop'
+  if (/reward|resurrect|altar/i.test(type || '') || /_Reward|_Altar/i.test(name)) return 'reward'
+  if (lk === 'every' || lk === 'arena' || lk === 'seen') return 'lockdown'
+  if (CORRIDOR_TYPES.has(type) || /Connector|Corridor/i.test(name)) return 'corridor'
+  if (STORY_TYPES.has(type)) return 'story'
+  return 'room'
+}
+/** A colour mixed with white by t (0 to 1). */
+function mix(hex, t) {
+  const v = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16))
+  return `#${v.map((x) => Math.round(x + (255 - x) * t).toString(16).padStart(2, '0')).join('')}`
+}
+/** A floor's fill: its kind's colour, lighter where higher (share 0 to 1), or a middle tone for a floor at one height. */
+const shade = (kind, share) => mix(KIND_COLOUR[kind], share === null || share === undefined ? 0.12 : 0.05 + 0.5 * share)
+/** A shape of the data ([1, label?, loop...] or [3, label?, [share %, loop...]...]) as [{ share, loops }]. */
+function bandsOf(sh, label = true) {
+  const rest = sh.slice(label ? 2 : 1)
+  return sh[0] === 3 ? rest.map((b) => ({ share: b[0] / 100, loops: b.slice(1) })) : [{ share: null, loops: rest }]
+}
+/** A room card: the floor in room space (decimetres), the same way up in every layout (up is the room's +X, as the
+ * map), in its kind's colour by height; doors are [['in' | 'out', [x, y] in room-space centimetres]]. */
+function cardSvg(bands, kind, doors = [], w = 132, h = 96) {
+  const P = (x, y) => [y, -x]
+  const pts = []
+  for (const b of bands) for (const lp of b.loops) for (let k = 0; k < lp.length; k += 2) pts.push(P(lp[k] * 10, lp[k + 1] * 10))
+  for (const [, q] of doors) pts.push(P(q[0], q[1]))
+  if (!pts.length) return `<svg width="${w}" height="${h}"><text x="${w / 2}" y="${h / 2}" fill="#6c8784" font-size="10" text-anchor="middle">no map mesh</text></svg>`
+  let x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]))
+  const pad = 0.07 * Math.max(x1 - x0, y1 - y0, 1)
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad
+  const sc = Math.min(w / (x1 - x0), h / (y1 - y0))
+  const ox = (w - (x1 - x0) * sc) / 2, oy = (h - (y1 - y0) * sc) / 2
+  const F = (x, y) => { const [a, b] = P(x, y); return [ox + (a - x0) * sc, oy + (b - y0) * sc] }
+  const out = [`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">`]
+  const rim = mix(KIND_COLOUR[kind], 0.6)
+  for (const b of bands) {
+    const d = b.loops.map((lp) => { const s = []; for (let k = 0; k < lp.length; k += 2) { const [x, y] = F(lp[k] * 10, lp[k + 1] * 10); s.push(`${x.toFixed(1)},${y.toFixed(1)}`) } return `M${s.join('L')}Z` }).join('')
+    out.push(`<path d="${d}" fill="${shade(kind, b.share)}" fill-rule="evenodd" stroke="${rim}" stroke-width="1"/>`)
+  }
+  for (const [what, q] of doors) {
+    const [x, y] = F(q[0], q[1])
+    const c = what === 'in' ? '#7dffa8' : '#ffb547'
+    out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${c}" stroke="#071012" stroke-width="1.5"/>`)
+  }
+  out.push('</svg>')
+  return out.join('')
+}
+
 function loadScript(src, ready) {
   return new Promise((resolve, reject) => {
     if (ready()) return resolve(ready())
@@ -117,6 +180,7 @@ function about() {
       'Biome code names follow ', link('https://www.beneaththewaves.net/Projects/Returnal.html', 'Ben Lincoln\'s table'), '.']],
     ['What', `Every layout of the story states a run plays: Overgrown Ruins\' tutorial (its first visit, 150) and true biome 1 (story state 100100000000, FirstPlay and ChaserIntro: the cycle after the tutorial, 150), and the first visit to each other biome (1,100). For every other story state of biomes 1 to 6, the one layout SpeedrunKit gives it by default: the shortest route, or with none the most max-health pickups. Built ${INDEX.built} from the PC game files (build of 25 Apr 2023).`],
     ['List', 'Filters, search, sort and route steps live in the page address: copy it to share a filtered list or keep it as a bookmark. The list also remembers your last filters. Every map opens in its own tab.'],
+    ['Rooms', 'To recognise a room across layouts, each has a colour by kind (start, story and tutorial, corridor, main room, locks down, reward, shop, pre-boss, boss, biome exit), lighter where its floor is higher; rooms off the route are dimmed. The strip under a map shows the route as room cards, each room drawn the same way up in every layout, with the door the route comes in by (green) and the one it goes out by (amber); the Cards button switches it to names, on the map and in the list\'s route steps.'],
     ['Map', 'Rooms are drawn from each room\'s map mesh in the game files, seen from above: the ground the game builds its map from. The few rooms with no map mesh (the Derelict Citadel boss arena, Abyssal Scar\'s outer caverns) are drawn around their doors and pickups, with a dashed rim. The shapes are read from the files and not yet compared with the in-game map by players. The amber line is the route, numbered in the order a run enters each room. A dashed amber line has no door: a teleporter, an eagle nest, or the Derelict Citadel judge room. Pieces joined only that way sit far apart in the world; they are drawn side by side, in route order. Up is the world\'s +X; ⟳ rotates.'],
     ['Route', 'From the start room through every stop the boss door needs, as a runner gave them, in the cheapest allowed order. Overgrown Ruins, true biome 1: AF_Altar_00 before the xeno device at AF_Reward_opened, the melee sword at AF_ExitDesert_00, the item at AF_Reward_Sacrifice where the layout has one, then AF_Altar_BossKey_01. Derelict Citadel: the tower climb, then the teleport down to the bridge. Echoing Ruins: both key altars, then the boss. Fractured Wastes (no boss room): the three key rooms, then the door at IC_BiomeExit_00. Abyssal Scar: the Delphic Visor, then the boss key among its cubes, then the altar UR_Altar_BossKey_00 (a guess, not confirmed: about 2 km more on every route) and the boss. The tutorial and Crimson Wastes go straight to the boss. Routes use the teleporters where they save the walk, each counted as 60 m when choosing (5 to 10 s); a teleport is drawn as a dashed jump, and the metres are the ones walked. Derelict Citadel\'s central tower is marked fast or slow by its lower floor (CI_CentralTower_Floor_05 has 6 grapple hooks and a floater, Floor_06 has 1 and 1), a reading not yet checked in game; the route metres don\'t count its climb of about 220 m. Metres are straight lines between room centres: a rough guide.'],
     ['Score', 'The list ranks layouts by Score: metres walked, plus 60 m per teleport (5 to 10 s) and 250 m per expected lockdown (about 30 s at 8 m/s). Both weights are assumptions, not timed. Expected lockdowns adds each room of the route once at its chance of locking: 1 for a room that locks down, k/n for a room where k of n templates carry a lockdown, a rough figure since the game drops some templates before drawing.'],

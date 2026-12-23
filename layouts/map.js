@@ -1,9 +1,7 @@
 // Returnal story layouts: one layout's map, in its own tab (map.html#b=<biome>&s=<seed>). Data: data/<biome>.js.
 'use strict'
 
-// rooms: one teal like the in-game map; the route's rooms brighter; special rooms by their rim
-const ROOM = { fill: '#2a6f68', route: '#358a80', side: '#1f5752', rim: '#86d6cb', routeRim: '#d2fff8' }
-const RIM = { start: '#ffd23f', boss: '#ff6b6b', exit: '#7fb8ff', shop: '#f2d067', reward: '#d39bff' }
+// rooms: a colour per room kind (common.js KINDS), lighter where higher; rooms off the route dimmed
 // lockdowns, from the reverse-engineering table (read in code) and the runners' play
 const LOCK_SAYS = { every: 'locks down on every first visit', arena: 'locks down when its arena starts', seen: 'locks down (seen in play; the code reading has it draw)', drawn: 'may lock down: the encounter drawn decides' }
 const LOCK_SHORT = { every: 'locks down', arena: 'arena lockdown', seen: 'locks down', drawn: 'may lock down' }
@@ -13,9 +11,10 @@ const state = {
   slug: null, data: null, layout: null,
   layers: new Set(saved.layers || INDEX.groups.map((g) => g.key).filter((k) => k !== 'other')),
   rot: saved.rot || 0, labels: saved.labels !== false, legend: saved.legend ?? window.innerWidth > 1300, side: saved.side ?? true,
+  cards: saved.cards ?? true,
   view: { s: 1, tx: 0, ty: 0 },
 }
-const savePrefs = () => localStorage.setItem('srv-prefs', JSON.stringify({ layers: [...state.layers], rot: state.rot, labels: state.labels, legend: state.legend, side: state.side }))
+const savePrefs = () => localStorage.setItem('srv-prefs', JSON.stringify({ layers: [...state.layers], rot: state.rot, labels: state.labels, legend: state.legend, side: state.side, cards: state.cards }))
 
 const roomName = (l, i) => state.data.names[l.n[i]]
 const roomType = (l, i) => state.data.types[l.n[i]]
@@ -74,21 +73,23 @@ function buildGeo(l) {
     // room space to world: world = local × M, a turn about Z (RE-113); shapes are in decimetres
     const toMap = (lx, ly) => project([lx * c - ly * sn + x, lx * sn + ly * c + y])
     const sh = D.shapes[id]
-    let loops, kind, label
+    let bands, kind, label
     if (sh) {
-      kind = sh[0]
+      kind = 1
       label = toMap(sh[1][0] * 10, sh[1][1] * 10)
-      loops = sh.slice(2).map((flat) => { const out = []; for (let k = 0; k < flat.length; k += 2) out.push(toMap(flat[k] * 10, flat[k + 1] * 10)); return out })
+      bands = bandsOf(sh).map((b) => ({ share: b.share, loops: b.loops.map((flat) => { const out = []; for (let k = 0; k < flat.length; k += 2) out.push(toMap(flat[k] * 10, flat[k + 1] * 10)); return out }) }))
     } else {
       // no shape: pad the room's doors and pickups, as before the shapes were read
       const p = pts[i].length ? pts[i] : [origin[i]]
       let span = 0
       for (const a of p) for (const b of p) span = Math.max(span, Math.hypot(a[0] - b[0], a[1] - b[1]))
       kind = 0
-      loops = [rounded(p, Math.min(2200, Math.max(700, (p.length <= 2 ? 0.32 : 0.12) * span)))]
+      bands = [{ share: null, loops: [rounded(p, Math.min(2200, Math.max(700, (p.length <= 2 ? 0.32 : 0.12) * span)))] }]
       label = [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length]
     }
-    return { i, c: label, loops, kind, z, role: role(i), walk: D.walk[id] === 1 }
+    const rl = role(i)
+    return { i, c: label, bands, loops: bands.flatMap((b) => b.loops), kind, z, role: rl, walk: D.walk[id] === 1,
+      rk: kindOf(roomType(l, i), roomName(l, i), (content(l, i) || {}).lk, rl) }
   })
   // Pieces that no door connects (teleporters, eagle nests, the judge room) sit far apart in the world; a run jumps
   // between them. Draw each next to the one before, in route order, so the map stays readable.
@@ -122,7 +123,8 @@ function buildGeo(l) {
   for (const r of rooms) {
     const k = comp[r.i]
     r.c = move(r.c, k)
-    r.loops = r.loops.map((lp) => lp.map((p) => move(p, k)))
+    r.bands = r.bands.map((b) => ({ share: b.share, loops: b.loops.map((lp) => lp.map((p) => move(p, k))) }))
+    r.loops = r.bands.flatMap((b) => b.loops)
     const xs = r.loops.flatMap((lp) => lp.map((p) => p[0])), ys = r.loops.flatMap((lp) => lp.map((p) => p[1]))
     r.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
     r.area = Math.abs(r.loops.reduce((a, lp) => a + signedArea(lp), 0))
@@ -158,9 +160,6 @@ function drawMap(l) {
   map.replaceChildren()
   map.setAttribute('viewBox', `0 0 ${map.clientWidth} ${map.clientHeight}`)
   const defs = s('defs')
-  const pat = s('pattern', { id: 'dots', width: 320, height: 320, patternUnits: 'userSpaceOnUse' })
-  pat.append(s('circle', { cx: 80, cy: 80, r: 34, fill: '#000', 'fill-opacity': 0.2 }), s('circle', { cx: 240, cy: 240, r: 34, fill: '#000', 'fill-opacity': 0.2 }))
-  defs.append(pat)
   worldG = s('g')
   screenG = s('g')
   map.append(defs, worldG, screenG)
@@ -168,16 +167,14 @@ function drawMap(l) {
   const routeG = s('g', { fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })
   worldG.append(roomG, routeG)
   // big rooms first, so smaller ones stay on top; lower rooms first
+  const routeSet = new Set(l.r)
   for (const r of geo.rooms.filter((q) => q.walk).sort((x, y) => y.area - x.area || x.z - y.z)) {
-    const onRoute = r.role !== 'main' && r.role !== 'side'
+    const onRoute = routeSet.has(r.i) || r.i === l.a || r.i === l.b
     const real = r.kind === 1
-    const d = pathOf(r.loops)
-    const fill = onRoute ? ROOM.route : r.role === 'main' ? ROOM.fill : ROOM.side
-    const rim = RIM[r.role] || (onRoute ? ROOM.routeRim : ROOM.rim)
-    const g = s('g', { class: 'room', 'data-i': r.i, opacity: !real && r.area > 3.6e7 ? 0.45 : 1 })
-    g.append(s('path', { d, fill, 'fill-rule': 'evenodd', 'fill-opacity': (r.role === 'side' ? 0.8 : 0.95) * (real ? 1 : 0.7) }))
-    g.append(s('path', { d, fill: 'url(#dots)', 'fill-rule': 'evenodd' }))
-    g.append(s('path', { class: 'rim', d, fill: 'none', stroke: rim, 'stroke-width': onRoute ? 1.6 : 1, 'stroke-opacity': onRoute ? 0.95 : 0.6, 'stroke-dasharray': real ? null : '5 4', 'vector-effect': 'non-scaling-stroke' }))
+    const g = s('g', { class: 'room', 'data-i': r.i, opacity: (onRoute ? 1 : 0.55) * (!real && r.area > 3.6e7 ? 0.6 : 1) })
+    // a colour per room kind, lighter where the floor is higher
+    for (const b of r.bands) g.append(s('path', { d: pathOf(b.loops), fill: shade(r.rk, b.share), 'fill-rule': 'evenodd', 'fill-opacity': real ? 0.95 : 0.7 }))
+    g.append(s('path', { class: 'rim', d: pathOf(r.loops), fill: 'none', stroke: mix(KIND_COLOUR[r.rk], onRoute ? 0.75 : 0.55), 'stroke-width': onRoute ? 1.6 : 1, 'stroke-opacity': onRoute ? 0.95 : 0.7, 'stroke-dasharray': real ? null : '5 4', 'vector-effect': 'non-scaling-stroke' }))
     g.addEventListener('pointerenter', (e) => showRoomTip(r, e))
     g.addEventListener('pointermove', moveTip)
     g.addEventListener('pointerleave', hideTip)
@@ -268,8 +265,11 @@ function drawScreen() {
 function focusRoom(i) {
   const r = geo.rooms[i]
   const W = map.clientWidth, H = map.clientHeight
-  const sc = Math.max(state.view.s, Math.min(W, H) / 9000)
-  state.view = { s: sc, tx: W / 2 - r.c[0] * sc, ty: H / 2 - r.c[1] * sc }
+  // half the old close-up (180 m across the view, not 90), and never so close that the room leaves the screen
+  const [x0, y0, x1, y1] = r.box
+  const whole = Math.min(W / Math.max((x1 - x0) * 1.3, 1), H / Math.max((y1 - y0) * 1.3, 1))
+  const sc = Math.min(Math.min(W, H) / 18000, whole)
+  state.view = { s: sc, tx: W / 2 - ((x0 + x1) / 2) * sc, ty: H / 2 - ((y0 + y1) / 2) * sc }
   applyView()
   hot(i)
 }
@@ -331,7 +331,11 @@ function showRoomTip(r, e) {
   const l = geo.l
   const name = roomName(l, r.i)
   const step = routeOrder(l).indexOf(r.i)
+  const sh = state.data.shapes[l.n[r.i]]
+  const card = sh ? h('div', { class: 'tipcard' }) : null
+  if (card) card.innerHTML = cardSvg(bandsOf(sh), r.rk, [], 150, 104)
   showTip(e, [
+    card,
     h('h4', {}, nick(name) || name), nick(name) ? h('div', { class: 'dim' }, name) : null,
     h('div', { class: 'dim' }, `${roomType(l, r.i) || 'room'} · room ${r.i}${step >= 0 ? ` · route step ${step + 1}` : ''} · height ${fmt(Math.round(r.z / 100))} m`),
     r.kind === 1 ? null : h('div', { class: 'dim' }, 'No map mesh: drawn around its doors and pickups.'),
@@ -355,9 +359,11 @@ function renderLegend(l) {
     h('div', { class: 'sep' }),
     h('div', { class: 'key' }, pic('start'), 'start'), h('div', { class: 'key' }, pic('boss'), 'boss'),
     h('div', { class: 'key' }, h('i', { class: 'dotline' }), 'route, in the order a run enters the rooms'),
-    h('div', { class: 'key' }, h('i', { style: `background:${ROOM.route};border:1px solid ${ROOM.routeRim}` }), 'rooms on the route'),
-    h('div', { class: 'key' }, h('i', { style: `background:${ROOM.fill};border:1px solid ${ROOM.rim}` }), 'other rooms'),
-    h('div', { class: 'key' }, h('i', { style: `background:${ROOM.fill}b0;border:1px dashed ${ROOM.rim}` }), 'no map mesh: drawn around its doors and pickups'))
+    h('div', { class: 'head' }, 'Rooms'),
+    ...KINDS.map(([k, label]) => h('div', { class: 'kindkey' }, h('i', { style: `background:${shade(k, null)};border:1px solid ${mix(KIND_COLOUR[k], 0.6)}` }), label)),
+    h('div', { class: 'key' }, h('span', { class: 'heightkey' }, ...[0, 0.33, 0.66, 1].map((t) => h('i', { style: `background:${shade('room', t)}` }))), 'lighter where the floor is higher'),
+    h('div', { class: 'key' }, 'rooms off the route are dimmed'),
+    h('div', { class: 'key' }, h('i', { style: `background:${shade('room', null)}b0;border:1px dashed ${mix(KIND_COLOUR.room, 0.6)}` }), 'no map mesh: drawn around its doors and pickups'))
 }
 function renderStrip(l) {
   const order = routeOrder(l)
@@ -369,10 +375,30 @@ function renderStrip(l) {
     const name = roomName(l, i)
     const prev = k ? order[k - 1] : null
     const sub = [c && c.lk ? LOCK_SHORT[c.lk] : '', placed ? `${placed} pickup${placed > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
-    return h('div', { class: `step${prev !== null && !viaDoor(prev, i) ? ' tele' : ''}`, 'data-i': i, title: named(name),
+    const el = h('div', { class: `step${prev !== null && !viaDoor(prev, i) ? ' tele' : ''}${state.cards ? ' card' : ''}`, 'data-i': i, title: named(name),
       onclick: () => focusRoom(i), onmouseenter: () => hot(i), onmouseleave: () => hot(null) },
-    h('span', { class: 'k' }, `${k + 1}`), h('span', { class: 'nm' }, short(name)), h('span', { class: 'sub' }, sub || roomType(l, i)))
+    h('span', { class: 'k' }, `${k + 1}`), state.cards ? h('span', { class: 'pic' }) : null, h('span', { class: 'nm' }, short(name)), h('span', { class: 'sub' }, sub || roomType(l, i)))
+    if (state.cards) {
+      // the room the same way up in every layout, with the door the route comes in by and the one it leaves by
+      const doors = []
+      if (k) { const d = doorBetween(l, order[k - 1], i); if (d) doors.push(['in', toRoom(l, i, d)]) }
+      if (k + 1 < order.length) { const d = doorBetween(l, i, order[k + 1]); if (d) doors.push(['out', toRoom(l, i, d)]) }
+      const sh = state.data.shapes[l.n[i]]
+      el.querySelector('.pic').innerHTML = cardSvg(sh ? bandsOf(sh) : [], geo.rooms[i].rk, doors, 132, 92)
+    }
+    return el
   }))
+}
+/** Where the door between two rooms is (world x, y), or null. */
+function doorBetween(l, a, b) {
+  const d = l.l.find(([x, y]) => (x === a && y === b) || (x === b && y === a))
+  return d ? [d[2], d[3]] : null
+}
+/** A world point in a room's own space (the inverse of its turn). */
+function toRoom(l, i, [wx, wy]) {
+  const [x, y, , c, sn] = l.g[i]
+  const dx = wx - x, dy = wy - y
+  return [dx * c + dy * sn, -dx * sn + dy * c]
 }
 function renderStats(l) {
   const k = l.k
@@ -456,6 +482,10 @@ function init() {
   const showLegend = () => { $('#legend').hidden = !state.legend; lg.classList.toggle('on', state.legend) }
   showLegend()
   lg.addEventListener('click', () => { state.legend = !state.legend; savePrefs(); showLegend() })
+  const cb = $('#cards')
+  const showCards = () => { cb.classList.toggle('on', state.cards); cb.textContent = state.cards ? 'Cards' : 'Names'; document.body.classList.toggle('cards', state.cards) }
+  showCards()
+  cb.addEventListener('click', () => { state.cards = !state.cards; savePrefs(); showCards(); if (state.layout) renderStrip(state.layout) })
   const dt = $('#details')
   const showSide = () => { document.body.classList.toggle('noside', !state.side); dt.classList.toggle('on', state.side) }
   showSide()

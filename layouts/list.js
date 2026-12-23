@@ -188,23 +188,45 @@ function renderSteps() {
   const bio = B[SETS[one].b]
   const pool = ROWS.filter((l) => l.c === one && matches(l, { skipStep: -2 }))
   const steps = Math.max(0, ...pool.map((l) => l.names.length))
-  const cols = []
+  const cards = cardsOn()
+  const cols = [], rows = [], shared = []
   for (let i = 0; i < steps; i++) {
     const opts = new Map()
     for (const l of pool) if (l.names[i] !== undefined && matches(l, { skipStep: i })) opts.set(l.names[i], (opts.get(l.names[i]) || 0) + 1)
     const picked = state.steps.get(i)
     if (picked !== undefined && !opts.has(picked)) opts.set(picked, 0)
     if (!opts.size) break
-    const shared = opts.size === 1 && picked === undefined
-    cols.push(h('div', { class: `stepcol${shared ? ' shared' : ''}` }, h('div', { class: 'stephead' }, `${i + 1}`),
-      [...opts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, c]) => h('button', {
-        class: `opt${picked === n ? ' on' : ''}`, title: `${named(n)}${bio.types[bio.names.indexOf(n)] ? ` · ${bio.types[bio.names.indexOf(n)]}` : ''}`,
-        onclick: () => { picked === n ? state.steps.delete(i) : state.steps.set(i, n); render() },
-      }, h('span', { class: 'nm' }, short(n)), h('span', { class: 'n' }, c)))))
+    const same = opts.size === 1 && picked === undefined
+    const sorted = [...opts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    const pick = (n) => () => { picked === n ? state.steps.delete(i) : state.steps.set(i, n); render() }
+    const title = (n) => `${named(n)}${bio.types[bio.names.indexOf(n)] ? ` · ${bio.types[bio.names.indexOf(n)]}` : ''}`
+    if (!cards) {
+      cols.push(h('div', { class: `stepcol${same ? ' shared' : ''}` }, h('div', { class: 'stephead' }, `${i + 1}`),
+        sorted.map(([n, c]) => h('button', { class: `opt${picked === n ? ' on' : ''}`, title: title(n), onclick: pick(n) },
+          h('span', { class: 'nm' }, short(n)), h('span', { class: 'n' }, c)))))
+    } else if (same) {
+      shared.push(h('span', { class: 'sharedstep', title: title(sorted[0][0]) }, h('b', {}, `${i + 1}`), ' ', short(sorted[0][0])))
+    } else {
+      if (shared.length) rows.push(h('div', { class: 'sharedrow' }, shared.splice(0)))
+      rows.push(h('div', { class: 'steprow' }, h('div', { class: 'stephead' }, `${i + 1}`), h('div', { class: 'stepcards' }, sorted.map(([n, c]) => {
+        const id = bio.names.indexOf(n)
+        const btn = h('button', { class: `opt cardopt${picked === n ? ' on' : ''}`, title: title(n), onclick: pick(n) },
+          h('span', { class: 'pic' }), h('span', { class: 'nm' }, short(n)), h('span', { class: 'n' }, `${c} layout${c === 1 ? '' : 's'}`))
+        const th = bio.thumbs[id]
+        btn.querySelector('.pic').innerHTML = cardSvg(th ? bandsOf(th, false) : [], kindOf(bio.types[id], n, bio.lk[id]), [], 104, 72)
+        return btn
+      }))))
+    }
   }
-  box.replaceChildren(h('div', { class: 'hint' }, `Route steps of ${SETS[one].label}: pick the room a run meets at a step to keep the layouts that go that way. Grey steps are the same in every layout left.`),
-    h('div', { class: 'stepgrid' }, cols))
+  if (shared.length) rows.push(h('div', { class: 'sharedrow' }, shared.splice(0)))
+  const toggle = h('button', { class: `ghost${cards ? ' on' : ''}`, title: 'The route steps as room cards or as names', onclick: () => { setCards(!cards); render() } }, cards ? 'Cards' : 'Names')
+  box.replaceChildren(h('div', { class: 'hint' }, toggle, ' ', `Route steps of ${SETS[one].label}: pick the room a run meets at a step to keep the layouts that go that way. Grey steps are the same in every layout left.`),
+    cards ? h('div', { class: 'steprows' }, rows) : h('div', { class: 'stepgrid' }, cols))
 }
+// the same Cards / Names switch as the map's route strip, kept with the map's settings
+const prefs = () => JSON.parse(localStorage.getItem('srv-prefs') || '{}')
+const cardsOn = () => prefs().cards ?? true
+const setCards = (on) => localStorage.setItem('srv-prefs', JSON.stringify({ ...prefs(), cards: on }))
 function renderTable(rows) {
   const cols = COLS.filter((c) => !c.only || c.only(rows))
   $('#table thead').innerHTML = `<tr>${cols.map((c) => `<th class="${[c.text ? 'text' : '', state.sort.key === c.key ? 'sorted' : '', c.pic ? 'pic' : ''].join(' ')}" data-k="${c.key}" title="${esc(c.title)}">${c.pic ? picHtml(c.pic) : ''}<span>${esc(c.label)}</span>${state.sort.key === c.key ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>`
