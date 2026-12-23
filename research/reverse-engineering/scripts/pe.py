@@ -13,6 +13,8 @@
     python3 -I pe.py DLL prop NAME     reflected properties named NAME (UE 4.25 FPropertyParams):
                                        type, byte offset in the owner, array dim, and the names of
                                        the other properties in the same generated list (the owner)
+    python3 -I pe.py DLL prop-at OFFSET every reflected property stored at byte OFFSET (hex) of its owner,
+                                       with the owner's property list
     python3 -I pe.py DLL native NAME   exec thunks registered for a UFunction named NAME (the
                                        StaticRegisterNatives name/pointer pairs), for classes
                                        whose methods the DLL doesn't export
@@ -172,6 +174,62 @@ def props(pe, name):
                 i = d.find(needle, i + 1, rptr + rsz)
 
 
+def props_at(pe, offset):
+    """Every reflected property stored at byte OFFSET of its owner, with the owner's property list.
+    Scans the data sections for FPropertyParams entries (see props) whose Offset field matches."""
+    d = pe.data
+
+    def name_at(i):
+        np = struct.unpack_from('<Q', d, i)[0]
+        no = pe.off(np) if np else None
+        if no is None:
+            return None
+        try:
+            s = pe.cstr(no)
+        except ValueError:
+            return None
+        return s if IDENT.match(s) and len(s) > 1 else None
+
+    def param_name(va):
+        o = pe.off(va)
+        if o is None or o + 40 > len(d):
+            return None
+        return name_at(o)
+
+    want = struct.pack('<ii', 1, offset)  # ArrayDim 1, Offset
+    for sec in pe.secs:
+        if sec[0] not in ('.rdata', '.data'):
+            continue
+        rptr, rsz = sec[3], sec[4]
+        i = d.find(want, rptr, rptr + rsz)
+        while i >= 0:
+            base = i - 32
+            if base >= rptr and (base - rptr) % 8 == 0:
+                name = name_at(base)
+                t = d[base + 24] & 0x1F
+                if name and t < len(GEN_TYPES) and GEN_TYPES[t] != 'Bool':
+                    pva = pe.va_of_off(base)
+                    sib = []
+                    slot = d.find(struct.pack('<Q', pva))
+                    while slot >= 0:
+                        if slot % 8 == 0 and pe.va_of_off(slot) is not None:
+                            k = slot
+                            while param_name(struct.unpack_from('<Q', d, k - 8)[0]):
+                                k -= 8
+                            while len(sib) < 400:
+                                n = param_name(struct.unpack_from('<Q', d, k)[0])
+                                if not n:
+                                    break
+                                sib.append(n)
+                                k += 8
+                            break
+                        slot = d.find(struct.pack('<Q', pva), slot + 1)
+                    if sib:
+                        print(f'{pva:x} {name}: {GEN_TYPES[t]} offset 0x{offset:x}')
+                        print(f'    list ({len(sib)}): {", ".join(sib)}')
+            i = d.find(want, i + 1, rptr + rsz)
+
+
 def find_all(data, needle):
     i = data.find(needle)
     while i >= 0:
@@ -213,6 +271,9 @@ def main():
         raise SystemExit(__doc__)
     pe, cmd, arg = PE(sys.argv[1]), sys.argv[2], sys.argv[3]
     n = int(sys.argv[4]) if len(sys.argv) > 4 else None
+    if cmd == 'prop-at':
+        props_at(pe, int(sys.argv[3], 16))
+        return
     if cmd == 'prop':
         props(pe, arg)
         return
