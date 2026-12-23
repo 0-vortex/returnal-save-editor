@@ -97,7 +97,7 @@ The last argument is the room outlines that `research/reverse-engineering/script
   - Overgrown Ruins' tutorial and Crimson Wastes go straight to the boss.
   - Metres are straight lines between room centres, a rough guide.
 - **On the route and in the whole layout:** rooms that can lock down, elite enemy spots, pickups by kind, chests, reward rooms and shops.
-  - A room can lock down when a fight spawner in it runs in that biome, and it counts once however many spawners it has. AF rooms carry a `BP_RoomSpawner_Swamp` that only Echoing Ruins runs (its `ActiveBiomes`, RE-115). Overgrown Ruins runs their `BP_RoomSpawnerRoomClearRelay` instead, which the runners confirmed: `AF_Flat_00` and the big room before the portal (`AF_MainpathLarge_00`/`_01`) locked them down. Whether a visit does lock down is a chance not read yet.
+  - A room can lock down when a fight spawner in it runs in that biome, and it counts once however many spawners it has. AF rooms carry a `BP_RoomSpawner_Swamp` that only Echoing Ruins runs (its `ActiveBiomes`, RE-115). Overgrown Ruins runs their `BP_RoomSpawnerRoomClearRelay` instead, which the runners confirmed: every relay room locks down every time, `AF_Flat_00` and the big room before the portal (`AF_MainpathLarge_00`/`_01`) among them, and the viewer says so for those rooms. Elsewhere, whether a visit does lock down is a chance not read yet.
   - Enemy spawn points and rooms with hazards are given as min–max over the room variants a first visit can roll.
   - Pickup names are read from class names (Resin = `ColHP_MaxHPUp…` and so on) and are candidates until checked in game.
 

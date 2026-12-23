@@ -91,6 +91,8 @@ def template_names(generator, folder, variant):
 # spawners it has; whether a visit does lock down is a chance not read yet.
 LOCKDOWN_RX = re.compile(r'^BP_(RoomSpawner.*|TheiaEnemySpawner)_C$')
 LOCKDOWN_BIOMES = {'BP_RoomSpawner_Swamp_C': {'Swamp'}, 'BP_RoomSpawnerRoomClearRelay_C': {'AlienForest'}}
+# Rooms that lock down every time, from the runners' play (the user, 23 Dec 2026): Overgrown Ruins' relay rooms.
+LOCKDOWN_SURE = {('BP_RoomSpawnerRoomClearRelay_C', 'AlienForest')}
 
 
 class Model:
@@ -176,7 +178,9 @@ class Model:
                 spawners.update(self.level_spawners.get(lv, Counter()))
         if options and chance and float(chance) < 100:
             options.append(Counter())
-        base['fights'] = 1 if any(n and generator in LOCKDOWN_BIOMES.get(c, {generator}) for c, n in spawners.items()) else 0
+        active = [c for c, n in spawners.items() if n and generator in LOCKDOWN_BIOMES.get(c, {generator})]
+        base['fights'] = 1 if active else 0
+        base['lockdown_sure'] = 1 if any((c, generator) in LOCKDOWN_SURE for c in active) else 0
         self.models[key] = (base, other, options)
         return self.models[key]
 
@@ -186,6 +190,7 @@ class Model:
         vals = [o['enemies'] for o in options] or [0]
         return {
             'fights': base['fights'],
+            'lockdown_sure': base['lockdown_sure'],
             'enemies': (base['enemies'] + min(vals), base['enemies'] + max(vals)),
             'hazards': (1 if base['hazards'] or (options and all(o['hazards'] for o in options)) else 0,
                         1 if base['hazards'] or any(o['hazards'] for o in options) else 0),
