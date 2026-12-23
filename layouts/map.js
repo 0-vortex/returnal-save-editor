@@ -426,6 +426,7 @@ async function openFromHash() {
   } catch (err) {
     return fail(String(err.message || err))
   }
+  if (!state.data.shapes || !state.data.layouts.every((x) => x.c)) return fail('This layout\'s data is from another version of the page. Reload the page from the server (Safari: Option-Command-R), or wait ten minutes.')
   const l = state.data.layouts.find((x) => x.s === seed)
   if (!l) return fail(`Seed ${seed} isn't in the story list of ${state.data.name}.`)
   state.layout = l

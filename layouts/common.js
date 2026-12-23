@@ -4,6 +4,18 @@
 
 const SRV = window.SRV
 const INDEX = SRV.index
+
+// A page that fails to start says so, instead of staying blank. The usual cause is a browser cache holding files of
+// two versions (GitHub Pages lets browsers keep each file for ten minutes); the ?v= on every file prevents most.
+function broken(why) {
+  if (document.getElementById('broken') || !document.body) return
+  const el = document.createElement('div')
+  el.id = 'broken'
+  el.textContent = `This page didn't load properly (${why}). Your browser may be mixing files of two versions from its cache: reload the page from the server (Safari: Option-Command-R; Chrome, Firefox: Shift-Command-R), or wait ten minutes.`
+  document.body.prepend(el)
+}
+window.addEventListener('error', (e) => broken(e.message || 'a script failed'))
+window.addEventListener('unhandledrejection', (e) => broken((e.reason && e.reason.message) || String(e.reason)))
 const NICK = window.SRV_NICKNAMES || {}
 const NS = 'http://www.w3.org/2000/svg'
 const $ = (sel, el = document) => el.querySelector(sel)
@@ -84,8 +96,9 @@ function loadScript(src, ready) {
     document.head.append(el)
   })
 }
-const loadBiome = (slug) => loadScript(`data/${slug}.js`, () => SRV.biomes[slug])
-const loadList = () => loadScript('data/list.js', () => SRV.list)
+const versioned = (path) => (INDEX.v ? `${path}?v=${INDEX.v}` : path)
+const loadBiome = (slug) => loadScript(versioned(`data/${slug}.js`), () => SRV.biomes[slug])
+const loadList = () => loadScript(versioned('data/list.js'), () => SRV.list)
 const mapUrl = (slug, seed) => `map.html#b=${slug}&s=${seed}`
 
 function copy(text, btn) {
