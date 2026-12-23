@@ -48,7 +48,7 @@
 0x18053ce00	read	While dirty marks are held back (`+0xab1`) it only remembers the highest priority; otherwise `UHMQSaveGame::MarkAsDirty`. Then it broadcasts.
 0x180536f70	read	The profile save: the game instance's `+0x378`.
 0x1804f4dc0	read	The game instance of the world a context object belongs to.
-0x180552820	read	Copies the profile's `InventoryData` and `GameState` structs into the game state's level-gen parameters. RE-081.
+0x180552820	read	Copies the profile's inventory data and persistent game state into `LevelGenParameters`. The seed is not touched. RE-100.
 0x1804f2d20	read	Returns the profile save. RE-081.
 0x1804fd4a0	read	`GetFlag` on the profile save. RE-081.
 0x18008d270	partly	Calls every function bound to a dynamic multicast delegate through `ProcessEvent`.
@@ -418,3 +418,67 @@
 0x180503630	read	Writes the saves of the mask: each one's pre-save call and `UHMQSaveGame::WriteToMemory`, then the platform write. Called only from the tick. RE-098.
 0x1805142d0	read	Takes the written saves out of the pending mask, marks a write as running (`+0x660` = 1), clears the priority and hands the buffers to a task-graph task (`0x1804f1370`, not read). RE-098.
 0x180516180	read	The game instance's `Shutdown`: ends an object it holds at `+0x6a8` (waiting for it if it is still working), stops all audio, flushes analytics, calls `UHMQGameInstance::Shutdown` and frees two buffers. It starts no save. RE-098.
+0x1804edcb0	read	Calls the engine game mode's `SetMatchState` (virtual `+0x860`); the state it passes is not decoded.
+0x1804f49b0	read	`BiomeManager.SetRestartBiome(Biome)`.
+0x1804f49e0	read	`BiomeManager.SetRestartBiomeConfig(Config)`.
+0x180511070	read	Keeps the options string the map was opened with in `StartingOptionsString`, then the engine's part.
+0x180503330	partly	The engine's part, then a helper when a count is not zero; the helper is not read.
+0x1804fe930	read	The biome manager's restart biome. With the argument set it also uses the restart biome up: it is cleared afterwards, unless it is the Tower (13 or 14). RE-099.
+0x1804fe990	read	As `GetRestartBiome`, returning the biome's config.
+0x1804fce10	read	Counts the world's player controllers that have a player state.
+0x180789db0	read	The reflected entry: `GetNumPlayerControllers`.
+0x1804f16a0	read	True when the social manager is in multiplayer state `0x14`, has an active lobby device, the player is in a joinable area and multiplayer is unlocked.
+0x18050d750	read	Broadcasts the game instance's character-spawned event (`+0x328`).
+0x1805070e0	partly	The engine's `InitGame` (which binds the disconnect handler, RE-088) and its own set-up; not read line by line.
+0x180513a20	read	Broadcasts the game instance's restart event (`+0x318`). If the game session allows a restart: in FastBoot it sets the game state's state to 4 and calls `BiomeRestartGamePrepare`; in the other boot modes `ReloadLevel`. RE-099.
+0x1804f0a30	partly	Starts the transition screen for the restart biome's config, with `HandleGameTransitionScreenFinish` bound to its end. On a generated map it then starts a repeating timer on `BiomeRestartGameTimer`. The challenge branch at the top is not read. RE-099.
+0x1804f1100	read	Waits until the biome state is 2 (running); then clears its timer and calls `BiomeRestartGameStart`. RE-099.
+0x1804f0e20	partly	Resets the level on the game state, binds `HandleBiomeStateChanged` to the biome manager, then enters the restart biome: through the biome loader's `PerformBiomeTransition` (transition system 1) or `EnterBiome_Async(config, …, 'None')` (system 2). The restart biome is used up here, unless it is the Tower. RE-099.
+0x180502640	read	For a real biome that starts booting (state 1): unbinds itself, sets the match state and calls `StartMatch`, fades the screen in if it is faded out and sets the game state's state to 2. For no biome with state 0 it only sets the match state. RE-099.
+0x180502c40	partly	The transition screen has finished: removes the finished screen from a list it keeps; the rest is not decoded.
+0x18078cd10	read	The reflected entry: `HandleGameTransitionScreenFinish`.
+0x180512f60	read	The restart outside FastBoot: resets the level scripts, fades the screen, and opens the current level again (`OpenLevel`, or `ServerOpenLevel` when hosting).
+0x18050de40	read	Keeps the next level given (`NextLevel`) and broadcasts the game instance's level-finished event (`+0x308`). `BP_BiomeGate` calls it through the game state.
+0x180502e70	partly	The engine's part, then goes through the world's player characters and unpossesses their controllers. Seen through its calls.
+0x180513fd0	partly	Spawns a player's pawn: at the active lobby device's join spot for a joining co-op player, else at a player start; then sets health, proficiency and pockets on a new player character. A returning co-op player is treated apart (`HasReturnedFromMultiplayer`). Seen through its calls.
+0x1804f45d0	partly	After the engine's part it restores the player's persistent data component from a byte archive. Seen through its calls.
+0x18050cbb0	partly	Destroys actors by class filters; the filters are not decoded.
+0x18050cf90	partly	Destroys every actor that is not marked persistent; the test is not decoded.
+0x180517ef0	partly	Travel to `NextLevel`; 2.3 KB, not read.
+0x180510c70	partly	A player has joined: the engine's part, the join time kept in `PlayerJoinTimes`, co-op set-up. Seen through its calls.
+0x18050b470	partly	A player has left: the engine's part and co-op clean-up. Seen through its calls.
+0x180500ae0	partly	A list of the controllers a dead co-op player may watch. By its name and calls.
+0x1805193a0	partly	The game mode's tick; not read.
+0x18077e370	read	The reflected entry: returns `ActivitiesManager` (`+0x3c8`).
+0x18077e860	read	The reflected entry: returns `CollectibleManager` (`+0x390`).
+0x18077e9f0	read	The reflected entry: returns `EntitlementManager` (`+0x3b8`).
+0x18077ec70	read	The reflected entry: returns `InfluxDatabase` (`+0x3a0`).
+0x18077ec90	read	The reflected entry: returns `LanguageCodesDataTable` (`+0x410`).
+0x18077ecb0	read	The reflected entry: returns `LootManager` (`+0x398`).
+0x18077eda0	read	The reflected entry: returns `NativeActivitiesManager` (`+0x3c0`).
+0x18077efe0	read	The reflected entry: returns `PerformanceOverlay` (`+0x3a8`).
+0x18077f2b0	read	The reflected entry: returns `ShipLogData` (`+0x3f0`).
+0x18077f2d0	read	The reflected entry: returns `SocialManager` (`+0x3b0`).
+0x18077f2f0	read	The reflected entry: returns `SuspendAndResume` (`+0x3e0`).
+0x18077f310	read	The reflected entry: returns `SystemDialogManager` (`+0x3d0`).
+0x18077f4a0	read	The reflected entry: returns `TimelessTowerManager` (`+0x3d8`).
+0x18077e810	read	The reflected entry: the boot menu state (`+0x698`).
+0x180780760	read	The reflected entry: sets the boot menu state (`+0x698`).
+0x18077f810	partly	The reflected entry: by its name whether `SingleLevelName` is set; not read.
+0x18077ddc0	read	The reflected entry: stores the seed in `+0x4fc`. RE-100.
+0x18077de40	read	The reflected entry: stores `bEnable` in `+0x4f8` and `bSticky` in `+0x4f9`. RE-100.
+0x18077ea10	read	The reflected entry: the fixed dungeon seed (`+0x4fc`).
+0x1806daf30	read	The reflected entry: the fixed-seed switch (`+0x4f8`). The code is shared with another class's getter.
+0x18077f750	read	The reflected entry: the fixed-parameters switch (`+0x608`).
+0x18077df10	partly	`EnabledFixedLevelGenParameters`: copies the parameters given into the game instance (`+0x500`: initialised, seed, inventory, game state) and stores `bEnable` (`+0x608`) and `bSticky` (`+0x609`). The copies are not read line by line. RE-100.
+0x18037eff0	partly	Copies the stored fixed parameters out; by its size. RE-100.
+0x18050e070	read	Notes a pending profile save: raises the pending priority (`+0x6b0`) to the one given and sets bit 1 of the mask (`+0x6b1`). RE-098.
+0x18050eee0	read	As `OnSaveGameChanged`, for the suspend save (bit 2). RE-098.
+0x18050ef10	read	As `OnSaveGameChanged`, for the validity save (bit 4). RE-098.
+0x18050fa10	partly	Once, when the social manager is not yet connected and the profile's two first-run marks allow it: marks the connection as wanted (`+0x699`). The marks are not decoded.
+0x180513b30	read	`RestartGame(ManualRestart, ForceBiome, ForceBiomeConfig)`. A manual restart posts the level-end statistics, and outside the normal SKU mode resets all three saves (RE-017). Then: clears the suspend data if a resume point is valid, empties the cycle flags, tells a co-op client, sets the forced restart biome or config on the biome manager if one is given, calls the game mode's `RestartGame`, and resets the profile's first-time UI marks. RE-099.
+0x18077cea0	partly	A constructor. The values this session took from it: the fixed-seed and fixed-parameter switches off, and the three save delays 1, 30 and 300 seconds (`+0x69c`, `+0x6a0`, `+0x6a4`). RE-098.
+0x1805526d0	read	Fills the game state's `LevelGenParameters`. With fixed parameters on the game instance: takes all of them and keeps the switch only if sticky. Else, with the fixed dungeon seed on: takes that seed, keeps the switch only if sticky, and takes the rest from the save. Else everything but the seed from the save. RE-100.
+0x180538ff0	read	`LevelGenParameters.RandomSeed` (`+0x45c`). RE-100.
+0x1800d5fd0	read	A pointer to `LevelGenParameters` (`+0x458`).
+0x1805e4360	read	A 32-bit number built from three calls of `rand()`.

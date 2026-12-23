@@ -121,9 +121,9 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 222 (0.4%; 1.0% by size) |
-| Reflected native classes | 934 | 45 (4.8%) |
-| Reflected native function names | 2,375 | 115 (4.8%) |
+| Native functions of the game module (those with unwind data) | 54,686 | 232 (0.4%; 1.0% by size) |
+| Reflected native classes | 934 | 46 (4.9%) |
+| Reflected native function names | 2,375 | 119 (5.0%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
@@ -131,7 +131,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 98 findings, 31 are confirmed in game in whole or in part, 63 are read in code or files only, 4 are hypotheses. The class notes hold 324 functions read and 95 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 100 findings, 31 are confirmed in game in whole or in part, 65 are read in code or files only, 4 are hypotheses. The class notes hold 368 functions read and 115 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -148,7 +148,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
 | 4 | Saves and suspend | 5 | 33 KB | `USuspendAndResume` read: 52 of 59 functions, 7 in part (RE-078, RE-098); the save pump in the game instance's tick read; the profile's 222 accessors not read. Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
-| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
+| 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | the game mode read (33 functions: 18 read, 15 in part; RE-088, RE-099); the game instance's save pump, restart and fixed-seed functions read (RE-098 to RE-100), its 20 display functions not; the game state hardly (5 of 83); the statics libraries and the cheat manager's 158 commands not read. Blueprints: the transition screen's media choice read in part |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
 | then | Items and loot, enemies and AI, challenge and social, the player | 260 | | not started |
@@ -218,6 +218,8 @@ New findings of this session (full records below):
 | [RE-096](#re-096) | The game has its own switches for room streaming: fifteen plain console variables, among them the heuristic (`Everything`, `TwoDeepConnections`, `Distance`), the distance, never unload and never hide. Most are read once, when a biome's generator begins play | read in code; untested |
 | [RE-097](#re-097) | The game module registers 240 console variables; the list with types, defaults and help texts is in `console-variables.tsv`. 36 are marked cheat, the eleven `SuspendAndResume.*` ones among them | the list is read from the module; that the console refuses a cheat variable is read in the Core module |
 | [RE-098](#re-098) | Saves are written only from the game instance's tick, after a delay by priority; nothing writes at exit. A profile save and a resume point go to disk together, and the profile save waits while a valid resume point cannot be renewed. A resume point is ten blocks of the cycle, each filled by its own manager | read in code |
+| [RE-099](#re-099) | A restart in order: the game instance clears the suspend data and the cycle flags, the game mode starts the transition screen, waits for the running biome, and enters the restart biome, which is used up unless it is the Tower | read in code; the pieces of RE-007 and RE-017 it joins are untested as a chain |
+| [RE-100](#re-100) | The game instance has its own fixed dungeon seed and fixed level-generation parameters, reflected and callable. They set the generator's stream seed, which a new game state otherwise draws from `rand()` | read in code; untested |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1414,10 +1416,10 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question** (RE-078 left it open): what writes the pending saves, what happens to them when the game ends, and what is in a resume point?
 - **Answer:**
-  - **One place writes saves: the game instance's tick** (`0x1805194f0`, our name `UTouristGameInstance::Tick`). The three saves' changed events only note a priority (`+0x6b0`) and a mask (`+0x6b1`: 1 profile, 2 suspend, 4 validity). The tick writes when no write is running and the wait is over: at once for priority 4, or when nothing was saved yet; otherwise once a delay by priority has passed since the last save (three values at `+0x69c`, `+0x6a0`, `+0x6a4`).
+  - **One place writes saves: the game instance's tick** (`0x1805194f0`, our name `UTouristGameInstance::Tick`). The three saves' changed events only note a priority (`+0x6b0`) and a mask (`+0x6b1`: 1 profile, 2 suspend, 4 validity). The tick writes when no write is running and the wait is over: at once for priority 4, or when nothing was saved yet; otherwise once a delay by priority has passed since the last save: **1 second for priority 3, 30 seconds for priority 2, 300 seconds for anything lower** (`+0x69c`, `+0x6a0`, `+0x6a4`, set in the constructor, `0x18077cea0`).
   - **Nothing starts a write at exit.** The write function (`0x180503630`: each save's `WriteToMemory`, then the platform write as a task-graph task, `0x1805142d0`) has one caller, that tick; `WriteToMemory` has no other user; and the game instance's own `Shutdown` (`0x180516180`) starts no write. So a change still waiting for its delay when the process ends is lost, whether the game ends by the console `quit`, a closed window or a crash. Whether a write already handed to the task graph still finishes at exit is not read.
   - **Profile and resume point travel together** ("parity", `SuspendAndResume.SaveParity`, default 1, cheat-marked). When the mask holds the profile or the suspend save, the tick first asks `ShouldPostponeSaving` (`0x1804dcbf0`): with a valid resume point on record and no new one possible right now (any reason of RE-078's table), the save waits and only a pending validity save goes out. Otherwise it makes a new resume point (`CreateResumePoint`, when `ShouldCreateResumePointDuringSaving`, `0x1804dc9d0`) and writes both. So the profile on disk never runs ahead of the resume point on disk.
-  - **A room change is what usually triggers it.** `Initialize` (`0x1804c81b0`) sets the auto-save mode from `SuspendAndResume.InitialAutoSaveMode` (1: on a player room change; the bits for background and suspend have no code on PC). `OnPlayerRoomChanged` → `AutoSave(2)` (`0x1804b07c0`) marks the profile dirty with priority 2; the tick does the rest.
+  - **A room change is what usually triggers it.** `Initialize` (`0x1804c81b0`) sets the auto-save mode from `SuspendAndResume.InitialAutoSaveMode` (1: on a player room change; the bits for background and suspend have no code on PC). `OnPlayerRoomChanged` → `AutoSave(2)` (`0x1804b07c0`) marks the profile dirty with priority 2; the tick does the rest. So after a room change the new resume point is written once 30 seconds have passed since the last save, not at once.
   - **What a resume point holds** (`SaveSuspendData`, `0x1804d8490`; the suspend save's `FSuspendAndResumeData`, 1,104 bytes), each block filled by its owner:
 
     | Block | Filled by |
@@ -1437,9 +1439,38 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **A resume in order** (RE-078 has the checks): the boot screen calls `ResumeStarted` (failure count up, player invulnerable) and `LoadPlayerSuspendData` (cycle flags, player), then enters the biome from the saved transition data; the transition screen calls `LoadWorldSuspendData` (fog override at the saved spot, houses, ghosts); the player is teleported to the saved location with `SuspendAndResume.TeleportStreamingVolumeSize` (5000) as the area that must be loaded first; when the entry has finished the boot screen calls `ResumeCompleted` (failure count 0, invulnerability off, `OnResumeCompleted`) and shows the resumed notice (`WBP_BootMenu` `m 7254`–`m 7346`).
   - **The eleven variables:** `InitialAutoSaveMode`, `SaveParity`, `CombatRange`, `MaxSafeLocationDistance`, `TeleportStreamingVolumeSize` are read as above; `AutoResume` is read only by the boot screen, by name; `InvalidateOnBackground`, `InvalidateOnDeactivate` and `AllowRevalidate` only matter to handlers nothing fires on PC; `BiomeWaitCutoff` and `ResumeWaitDelay` have no reader. All eleven are cheat-marked (RE-097).
 - **What this means for the open launch of RE-078:** nothing new. That folder's files on disk already had the flag and the launch still began a new cycle, so a save lost at exit is not the explanation.
-- **Not read:** the three delay values (the game instance's constructor is not located); the write task itself (`0x1804f1370`) and what happens to it at exit; the rest of the tick.
+- **Not read:** the write task itself (`0x1804f1370`) and what happens to it at exit; the rest of the tick.
 - **Status:** read in code.
 - **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805194f0 0x180503630 0x1804dcbf0 0x1804dc9d0 0x1804b07c0`; `python3 -I scripts/atlas.py sheet atlas.json --notes classes/notes.tsv USuspendAndResume`; `python3 -I scripts/cvars.py DLL atlas.json SuspendAndResume.`.
+- **Date:** 23 Dec 2026.
+
+### RE-099
+
+- **Question:** what happens, in order, between a restart request and the new cycle?
+- **Answer:**
+  1. **The request** is `TouristGameInstance.RestartGame(ManualRestart, ForceBiome, ForceBiomeConfig)` (`0x180513b30`). Native callers: the game-over screen being dismissed (`ATouristPlayerController::ServerOnDismissGameOver_Implementation`), the pause menu's Restart Cycle (`UPauseMenu::RestartGame`) and the invite-joining screen. Blueprint callers: four cinematics, the ship's time travel and the challenge manager. It posts statistics for a manual restart (and resets the saves outside the normal SKU mode, RE-017), clears the suspend data if a resume point is valid, empties the cycle flags, sets a forced restart biome or config on the biome manager, and calls the game mode.
+  2. **The game mode** (`ATouristGameMode::RestartGame`, `0x180513a20`) broadcasts the game instance's restart event (`USuspendAndResume::OnRestartGame` listens: the resumed-cycle mark goes off). In FastBoot, the shipped mode, it sets the game state's state to 4 and calls `BiomeRestartGamePrepare`; in the other boot modes it reopens the current level (`ReloadLevel`, `0x180512f60`).
+  3. **Prepare** (`0x1804f0a30`): the transition screen starts for the restart biome's config. On a generated map a repeating timer then waits until the biome state is 2 (`BiomeRestartGameTimer`, `0x1804f1100`).
+  4. **Start** (`0x1804f0e20`): the game state resets the level, and the restart biome is entered with `EnterBiome_Async(config, …, 'None')` (or the biome loader's `PerformBiomeTransition` in transition system 1). From here it is the entry of RE-079.
+  5. **When the new biome starts booting** (`HandleBiomeStateChanged`, `0x180502640`): the match state is set and `StartMatch` called, the screen fades in, the game state's state becomes 2.
+  - **The restart biome is used up.** `GetRestartBiome(true)` and `GetRestartBiomeConfig(true)` (`0x1804fe930`, `0x1804fe990`) clear the biome manager's override after reading it, unless it is the Tower (13 or 14). So a restart biome set by a Blueprint or a debug menu holds for one restart; the Tower's holds until something else sets it. Without an override the rule of RE-007 picks the biome.
+- **Not read:** the challenge branch of the prepare step; `HandleMatchHasEnded`, `RestartPlayer`, `FinishRestartPlayer` and the two actor sweeps line by line; the three native callers themselves.
+- **Status:** read in code.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x180513a20 0x1804f1100 0x1804fe930`; `atlas.py skel atlas.json --brief 0x180513b30 0x1804f0a30 0x1804f0e20`; `python3 -I scripts/bp-index.py who bp.json RestartGame`.
+- **Date:** 23 Dec 2026.
+
+### RE-100
+
+- **Question:** does the game have its own way to fix the generator's seed?
+- **Answer:** yes, two switches on the game instance, both reflected, used in the shipped content only by the debug widget `WBP_MegaDebug`.
+  - **Fixed dungeon seed:** `DefineFixedDungeonSeed(NewSeed)` stores a number (`+0x4fc`), `EnableFixedDungeonSeed(bEnable, bSticky)` turns it on (`+0x4f8`, `+0x4f9`); `GetFixedDungeonSeed` and `IsDungeonSeedFixed` read them back. Off by default.
+  - **Fixed level-generation parameters:** `EnabledFixedLevelGenParameters(Params, bEnable, bSticky)` stores a whole `FLevelGenParameters` (`bInitialized`, `RandomSeed`, `InventoryData`, `GameState`); `IsLevelGenParametersFixed` and `ConsumeFixedLevelGenParameters` belong to it. The offline generation tool sets these (`AOfflineLevelGenManager::UpdateSeedAndParameters`).
+  - **Where they are used** (`ATouristGameState::UpdateLevelGenParameters`, `0x1805526d0`, called when a game state initialises and at each generation start, RE-079): fixed parameters win and replace everything; else the fixed dungeon seed replaces the seed and the rest comes from the profile (`UpdateLevelGenParametersFromSave`, `0x180552820`: inventory and persistent game state). A switch that is not sticky is turned off by the first use.
+  - **Without them** the seed is drawn when a game state initialises: `UTouristHelperLibrary::GetFullRandomInt` (`0x1805e4360`), three calls of `rand()` (`PostInitializeComponents`, `0x18054154b`). After a map is generated the game state takes over the generator's own seed (`OnMapGenerated`, `0x18053ec9e`).
+  - **What the seed feeds:** `GetLevelGenerationSeed()` is what `BP_AngenLevelGen` passes to `SetRandomSeed` (RE-082): the generator's stream. That is live generation, and in challenge mode the pick of the layout file and layout. A story biome loaded from the layout cache picks with `rand()` or the forced-seed variable (RE-004), so this seed does not pin a cached layout.
+- **Not read:** `ConsumeFixedLevelGenParameters` and the parameter copy line by line; `WBP_MegaDebug`'s use.
+- **Status:** read in code; untested.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805526d0 0x180552820 0x1805e4360 0x18077de40`; `python3 -I scripts/bp-index.py who bp.json EnableFixedDungeonSeed`.
 - **Date:** 23 Dec 2026.
 
 ### RE-059
@@ -1499,7 +1530,9 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-094: the prefix table's keys; whether `OverrideBiome` does anything useful from a mod.
 - RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
 - RE-097: which ini callers allow a cheat variable; variables of the other modules.
-- RE-098: the three save delays; the platform write.
+- RE-098: the write task and what happens to it at exit.
+- RE-099: the restart's unread functions; an in-game check that a forced restart biome holds for one restart only.
+- RE-100: `WBP_MegaDebug`, the in-game debug widget the cheat manager opens (teleport to a room, spawners, loadouts, biome set-up, the fixed dungeon seed): not read; next.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.
