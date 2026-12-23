@@ -356,3 +356,65 @@
 0x18036bd10	partly	The `Everything` heuristic: every room is asked for at once and tracked as an initial room (`OnInitialRoomLoaded`). By its calls. RE-096.
 0x18036b9b0	partly	The `Distance` heuristic: `LoadInitialAndAlwaysVisibleRooms`, binds `OnPlayerRoomChanged`, on a multiplayer host also `OnPlayerLoggedOut`, and registers the players' streaming focus with the spatial grid, whose cell changes arrive in `OnStreamFocusSpatialCellChanged`. By its calls. RE-096.
 0x18035efa0	partly	A player entered another room. Records the room as a profiler event; with the `Distance` heuristic it makes sure the spatial-grid callback is bound; lets go of the initial-load and boot-layer holds; then `ActivateConnectingRooms` for the new room and `DeactivateConnectingRooms` for the old one, with the reason `ALevelGenBaseActor::ActivateConnectingRooms`. Seen through its calls. RE-096.
+0x1804c15b0	read	Static: the game instance's `USuspendAndResume` object.
+0x1804c81b0	read	Sets the auto-save mode from `SuspendAndResume.InitialAutoSaveMode` (default 1) and connects it; `UpdateSystemCallbacks`; binds `OnLocalPlayerPossessed` and `OnLocalPlayerUnpossessed` to the local player controller, `OnRestartGame` to the game instance, `OnBiomeChanged` to the biome manager and `OnMultiplayerStateChanged`. RE-098.
+0x1804dba80	read	On a change: disconnects the old mode, stores the new one (`+0x38`) and connects it. Only the debug widget `WBP_MegaDebug` calls it.
+0x1800d4020	read	The auto-save mode (`+0x38`).
+0x18075c5c0	read	The reflected entry: the auto-save mode.
+0x1804cb200	read	All bits of the flag given are set in the auto-save mode.
+0x1804b57c0	read	With bit 1 of the mode: binds `OnPlayerRoomChanged` to the progress manager's room-changed event. The other two bits (background, suspend) have nothing here; they belong to the system callbacks.
+0x1804b8cb0	read	Unbinds `OnPlayerRoomChanged`.
+0x1804cdcf0	read	`AutoSave` with save priority 2.
+0x1804b07c0	read	Needs a valid profile save. With `SuspendAndResume.SaveParity` on (default) it only marks the profile dirty with the priority given; the resume point is then made when that save is written (RE-098). With parity off it makes the resume point here if one can be made, and marks the profile dirty only then.
+0x1804b6a30	read	`CanResumePointBeCreated`; with no reason against: `SaveSuspendData` and the time kept at `+0x70`. Returns the result with its reasons.
+0x1804d8490	read	Only with the biome state 2. Resets both suspend saves; on the validity save sets the flag and copies the current version, marked dirty with priority 3. Then fills the suspend data through ten handlers, in this order: progress manager, sublevel selectors, overseer, biome transition, player, room activation, doors and respawnable actors, houses, cycle flags, social ghosts. `+0x3a` is set while it runs. RE-078, RE-098.
+0x1804dc9d0	read	True with `SuspendAndResume.SaveParity` on, no focus-loss invalidation, a boot mode other than 0, not a co-op client, and no disconnect being handled. RE-098.
+0x1804dcbf0	read	True when a resume point should be made during saving, the validity flag is set, and none can be made right now: the profile save then waits, so the profile never runs ahead of a valid resume point. RE-098.
+0x1804b25f0	read	Collects every reason why no resume point can be made, as short tags; the table is in RE-078. Reads `SuspendAndResume.CombatRange` and `MaxSafeLocationDistance`.
+0x1804b1460	read	Sets the manual block (`+0x3f`), the reason `Saving Manually Blocked`. `BP_BiomeGateDestination` uses it.
+0x1804dc810	read	Sets `+0x3b`.
+0x1804cdd70	read	The PC quit dialog's choice: for false it clears the validity flag and saves at once. RE-078.
+0x1804b4870	read	`ClearSuspendData`, and the same code as `OnPlayerDeath`: `ResetGameData` on both suspend saves. RE-078.
+0x1804cd640	read	Resets both suspend saves when the new biome is the Tower (13 or 14). RE-078.
+0x1804cdc50	read	A co-op client in the session state 9 whose connection is open: clears the suspend data and saves the validity save.
+0x1804cdd00	read	Clears the game state's resumed-cycle mark (`+0x73d`).
+0x1804dc5d0	read	Sets the game state's resumed-cycle mark.
+0x1804cd8c0	read	For a player character: binds `OnPlayerDeath` to its death event.
+0x1804cdab0	read	Unbinds `OnPlayerDeath` from the pawn that was left.
+0x1804e7380	read	Fewer than two failed resumes, the saved version equal to the current one, and a biome config in the suspend data; otherwise it clears the suspend data. RE-078.
+0x1804b3ea0	read	The suspended cycle is in biome 1 or 2: the only ones that resume while the game is still downloading. RE-078.
+0x1804d7900	read	Marks the resume as running (`+0x39`), adds one to the validity save's `ResumeFailureCount` and saves it, sets the game state's resumed-cycle mark and makes the player invulnerable. RE-078.
+0x1804cc490	read	Loads the cycle flags and the player data from the suspend save. The boot screen calls it before it enters the biome.
+0x1804cc550	read	Gives the fog manager the saved player location as an override, copies three bytes of house state to the house manager and loads the social ghosts. The transition screen calls it.
+0x1804cc4d0	read	Cycle flags, player data, `LoadWorldSuspendData`, then `TeleportPlayerToSuspendLocation`. No Blueprint calls it; the boot screen and the transition screen call the parts.
+0x1804e3820	read	`EasyPlayerTeleport` of the local player to the saved location and rotation, with `SuspendAndResume.TeleportStreamingVolumeSize` (5000) as the volume that must be loaded first.
+0x1804cb210	read	`TouristGameplayStatics.IsBiomeReadyForPlay`.
+0x1804d7750	read	Clears the fog manager's override, ends the invulnerability, sets `ResumeFailureCount` to 0 and saves the validity save, clears the running mark and broadcasts `OnResumeCompleted`. The boot screen calls it when the entry has finished. RE-078.
+0x1804cb660	read	Static: a resume is running (`+0x39`). Ten Blueprints ask it, to restore instead of rolling again.
+0x1804cb770	read	Static: `SaveSuspendData` is running (`+0x3a`).
+0x1804e7200	read	Binds or unbinds the four application handlers by `SuspendAndResume.InvalidateOnBackground` and `InvalidateOnDeactivate`. Nothing in this build fires those events. RE-078.
+0x1804caca0	read	Unless already invalidated or resuming: clears the validity flag, notes it (`+0x3c`) and saves. No caller.
+0x1804e60e0	read	With `SuspendAndResume.AllowRevalidate`, back in the foreground and active: sets the validity flag again and saves. No caller.
+0x1804c6a30	read	Notes the deactivation (`+0x3e`) and invalidates as `InvalidateSuspendData` does, unless quitting with suspend is allowed (`+0x3b`). Never fired on PC.
+0x1804c6a90	partly	The background twin of `HandleApplicationWillDeactivate` (`+0x3d`); by its size and shape.
+0x1804c6910	read	Clears the background note and revalidates as `TryRevalidateSuspendData` does. Never fired on PC.
+0x1804c69a0	partly	The reactivation twin of `HandleApplicationHasEnteredForeground` (`+0x3e`); by its size and shape.
+0x1804c74c0	read	Gets the progress manager and hands it the suspend data's `ProgressManagerData` to fill.
+0x1804c7910	partly	For each room of the overseer's active biome: asks the room's sublevel selector to write its state into `SublevelSelectorData`, keyed by room. By its calls.
+0x1804c7340	read	Gets the master overseer and hands it the suspend data's `PersistenceBiomeData` to fill (`SavePersistenceDataToSaveGame`).
+0x1804c70c0	read	Gets the biome manager and hands it the suspend data's `BiomeTransitionData` to fill: the layout path and seed a resume loads (RE-080).
+0x1804c7450	read	Gets the local player character and hands it the suspend data's `PlayerStateData` to fill.
+0x1804c7530	read	Gets the room activation manager and hands it the suspend data's `AngenRoomActivationData` to fill.
+0x1804c6af0	partly	Goes through the world's `ADoor` actors and the actors with a despawnable component and a room tracker, and writes door states and respawn information into `LevelGenMapData`. Seen through its calls.
+0x1804c72c0	read	Gets the house manager and hands it the suspend data's `HouseData` to fill.
+0x1804c71c0	read	Copies the game instance's cycle flags into `CycleFlags`.
+0x1804c76a0	partly	Copies the social ghost state and two thing-stat values into `SocialGhostManagerData`. By its calls.
+0x1804c73e0	read	Gets the local player character and hands it the suspend data's `PlayerStateData` to load.
+0x1804c7140	read	Copies `CycleFlags` back into the game instance.
+0x1804c7240	read	Gets the house manager and hands it the suspend data's `HouseData` to load.
+0x1804c75a0	partly	The load twin of `HandleSocialGhostManagerSave`. By its calls.
+0x1804c77a0	partly	Hands each room's saved selector state back to the generator's room selectors. By its calls.
+0x1805194f0	partly	The game instance's tick. Its save part: a pending save (priority `+0x6b0`, mask `+0x6b1`) is written at once for priority 4 or when nothing was saved yet, otherwise after a delay that depends on the priority (`+0x69c`, `+0x6a0`, `+0x6a4`, values not read) since the last save. A save of the profile or the suspend data first asks `ShouldPostponeSaving` (then it waits again and only a pending validity save is written) and `ShouldCreateResumePointDuringSaving` (then `CreateResumePoint`), and always writes both. The rest of the tick (social manager, activities, the two managers' ticks) is skimmed. RE-098.
+0x180503630	read	Writes the saves of the mask: each one's pre-save call and `UHMQSaveGame::WriteToMemory`, then the platform write. Called only from the tick. RE-098.
+0x1805142d0	read	Takes the written saves out of the pending mask, marks a write as running (`+0x660` = 1), clears the priority and hands the buffers to a task-graph task (`0x1804f1370`, not read). RE-098.
+0x180516180	read	The game instance's `Shutdown`: ends an object it holds at `+0x6a8` (waiting for it if it is still working), stops all audio, flushes analytics, calls `UHMQGameInstance::Shutdown` and frees two buffers. It starts no save. RE-098.

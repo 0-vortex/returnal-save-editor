@@ -121,9 +121,9 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | What | Total | Named in a finding |
 |---|---|---|
 | Pak contents unpacked | 243,727 files, 92.6 GB | all of them are on disk |
-| Native functions of the game module (those with unwind data) | 54,686 | 218 (0.4%; 0.9% by size) |
+| Native functions of the game module (those with unwind data) | 54,686 | 222 (0.4%; 1.0% by size) |
 | Reflected native classes | 934 | 45 (4.8%) |
-| Reflected native function names | 2,375 | 113 (4.8%) |
+| Reflected native function names | 2,375 | 115 (4.8%) |
 | Blueprint packages (`BP_`, `WBP_`, `BPC_` and the like) | 5,576 of 112,381 game packages | 60 (1.1%) |
 | The fourteen `HMQ*` modules and the engine's own | 9.6 MB and the rest | a handful of functions |
 
@@ -131,7 +131,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 - **Read to the effect of every control:** the two developer menus and the debug settings (RE-075, RE-087 to RE-091, [`developer-menus.md`](developer-menus.md)), with the outline parts named there.
 - **Read along one path each:** start-up and boot, suspend and resume, how a layout is chosen, a biome entry, the weapon-trait roll, the demo and kiosk modes.
 - **Hardly touched:** enemies and their behaviour (6,976 packages, the largest part of `Gameplay/`), combat and damage, loot, bosses, the Tower, co-op, the daily challenge, audio, cinematics, the interface beyond the boot and pause menus.
-- **Understood, in this folder's sense, is narrower still:** of 97 findings, 31 are confirmed in game in whole or in part, 62 are read in code or files only, 4 are hypotheses. The class notes hold 270 functions read and 87 read in part.
+- **Understood, in this folder's sense, is narrower still:** of 98 findings, 31 are confirmed in game in whole or in part, 63 are read in code or files only, 4 are hypotheses. The class notes hold 324 functions read and 95 read in part.
 - The counts are rough bounds on what was read: a cited function may be read only in part, and code was read that no finding cites.
 - **Recompute:** `python3 -I scripts/coverage.py "$G/Returnal-Returnal-Win64-Shipping.dll" --tree <unpacked tree> --notes classes/notes.tsv README.md developer-menus.md`.
 
@@ -147,7 +147,7 @@ Blueprint evidence below cites the asset, the function and the bytecode offset t
 | 1 | Layout cache (`ULevelGenCache`) | 1 | 14 KB | read: 28 of 28 functions |
 | 2 | Biomes: manager, transition manager, boot environment | 11 | 32 KB | the entry path read (RE-079); the biome manager read (RE-094; six name getters by their calls); the boot environment read but for two helpers (RE-092, RE-093); the transition manager read but for `BootDestinationEnvironment` and the fully-unloaded handler, both in outline |
 | 3 | The generator, the map, room streaming, sublevel selection | 95 | 249 KB | the generator's life from boot to finished read in outline (20 functions, most partly); the template functions read with their Blueprint side (RE-085); the sublevel selector read in outline (RE-086); room streaming and the map not started; the room streaming actor read (RE-095: 63 functions read, 19 partly); the in-game map's queries read; the generator's streaming policy read in outline with its console variables (RE-096); the map's geometry not read |
-| 4 | Saves and suspend | 5 | 33 KB | the flag functions and the resume checks (RE-078). Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
+| 4 | Saves and suspend | 5 | 33 KB | `USuspendAndResume` read: 52 of 59 functions, 7 in part (RE-078, RE-098); the save pump in the game instance's tick read; the profile's 222 accessors not read. Blueprints: `BP_SaveGame`'s decks, reset and intro timers read |
 | 5 | Game state, mode and instance; the statics and helper libraries; the cheat manager | 14 | 322 KB | a few getters. Blueprints: the transition screen's media choice read in part. Read on 23 Dec for the developer menus: the game mode's disconnect and boot-level handlers, the save reset, the benchmark manager, the tweakable accessors (RE-087 to RE-091; sheet `classes/menus.md`) |
 | 6 | Rooms and overseers (enemy spawning) | 32 | 154 KB | not started |
 | 7 | Weapons | 53 | | the trait roll, in Blueprints (RE-064 to RE-077) |
@@ -216,7 +216,8 @@ New findings of this session (full records below):
 | [RE-094](#re-094) | `UBiomeManager` has a static `OverrideBiome` no shipped content sets; its four per-biome getters ignore the biome they are given; `GetBiomeLevelNameFromId` throws for a biome without a room prefix | read in code |
 | [RE-095](#re-095) | A room loads and shows by two counts: an active count above zero means loaded, a visible count above zero means shown; the room actor moves one step at a time (unloaded, hidden, visible) and broadcasts ten events on the way. In co-op the server's choice of sublevels is replicated | read in code; the policy that changes the counts is not read |
 | [RE-096](#re-096) | The game has its own switches for room streaming: fifteen plain console variables, among them the heuristic (`Everything`, `TwoDeepConnections`, `Distance`), the distance, never unload and never hide. Most are read once, when a biome's generator begins play | read in code; untested |
-| [RE-097](#re-097) | The game module registers 240 console variables; the list with types, defaults and help texts is in `console-variables.tsv`. 36 are marked cheat, the eleven `SuspendAndResume.*` ones among them | the list is read from the module; that a cheat variable cannot be set in this build is a hypothesis |
+| [RE-097](#re-097) | The game module registers 240 console variables; the list with types, defaults and help texts is in `console-variables.tsv`. 36 are marked cheat, the eleven `SuspendAndResume.*` ones among them | the list is read from the module; that the console refuses a cheat variable is read in the Core module |
+| [RE-098](#re-098) | Saves are written only from the game instance's tick, after a delay by priority; nothing writes at exit. A profile save and a resume point go to disk together, and the profile save waits while a valid resume point cannot be renewed. A resume point is ten blocks of the cycle, each filled by its own manager | read in code |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
 | [RE-013](#re-013) | The developers' own flag set for a start in Echoing Ruins: `SwampMode`, `ActComplete01`, `HouseKeyFound`, `HouseComplete01`–`03` | **confirmed in game** (the `-BootBiome=Swamp` run wrote exactly these, F3) |
@@ -1052,7 +1053,7 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
     - both suspend files parse cleanly and hold the same fields.
     - **How the saves are loaded** (read for this): the game instance reads the three files with `UHMQSaveGame::ReadFromMemory` (HMQGame `0x180073010`), which fails only for an empty buffer or an unknown class, and creates a fresh object for each one that did not load (`0x180504ce4`–`0x180504f6e`, then `0x180513840`; mask 1 profile, 2 suspend, 4 validity). A profile of the wrong class replaces all three. So a suspend file that did not load, next to a validity file that did, ends in a failed integrity check and a new cycle. Whether that happened here is not known.
     - **How that state came about.** The user's recollection (23 Dec): "don't remember, probably console quit", at about 01:55. The files fit a clean exit at that moment: all three were written at 01:55:27, the resume point's own `ResumePointCreationTime` is 01:55:27, and the cycle had begun at 01:49:35 (`ShipIntroDateTime`). The profile's play time was 148,952 s in the copy and 148,982 s two minutes after launch 1.
-    - **What a console `quit` does, as far as read:** nothing of its own. The game modules import none of the engine's exit events and no `RequestExit`, so no game code clears or sets the flag on the way out. The three save handlers of the game instance only mark a save pending (`0x18050e070`, `0x18050eee0`, `0x18050ef10`: highest priority at `+0x6b0`, mask at `+0x6b1`), and both suspend save classes have an empty `Validate` after loading. What writes the pending saves when the process ends is not read.
+    - **What a console `quit` does, as far as read:** nothing of its own. The game modules import none of the engine's exit events and no `RequestExit`, so no game code clears or sets the flag on the way out. The three save handlers of the game instance only mark a save pending (`0x18050e070`, `0x18050eee0`, `0x18050ef10`: highest priority at `+0x6b0`, mask at `+0x6b1`), and both suspend save classes have an empty `Validate` after loading. **Read since (RE-098):** only the game instance's tick writes pending saves, after a delay by priority; nothing writes them when the process ends.
     - So by this reading a cycle left with `quit` stays resumable, and this one observation says it did not resume. The reading and the observation disagree, and the observation is not a controlled test: how that session ended is a recollection.
     - **The way of leaving may not be the difference** (layout-newgame, 23 Dec): the 02:20 session was most likely left with the console `quit` too, the user's habit, and its cycle resumed at 02:23. That close is not recorded either.
     - **What the kept files add:**
@@ -1401,12 +1402,44 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 
 - **Question:** which console variables does the game itself have?
 - **Answer:** 240 in the game module, listed in [`console-variables.tsv`](console-variables.tsv) with type, default, flags and help text (`scripts/cvars.py`). 150 start with `Tourist.`, 47 with `HMQ.`, 11 with `SuspendAndResume.`, 10 with `Returnal.`.
-  - **36 are marked cheat** (flags `0x1`). In a stock UE 4.25 shipping build the console and the `[ConsoleVariables]` section of `Engine.ini` both refuse a cheat variable, so these would stay at their defaults: **hypothesis**, the Core module of this build is not read for it. The level-generation ones (RE-096, RE-004) are not marked.
+  - **36 are marked cheat** (flags `0x1`). **The console refuses them in this build:** `FConsoleManager::ProcessUserConsoleInput` returns "not handled" for an object with the cheat flag (Core `0x18007e6c4`). An ini entry for one is skipped unless the caller allows cheating (`OnSetCVarFromIniEntry`, Core `0x180184592`); which callers allow it is not read (in stock UE 4.25 only a developer file that a shipping build does not load). They are registered and can be read by name: the boot screen reads `SuspendAndResume.AutoResume` that way and the game does resume. The level-generation ones (RE-096, RE-004) are not marked.
   - **`SuspendAndResume.*`, all cheat:** `AutoResume` (1), `InitialAutoSaveMode` (1: "0 = None, 1 = OnPlayerRoomChanged, 2 = OnWentToBackground, 4 = OnWentToSuspend, 7 = All"), `InvalidateOnBackground` (1), `InvalidateOnDeactivate` (1), `AllowRevalidate` (1), `SaveParity` (1), `MaxSafeLocationDistance` (500), `CombatRange` (10000), `BiomeWaitCutoff` (3), `ResumeWaitDelay` (1), `TeleportStreamingVolumeSize` (5000). Their readers are not traced yet; they belong to the open questions of RE-078.
   - **Also:** `BiomeBootEnvironment.EnableInheritGlobalSublevels` (cheat, RE-093); `Tourist.Online.UseLevelStreamingNetworkActor` and `…ClientLevelLoadDelay` (RE-095); `Returnal.Player.DisabledWhileWaitingForLevelGen` (1), `Returnal.Player.RemotePlayerSuitType` (2).
 - **Limits of the extractor:** it reads the first 0x110 bytes of each static initialiser that registers a variable; three variables come out without a type and one string variable without its flags. Variables registered by other modules (the engine's, the `HMQ*` modules') are not in the list.
-- **Status:** the list is read from the module. Which variables do anything is known only for those a finding names.
+- **Status:** the list is read from the module; the console's refusal of cheat variables is read in the Core module. Which variables do anything is known only for those a finding names.
 - **Reproduce:** `python3 -I scripts/cvars.py "$G/Returnal-Returnal-Win64-Shipping.dll" atlas.json > console-variables.tsv`.
+- **Date:** 23 Dec 2026.
+
+### RE-098
+
+- **Question** (RE-078 left it open): what writes the pending saves, what happens to them when the game ends, and what is in a resume point?
+- **Answer:**
+  - **One place writes saves: the game instance's tick** (`0x1805194f0`, our name `UTouristGameInstance::Tick`). The three saves' changed events only note a priority (`+0x6b0`) and a mask (`+0x6b1`: 1 profile, 2 suspend, 4 validity). The tick writes when no write is running and the wait is over: at once for priority 4, or when nothing was saved yet; otherwise once a delay by priority has passed since the last save (three values at `+0x69c`, `+0x6a0`, `+0x6a4`).
+  - **Nothing starts a write at exit.** The write function (`0x180503630`: each save's `WriteToMemory`, then the platform write as a task-graph task, `0x1805142d0`) has one caller, that tick; `WriteToMemory` has no other user; and the game instance's own `Shutdown` (`0x180516180`) starts no write. So a change still waiting for its delay when the process ends is lost, whether the game ends by the console `quit`, a closed window or a crash. Whether a write already handed to the task graph still finishes at exit is not read.
+  - **Profile and resume point travel together** ("parity", `SuspendAndResume.SaveParity`, default 1, cheat-marked). When the mask holds the profile or the suspend save, the tick first asks `ShouldPostponeSaving` (`0x1804dcbf0`): with a valid resume point on record and no new one possible right now (any reason of RE-078's table), the save waits and only a pending validity save goes out. Otherwise it makes a new resume point (`CreateResumePoint`, when `ShouldCreateResumePointDuringSaving`, `0x1804dc9d0`) and writes both. So the profile on disk never runs ahead of the resume point on disk.
+  - **A room change is what usually triggers it.** `Initialize` (`0x1804c81b0`) sets the auto-save mode from `SuspendAndResume.InitialAutoSaveMode` (1: on a player room change; the bits for background and suspend have no code on PC). `OnPlayerRoomChanged` → `AutoSave(2)` (`0x1804b07c0`) marks the profile dirty with priority 2; the tick does the rest.
+  - **What a resume point holds** (`SaveSuspendData`, `0x1804d8490`; the suspend save's `FSuspendAndResumeData`, 1,104 bytes), each block filled by its owner:
+
+    | Block | Filled by |
+    |---|---|
+    | `ProgressManagerData` | the progress manager |
+    | `SublevelSelectorData` (per room) | each room's sublevel selector: the variant in use (RE-086) |
+    | `PersistenceBiomeData` | the master overseer (`SavePersistenceDataToSaveGame`) |
+    | `BiomeTransitionData` | the biome manager: biome, layout path and seed (RE-080) |
+    | `PlayerStateData` | the player character |
+    | `AngenRoomActivationData` | the room activation manager |
+    | `LevelGenMapData` | the doors, and the respawn information of despawnable actors |
+    | `HouseData` | the house manager |
+    | `CycleFlags` | the game instance's cycle flags |
+    | `SocialGhostManagerData` | the social ghosts |
+
+    plus `ResumePointCreationTime`.
+  - **A resume in order** (RE-078 has the checks): the boot screen calls `ResumeStarted` (failure count up, player invulnerable) and `LoadPlayerSuspendData` (cycle flags, player), then enters the biome from the saved transition data; the transition screen calls `LoadWorldSuspendData` (fog override at the saved spot, houses, ghosts); the player is teleported to the saved location with `SuspendAndResume.TeleportStreamingVolumeSize` (5000) as the area that must be loaded first; when the entry has finished the boot screen calls `ResumeCompleted` (failure count 0, invulnerability off, `OnResumeCompleted`) and shows the resumed notice (`WBP_BootMenu` `m 7254`–`m 7346`).
+  - **The eleven variables:** `InitialAutoSaveMode`, `SaveParity`, `CombatRange`, `MaxSafeLocationDistance`, `TeleportStreamingVolumeSize` are read as above; `AutoResume` is read only by the boot screen, by name; `InvalidateOnBackground`, `InvalidateOnDeactivate` and `AllowRevalidate` only matter to handlers nothing fires on PC; `BiomeWaitCutoff` and `ResumeWaitDelay` have no reader. All eleven are cheat-marked (RE-097).
+- **What this means for the open launch of RE-078:** nothing new. That folder's files on disk already had the flag and the launch still began a new cycle, so a save lost at exit is not the explanation.
+- **Not read:** the three delay values (the game instance's constructor is not located); the write task itself (`0x1804f1370`) and what happens to it at exit; the rest of the tick.
+- **Status:** read in code.
+- **Reproduce:** `python3 -I scripts/atlas.py skel atlas.json --full 0x1805194f0 0x180503630 0x1804dcbf0 0x1804dc9d0 0x1804b07c0`; `python3 -I scripts/atlas.py sheet atlas.json --notes classes/notes.tsv USuspendAndResume`; `python3 -I scripts/cvars.py DLL atlas.json SuspendAndResume.`.
 - **Date:** 23 Dec 2026.
 
 ### RE-059
@@ -1465,7 +1498,8 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-092, RE-093: `BootDestinationEnvironment` line by line; the fully-unloaded handler's queue; what the game tags are.
 - RE-094: the prefix table's keys; whether `OverrideBiome` does anything useful from a mod.
 - RE-095, RE-096: `ActivateConnectingRooms`, `DeactivateConnectingRooms` and `OnStreamFocusSpatialCellChanged` line by line; the set-up and load functions of a room; whether a streaming switch works when set from the console or `Engine.ini`; a mod binding the room events.
-- RE-097: whether a cheat-marked variable can be set in this build; the readers of the `SuspendAndResume.*` variables (with RE-078).
+- RE-097: which ini callers allow a cheat variable; variables of the other modules.
+- RE-098: the three save delays; the platform write.
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.

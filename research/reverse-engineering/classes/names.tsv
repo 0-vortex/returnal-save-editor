@@ -28,3 +28,10 @@
 0x1802b3c70	SwitchWhenBootLayersReady
 0x1802cc2a0	UBiomeTransitionManager::OnTargetBiomeUnloaded
 0x180332090	FindRoomStreamingActorOfLevel
+0x1805194f0	UTouristGameInstance::Tick
+0x180503630	UTouristGameInstance::WriteSaves
+0x18040d740	GetProgressManager
+0x1804f4c80	GetSusResSave
+0x1804f4d20	GetSusResValidSave
+0x1805142d0	UTouristGameInstance::StartSaveWrite
+0x180516180	UTouristGameInstance::Shutdown
