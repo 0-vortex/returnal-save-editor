@@ -78,7 +78,7 @@ uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tm
 ```
 
 ```bash
-uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv research/rooms/viewer
+uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts
 ```
 
 ## Speedrun layouts
@@ -97,7 +97,7 @@ uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp
 
 ## Layout viewer
 
-[`viewer/`](viewer/index.html) is a page for the story layouts runners play. It shows every first-visit layout (1,250) and, for each of the 93 other story states of biomes 1 to 6, the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Open `viewer/index.html` in a browser; it also works from disk.
+[`public/layouts/`](../../public/layouts/index.html) is a page for the story layouts runners play, published with the site at https://0-vortex.github.io/returnal-save-editor/layouts/. It shows every first-visit layout (1,250) and, for each of the 93 other story states of biomes 1 to 6, the layout SpeedrunKit gives that state by default. `story-defaults.py` applies SpeedrunKit's rule, and its 99 picks match SpeedrunKit's own table. Locally, open `public/layouts/index.html` in a browser; it also works from disk.
 
 - **Layouts:** the numbers of `layouts.xlsx` (all 10,000 checked values match), counted on the route or in the whole layout, sortable and filterable by room, template or story flag.
 - **Route tree:** pick the rooms in the order a first visit meets them, until one layout is left. Steps every layout shares are taken for you, so it opens at the first fork. In Overgrown Ruins all 150 layouts share 11 rooms, and the 12th can be any of 9 rooms.
@@ -109,7 +109,7 @@ uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp
   
   Pieces linked only by a teleporter, an eagle nest or the judge room sit far apart in the world. They're drawn side by side, in route order, joined by a dashed line.
 - **Seed:** copy the seed or a SpeedrunKit line (`["Overgrown Ruins"] = { 1011824799 },`). A link opens one layout (`#b=overgrown-ruins&s=1011824799`).
-- **Nicknames:** `viewer/nicknames.js` holds the runners' names for rooms, which the page shows. `build-viewer.py` writes it only when it's missing, so edits survive a rebuild.
+- **Nicknames:** `public/layouts/nicknames.js` holds the runners' names for rooms, which the page shows. `build-viewer.py` writes it only when it's missing, so edits survive a rebuild.
 
 Not drawn yet: room outlines like the in-game map, and where the room maps' own enemy spawners, pickups and hazards sit (each room shows them as counts). Both need new reading of the room level assets, in the reverse-engineering session.
 

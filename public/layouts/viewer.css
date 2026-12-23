@@ -89,6 +89,9 @@ td.zero { color: #4a6663; }
 
 #mapwrap { position: relative; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #0c1b1d, #050b0c 75%); }
 #map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+/* clicking or dragging the map must never select its text or shapes (Safari paints the whole map blue) */
+#mapwrap, #mapwrap *, #strip, #legend { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#map ::selection, #mapwrap ::selection { background: transparent; }
 #map.dragging { cursor: grabbing; }
 .mapbar { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
 #legend { position: absolute; top: 10px; left: 10px; display: grid; grid-template-columns: auto auto; gap: 1px 10px; font-size: 12px; background: #071012d9; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-height: calc(100% - 20px); overflow: auto; }

@@ -2,6 +2,8 @@
 
   python3 research/rooms/scripts/build-viewer.py VIEWER.jsonl ROOMS_META.json CONTENTS.tsv SELECTORS.tsv VIEWER_DIR
 
+VIEWER_DIR is public/layouts: the page ships with the site (https://0-vortex.github.io/returnal-save-editor/layouts/).
+
 VIEWER.jsonl comes from speedrun.ts with the story-state defaults of story-defaults.py as its EXTRA list. The data are
 plain scripts (not JSON fetched at run time), so the page also works opened from disk. Each biome's script sets
 SRV.biomes[slug]; numbers are the ones layouts.xlsx has (speedrun_model.py), coordinates are world centimetres.

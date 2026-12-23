@@ -368,7 +368,7 @@ function drawMap(l) {
     g.addEventListener('pointerenter', (e) => showRoomTip(r, e))
     g.addEventListener('pointermove', moveTip)
     g.addEventListener('pointerleave', hideTip)
-    g.addEventListener('click', () => focusRoom(r.i))
+    g.addEventListener('click', () => { if (!lastDragMoved) focusRoom(r.i) })
     roomG.append(g)
   }
   // faint links: room centre, door, room centre
@@ -406,7 +406,7 @@ function drawScreen() {
   const l = geo.l
   screenG.replaceChildren()
   const ppm = state.view.s * 100 // screen pixels per metre
-  const near = ppm >= 1.6, mid = ppm >= 0.7
+  const near = ppm >= 1.1, mid = ppm >= 0.3
   const size = near ? 15 : mid ? 11 : 0
   // room names on rooms big enough to hold one
   if (state.labels && mid) {
@@ -476,9 +476,11 @@ function hot(i) {
 
 // pan and zoom
 let drag = null
-map.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, tx: state.view.tx, ty: state.view.ty }; map.classList.add('dragging'); map.setPointerCapture(e.pointerId) })
-map.addEventListener('pointermove', (e) => { if (!drag) return; state.view.tx = drag.tx + e.clientX - drag.x; state.view.ty = drag.ty + e.clientY - drag.y; applyView() })
-map.addEventListener('pointerup', () => { drag = null; map.classList.remove('dragging') })
+map.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = { x: e.clientX, y: e.clientY, tx: state.view.tx, ty: state.view.ty, moved: false }; map.classList.add('dragging'); map.setPointerCapture(e.pointerId) })
+map.addEventListener('pointermove', (e) => { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true; state.view.tx = drag.tx + e.clientX - drag.x; state.view.ty = drag.ty + e.clientY - drag.y; applyView() })
+map.addEventListener('pointerup', () => { lastDragMoved = !!(drag && drag.moved); drag = null; map.classList.remove('dragging'); window.getSelection()?.removeAllRanges() })
+let lastDragMoved = false
+map.addEventListener('dblclick', (e) => e.preventDefault())
 map.addEventListener('wheel', (e) => {
   e.preventDefault()
   const rect = map.getBoundingClientRect()
@@ -666,6 +668,7 @@ function about() {
     ['Counts', 'Placed by the layout: exactly where the game puts them. In the room maps: per room, without positions. Room variants are rolled each run, so enemy spawn points and rooms with hazards are a range. Enemy drops and chest contents are not counted.'],
     ['Names', 'Silphium, Resin and the other pickup names are read from class names and not checked in game. "Clarity" (ColCur_Clarity) may be ether. Grapple spots are HookShotBonus locators. Room nicknames come from nicknames.js.'],
     ['Seed', 'On PC, SpeedrunKit fixes a biome\'s layout to a seed: copy the SpeedrunKit line into your set. The game\'s own HMQ.LevelGenCacheForcedSeed does the same for one load.'],
+    ['Who', 'A fan-made tool, not affiliated with Housemarque or Sony Interactive Entertainment. Everything is drawn from data read out of the PC game files; no game art is used. Source and method: github.com/0-vortex/returnal-save-editor, research/rooms.'],
   ]
   $('#about-body').replaceChildren(h('dl', {}, items.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])))
   $('#about').showModal()
