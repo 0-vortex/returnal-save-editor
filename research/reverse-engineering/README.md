@@ -897,9 +897,9 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   - **Not changed by the switch either:** without `AltFireIntroduced` the alt-fire is HomingBarrage level 1, given directly and not drawn from the table (`m 8316`).
 - **Evidence:** `Gameplay/PlayerWeapons/BP_PlayerWeaponWithTraits` (the functions and offsets above), `BPC_PlayerWeaponProgressManager`, `BPL_PlayerWeaponUtils`, `TraitData/AltFireDataTable` (its rows are in [`weapon-traits.md`](weapon-traits.md)). Across all 112,793 unpacked package headers (`.uasset`, `.umap`) the switch's name is in two packages (`BP_CheatManager`, which sets it, and the weapon class), the filter's name in one, and `UnlockAltFireTraitGlobally` in two (the library and the component). The eleven `BP_Player_*_WithTraits` weapon classes have no bytecode that names the roll, the filter or the switch.
 - **Method:** bytecode read from the asset dumps; a byte search of the unpacked package headers.
-- **Not read:** the native side of `OnBiomeChanged`, so whether it fires before or after the first pickups of the new biome set themselves up is open.
+- **When the event fires** (read 23 Dec): `UBiomeManager::SetCurrentBiome` (`0x1802d6660`) stores the biome, sets its state to 1 and broadcasts `OnBiomeChanged` (`+0x140`), then `OnBiomeStateChanged` (`+0x150`). Its caller in play is `ALevelGenBaseActor::BeginPlay` (`0x1803427ef`), at the top, before `AActor::BeginPlay` and before the layout load starts (`KickoffGeneratorLoad`, the function's tail call at `0x180342a37`). So the unlock is written before any room of the new biome exists, and every weapon that rolls there already has it. In boot mode 1 the same place calls `UBiomeManager::EnterBiome` instead (not followed).
 - **Status:** read in code. Not watched in game.
-- **Reproduce:** `sh scripts/bp.sh <dump of BP_PlayerWeaponWithTraits> FilterTraitsByAltFireUnlocks`, and the same for `GetWeightedRandomTrait`, `GiveWeightedRandomGrindableTrait`, `GiveTrait` and `FindTraits`; `sh scripts/bp.sh <dump of BPC_PlayerWeaponProgressManager> ExecuteUbergraph_BPC_PlayerWeaponProgressManager`; `sh scripts/bp.sh <dump of BPL_PlayerWeaponUtils> UnlockAltFireTraitGlobally`.
+- **Reproduce:** `sh scripts/bp.sh <dump of BP_PlayerWeaponWithTraits> FilterTraitsByAltFireUnlocks`, and the same for `GetWeightedRandomTrait`, `GiveWeightedRandomGrindableTrait`, `GiveTrait` and `FindTraits`; `sh scripts/bp.sh <dump of BPC_PlayerWeaponProgressManager> ExecuteUbergraph_BPC_PlayerWeaponProgressManager`; `sh scripts/bp.sh <dump of BPL_PlayerWeaponUtils> UnlockAltFireTraitGlobally`; `sh scripts/fn.sh "$G/Returnal-Returnal-Win64-Shipping.dll" '?SetCurrentBiome@UBiomeManager@@QEAAXW4EBiome@@@Z'` and `'?BeginPlay@ALevelGenBaseActor@@UEAAXXZ'`.
 - **Date:** 23 Dec 2026.
 
 ### RE-078
@@ -1013,7 +1013,6 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-078: why the 23 Dec launch in `Saved_RETest` did not resume; why the developer menu drew Resume; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
-- RE-077: when `OnBiomeChanged` fires relative to the new biome's first pickups.
 - RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
 - RE-067: whether `-FixedSeed` repeats trait rolls.
 - RE-074: the challenge reading the table; the debug spawner's cautions.
