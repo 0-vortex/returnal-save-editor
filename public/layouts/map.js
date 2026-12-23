@@ -313,7 +313,7 @@ function roomLines(l, i) {
   const out = []
   if (c) {
     const bits = []
-    if (c.f) bits.push(`${c.f} room fight${c.f > 1 ? 's' : ''}`)
+    if (c.f) bits.push(`${c.f > 1 ? `${c.f} lockdowns` : 'a lockdown'}`)
     if (c.e[1]) bits.push(`${range(c.e[0], c.e[1])} enemy spawn points`)
     bits.push(c.h[0] ? 'hazards' : c.h[1] ? 'hazards in some variants' : 'no hazards')
     out.push(h('div', {}, bits.join(' · ')))
@@ -365,7 +365,7 @@ function renderStrip(l) {
     const placed = l.loc.filter(([room, gi]) => room === i && INDEX.groups[gi].key !== 'elites' && INDEX.groups[gi].key !== 'other' && !DOOR(INDEX.groups[gi].key)).length
     const name = roomName(l, i)
     const prev = k ? order[k - 1] : null
-    const sub = [c && c.f ? `${c.f} fight${c.f > 1 ? 's' : ''}` : '', placed ? `${placed} pickup${placed > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
+    const sub = [c && c.f ? (c.f > 1 ? `${c.f} lockdowns` : 'lockdown') : '', placed ? `${placed} pickup${placed > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
     return h('div', { class: `step${prev !== null && !viaDoor(prev, i) ? ' tele' : ''}`, 'data-i': i, title: named(name),
       onclick: () => focusRoom(i), onmouseenter: () => hot(i), onmouseleave: () => hot(null) },
     h('span', { class: 'k' }, `${k + 1}`), h('span', { class: 'nm' }, short(name)), h('span', { class: 'sub' }, sub || roomType(l, i)))

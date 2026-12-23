@@ -136,7 +136,7 @@
  "counts": [
   {
    "key": "fights",
-   "label": "room fights"
+   "label": "lockdown rooms"
   },
   {
    "key": "enemies_min",
@@ -219,5 +219,5 @@
    "label": "shops"
   }
  ],
- "v": "6260fbb155"
+ "v": "19abcd40fa"
 };
