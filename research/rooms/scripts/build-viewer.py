@@ -83,6 +83,21 @@ def category(r):
     return {TUTORIAL: 'tutorial', TRUE_1: 'true1'}.get((r['generator'], r['folder']), 'first')
 
 
+def tower_of(r):
+    """Derelict Citadel's central tower: its floor rooms, whether it is fast or slow, and the height of its lowest
+    and highest door (cm). Fast is the user's reading, relayed by the toolkit session and not checked in game: the
+    lower floor CI_CentralTower_Floor_05 has 6 grapple hooks and a floater, Floor_06 has 1 and 1. Every first
+    visit has one of the two."""
+    names = r['rooms']
+    floors = sorted(n for n in names if n.startswith('CI_CentralTower_Floor_'))
+    if not floors:
+        return None
+    kind = 'fast' if 'CI_CentralTower_Floor_05' in names else 'slow' if 'CI_CentralTower_Floor_06' in names else None
+    tower = {i for i, n in enumerate(names) if n.startswith('CI_CentralTower_')}
+    zs = [z for a, b, x, y, z in r['geo']['links'] if a in tower or b in tower]
+    return {'k': kind, 'f': floors, 'z': [min(zs), max(zs)] if zs else None}
+
+
 SIMPLIFY_CM = 50   # outline tolerance: the outlines are 25 cm rasters
 MIN_LOOP_CM2 = 2e4  # floor islands under 2 m² are left out
 
@@ -244,6 +259,7 @@ def main():
                     continue
                 loc.append([room, LOCATOR_GROUPS.index(g), class_id(re.sub(r'^BP_', '', actor) or ltype), x, y, z, 1 if ltype == 'HookShotBonus' else 0])
             size = file_size.get((r['generator'], r['folder'], r['variant'], r['file']))
+            tower = tower_of(r)
             rnd = lambda v: None if v is None else int(round(v))
             layouts.append({
                 's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0, 'c': category(r),
@@ -253,7 +269,7 @@ def main():
                 'n': ids, 'g': r['geo']['rooms'], 'l': r['geo']['links'],
                 'r': r['route'], 'via': r['via'], 'a': r['start'], 'b': -1 if r['boss'] is None else r['boss'],
                 'mp': r['mainpath'], 'ex': [[e['room'], e['hops'], rnd(e['metres'])] for e in r['exits']],
-                'loc': loc,
+                'loc': loc, **({'tw': tower} if tower else {}),
                 'k': {'rooms': sum(1 for n in r['rooms'] if not m.non_room(n)), 'mainpath': len(r['mainpath']),
                       'bossHops': r['bossHops'], 'bossMetres': rnd(r['bossMetres']),
                       'routeHops': r['routeHops'], 'routeMetres': rnd(r['routeMetres']),
@@ -273,7 +289,8 @@ def main():
                 'b': bi, 'c': set_of[(-1, 'other')] if r['extra'] else set_of[(bi, category(r))], 's': r['seed'], 'st': r['folder'], 'x': 1 if r['extra'] else 0,
                 'sf': layouts[-1]['sf'], 't': layouts[-1]['t'], 'v': r['variant'], 'rt': order,
                 'k': [k['rooms'], k['mainpath'], k['bossHops'], k['bossMetres'], k['routeHops'], k['routeMetres']],
-                'cr': [k['route'][c] for c, _ in COUNTS], 'cl': [k['layout'][c] for c, _ in COUNTS]})
+                'cr': [k['route'][c] for c, _ in COUNTS], 'cl': [k['layout'][c] for c, _ in COUNTS],
+                **({'tw': tower['k']} if tower and tower['k'] else {})})
         shapes = []
         for n in names:
             if n not in shape_cache:

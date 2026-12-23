@@ -382,7 +382,14 @@ function renderStats(l) {
     const v = (src) => (max ? range(src[c.key], src[max]) : fmt(src[c.key]))
     return row(c.label.replace(', min', ''), `${v(k.route)} / ${v(k.layout)}`)
   })
-  $('#stats').replaceChildren(...[...head, h('div', { class: 'head' }, 'On the route / in the whole layout'), ...pairs,
+  const tw = l.tw
+  const tower = tw ? [h('div', { class: 'head' }, 'Central tower'),
+    row('Kind', tw.k ? `${tw.k} (unchecked)` : '–'),
+    ...tw.f.map((f) => row('Floor', short(f))),
+    tw.z ? row('Its doors', `${fmt(Math.round(tw.z[0] / 100))}–${fmt(Math.round(tw.z[1] / 100))} m up`) : null,
+    tw.z ? row('Rise', `${fmt(Math.round((tw.z[1] - tw.z[0]) / 100))} m`) : null,
+    h('div', { class: 'other' }, 'Fast or slow is read from the lower floor: CI_CentralTower_Floor_05 has 6 grapple hooks and a floater, Floor_06 has 1 and 1. Not checked in game. Route metres don\'t count the climb.')] : []
+  $('#stats').replaceChildren(...[...head, ...tower, h('div', { class: 'head' }, 'On the route / in the whole layout'), ...pairs,
     l.via ? h('div', { class: 'other' }, `Route via: ${l.via}`) : null,
     k.routeOther ? h('div', { class: 'other' }, `On the route also: ${k.routeOther}`) : null].filter(Boolean))
 }

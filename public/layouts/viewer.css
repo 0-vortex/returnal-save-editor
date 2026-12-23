@@ -52,6 +52,7 @@ dialog dd { margin: 0; color: var(--dim); }
 .seg button { border-radius: 0; margin-left: -1px; }
 .seg button:first-of-type { border-radius: 6px 0 0 6px; margin-left: 0; }
 .seg button:last-of-type { border-radius: 0 6px 6px 0; }
+.seg[hidden] { display: none; }
 .lab { color: var(--dim); margin-right: 6px; }
 #q { width: 280px; }
 .fadd { display: inline-flex; align-items: center; gap: 4px; }
