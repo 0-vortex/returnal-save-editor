@@ -200,6 +200,7 @@ New findings of this session (full records below):
 | [RE-081](#re-081) | The layout folder is `LevelGen/<generator>/<one digit per story flag>`, the whole generator tree under `ForceIdenticalLevelGen` (last file, layout 0), the challenge folder in a challenge; a mod can rebuild the name from reflected data | read in code; the folder rule confirmed on three saves (cut-content) |
 | [RE-082](#re-082) | Room dressing and spawner choices draw from the C runtime's `rand()`, like the layout pick; nothing reseeds it after start-up, with or without `-FixedSeed`; no loot Blueprint uses a seeded stream | read in code; the loot pick itself not read |
 | [RE-083](#re-083) | On a layout miss the game removes the biome's story flags from the profile, sets the biome's fallback flags and searches again; a forced seed outside the save's folder is such a miss | read in code; untested |
+| [RE-084](#re-084) | Each layout-folder flag is set by a room's level script or a Blueprint, most of them in play after the layout was chosen; the door and the biome entry set none | read in files; three flags' setters not found |
 | [RE-075](#re-075) | What every button of the two developer menus calls: boot menu biome buttons are `-BootBiome=`; the Debug Start Menu opens maps by name and most do not ship; a boss in a map opened that way wipes the flags and applies a developer loadout; Start from Clipboard is empty; Play Single Room cannot work | read in code; six buttons run in game: Swamp, Timeless Tower and House 1 as read, Reaper Boss and Theia Prototype with the loadout effect, Ice Complex a crash that is now read. In [`developer-menus.md`](developer-menus.md) |
 | [RE-071](#re-071) | Demo and kiosk mode are the variable `Tourist.SKUModeOverride` (1, 2), asked by sixteen Blueprints and about ten native functions, mostly once at begin play; in either mode tutorials count as seen, Restart Cycle and most pause tabs are gone | read in code; untested |
 | [RE-059](#re-059) | The developer boot menu can be shown by calling the boot screen's own `DevShowMenu` while an unhandled `-BootBiome=` value keeps it idle | **confirmed in game** (22 Dec, layout-newgame §I, mod `BootMenu` 0.1.0); its buttons are not tested one by one; "Debug Start Menu" is RE-070 |
@@ -1154,6 +1155,41 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
 - **Reproduce:** `sh scripts/fn.sh DLL 0x18035a7b0 0x2e0` (set `ALL=1`), `0x1803678d0 0x1e0`, `0x180530230 0x100`, `0x180548790 0x2a0`, `0x180536f70 0x70`; `python3 -I scripts/pe.py DLL u64 0x1809b3d38` (slot `+0x268` of the profile class's virtual table at `0x1809b3ad0`) gives `0x18053ce00`, which calls `UHMQSaveGame::MarkAsDirty`; `pe.py DLL prop MissingLayoutFallbackFlags`; the eleven `BC_*` biome configs with the asset reader.
 - **Date:** 23 Dec 2026.
 
+### RE-084
+
+- **Question:** where is each layout-folder flag set? A flag set in a room changes the folder of the next load, not of the biome it is set in.
+- **Answer** (every literal `SetPersistentGameplayFlag(…, '<flag>', true)` in the bytecode of all 5,582 Blueprint packages and of the 2,558 maps' level scripts):
+
+  | Folder flag (biome) | Set by |
+  |---|---|
+  | `FirstPlay` (AlienForest) | the level script of `AF_Brute_01` |
+  | `FirstTimeSecondPlay` (AlienForest) | `AF_ExitDesert_00`, `AF_Reward_opened`, `AF_Tiny_02`, `AF_Tiny_03`, `AF_Vistadrop_00`, `CD_Start_02` |
+  | `AltFireIntroduced` (AlienForest) | `BP_AltfireDoorParasite` |
+  | `SeenMaterializer` (AlienForest) | `AF_Prologue_02_MaterializerTutorial` |
+  | `MistIntroduced` (AlienForest) | `BP_Cinematic_DashUpgradeIntro`, `BP_DesertElevator`, `BP_MistElevatorNode` |
+  | `ParasiteIntro` (AlienForest) | `CD_Start_02` |
+  | `MistGatePassed` (AlienForest) | `AF_Reward_opened` |
+  | `CitadelGateVO` (AlienForest) | `AF_ExitCitadel_00` |
+  | `HouseKeyFound` (AlienForest) | `BP_ColPer_HouseKey`; also the internal boot menu |
+  | `BladeIntro`, `ChaserIntro`, `ActComplete02` (AlienForest) | no literal set found |
+  | `FirstPlayInSwamp` (Swamp) | `AF_Introduction_Chaser`, `SW_Connector_01` |
+  | `CitadelFirstplay` (Citadel) | `BP_RoomSpawner_CitadelMainpath` |
+  | `DesertIntro` (CrimsonDesert) | `CD_Connector_Gate_01`, `CD_Desert_Connector_03` |
+  | `TankIntro` (CrimsonDesert) | `CD_Connector_Gate_01` |
+  | `CDCave` (CrimsonDesert) | `CD_GateLoop_Low_01` |
+  | `IceFirstPlay` (IceComplex) | `IC_Start_00` |
+  | `UR_FirstPlay` (UnderwaterRuins) | `UR_Start_00` |
+
+- **What it shows:**
+  - The first-visit flags of IceComplex and UnderwaterRuins are set by the biome's own start room, so after that biome's layout was chosen: the first visit loads folder `0`, later visits folder `1`.
+  - Several Overgrown Ruins flags are set in Crimson Wastes rooms (`ParasiteIntro` and `FirstTimeSecondPlay` in `CD_Start_02`). They change the folder of the next Overgrown Ruins load.
+  - Nothing in the door or the biome entry sets a folder flag (RE-079).
+- **Not covered:** a flag set through a variable (a Blueprint with a flag-name property filled in per placed instance, such as `BP_ColPer_FlagBase`), by a sequence, or by native code. That is where `BladeIntro`, `ChaserIntro` and `ActComplete02` must be set; `EyeOfTruthIntro` was not finished in this search.
+- **Status:** read in files. Which room sets a flag in play is not checked in game.
+- **Method:** a text search of the bytecode dumps (`scripts/bp-index.py` describes them).
+- **Reproduce:** dump every Blueprint package and every map with the asset reader's `--bytecode`, then `grep -l -E "Set(Persistent)?GameplayFlag\([^)]*'<flag>', true" <dumps>`.
+- **Date:** 23 Dec 2026.
+
 ### RE-059
 
 - **Question:** how can the developer boot menu (RE-015) be shown with the game's own functions?
@@ -1209,6 +1245,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 - RE-081: the listing order behind the force-identical pick; `GetFlagNames`.
 - RE-082: what picks loot; whether room dressing and spawns use the generator's stream in challenge mode.
 - RE-083: when the dirty profile is written after a miss; an in-game test, on a copy of a profile.
+- RE-084: the setters of `BladeIntro`, `ChaserIntro`, `ActComplete02` and `EyeOfTruthIntro`.
 - RE-064: the co-op re-roll's condition (`0x18053c140`).
 - RE-078: whether a cycle left with the console `quit` resumes (the reading says yes, one observation says no); why the 23 Dec launch in `Saved_RETest` did not resume; what writes pending saves at exit; why the developer menu drew Resume; which reason stops Suspend Cycle in the `-BootBiome=` starts (all readable with `mods/SuspendInfo`); whether a game closed without the quit dialog resumes.
 - RE-064 to RE-069: seen in game so far are when the roll runs, the tier count at two levels and the table edit (SpeedrunKit, 23 Dec). Not watched: the odds, levels above 1, the locked rule, the debug spawner, what each switch does on its own.
