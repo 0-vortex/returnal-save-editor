@@ -333,7 +333,7 @@ The reverse-engineering session read every button in code (RE-075, [`../reverse-
   - The Timeless Tower button loads Tower phase 1.
   - The Debug Start Menu's map buttons open their maps in a single-room mode (boot mode 0), without entering a biome.
   - Two of the three maps tried loaded, and each wrote a different starter kit into the profile: flags, abilities and a weapon's traits. Ice Complex crashes the game on load.
-  - The sheet's optional runs weren't done.
+  - The remaining buttons and the debug settings are read in code in [`developer-menus.md`](../reverse-engineering/developer-menus.md). It lists the few checks the code can't settle, which run only when the user says so.
 - **Read in code since the runs (RE-075):** the flags of runs 3 and 4 come from the boss, not from the button.
   - In boot mode 0 every boss applies its own player loadout through the cheat manager. That clears **every gameplay flag** of the profile, then sets the loadout's flags and the eight tutorial flags, gives a random weapon from its list, items and a random Clarity of 1 to 5.
   - The counts fit. Reaper's loadout gives 12 flags plus 4 tutorial flags = 16. Theia's gives 21 + 4, plus 17 discoveries and 3 collected flags for the items it hands out = 45.
@@ -354,7 +354,7 @@ Afterwards both mods were removed. `Saved_RETest` keeps run 6's profile and the 
 - How Act 2 starts in normal play, and any save edit that reproduces it (E2). The runs so far used artificial profiles.
 - `-BootBiome` with another spelling (such as `EBiome::CrimsonDesert`).
 - A profile and an `Engine.ini` seed line in `Saved_<name>/`, with `-BootBiome` (H).
-- Keyboard or gamepad on the developer menus (I), and the test sheet's optional runs (J): Resume, Benchmark, Disable OLG, Tower phases 2 and 3 from the menu, a button whose map doesn't ship, Reset Save Game, Start from Clipboard, Social Sandbox, Houses 2–6, and the CD demo path.
+- Keyboard or gamepad on the developer menus (I). The menus' other buttons and the debug settings (J) are read in code in `developer-menus.md`; what the code can't settle runs only when the user says so.
 
 ## Files
 
