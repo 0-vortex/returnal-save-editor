@@ -498,7 +498,13 @@ Not indexed: the inventory of cut biomes and maps (cut-content §1) and the room
   | `-BootBiome=TimelessTower` | unclear: run on another save without the read-out mod | open |
 
 - **The Debug_Minimal crash, read:** the crash report's top frames are `ULevelGenCache::SetFallbackFlags`+0x26 (`0x1803678f6`), called from `LoadLevelGen` (`0x18035a92a`) and `KickoffGeneration`. No layout file is found, `HMQ.LevelGenFlagFallback` is on, and `SetFallbackFlags` reads the row struct of the biome config's `LevelGenInfoTable` (config`+0xc8`, then `+0x28`). `BC_DebugMinimal` has no such table, so the pointer is null and the read at `0x28` faults. The fatal error of RE-004 comes one step later and is never reached.
-- **Not explained:** why the live generator never finishes for Debug_Minimal; and why the Tower boots give no weapon.
+- **Why the Tower boot gave no weapon** (read 23 Dec 2026): it is not about the Tower.
+  - Every boot option ends in `LaunchBiome(config, false, true)` (`WBP_BootMenuInternal`: `DebugBootBiome` `m 543`–`m 1181`, `DebugBootTT` `m 597`). The third argument makes the boot screen run `Reset Player Biome Config`: `ProficiencyComponent.Reset(false)`, then `GiveDefaultWeapons(true, true)` (`WBP_BootMenu` `m 4172`–`m 4186`).
+  - The native `APlayerCharacter::GiveDefaultWeapons(bMainWeapon, bMeleeWeapon)` (`0x1803cf7c0`, reached from its thunk at `0x180700250`) spawns the character's default gun (the class at `+0x1020`) only if the profile has the flag `PistolIntro` and does not have `StartingWeaponDisabled` (`0x1803cf7fb`–`0x1803cf834`). The melee weapon (`+0x1038`) has no flag test.
+  - The test profiles have no `PistolIntro` (`saves/baseline`, the developer-menu base profile); the live profile has it.
+  - `PistolIntro` is named by the intro's pistol room (`Maps/AlienForest/SharedSpecials/Introduction/AF_Introduction_Pistol`) and its cinematic, by the developer loadouts and by the challenge game mode. `StartingWeaponDisabled` is named by no package; only the challenge game mode's native code uses it (`USocialChallengeGameMode::ApplyChallengeState`, `OnCharacterSpawned`).
+  - So any boot option from a profile without `PistolIntro` starts without a gun, and from a profile with it the default gun should be there. Not tested.
+- **Not explained:** why the live generator never finishes for Debug_Minimal; why the Tower could not be entered in the `-TTBoot=1` run.
 - **Status:** rows 2, 3, 7 and 8 of the first table confirmed in game; the Nightmare stage confirmed up to its start room; the plain Debug_Minimal crash confirmed with a different cause than predicted, now read; the cache-off variant **refuted**; Tower phase 1 **confirmed in game** on 23 Dec through the developer boot menu's "Timeless Tower" button, which makes the same `DebugBootTT(BC_TimelessTower_p1)` call (biome 13, layout `TimelessTower_Phase1_C/00/x0x/645814981`; RE-075). The launch options for it are still not run.
 - **Date:** 22 Dec 2026.
 
@@ -1007,7 +1013,7 @@ A mod added for a finding goes in `mods/<Name>/` with its `Scripts/main.lua`, `e
 ## Open
 
 - RE-010 and RE-009: T1 and T2 are set aside (edited profiles); the launch rule stays `read in code`.
-- RE-014: Tower phase 1 by its launch options (the button is confirmed); why the Tower boots give no weapon; why the live generator never finishes for Debug_Minimal.
+- RE-014: Tower phase 1 by its launch options (the button is confirmed); a boot option from a profile with `PistolIntro` (the default gun is predicted); why the Tower could not be entered in the `-TTBoot=1` run; why the live generator never finishes for Debug_Minimal.
 - RE-012: why only the Swamp boot can be suspended.
 - RE-075: the developer menus' buttons one by one, on a separate profile, in the order `developer-menus.md` suggests; why Resume is shown without suspend data; what a missing map does; which path the Benchmark button takes on return.
 - RE-071: what the six unexported native readers of the SKU mode do; demo mode in game, in a separate save folder.
