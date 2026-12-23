@@ -5,6 +5,20 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.18.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.17.0...v1.18.0) (2026-12-23)
+
+### 🍕 Features
+
+* **layouts:** recognise rooms: kind colours, height shading and room cards ([e3f76e1](https://github.com/0-vortex/returnal-save-editor/commit/e3f76e1d968502a6f5e68ad2295ee341da78b032))
+
+### 🐛 Bug Fixes
+
+* **layouts:** clicking a room zooms half as close and keeps the whole room on screen ([bb784b7](https://github.com/0-vortex/returnal-save-editor/commit/bb784b71aac037909ce37349df765b3a79f9a5e4))
+
+### 📝 Documentation
+
+* **rooms:** R11, picking up the shotgun sets SeenMaterializer ([d7417d4](https://github.com/0-vortex/returnal-save-editor/commit/d7417d4a37ea346863ead7ec39ceb5874808a309))
+
 ## [1.17.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.16.2...v1.17.0) (2026-12-23)
 
 ### 🍕 Features
