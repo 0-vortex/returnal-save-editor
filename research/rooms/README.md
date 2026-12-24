@@ -81,7 +81,7 @@ uv run --with openpyxl python research/rooms/scripts/build-layouts.py .claude/tm
 uv run --with openpyxl python research/rooms/scripts/build-viewer.py .claude/tmp/2026-12-21-rooms/speedrun.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts .claude/tmp/2026-12-23-room-shapes/out/room-outlines.json
 ```
 
-The last argument is the room outlines that `research/reverse-engineering/scripts/room-outlines.mjs` writes (RE-113); see there for its command. Without it the map falls back to padded outlines of each room's doors and pickups. Each build also stamps a version on every file the pages load (`?v=` in `index.html` and `map.html`), so a browser never mixes files of two versions from its cache; GitHub Pages lets browsers keep each file for ten minutes. After editing a page file by hand, run `python3 research/rooms/scripts/build-viewer.py --stamp public/layouts`.
+The last argument is the room outlines that `research/reverse-engineering/scripts/room-outlines.mjs` writes (RE-113); see there for its command. Without it the map falls back to padded outlines of each room's doors and pickups. Each build also stamps a version on every file the pages load (`?v=` in `index.html`, `map.html`, `tower.html` and `tower-map.html`), so a browser never mixes files of two versions from its cache; GitHub Pages lets browsers keep each file for ten minutes. After editing a page file by hand, run `python3 research/rooms/scripts/build-viewer.py --stamp public/layouts`.
 
 ## Speedrun layouts
 
@@ -130,6 +130,30 @@ It has two pages: one list of every layout, and a map per layout that opens in i
 **Credits.** Runners mapped these layouts by hand long before anything was computed. [lawyerbodoh](https://discord.com/users/640996958823120898) spent a week building a [Miro board](https://miro.com/app/board/uXjVH-hkfgI=/?share_link_id=129087451010) of the Overgrown Ruins route from in-game map crops: every room that can come next, step by step, each with a name. It's the inspiration for the viewer, and the list's route steps are that board generated from the game files. Biome code names follow [Ben Lincoln's table](https://www.beneaththewaves.net/Projects/Returnal.html).
 
 Not drawn yet: where the room maps' own enemy spawners, pickups and hazards sit; each room shows them as counts. RE-113 has their positions per room level, but which levels a run loads depends on the variants it rolls.
+
+The editor's main page links to the viewer and to the Tower layouts from its header.
+
+### Tower layouts
+
+[`public/layouts/tower.html`](../../public/layouts/tower.html) lists every Tower of Sisyphus layout in the PC game files, for runners to rate before Tower layouts can be forced: 27,912 from three generators. Phase 1 (9,306) and phase 2 (6,606) have their own; phase 3's 12,000 serve every phase from 3 on (RE-P026, read in code). Each generator splits its layouts into folders by two flag digits, not yet matched to the game's flags: phase 1 has `00` 300, `01` 3, `10` 9,000 and `11` 3; phase 2 has `00` 600, `01` 3, `10` 6,000 and `11` 3; phase 3 has `00` 2,400 and `10` 9,600. On test profiles each phase loaded folder `00` (see Open).
+
+- **The climb:** phase 1's rooms link door to door from TT_Bottom_00 to TT_Boss_06, and the climb is that route. In phases 2 and 3 every door is registered on the hub TT_Cavern_00, so the climb is the main-path rooms by height, from TT_Cavern_00 up to the boss. Metres up is the boss room's height over the start room: 983 to 2,063 m in phase 1, and always 1,738 m in phases 2 and 3. Route metres are straight lines between the climb's room centres: a rough guide, not a walked path. Side rooms are the layout's rooms off the climb.
+- **Ratings:** fast, slow or ✕ (exclude) for a room or a whole room type. A layout's rating is its climb's slow rooms minus its fast ones, lower is better. A layout with an excluded room on its climb is hidden. A room's own rating wins over its type's. Each type shows the share of climbs that have one: Platforming and Hazard are on about half of phase 1's climbs and Superweapon on 3%, while Combat, Climax, RoomAB and Shop are on nearly every climb, so excluding those hides nearly everything. Ratings, picks, rejects and notes stay in the browser (`localStorage`). Copy my ratings turns them into text for Discord, and Import ratings adds such text to the browser's own; where both rate a room, the pasted one wins.
+- **The list:** filters by phase, folder, marks, search and number columns live in the page address, like the story list. A row opens the layout's map in a new tab.
+- **The map (`tower-map.html#c=<file>&i=<layout>`):** the Tower's rooms are stacked almost on one spot and rise up to about 2 km, so a top view would pile them up. The map is a side view instead: the climb as a column of room cards from the start (bottom) to the boss (top), each card the room's floor from above (RE-113) with what the layout places in it, and side rooms beside the climb room they link to. Click a room to rate it.
+- **Copy for Discord:** what a runner sees (phase, seed, rating, the climb by room), then the data needed to find the layout and force it later: generator phase, folder, variant and its templates, file and layout index, the climb's room numbers, the side rooms, route metres and the pickups on the climb.
+- **Not in the data:** expected lockdowns (the lockdown table has no Tower rooms), and the shops, items and weapon drops, which are rolled in play.
+
+The list loads `data/tower/list.js` (6 MB); each map loads only its own layout file's data from `data/tower/` (120 files, 88.6 MB in all). `src/styles.css` keeps `public/layouts` out of Tailwind's class scan, which otherwise reads all of it on every dev start and build, and `vite.config.ts` keeps the prerender crawler out of `/layouts/`, which would otherwise write the app's 404 page over the viewer's files.
+
+Rebuild:
+
+```sh
+SETS=tower node_modules/.bin/tsx research/rooms/scripts/speedrun.ts .claude/tmp/2026-12-21-layouts/unpacked/Returnal/Content/LevelGen .claude/tmp/2026-12-21-layouts/room-types.tsv .claude/tmp/2026-12-25-tower-viewer/tower.jsonl
+uv run --with openpyxl python research/rooms/scripts/build-viewer.py --tower .claude/tmp/2026-12-25-tower-viewer/tower.jsonl .claude/tmp/2026-12-21-rooms/rooms-meta.json .claude/tmp/2026-12-21-rooms/contents.tsv .claude/tmp/2026-12-21-rooms/selectors.tsv public/layouts .claude/tmp/2026-12-23-room-shapes/out/room-outlines.json
+```
+
+`SETS=tower` makes `speedrun.ts` read every folder of the three Tower generators and keep TT_Platforming_02's tilt as a turn about Z. `--tower` writes `data/tower/` and stamps every page.
 
 ## What picks a run's layout
 

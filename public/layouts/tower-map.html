@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Returnal Tower of Sisyphus layout</title>
+  <link rel="stylesheet" href="viewer.css?v=fe56b52837">
+</head>
+<body class="mappage towermap">
+  <header>
+    <a class="brand" href="tower.html" title="The list of every Tower layout">Returnal <span>Tower of Sisyphus layouts</span></a>
+    <div id="title"></div>
+    <button id="help" class="ghost" aria-label="About this page">?</button>
+  </header>
+
+  <main>
+    <div id="climbwrap"><svg id="climb" role="img" aria-label="The climb, from the start room up to the boss"></svg><div id="tip" hidden></div></div>
+    <aside id="side"><div id="mine"></div><div id="room"></div><div id="stats"></div></aside>
+  </main>
+
+  <dialog id="about">
+    <h2>About the Tower layouts</h2>
+    <div id="about-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="data/index.js?v=fe56b52837"></script>
+  <script src="nicknames.js?v=fe56b52837"></script>
+  <script src="common.js?v=fe56b52837"></script>
+  <script src="tower-common.js?v=fe56b52837"></script>
+  <script src="tower-map.js?v=fe56b52837"></script>
+</body>
+</html>

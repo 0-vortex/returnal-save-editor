@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Returnal Tower of Sisyphus layouts</title>
+  <link rel="stylesheet" href="viewer.css?v=fe56b52837">
+</head>
+<body class="listpage towerpage">
+  <header>
+    <div class="brand">Returnal <span>Tower of Sisyphus layouts</span></div>
+    <nav id="biomes" aria-label="Phase"></nav>
+    <a class="ghost navlink" href="index.html" title="Every story layout">Story layouts</a>
+    <button id="help" class="ghost" aria-label="About this page">?</button>
+  </header>
+
+  <main>
+    <div class="controls">
+      <div class="seg" id="folders" role="group" aria-label="Folder"><span class="lab" title="The game's own folders, split by two flag digits not matched to the game's flags yet">Folder</span></div>
+      <div class="seg" id="marks" role="group" aria-label="Your marks">
+        <span class="lab">Show</span><button data-v="">all</button><button data-v="norejects">no rejects</button><button data-v="picks">picks only</button>
+      </div>
+      <input id="q" type="search" placeholder="Search: seed, room, template" aria-label="Search">
+      <div class="fadd">
+        <span class="lab">Filter</span>
+        <select id="fcol" aria-label="Column to filter on"></select>
+        <select id="fop" aria-label="Comparison"><option value="le">≤</option><option value="ge">≥</option><option value="eq">=</option></select>
+        <input id="fval" type="number" inputmode="numeric" placeholder="value" aria-label="Value">
+        <button id="fadd">Add</button>
+      </div>
+      <span class="spacer"></span>
+      <button id="copyratings" title="Your room ratings, exclusions, picks and notes as text, to paste in Discord">Copy my ratings</button>
+      <button id="importratings" title="Read ratings text copied from Discord into this browser">Import ratings</button>
+      <button id="copylink" title="Copy the address of this list with its filters">Copy link to this list</button>
+    </div>
+    <div id="chips" class="chips"></div>
+    <div id="types" class="typerow"></div>
+    <details id="roomsbox"><summary>Every room: rate it, or exclude the ones you never want</summary><div id="rooms"></div></details>
+    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <footer>
+      <div id="count" class="count"></div>
+      <div class="credit">Ratings stay in this browser until you copy them. <button id="credits" class="link">About</button></div>
+    </footer>
+  </main>
+
+  <dialog id="about">
+    <h2>About the Tower layouts</h2>
+    <div id="about-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="importer">
+    <h2>Import ratings</h2>
+    <p class="hint">Paste ratings text copied with "Copy my ratings". It is added to yours; where both rate the same room, the pasted one wins.</p>
+    <textarea id="importtext" rows="10" aria-label="Ratings text"></textarea>
+    <form method="dialog" class="row"><button id="importgo" value="go">Import</button> <button value="cancel">Cancel</button></form>
+  </dialog>
+
+  <script src="data/index.js?v=fe56b52837"></script>
+  <script src="data/tower/list.js?v=fe56b52837"></script>
+  <script src="nicknames.js?v=fe56b52837"></script>
+  <script src="common.js?v=fe56b52837"></script>
+  <script src="tower-common.js?v=fe56b52837"></script>
+  <script src="tower.js?v=fe56b52837"></script>
+</body>
+</html>

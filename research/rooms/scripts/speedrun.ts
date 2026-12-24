@@ -244,6 +244,26 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
       keyTour = `${best.order.map((k) => `${l.rooms[k]!.name} (room ${k})`).join(' > ')} > ${l.rooms[exit]!.name}`
     }
   }
+  // The Tower of Sisyphus: phase 1's rooms link door to door from TT_Bottom_00 up to the boss. In phases 2 and 3 every
+  // used door is registered on TT_Cavern_00 (the hub), so the door walk reaches the boss in one hop; there the climb
+  // is the main-path rooms by height, from the start room to the boss, and its metres are the straight lines between
+  // them (mostly up).
+  let bossOverride: [number, number] | null = null
+  if (generator.startsWith('TimelessTower') && boss !== undefined && (routeHops === null || routeHops <= 1)) {
+    const up = (k: number): number => l.rooms[k]!.z ?? 0
+    const climbRooms = [...new Set(ids.filter((k) => hasTag(l.rooms[k]!, 'Mainpath') || k === start || k === boss))].sort((a, b) => up(a) - up(b))
+    const from = climbRooms.indexOf(start), to = climbRooms.indexOf(boss)
+    if (from >= 0 && to > from) {
+      route = climbRooms.slice(from, to + 1)
+      routeHops = route.length - 1
+      routeMetres = route.slice(1).reduce((m, k, s) => {
+        const a = l.rooms[route[s]!]!, b = l.rooms[k]!
+        return m + Math.hypot((b.x ?? 0) - (a.x ?? 0), (b.y ?? 0) - (a.y ?? 0), (b.z ?? 0) - (a.z ?? 0)) / 100
+      }, 0)
+      stopsVia = 'the main path by height: every door hangs off the hub TT_Cavern_00'
+      bossOverride = [routeHops, routeMetres]
+    }
+  }
   // Derelict Citadel's central tower: CI_CentralTower_Base_00, Bottom_00 and Top_00 share one origin, so the walk goes
   // from the base straight to the top room. A climb passes the bottom room and both floors (the lower floor's hooks
   // are at the start of the climb, the runners say), which have no doors of their own: they are listed as the
@@ -261,9 +281,9 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
     rooms: l.rooms.map((r) => r.name),
     mainpath: ids.filter((k) => hasTag(l.rooms[k]!, 'Mainpath')),
     start, boss: boss ?? null,
-    bossHops: boss !== undefined && w.hops[boss]! >= 0 ? w.hops[boss] : null,
-    bossMetres: boss !== undefined && w.metres[boss]! >= 0 ? w.metres[boss] : null,
-    via: stopsVia ? `stops: ${stopsVia}` : detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : '',
+    bossHops: bossOverride ? bossOverride[0] : boss !== undefined && w.hops[boss]! >= 0 ? w.hops[boss] : null,
+    bossMetres: bossOverride ? bossOverride[1] : boss !== undefined && w.metres[boss]! >= 0 ? w.metres[boss] : null,
+    via: bossOverride ? `climb: ${stopsVia}` : stopsVia ? `stops: ${stopsVia}` : detour ? `${l.rooms[detour.via]!.name}${detour.teleport ? ` > teleport > ${l.rooms[detour.resume]!.name}` : ''}` : keyTour ? `biome keys: ${keyTour}` : '',
     route, routeHops, routeMetres, teleports, ...(climb.length ? { climb } : {}),
     exits: exits.map((k) => ({ room: k, name: l.rooms[k]!.name, hops: w.hops[k], metres: w.metres[k] })),
     locators: spawnsOf(l).map((s, i) => [s.room, s.type, s.actor, cm(places[i]?.X), cm(places[i]?.Y), cm(places[i]?.Z)] as const)
@@ -281,16 +301,34 @@ function analyse(generator: string, folder: string, variant: string, f: LayoutFi
 function turn(m: number[], name: string): [number, number] {
   const [c, s] = [m[0]!, m[1]!]
   const off = [m[4]! + s, m[5]! - c, m[2]!, m[6]!, m[8]!, m[9]!, m[10]! - 1, Math.hypot(c, s) - 1].map(Math.abs)
-  if (Math.max(...off) > 1e-3) throw new Error(`${name}: room matrix is not a turn about Z: ${m.join(', ')}`)
+  if (Math.max(...off) > 1e-3) {
+    // Some Tower rooms are tilted by a degree or two (TT_Platforming_02); the map is seen from above, so in Tower
+    // mode the turn about Z is kept and the tilt dropped. Story rooms must still be plain turns.
+    if (process.env.SETS !== 'tower' || m[10]! < 0.99) throw new Error(`${name}: room matrix is not a turn about Z: ${m.join(', ')}`)
+    const n = Math.hypot(c, s)
+    return [Math.round((c / n) * 1e5) / 1e5, Math.round((s / n) * 1e5) / 1e5]
+  }
   return [Math.round(c * 1e5) / 1e5, Math.round(s * 1e5) / 1e5]
+}
+
+/** The Tower of Sisyphus' three generators (SETS=tower): phase 1, phase 2, and phase 3, which every later phase
+ * reuses (RE-P026). Every folder of each is listed; their flag digits aren't matched to the game's flags yet. */
+const TOWER = ['TimelessTower_Phase1', 'TimelessTower_Phase2', 'TimelessTower_Phase3']
+
+function towerSets(root: string): [string, string][] {
+  return TOWER.flatMap((g) => {
+    const dir = join(root, `Default__BP_AngenLevelGen_${g}_C`)
+    return readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).sort().map((f): [string, string] => [g, f])
+  })
 }
 
 function main(): void {
   const [root, typesFile, outFile, extraFile] = process.argv.slice(2)
-  if (!root || !typesFile || !outFile) throw new Error('usage: tsx speedrun.ts LEVELGEN_ROOT ROOM_TYPES.tsv OUT.jsonl [EXTRA.tsv]')
+  if (!root || !typesFile || !outFile) throw new Error('usage: [SETS=tower] tsx speedrun.ts LEVELGEN_ROOT ROOM_TYPES.tsv OUT.jsonl [EXTRA.tsv]')
   const types = loadTypes(typesFile)
   const lines: string[] = []
-  for (const [generator, folder] of STORY_SETS) {
+  const sets = process.env.SETS === 'tower' ? towerSets(root) : STORY_SETS
+  for (const [generator, folder] of sets) {
     const dir = join(root, `Default__BP_AngenLevelGen_${generator}_C`, folder)
     let count = 0
     for (const file of layoutFiles(dir)) {

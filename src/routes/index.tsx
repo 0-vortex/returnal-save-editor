@@ -61,6 +61,14 @@ function Home() {
                 Upload your save, edit it, download the result. Everything runs in this browser, and each change can be proven in game one at
                 a time. The PC build is the proving ground for a full-unlock save with the pre-order suit on PS5.
               </p>
+              <p className="viewers">
+                <a className="btn" href={`${import.meta.env.BASE_URL}layouts/index.html`}>
+                  Layout viewer
+                </a>
+                <a className="btn" href={`${import.meta.env.BASE_URL}layouts/tower.html`}>
+                  Tower layouts
+                </a>
+              </p>
             </div>
             <Kpis />
           </div>
