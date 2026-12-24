@@ -15,9 +15,9 @@ Every Returnal mod and modding resource we could find on 24 Dec 2026, what each 
 | Giving items, money, keys, abilities | Str4ng3us (`grant.lua`, `UInventory` `AddMoney`); cfemen's Cheat Engine table runs the game's own cheat functions (`SpawnLoot`, `ModifyMoney`, `ModifyPlayerKeys`, `UnlockAllItems`, `MaxPlayerAbilities`) | [code], [author]; the functions are in `classes/cheats.md` [RE] | SRK |
 | Text and menus on screen | Str4ng3us: UMG widgets, a mouse-driven menu, a combo-box fallback where setting text failed; neolud (Nexus 101): a category added to the game's own Controls settings from clones of the game's setting widgets | [code] | SRK |
 | No sword cooldown | JobesJoestar (Nexus 98): a pak of 17 property values | RE-161 [RE] | Blade |
-| No dash cooldown, dash tuning | JobesJoestar (Nexus 97, pak, not read); yakuzadeso (Nexus 49, 50, hidden): dash charges, cooldowns, speed, invulnerability as data, a basic and a phasing (Tower) dash | [author] | Blade, Priority RE |
-| Acting during the dash | yakuzadeso (Nexus 7, 8): paks that allow jumping and shooting during the dash | [author] | Blade |
-| Weapon trait level-ups | djoole (Nexus 90): a pak that cuts the kill counts 15/45/100 to 2x, 4x or 1/1/1, taking effect at a new cycle | [author] | SRK, Priority RE |
+| No dash cooldown, dash tuning | JobesJoestar (Nexus 97, pak, not read); yakuzadeso (Nexus 49, 50, hidden): dash charges, cooldowns, speed, invulnerability as data, a basic and a phasing (Tower) dash | [author]; the two assets `DA_DashSettings_Basic` and `DA_DashSettings_Phasing`, read at each dash: RE-P010 [RE] | Blade |
+| Acting during the dash | yakuzadeso (Nexus 7, 8): paks that allow jumping and shooting during the dash | [author]; what blocks each (`GA_Dash`'s blocked tag, `GE_FireWeaponOff`): RE-P011 [RE] | Blade |
+| Weapon trait level-ups | djoole (Nexus 90): a pak that cuts the kill counts 15/45/100 to 2x, 4x or 1/1/1, taking effect at a new cycle | [author]; `KillsToUnlockTraitLevel` in `BP_PlayerWeaponWithTraits`, copied into each rolled trait as `UnlockGoal`: RE-P009 [RE] | SRK |
 | Starting weapon | yakuzadeso (Nexus 54): `DefaultGun` on the pawn and both default objects | [code]; names RE-165 [RE] | SRK |
 | Teleport, the Tower in co-op | yakuzadeso (Nexus 47, 60): the cheat manager's `Teleport`; fixed Tower coordinates with `K2_SetActorLocationAndRotation` | [code] | SRK |
 | A data asset changed in memory | yakuzadeso (Nexus 48): `DA_PlayerTetheringSettings.DefaultSettings` rewritten 10 s after `ClientRestart` | [code] | SRK, Priority RE |
@@ -25,7 +25,7 @@ Every Returnal mod and modding resource we could find on 24 Dec 2026, what each 
 | Knowing a button is held, and aim state | neolud (Nexus 101): `APlayerController::InputKey` for presses and releases, `UPlayerInput::GetKeysForAction` for live bindings, `UAltFireComponent.bWantsToAltFireMode` and the aim trigger flags | [code], natively; the Lua equivalents are untested | Blade |
 | A ray from the camera (target picking) | ChaddingtonDuck: `KismetSystemLibrary:LineTraceSingle` from `PlayerCameraManager` along its forward vector | [code] | Blade |
 | The stats display on Space | yakuzadeso (Nexus 57) calls `ToggleDebugInputKeys()`; RE-163 shows `bDebugKeysEnabled = false` is cleaner | [code], RE-163 [RE] | SRK, Main |
-| Multiplayer enemy scaling | yakuzadeso (Nexus 58 Lua, 96 pak): `MultiplayerHealthScaling` 1.4 and `MultiplayerDamageScaling` 1.2 | [author] | SRK, Priority RE |
+| Multiplayer enemy scaling | yakuzadeso (Nexus 58 Lua, 96 pak): `MultiplayerHealthScaling` 1.4 and `MultiplayerDamageScaling` 1.2 | [author]; on the enemy manager (`BP_EnemyManager`), damage is 1.25 in the shipped game, and a live edit reaches only enemies scaled afterwards: RE-P008 [RE] | SRK |
 | Pre-order suits on PC | Thotep (Nexus 38, 44): the PSN link spoofed in the save | used by the editor, confirmed in game (T10) | Main |
 | VP9 videos under CrossOver | rogercrocha (GitHub, `returnal-vp9-to-h264`): the same conversion to H.264 as `research/crossover` step 3, for Windows | [code] | Main |
 | Suspend-cycle backups | Avit Kori (Nexus 89), dannofx and polybius12 (GitHub): copy the three save files out and back, no parsing | [author], [code] | Main |
@@ -35,20 +35,18 @@ Every Returnal mod and modding resource we could find on 24 Dec 2026, what each 
 
 ## Worth downloading next (for the user)
 
-Nexus files need your account, so these wait for you. Put them in `~/Downloads`; we read only their text files (and paks through the reverse-engineering tools), never a DLL. Most useful first:
+Nexus files need your account, so these wait for you. Put them in `~/Downloads`; we read only their text files (and paks through the reverse-engineering tools), never a DLL. Priority reversing has since answered the trait, scaling and dash questions from the game's own files (RE-P008 to RE-P011), so the first four mods of the earlier list matter less now. Most useful first:
 
-1. [58 Custom Enemy Health and Damage Scaling for Multiplayer](https://www.nexusmods.com/returnal/mods/58) (Lua, 1 KB): names the object that holds the multiplayer enemy scaling. Part of the enemy-scaling question SpeedrunKit handed to priority reversing.
-2. [90 Weapon Traits Level Up Fast](https://www.nexusmods.com/returnal/mods/90) (pak, 66 KB, any one of the three files): which asset holds the trait unlock kill counts (15/45/100, the `UnlockGoal` values seen in saves). SpeedrunKit's trait research.
-3. [97 No Dash Cooldown](https://www.nexusmods.com/returnal/mods/97) (pak, 3 KB): the dash's cooldown values, by the author of No Sword Cooldown. The blade's lunge and dash chains; priority reversing can compare it as in RE-161.
-4. [7 Can jump while dashing](https://www.nexusmods.com/returnal/mods/7) and [8 Can shoot while dashing](https://www.nexusmods.com/returnal/mods/8) (paks, 1-2 KB): what blocks actions during the dash. The blade's question of when the player gets jumping and shooting back after a swing.
-5. [53 Extra Lives](https://www.nexusmods.com/returnal/mods/53) and [59 Heal on kills](https://www.nexusmods.com/returnal/mods/59) (Lua, 1 KB each): which hook counts kills and how a revive at zero health is done. Kill counters for SpeedrunKit, kill events for the blade.
-6. [94 easy game](https://www.nexusmods.com/returnal/mods/94) (pak, 185 KB): weapon modifier fields for fire rate, charge time, the perfect-reload window and alt-fire.
-7. [91 Start Biome 1 with 15 proficiency](https://www.nexusmods.com/returnal/mods/91) (pak, 2 KB): a practice start for SpeedrunKit.
-8. [55 Custom Health](https://www.nexusmods.com/returnal/mods/55), [56 Custom FOV](https://www.nexusmods.com/returnal/mods/56), [61 Random Starting Weapons](https://www.nexusmods.com/returnal/mods/61) (Lua, 1 KB each): quick reads.
-9. [111 a Str4ng3 MOD](https://www.nexusmods.com/returnal/mods/111), v5: newer than the copy the main session read. Only its Lua files are worth a diff; never extract its `xinput1_3.dll`.
-10. [65 No-Intro](https://www.nexusmods.com/returnal/mods/65) (2 KB): which start-up videos it skips and how; faster boots for testing.
+1. [53 Extra Lives](https://www.nexusmods.com/returnal/mods/53) and [59 Heal on kills](https://www.nexusmods.com/returnal/mods/59) (Lua, 1 KB each): which hook counts kills and how a revive at zero health is done. Kill counters for SpeedrunKit, kill events for the blade.
+2. [111 a Str4ng3 MOD](https://www.nexusmods.com/returnal/mods/111), v5: newer than the copy the main session read. Only its Lua files are worth a diff; never extract its `xinput1_3.dll`.
+3. [94 easy game](https://www.nexusmods.com/returnal/mods/94) (pak, 185 KB): weapon modifier fields for fire rate, charge time, the perfect-reload window and alt-fire.
+4. [97 No Dash Cooldown](https://www.nexusmods.com/returnal/mods/97) (pak, 3 KB), [7 Can jump while dashing](https://www.nexusmods.com/returnal/mods/7) and [8 Can shoot while dashing](https://www.nexusmods.com/returnal/mods/8) (paks, 1-2 KB): the mechanism is known (RE-P010, RE-P011); a diff would only show which of those assets each pak changes. Priority reversing will run it as in RE-161 when the files are there.
+5. [90 Weapon Traits Level Up Fast](https://www.nexusmods.com/returnal/mods/90) and [58 Custom Enemy Scaling](https://www.nexusmods.com/returnal/mods/58): answered by RE-P009 and RE-P008; read them only to see how the authors applied the change.
+6. [91 Start Biome 1 with 15 proficiency](https://www.nexusmods.com/returnal/mods/91) (pak, 2 KB): a practice start for SpeedrunKit.
+7. [55 Custom Health](https://www.nexusmods.com/returnal/mods/55), [56 Custom FOV](https://www.nexusmods.com/returnal/mods/56), [61 Random Starting Weapons](https://www.nexusmods.com/returnal/mods/61) (Lua, 1 KB each): quick reads.
+8. [65 No-Intro](https://www.nexusmods.com/returnal/mods/65) (2 KB): which start-up videos it skips and how; faster boots for testing.
 
-Not worth a download: the cosmetic and localisation paks, ReShade presets, ini tweaks, the Windows tools, and the closed DLLs (88, 104). 49 and 50 are hidden on Nexus, so their files can't be had. The open-source DLLs (101, 102, 103) are read on GitHub instead.
+Not worth a download: the cosmetic and localisation paks, ReShade presets, ini tweaks, the Windows tools, and the closed DLLs (88, 104). 49 and 50 are hidden on Nexus, so their files can't be had. The open-source DLLs (101, 102, 103) were read on GitHub instead.
 
 ## Nexus Mods (all 111 ids)
 
