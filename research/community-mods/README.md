@@ -1,5 +1,7 @@
 # Community mods and modding resources for Returnal on PC
 
+**Start with [report.md](report.md):** which mods matter and what to change in our code. This file is the full catalogue behind it.
+
 Every Returnal mod and modding resource we could find on 24 Dec 2026, what each one does, and which of our sessions can reuse it. Per-mod technique notes are in [notes.md](notes.md); the Nexus catalogue as a sheet is [nexus-mods.tsv](nexus-mods.tsv).
 
 **Labels.** A mod's "what it does" is what its author reports, unless the "Code read" column says we read it. In [notes.md](notes.md) every claim is marked **[author]** (the author reports it, tried by them in game), **[code]** (read in their code) or **[RE]** (checked by priority reversing, with the finding id).
