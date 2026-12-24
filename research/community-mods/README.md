@@ -187,6 +187,8 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 | [GamePressure file list](https://www.gamepressure.com/games/returnal/mods-trainers/z55be9) | various | Copies of Nexus mods (one, SPF 1.3, deleted from Nexus), a "+23" trainer, a Cheat Engine table by MBRKiNG (Feb 2023) | mirrors, trainers | 2023-2024 | page only | |
 | [speedrun.com resources](https://www.speedrun.com/returnal/resources) | SawJawRaptor | "All Save Files (PC)"; no tools, splits or patches listed | saves | about 2023 | page only | SRK, Main |
 | [TCRF: Returnal](https://tcrf.net/Returnal) | wiki | A stub: says the game has debugging material, nothing more | wiki | | page only | |
+| u4pakreturnal 1.1 ([beneaththewaves.net](https://www.beneaththewaves.net/Software/)) | Beneath the Waves | rust-u4pak with Ooz added, so it unpacks Returnal's Oodle paks; a copy is in `~/Downloads/work/Returnal/` | Windows exe | 2023-02-27 | readme only | Priority RE |
+| "Returnal AES key" topic (XeNTaX archive, mirrored on GitHub by XeNTaXBackup) | forum | The pak key thread from the PC launch | forum archive | 2023 | not read | |
 
 **Not reachable by automated access:** FearLess Revolution (where Cheat Engine tables for Returnal live) and CurseForge both answered with a bot check, so they are not covered. Paid tools (WeMod, XMODhub trainers, Otis_Inf's Universal Unreal Unlocker) were not looked at.
 
@@ -194,7 +196,12 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 
 ## Leads sent
 
-Sent on 24 Dec 2026 to the session that owns each. They are leads, not findings: nothing here goes into a mod or the editor before its owner checks it.
+Sent on 24 Dec 2026 to the session that owns each; the full text is `community-mods-leads.md` in the sessions' shared notes folder. They are leads, not findings: nothing here goes into a mod or the editor before its owner checks it.
+
+- **SpeedrunKit and MegaDebug:** the hidden developer menu driven through its button handlers, and the health-component and `SpawnActor` replacements for its empty buttons (Str4ng3us); the crash on `GetClipDisplayNumber`; trait kill counts (90); co-op enemy scaling (96, 58); practice starts (91, 54) and the Tower coordinates (60); `ExecuteConsoleCommand` and the unlimited-FPS fallback (ChaddingtonDuck); the in-memory data-asset edit (48); RE-163 for the debug keys; speedrun.com's save pack.
+- **Atropian Blade:** RE-161's values; No Dash Cooldown (97) and the dash paks (7, 8); the dash data fields (49, 50); the camera line trace (ChaddingtonDuck); `HealthComponent:Drain` and `FindAllOf("EnemyBase")` (Str4ng3us); kill events (53, 59).
+- **Priority reversing:** three questions: where the multiplayer enemy scaling lives (for SpeedrunKit), which asset holds the trait kill counts (for SpeedrunKit), and the dash's data and what blocks actions during the dash (for the blade); and a diff of 97, 7, 8 and 90 once downloaded.
+- **Main session:** in the community-mods session's report: the saves (38, 44, 77 already used; 87 and speedrun.com's pack as more test saves), the UE4SS config comparison, the VP9 converter as prior art, the suspend backup tools, Str4ng3's v5, and the lure repositories.
 
 ## How this was made
 
