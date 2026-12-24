@@ -55,17 +55,29 @@ MegaDebug already took god mode and demigod from Str4ng3 (with credit). These ar
 - **Trait rules, layouts, lockdowns:** no community mod comes close to what SpeedrunKit does here.
 - **Developer menu coverage:** our reverse engineering knows more about the menu's buttons than any community mod.
 
+## A SpeedrunKit ruleset for the Tower (the runners' request, 24 Dec)
+
+The runners want to practise and compete in the Tower: weapon categories, kill speed and count instead of score, and starts at phase 1, 4 or 7. Most of it exists in the game already. Read in code or files unless marked:
+
+- **Phase starts, no hacking:** the game's own launch options `-TTBoot=1` and `-TTBoot=2` start the Tower at the second and third entry of the developer boot menu's Tower list, confirmed in game (RE-014); `-BootBiome=TimelessTower` starts at the first. Whether those entries are the HUD's phases 4 and 7 is still open.
+- **Weapons:** the Tower takes everything away at its door and gives the default weapon (RE-168), so `DefaultGun` (yakuzadeso's Nexus 54) sets a category's starting gun. Trait rolls in the Tower use the same table SpeedrunKit already controls. Which weapon classes drop later is being read (priority reversing).
+- **Kill speed and count:** the Tower's difficulty component already counts kills, rooms and active time from the start of a run (RE-133); yakuzadeso's `OnEnemyKilled` hook gives every kill.
+- **No effect on real leaderboards:** instead of touching scores the way Str4ng3 does, the ruleset can refuse to run while the game is connected, so no run can be posted. Priority reversing is checking that an offline run can't be uploaded later.
+- **Co-op:** the guest plays in the host's world, so both runners get the host's layout and SpeedrunKit's fixed seeds for free. Whether the host's rules also roll the guest's weapons is being read.
+
+SpeedrunKit has the request; priority reversing has the open questions.
+
 ## New ideas, not urgent
 
+- **A DMJ key:** one key that does dash, melee, jump with frame-exact timing, unaffected by how fast the player's fingers are. The community macro presses the three keys 10 ms apart and holds jump half a second. Two ways in, neither a rebuild of the game. One replays the three presses through the game's own input function, which the game's modules export (Native Gyro calls it); that takes a small native UE4SS plugin. The other starts the three abilities from Lua, if priority reversing confirms that behaves like real input. Whether runs may use it is the runners' call; if offered, it should be off by default and shown in the overlay when on.
 - **A SpeedrunKit page inside the game's own Settings menu,** the way Native Gyro adds a page to Controls.
-- **Co-op for SpeedrunKit someday:** Str4ng3 shows a second join sphere anywhere, the partner keeping their loadout, and the Tower for two.
-- **Tower splits from video:** a 2022 tool reads the Tower's phase, room and score from the screen. It's a template if runners ever want automatic splits.
-- **The dash-melee-jump macro** (an AutoHotkey script): a rules question for the Modded category, not something to build.
+- **Co-op categories:** Str4ng3 shows a second join sphere anywhere, the partner keeping their loadout after a rejoin, and the Tower for two.
+- **Tower progress from the game, not from video:** the 2022 tool reads phase, room and score off the screen. The game already has these numbers, so an overlay reads them directly.
 
 ## Risks to know about
 
 - **Str4ng3's mod ships its own copy of UE4SS's DLL.** It was never opened or run. Don't install the mod as a whole; borrow ideas only.
-- **Str4ng3 writes the Tower's score to zero in co-op** and uses a player's score field to pass messages. That touches scoring, so we copy neither.
+- **Str4ng3 writes the Tower's score to zero in co-op** and uses a player's score field to pass messages. Our line: playing, speedrunning and co-op in the Tower are all fine; changing the scores of legitimate players is not. So we keep modded runs off the leaderboards by playing offline, and never write a score.
 - **About twelve GitHub repos named "free download", "trainer" or "NSFW patch" for Returnal** look like malware lures. One save-backup script launches a loader for pirated copies.
 
 ## Not covered
