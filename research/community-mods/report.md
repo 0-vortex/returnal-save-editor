@@ -84,4 +84,4 @@ SpeedrunKit has all of this.
 
 ## Not covered
 
-FearLess Revolution (Cheat Engine tables) and CurseForge block automated access. The two closed DLL mods (Nexus 88, 104) weren't opened, by our rules.
+FearLess Revolution's three Cheat Engine tables duplicate the game's own cheat functions (the user checked the main thread: not worth it), and CurseForge has only a copy of Nexus 7. The two closed DLL mods (Nexus 88, 104) weren't opened, by our rules.

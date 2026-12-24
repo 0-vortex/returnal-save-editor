@@ -187,7 +187,11 @@ Nothing else on Nexus is worth a download: the rest are cosmetic and localisatio
 | u4pakreturnal 1.1 ([beneaththewaves.net](https://www.beneaththewaves.net/Software/)) | Beneath the Waves | rust-u4pak with Ooz added, so it unpacks Returnal's Oodle paks; a copy is in `~/Downloads/work/Returnal/` | Windows exe | 2023-02-27 | readme only | Priority RE |
 | "Returnal AES key" topic (XeNTaX archive, mirrored on GitHub by XeNTaXBackup) | forum | The pak key thread from the PC launch | forum archive | 2023 | not read | |
 
-**Not reachable by automated access:** FearLess Revolution (where Cheat Engine tables for Returnal live) and CurseForge both answered with a bot check, so they are not covered. Paid tools (WeMod, XMODhub trainers, Otis_Inf's Universal Unreal Unlocker) were not looked at.
+**FearLess Revolution and CurseForge** answer automated access with a bot check. What their pages show through search results, and the user's own look at the main FearLess thread (24 Dec: not worth the effort):
+- **FearLess Revolution:** three Cheat Engine table threads for Returnal: [t=23493](https://fearlessrevolution.com/viewtopic.php?t=23493) (v1.2: god mode, fly and ghost, infinite health and jumps, one-hit kills), [t=23513](https://fearlessrevolution.com/viewtopic.php?t=23513) (the UE4 console and cheat commands, later item summoning; cfemen's table, also on VGTimes) and [t=28925](https://fearlessrevolution.com/viewtopic.php?t=28925) (v1.0: health, invincibility, easy kills, max adrenaline, no reload). They duplicate the game's own cheat functions, which UE4SS already reaches.
+- **CurseForge:** two Returnal projects; the one visible is a copy of Nexus 7, Can jump while dashing.
+
+Paid tools (WeMod, XMODhub trainers, Otis_Inf's Universal Unreal Unlocker) were not looked at.
 
 **Looks like malware or piracy lures, never opened:** GitHub repositories named as free downloads, trainers, "DLSS 5" or "NSFW patches" for Returnal, for example `qovjoctyxksw/returnal-offline-installer`, `srrnjhqlrkjk/returnal-trainer`, `Splitofgrow81/returnal-dlss-5`, `Heightalrivet/Returnal-Merger`, `axq0qlyx11/returnal-new`, `midasdixlofos105/Returnal-Pet-Summon-Cheat`, `knockoutfulula1905/Returnal-Quest-Skip-Trainer`, `emotionherodisengage/Returnal-PC-Crash-Fix-PC-Install` and four "NSFW patch" repositories (Mihoskvs, OMAR-G-O, robertalima12, titchprancing2590). Don't download from them.
 
