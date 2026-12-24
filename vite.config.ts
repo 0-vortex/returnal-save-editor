@@ -17,6 +17,8 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
+        // The layout viewer (public/layouts) is static HTML: crawling it would write the app's 404 page over its files.
+        filter: (page) => !page.path.includes('/layouts/'),
       },
       pages: [{ path: '/' }, { path: '/404' }],
     }),

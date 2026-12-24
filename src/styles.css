@@ -2,6 +2,8 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* The layout viewer is plain HTML with its own CSS, and its data runs to about 100 MB: keep it out of the class scan. */
+@source not "../public/layouts";
 
 :root {
   color-scheme: light dark;
@@ -68,6 +70,7 @@ th { font-size: 13px; color: var(--mute); font-weight: 600; }
 .hero a { color: #86eadd; }
 .crumb { color: var(--onmute); margin: 0 0 10px; font-size: 15px; }
 .lede { max-width: 60ch; color: var(--onmute); font-size: 17px; margin-top: 12px; }
+.viewers { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
 .top { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; justify-content: space-between; }
 .kpis { display: flex; flex-wrap: wrap; gap: 14px 34px; }
 .kpi b { display: block; font: 600 30px/1.1 "Chakra Petch", Inter, sans-serif; color: #fff; }
