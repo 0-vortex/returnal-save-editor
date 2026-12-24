@@ -70,14 +70,14 @@ function mergeRatings(into, add) {
 }
 
 /** A layout as a Discord message: what a runner sees, then the data we need to find and force it again. */
-function layoutText({ phase, chunk, seed, index, file, folder, variant, templates, names, route, side, climb, routeMetres, counts, score, mark, note, url }) {
+function layoutText({ phase, chunk, seed, index, file, folder, variant, templates, names, route, side, climb, counts, score, mark, note, url }) {
   const climbNames = route.map((k) => shortTT(names[k]))
   const lines = [
     `Tower ${PHASE_LABEL[phase] || phase} · seed ${seed}${score === null || score === undefined ? '' : ` · rating ${score > 0 ? '+' : ''}${score}`}${mark ? ` · ${mark}` : ''}${note ? ` · ${note}` : ''}`,
     `${route.length} rooms, ${fmt(climb)} m up: ${climbNames.join(' › ')}`,
     `data: ${chunk.split('-')[0]} folder ${folder} variant ${variant} (${templates}) · file ${file} #${index}` +
       ` · climb rooms ${route.join(',')}${side.length ? ` · side rooms ${side.map((k) => `${k}:${shortTT(names[k])}`).join(', ')}` : ''}` +
-      ` · route ${fmt(routeMetres)} m${counts ? ` · ${counts}` : ''}`,
+      `${counts ? ` · ${counts}` : ''}`,
   ]
   if (url) lines.push(url)
   return lines.join('\n')
@@ -88,7 +88,8 @@ const absolute = (rel) => new URL(rel, location.href).href
 function towerAbout() {
   const items = [
     ['What', `Every layout of the Tower of Sisyphus in the PC game files: 27,912 layouts from three generators. Phase 1 and phase 2 have their own; phase 3's layouts are used for every phase from 3 on (RE-P026, read in code). Each phase is one layout, ended by its boss room's elevator. The game's own folders split them by two flag digits that aren't matched to the game's flags yet, so the list shows the folder as it is: most layouts sit in folder 10. Built ${(SRV.tower && SRV.tower.built) || INDEX.built} from the PC game files (build of 25 Apr 2023).`],
-    ['Climb', 'Phase 1\'s rooms link door to door from TT_Bottom_00 to the boss. In phases 2 and 3 every door is registered on the hub TT_Cavern_00, so the climb is the main-path rooms by height, from the start to the boss. Side rooms are the layout\'s rooms off that climb. Metres up are the boss room\'s height over the start room; route metres are straight lines between room centres, a rough guide.'],
+    ['Climb', 'Phase 1\'s rooms link door to door from TT_Bottom_00 to the boss. In phases 2 and 3 every door is registered on the hub TT_Cavern_00, so the climb is the main-path rooms by height, from the start to the boss. Side rooms are the layout\'s rooms off that climb. Metres up are the boss room\'s height over the start room: it varies only in phase 1, where the rooms chain door to door.'],
+    ['Slots', 'A phase\'s climbs share one skeleton of slots. Some always hold the same room; the others draw from a pool. Climb steps shows one phase\'s slots and the rooms each can hold: pick one to keep the layouts that have it there. Folder 00 always has the SuperWeapon_00 room, folder 10 never does; folders 01 and 11 are short climbs, one per template, left out unless picked.'],
     ['Ratings', 'Rate a room or a whole room type as fast, slow or excluded. A layout\'s rating is its climb\'s slow rooms minus its fast ones (lower is better); a layout with an excluded room on its climb is hidden. A room\'s own rating wins over its type\'s. Mark layouts as picks or rejects. Ratings stay in this browser only: Copy my ratings gives them as text for Discord, and Import reads such text back, so a group can pool what it found.'],
     ['Discord', 'Copy for Discord gives a layout as three lines: what a runner sees, then the data needed to find it in the files and force it later (generator, folder, variant, file and index, the climb\'s room numbers, the side rooms).'],
     ['Not yet', 'Forcing a Tower layout in game, as SpeedrunKit does for story biomes, needs the Tower\'s reverse engineering to finish. Shops, items and weapon drops are rolled in play and aren\'t part of a layout.'],

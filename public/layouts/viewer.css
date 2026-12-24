@@ -164,8 +164,6 @@ svg text { font-family: inherit; }
 
 /* ---- the Tower pages (tower.html, tower-map.html) */
 .navlink { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
-#roomsbox summary { cursor: pointer; color: var(--dim); font-size: 13px; padding: 6px 0; }
-#roomsbox[open] summary { color: var(--text); }
 .typerow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 6px 0 10px; }
 .typeopt { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; }
 .typeopt .n { color: var(--dim); }
@@ -175,14 +173,6 @@ svg text { font-family: inherit; }
 .rate.on.r-fast { background: #1f5b3b; border-color: #4be38d; }
 .rate.on.r-slow { background: #5b3a1f; border-color: #f0a35c; }
 .rate.on.r-x { background: #5b1f24; border-color: #ff6b6b; }
-.roomgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 420px; overflow: auto; padding-bottom: 6px; }
-.roomcard { display: flex; flex-direction: column; gap: 3px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 12px; }
-.roomcard .pic svg { display: block; margin: 0 auto; }
-.roomcard .nm { font-weight: 600; }
-.roomcard .sub { color: var(--dim); font-size: 11px; }
-.roomcard.fast { border-color: #4be38d; }
-.roomcard.slow { border-color: #f0a35c; }
-.roomcard.excluded { border-color: #ff6b6b; opacity: .6; }
 td.mark { padding: 0 4px; }
 .markbtn { font-size: 11px; padding: 0 6px; background: none; border: none; color: var(--dim); }
 td.m-pick .markbtn { color: #ffd23f; }
@@ -204,3 +194,16 @@ td.more { text-align: center; }
 .towermap #side .row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
 .towermap #side .other { color: var(--dim); font-size: 12px; margin-top: 4px; }
 .towermap #side input[type="text"] { width: 100%; margin-top: 6px; }
+.towerpage #steps:has(.steprows) { max-height: 560px; }
+.towerpage .controls .seg .n { color: var(--dim); font-size: 11px; }
+.towercard { flex: none; width: 124px; display: flex; flex-direction: column; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #12303480; }
+.towercard.on { background: #3a2a0c; border-color: var(--route); }
+.towercard .pickbtn { display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 0; border: none; background: none; text-align: left; white-space: normal; }
+.towercard .pickbtn .pic svg { display: block; margin: 0 auto; }
+.towercard .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.towercard .n { color: var(--dim); font-size: 11px; }
+.towercard .rates { justify-content: center; }
+.towercard .inherit { color: var(--dim); font-size: 10.5px; text-align: center; }
+.towercard.r-fast { border-color: #4be38d; }
+.towercard.r-slow { border-color: #f0a35c; }
+.towercard.r-x { border-color: #ff6b6b; opacity: .6; }

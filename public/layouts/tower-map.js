@@ -177,7 +177,7 @@ function renderStats() {
   const types = {}
   for (const i of climbNames(l)) types[roomType(l, i)] = (types[roomType(l, i)] || 0) + 1
   $('#stats').replaceChildren(h('div', { class: 'head' }, 'The climb'),
-    row('Rooms', fmt(climbNames(l).length)), row('Metres up', fmt(l.climb)), row('Route metres', fmt(k.routeMetres)),
+    row('Rooms', fmt(climbNames(l).length)), row('Metres up', fmt(l.climb)),
     row('All rooms', fmt(k.rooms)),
     h('div', { class: 'head' }, 'Room types on the climb'),
     ...Object.entries(types).sort((a, b) => b[1] - a[1]).map(([tp, n]) => row(tp, fmt(n))),
@@ -196,7 +196,7 @@ function discordText() {
   const names = l.n.map((_, i) => roomName(l, i))
   const score = scoreOf(R, climb.map((i) => names[i]), climb.map((i) => roomType(l, i)))
   return layoutText({ phase: state.chunk.split('-')[0], chunk: state.chunk, seed: l.s, index: l.i, file: l.f, folder: l.st, variant: l.v, templates: l.t,
-    names, route: climb, side, climb: l.climb, routeMetres: l.k.routeMetres,
+    names, route: climb, side, climb: l.climb,
     counts: countsText(l.k.route) ? `on the climb: ${countsText(l.k.route)}` : '', score, mark: R.marks[markKey()] || '', note: R.notes[markKey()] || '', url: absolute(towerMapUrl(state.chunk, l.i)) })
 }
 function renderTitle() {
