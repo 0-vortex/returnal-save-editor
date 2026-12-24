@@ -5,6 +5,18 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.20.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.19.0...v1.20.0) (2026-12-24)
+
+### 🍕 Features
+
+* Tower list built on the climb's slots ([4a55337](https://github.com/0-vortex/returnal-save-editor/commit/4a5533787f384a554a35da5670a11e7b59c5535c))
+* Tower list without folder and template filters ([d1fa472](https://github.com/0-vortex/returnal-save-editor/commit/d1fa472cfb004a0c9d1719bc630ba627f7990307))
+* Tower of Sisyphus layouts in the layout viewer, linked from the editor ([2199cd2](https://github.com/0-vortex/returnal-save-editor/commit/2199cd2f7f39d3a93c71fb88c2fae4d8360b5df8))
+
+### 🐛 Bug Fixes
+
+* keep the layout viewer out of the class scan, TypeScript and the prerender crawl ([0f70d67](https://github.com/0-vortex/returnal-save-editor/commit/0f70d670df1ec559f5530a12e68fd3ac63a4d4d9))
+
 ## [1.19.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.18.0...v1.19.0) (2026-12-24)
 
 ### 📝 Documentation
