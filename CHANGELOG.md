@@ -5,6 +5,28 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.19.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.18.0...v1.19.0) (2026-12-24)
+
+### 📝 Documentation
+
+* catalogue of community Returnal mods and resources ([96039dc](https://github.com/0-vortex/returnal-save-editor/commit/96039dcf712055ec0b66928a7fdd7f4a5d5d6a93))
+* community mods: downloaded Lua and Str4ng3 v5 read, paks handed to RE ([087e4da](https://github.com/0-vortex/returnal-save-editor/commit/087e4dae0f17743a5088a017dc25ad3f903c23f5))
+* community mods: FearLess and CurseForge covered ([261abf5](https://github.com/0-vortex/returnal-save-editor/commit/261abf5478cb1037080d2e3d39101c613522da58))
+* community mods: GitHub repos read, follow-up leads ([3713fd0](https://github.com/0-vortex/returnal-save-editor/commit/3713fd04d19674ca6522e189af0aca3608f6b4d1))
+* community mods: how Tower phases work, starts at 4 and 7 ([6bdf136](https://github.com/0-vortex/returnal-save-editor/commit/6bdf13616e9992da1f32fe25bb5b86c9ab6ebf40))
+* community mods: leads sent, pak tool and forum rows ([ae41fb8](https://github.com/0-vortex/returnal-save-editor/commit/ae41fb8c297caf152b101f1dd35a34202269df6e))
+* community mods: pak diffs RE-P013, practice-start proficiency RE-P014 ([aee3c66](https://github.com/0-vortex/returnal-save-editor/commit/aee3c666c0bdb31435acfb50ef0ca4f61671f635))
+* community mods: RE-P008 to RE-P011 checks, downloads re-ranked ([2fc768f](https://github.com/0-vortex/returnal-save-editor/commit/2fc768f3099dbba1cc30f9cfc1f684f4b7b2f8b0))
+* community mods: readable report of what matters and what to change ([ca67b22](https://github.com/0-vortex/returnal-save-editor/commit/ca67b224468dac43931689c825d33cff1428bde5))
+* community mods: static check of the three closed DLLs ([84c1d30](https://github.com/0-vortex/returnal-save-editor/commit/84c1d302800239da432a9f59cd3f90faeb233511))
+* community mods: Str4ng3 snapshot/restore, DLL and AI-text check ([b2bedc6](https://github.com/0-vortex/returnal-save-editor/commit/b2bedc6da122e38506d1d497c1d31655d528f6ab))
+* community mods: Str4ng3 v5 deeper read, UE4SS async-thread risk ([4c92bae](https://github.com/0-vortex/returnal-save-editor/commit/4c92bae163fd41cafcae56f861a588fc50f339a6))
+* community mods: the stutter fix's twelve settings and the rest of its DLL ([b4e232f](https://github.com/0-vortex/returnal-save-editor/commit/b4e232fa6e4573e0b52638b92b7da4e1df758178))
+* community mods: Tower and DMJ answers from RE-P026 to RE-P031 ([6ab8c9d](https://github.com/0-vortex/returnal-save-editor/commit/6ab8c9d9b355e392e0664cbd62ac57ee4b8317cf))
+* community mods: Tower boot starts are test shortcuts ([f500398](https://github.com/0-vortex/returnal-save-editor/commit/f500398fd683a580673cd9487631955a06d1bae6))
+* community mods: Tower ruleset plan, DMJ key, co-op, scoring line ([2497f4d](https://github.com/0-vortex/returnal-save-editor/commit/2497f4dc1ee9e3735571a53fadb7f7503d14f5b9))
+* community mods: what the stutter fix touches ([d53b3ae](https://github.com/0-vortex/returnal-save-editor/commit/d53b3aec085e094412af8657b21257349d894717))
+
 ## [1.18.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.17.0...v1.18.0) (2026-12-23)
 
 ### 🍕 Features
