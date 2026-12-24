@@ -78,7 +78,7 @@ SpeedrunKit has the request; priority reversing has the open questions.
 
 ## Risks to know about
 
-- **Str4ng3's mod ships its own copy of UE4SS's DLL.** It was never opened or run. Don't install the mod as a whole; borrow ideas only.
+- **The three closed DLLs are clean, as far as a static check can tell:** Str4ng3's bundled DLL is byte-identical to a 2023 copy of UE4SS 2.5.2; Nexus 88's matches the C++ source it ships; Nexus 104's only touches its own ini and log, the graphics driver and the game. None of them has network calls, web addresses or text aimed at an AI. None was run. Str4ng3's mod still installs UE4SS 2.5.2 over ours, so borrow its ideas rather than installing it.
 - **Str4ng3 writes the Tower's score to zero in co-op** and uses a player's score field to pass messages. Our line: playing, speedrunning and co-op in the Tower are all fine; changing the scores of legitimate players is not. So we keep modded runs off the leaderboards by playing offline, and never write a score.
 - **About twelve GitHub repos named "free download", "trainer" or "NSFW patch" for Returnal** look like malware lures. One save-backup script launches a loader for pirated copies.
 
