@@ -33,24 +33,15 @@ Every Returnal mod and modding resource we could find on 24 Dec 2026, what each 
 | Damage from code | Masi-B (GitHub): the exported `UHealthComponent::ApplyDamage_Internal`; Str4ng3us: `HealthComponent:Drain` from Lua | [code] | Blade |
 | Video-based Tower splits | marcinjakubowski (GitHub, 2022): OCR of the Tower's phase, room, score and multiplier | [code] | SRK |
 
-## Worth downloading next (for the user)
+## Downloaded and read
 
-Nexus files need your account, so these wait for you. Put them in `~/Downloads`; we read only their text files (and paks through the reverse-engineering tools), never a DLL. Priority reversing has since answered the trait, scaling and dash questions from the game's own files (RE-P008 to RE-P011), so the first four mods of the earlier list matter less now. Most useful first:
+On 24 Dec the user downloaded fourteen files into `~/Downloads/mods`: the Lua mods 53, 55, 56, 58, 59 and 61, No-Intro (65), Str4ng3 v5 (111), and the paks 7, 8, 90, 91, 94 and 97. The Lua and the batch file are read ([notes.md](notes.md)); the paks are with priority reversing for a diff against the originals, as in RE-161. Our rules keep reading game assets in the reverse-engineering sessions.
 
-1. [53 Extra Lives](https://www.nexusmods.com/returnal/mods/53) and [59 Heal on kills](https://www.nexusmods.com/returnal/mods/59) (Lua, 1 KB each): which hook counts kills and how a revive at zero health is done. Kill counters for SpeedrunKit, kill events for the blade.
-2. [111 a Str4ng3 MOD](https://www.nexusmods.com/returnal/mods/111), v5: newer than the copy the main session read. Only its Lua files are worth a diff; never extract its `xinput1_3.dll`.
-3. [94 easy game](https://www.nexusmods.com/returnal/mods/94) (pak, 185 KB): weapon modifier fields for fire rate, charge time, the perfect-reload window and alt-fire.
-4. [97 No Dash Cooldown](https://www.nexusmods.com/returnal/mods/97) (pak, 3 KB), [7 Can jump while dashing](https://www.nexusmods.com/returnal/mods/7) and [8 Can shoot while dashing](https://www.nexusmods.com/returnal/mods/8) (paks, 1-2 KB): the mechanism is known (RE-P010, RE-P011); a diff would only show which of those assets each pak changes. Priority reversing will run it as in RE-161 when the files are there.
-5. [90 Weapon Traits Level Up Fast](https://www.nexusmods.com/returnal/mods/90) and [58 Custom Enemy Scaling](https://www.nexusmods.com/returnal/mods/58): answered by RE-P009 and RE-P008; read them only to see how the authors applied the change.
-6. [91 Start Biome 1 with 15 proficiency](https://www.nexusmods.com/returnal/mods/91) (pak, 2 KB): a practice start for SpeedrunKit.
-7. [55 Custom Health](https://www.nexusmods.com/returnal/mods/55), [56 Custom FOV](https://www.nexusmods.com/returnal/mods/56), [61 Random Starting Weapons](https://www.nexusmods.com/returnal/mods/61) (Lua, 1 KB each): quick reads.
-8. [65 No-Intro](https://www.nexusmods.com/returnal/mods/65) (2 KB): which start-up videos it skips and how; faster boots for testing.
-
-Not worth a download: the cosmetic and localisation paks, ReShade presets, ini tweaks, the Windows tools, and the closed DLLs (88, 104). 49 and 50 are hidden on Nexus, so their files can't be had. The open-source DLLs (101, 102, 103) were read on GitHub instead.
+Nothing else on Nexus is worth a download: the rest are cosmetic and localisation paks, ReShade presets, ini tweaks, Windows tools and closed DLLs (88, 104). 49 and 50 are hidden on Nexus, so their files can't be had; RE-P010 covers what they changed. The open-source DLLs (101, 102, 103) were read on GitHub.
 
 ## Nexus Mods (all 111 ids)
 
-[nexusmods.com/games/returnal](https://www.nexusmods.com/games/returnal/mods), read through its public API on 24 Dec 2026. "Updated" is the page's last update. "Code read": **yes** (by whom), **used** (the file is used by the editor), **page** (only the mod page), **binary** (only a DLL to read), **ours**, or **-** (nothing to read). Cosmetic paks are listed for completeness.
+[nexusmods.com/games/returnal](https://www.nexusmods.com/games/returnal/mods), read through its public API on 24 Dec 2026. "Updated" is the page's last update. "Code read": **yes** (by whom), **used** (the file is used by the editor), **pak with priority RE** (downloaded and handed over for a diff), **page** (only the mod page), **binary** (only a DLL to read), **ours**, or **-** (nothing to read). Cosmetic paks are listed for completeness.
 
 | # | Mod | Author | What it does | Type | UE4SS | Updated | Code read | Useful for |
 |---|---|---|---|---|---|---|---|---|
@@ -60,8 +51,8 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 | 4 | [Toggle HUD](https://www.nexusmods.com/returnal/mods/4) | Akelaphobia | F1 to F4 hide groups of HUD shaders (all, all but the minimap, the crosshair). | ReShade ShaderToggler config | - | 2023-02-20 | page | - |
 | 5 | [EZ Auto Backup (Including Skip Intro option)](https://www.nexusmods.com/returnal/mods/5) | ai8772 | Save backup manager made for Elden Ring, with an intro-skip option. | Windows tool (AutoHotkey exe) | - | 2024-10-06 | page | - |
 | 6 | [No Fog](https://www.nexusmods.com/returnal/mods/6) | yakuzadeso | Fog off. | ini | - | 2023-02-17 | page | - |
-| 7 | [Can jump while dashing](https://www.nexusmods.com/returnal/mods/7) | yakuzadeso | Lets you jump during the dash instead of after it. | pak (1 KB) | - | 2023-02-19 | page | Blade, SRK |
-| 8 | [Can shoot while dashing](https://www.nexusmods.com/returnal/mods/8) | yakuzadeso | Lets you start or keep shooting during the dash. | pak (2 KB) | - | 2023-02-19 | page | Blade, SRK |
+| 7 | [Can jump while dashing](https://www.nexusmods.com/returnal/mods/7) | yakuzadeso | Lets you jump during the dash instead of after it. | pak (1 KB) | - | 2023-02-19 | pak with priority RE | Blade, SRK |
+| 8 | [Can shoot while dashing](https://www.nexusmods.com/returnal/mods/8) | yakuzadeso | Lets you start or keep shooting during the dash. | pak (2 KB) | - | 2023-02-19 | pak with priority RE | Blade, SRK |
 | 9 | [DLSSTweaks](https://www.nexusmods.com/returnal/mods/9) | emoose | Forces DLAA and picks DLSS presets. | DLL (DLSSTweaks, generic) | - | 2023-02-18 | page | - |
 | 10 | [HumbleQuickTweaks4graphics (hidden)](https://www.nexusmods.com/returnal/mods/10) | R457 | Graphics tweaks, RT and non-RT versions. | pak | - | 2023-02-18 | page | - |
 | 11 | [Halved Prices](https://www.nexusmods.com/returnal/mods/11) | yakuzadeso | Shop prices halved (after a death). | pak | - | 2023-02-19 | page | - |
@@ -101,24 +92,24 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 | 45 | [Nude Mod (wastebinned)](https://www.nexusmods.com/returnal/mods/45) | I found it | Removed. | pak, cosmetic | - | 2023-03-10 | - | - |
 | 46 | [Metroid Other M Zero Suit Samus Mod](https://www.nexusmods.com/returnal/mods/46) | User619 | Character replacement. | pak, cosmetic | - | 2023-03-11 | - | - |
 | 47 | [Teleport Key](https://www.nexusmods.com/returnal/mods/47) | yakuzadeso | F1 calls the cheat manager's Teleport (to the crosshair). | UE4SS Lua | 2.5.1 | 2023-03-27 | yes (us) | SRK |
-| 48 | [Custom Tethering Settings - Can be toggled on and off in-game](https://www.nexusmods.com/returnal/mods/48) | yakuzadeso | F2/F3/F4 rewrite the distances in DA_PlayerTetheringSettings. | UE4SS Lua | 2.5.2 | 2023-03-12 | yes (us) | SRK, Priority RE |
-| 49 | [Better Dash - Fully customizable Modular and All in one versions (hidden)](https://www.nexusmods.com/returnal/mods/49) | yakuzadeso | Dash charges, duration, cooldowns, speed 3000, post-dash invulnerability 0.2, as data values. | UE4SS Lua | 2.5.1 | 2023-03-12 | page (hidden, no download) | Blade, Priority RE |
+| 48 | [Custom Tethering Settings - Can be toggled on and off in-game](https://www.nexusmods.com/returnal/mods/48) | yakuzadeso | F2/F3/F4 rewrite the distances in DA_PlayerTetheringSettings. | UE4SS Lua | 2.5.2 | 2023-03-12 | yes (us) | SRK |
+| 49 | [Better Dash - Fully customizable Modular and All in one versions (hidden)](https://www.nexusmods.com/returnal/mods/49) | yakuzadeso | Dash charges, duration, cooldowns, speed 3000, post-dash invulnerability 0.2, as data values. | UE4SS Lua | 2.5.1 | 2023-03-12 | page (hidden, no download) | Blade |
 | 50 | [Infinite Dash - Fully customizable Modular and All in one versions (hidden)](https://www.nexusmods.com/returnal/mods/50) | yakuzadeso | Dash with no cooldown and endless charges and duration. | UE4SS Lua | 2.5.1 | 2023-03-12 | page (hidden, no download) | Blade |
 | 51 | [Metroid Dread Samus Power Suit Mod](https://www.nexusmods.com/returnal/mods/51) | User619 | Character replacement. | pak, cosmetic | - | 2023-03-26 | - | - |
 | 52 | [A TRIBUTE TO STAR TREK](https://www.nexusmods.com/returnal/mods/52) | eddy0566 and user619 | Character replacement. | pak, cosmetic | - | 2023-03-27 | - | - |
-| 53 | [Spawn with Extra Lives and-or gain Extra Lives on X amount of kills - Fully Customizable](https://www.nexusmods.com/returnal/mods/53) | yakuzadeso | Extra lives: revive at zero health, more lives every X kills; E revives a co-op client. | UE4SS Lua | 2.5.2 | 2023-04-04 | page | SRK, Blade |
+| 53 | [Spawn with Extra Lives and-or gain Extra Lives on X amount of kills - Fully Customizable](https://www.nexusmods.com/returnal/mods/53) | yakuzadeso | Extra lives: full heal at zero health, more lives every X kills (hook on AdrenalineComponent:OnEnemyKilled); E revives a co-op client. | UE4SS Lua | 2.5.2 | 2023-04-04 | yes (us) | SRK, Blade |
 | 54 | [Custom Starting Weapons - Fully Customizable](https://www.nexusmods.com/returnal/mods/54) | yakuzadeso | Starting weapon through DefaultGun; in-game names mapped to classes. | UE4SS Lua | 2.5.2 | 2023-04-05 | yes (main session) | SRK |
-| 55 | [Custom Health amount - Fully Customizable](https://www.nexusmods.com/returnal/mods/55) | yakuzadeso | Sets the player's health; the health bar can draw wrong. | UE4SS Lua | 2.5.1 | 2023-04-03 | page | SRK |
-| 56 | [Custom FOV - Hotkeys and fully customizable](https://www.nexusmods.com/returnal/mods/56) | yakuzadeso | FOV from the script or plus/minus hotkeys, past the menu's range. | UE4SS Lua | 2.5.1 | 2023-04-03 | page | SRK |
+| 55 | [Custom Health amount - Fully Customizable](https://www.nexusmods.com/returnal/mods/55) | yakuzadeso | Sets the player's health; the health bar can draw wrong. | UE4SS Lua | 2.5.1 | 2023-04-03 | yes (us) | SRK |
+| 56 | [Custom FOV - Hotkeys and fully customizable](https://www.nexusmods.com/returnal/mods/56) | yakuzadeso | FOV from the script or plus/minus hotkeys, past the menu's range. | UE4SS Lua | 2.5.1 | 2023-04-03 | yes (us) | SRK |
 | 57 | [Disable Debug Info](https://www.nexusmods.com/returnal/mods/57) | yakuzadeso | Turns off the debug keys that UE4SS's CheatManagerEnablerMod arms. | UE4SS Lua | 2.5.1 | 2023-04-05 | yes (main session) | SRK, Main |
-| 58 | [Custom Enemy Health and Damage Scaling for Multiplayer - Fully customizable](https://www.nexusmods.com/returnal/mods/58) | yakuzadeso | Multiplayer enemy health and damage scaling set from the script. | UE4SS Lua | 2.5.2 | 2026-05-25 | page | SRK, Priority RE |
-| 59 | [Heal and-or increase max health on X amount of kills - Fully customizable](https://www.nexusmods.com/returnal/mods/59) | yakuzadeso | Heal and/or raise max health every X kills. | UE4SS Lua | 2.5.2 | 2023-04-05 | page | SRK, Blade |
+| 58 | [Custom Enemy Health and Damage Scaling for Multiplayer - Fully customizable](https://www.nexusmods.com/returnal/mods/58) | yakuzadeso | Sets MultiplayerHealthScaling and MultiplayerDamageScaling on the enemy manager and its defaults (RE-P008). | UE4SS Lua | 2.5.2 | 2026-05-25 | yes (us) | SRK |
+| 59 | [Heal and-or increase max health on X amount of kills - Fully customizable](https://www.nexusmods.com/returnal/mods/59) | yakuzadeso | Heal and/or raise max health every X kills (same kill hook as 53). | UE4SS Lua | 2.5.2 | 2023-04-05 | yes (us) | SRK, Blade |
 | 60 | [Tower of Sisyphus in Multiplayer](https://www.nexusmods.com/returnal/mods/60) | yakuzadeso | F11/F12 teleport to and from the Tower by fixed coordinates; F5 puts a co-op client at the host. | UE4SS Lua | 2.5.2 | 2023-04-06 | yes (us) | SRK |
-| 61 | [Random Starting Weapons](https://www.nexusmods.com/returnal/mods/61) | yakuzadeso | Random starting weapon. | UE4SS Lua | 2.5.1 | 2023-04-08 | page | SRK |
+| 61 | [Random Starting Weapons](https://www.nexusmods.com/returnal/mods/61) | yakuzadeso | Random starting weapon. | UE4SS Lua | 2.5.1 | 2023-04-08 | yes (us) | SRK |
 | 62 | [Lighting Adjust Returnal LUT Reshade. v3.3 (removed)](https://www.nexusmods.com/returnal/mods/62) | Jonathan | Removed. | ReShade LUT | - | 2023-05-02 | page | - |
 | 63 | [Harley Quinn Classic Mod](https://www.nexusmods.com/returnal/mods/63) | User619 | Character replacement. | pak, cosmetic | - | 2023-04-27 | - | - |
 | 64 | [Quality of Life Changes (removed)](https://www.nexusmods.com/returnal/mods/64) | thunderlasso | Removed. QoL bundle; one file was an "Obolite Timer Standalone". | pak | - | 2023-05-05 | page | SRK |
-| 65 | [No-Intro (Skip Startup - Splash Videos)](https://www.nexusmods.com/returnal/mods/65) | Gametism | Skips the startup videos. | batch script / file replacement | - | 2026-02-11 | page | Main |
+| 65 | [No-Intro (Skip Startup - Splash Videos)](https://www.nexusmods.com/returnal/mods/65) | Gametism | Writes three MoviePlayer lines into the user Game.ini (no startup movies, skippable, no waiting) and marks it read-only. | batch script | - | 2026-02-11 | yes (us) | Main |
 | 66 | [Obolite Improvements (removed)](https://www.nexusmods.com/returnal/mods/66) | thunderlasso | Removed; became 67. | pak | - | 2023-05-05 | page | - |
 | 67 | [Improved Obolites](https://www.nexusmods.com/returnal/mods/67) | thunderlasso | Obolites collected from range once adrenaline level 1 was reached; longer expiry. | pak | - | 2024-08-09 | page | Priority RE |
 | 68 | [Double Proficiency](https://www.nexusmods.com/returnal/mods/68) | thunderlasso | Double (or 5x) proficiency from items. | pak | - | 2023-10-10 | page | SRK |
@@ -143,20 +134,20 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 | 87 | [Surveys and Find Release achievements saves collection](https://www.nexusmods.com/returnal/mods/87) | Nemik42 | Survey-achievement saves for biomes 1-3 and 5-6, and a "Find Release" save. | saves | - | 2025-09-29 | page | Main |
 | 88 | [Chronosis Coop Rejoin](https://www.nexusmods.com/returnal/mods/88) | greywater | Unlocks the red Chronosis; End opens the lobby from anywhere. | DLL (version.dll proxy, binary) | - | 2026-01-01 | binary | Priority RE |
 | 89 | [Returnal Suspend Manager](https://www.nexusmods.com/returnal/mods/89) | Avit Kori | Backs up and restores the suspend-cycle saves by file copy. | Windows tool (exe) | - | 2026-01-12 | page | Main |
-| 90 | [Weapon Traits Level Up Fast](https://www.nexusmods.com/returnal/mods/90) | djoole | Trait level-up kill counts 15/45/100 cut to 2x, 4x or 1/1/1. | pak | - | 2026-10-09 | page | SRK, Priority RE |
-| 91 | [Start Biome 1 with 15 proficiency](https://www.nexusmods.com/returnal/mods/91) | djoole | Biome 1 starts at proficiency 15, like biome 4. | pak (2 KB) | - | 2026-04-04 | page | SRK |
+| 90 | [Weapon Traits Level Up Fast](https://www.nexusmods.com/returnal/mods/90) | djoole | Trait level-up kill counts 15/45/100 cut to 2x, 4x or 1/1/1 (RE-P009). | pak | - | 2026-10-09 | pak with priority RE | SRK |
+| 91 | [Start Biome 1 with 15 proficiency](https://www.nexusmods.com/returnal/mods/91) | djoole | Biome 1 starts at proficiency 15, like biome 4. | pak (2 KB) | - | 2026-04-04 | pak with priority RE | SRK |
 | 92 | [Hael](https://www.nexusmods.com/returnal/mods/92) | Lilotty | Character replacement. | pak, cosmetic | - | 2026-04-08 | - | - |
 | 93 | [fps boost](https://www.nexusmods.com/returnal/mods/93) | Hamoudimods | Performance config. | ini | - | 2026-05-09 | page | - |
-| 94 | [easy game](https://www.nexusmods.com/returnal/mods/94) | nwangzwnmejin | Weapon modifiers: fire rate, charge time, perfect-reload window, alt-fire. | pak | - | 2026-05-26 | page | SRK, Blade |
+| 94 | [easy game](https://www.nexusmods.com/returnal/mods/94) | nwangzwnmejin | Weapon modifiers: fire rate, charge time, perfect-reload window, alt-fire. | pak | - | 2026-05-26 | pak with priority RE | SRK, Blade |
 | 95 | [Artifact Curse Parasite Mod](https://www.nexusmods.com/returnal/mods/95) | nwangzwnmejin | Artifacts 2x, curse and parasite downsides 0.5x, consumables last 10x longer. | pak | - | 2026-05-26 | page | - |
-| 96 | [Singleplayer enemy scaling for multiplayer](https://www.nexusmods.com/returnal/mods/96) | yakuzadeso | MultiplayerHealthScaling 1.4 and MultiplayerDamageScaling 1.2 set to 1.0. | pak | - | 2026-05-25 | page | SRK, Priority RE |
-| 97 | [No Dash Cooldown](https://www.nexusmods.com/returnal/mods/97) | JobesJoestar | No dash cooldown. | pak (3 KB) | - | 2026-06-19 | page | Blade |
+| 96 | [Singleplayer enemy scaling for multiplayer](https://www.nexusmods.com/returnal/mods/96) | yakuzadeso | MultiplayerHealthScaling 1.4 and MultiplayerDamageScaling 1.25 (its page says 1.2) set to 1.0 (RE-P008). | pak | - | 2026-05-25 | page | SRK |
+| 97 | [No Dash Cooldown](https://www.nexusmods.com/returnal/mods/97) | JobesJoestar | No dash cooldown. | pak (3 KB) | - | 2026-06-19 | pak with priority RE | Blade |
 | 98 | [No Sword Cooldown](https://www.nexusmods.com/returnal/mods/98) | JobesJoestar | No sword cooldown: 17 property values in eight packages. | pak | - | 2026-06-19 | yes (Priority RE, RE-161) | Blade |
 | 99 | [Returnal Greek Language](https://www.nexusmods.com/returnal/mods/99) | X4Tz1S | Greek localisation. | pak | - | 2026-06-28 | - | - |
 | 100 | [keep items (not published)](https://www.nexusmods.com/returnal/mods/100) | hiraeth606 | Unpublished stub ("keeps items after time traveling"); no files. | none | - | 2026-07-06 | - | - |
 | 101 | [Returnal Native Gyro and Flickstick](https://www.nexusmods.com/returnal/mods/101) | neolud | Native gyro and flick stick, mixed mouse/pad input, and a settings menu inside the game. | DLL (open source C++) | - | 2026-09-28 | yes (us, GitHub) | SRK, Blade, Main |
 | 102 | [Returnal on Streamline 2.14 - DLSS Multi-Frame Generation bridge](https://www.nexusmods.com/returnal/mods/102) | ZAEBALIBLYAT123 | Streamline 1.3.3 to 2.14 bridge for DLSS multi-frame generation. | DLL (open source C++) | - | 2026-10-17 | page | - |
-| 103 | [(almost) Truly Dynamic HUD](https://www.nexusmods.com/returnal/mods/103) | ZAEBALIBLYAT123 | Hides the HUD through ShaderToggler, driven by game state read from memory. | external tool (open source Python) | - | 2026-10-19 | yes (us, GitHub) | SRK |
+| 103 | [(almost) Truly Dynamic HUD](https://www.nexusmods.com/returnal/mods/103) | ZAEBALIBLYAT123 | Hides the HUD through ShaderToggler, driven by game state read from memory. | external tool (open source Python) | - | 2026-10-19 | yes (us, GitHub, in part) | SRK |
 | 104 | [Returnal Stuttering Fix](https://www.nexusmods.com/returnal/mods/104) | xNestya | Stutter fix for DX12 memory, shaders, streaming and autosave hitches. | DLL (version.dll, binary) | - | 2026-10-26 | binary | Main |
 | 105 | [Returnal Rebalanced (removed)](https://www.nexusmods.com/returnal/mods/105) | GraphicFade | Removed; became 106. | pak | - | 2026-11-22 | page | - |
 | 106 | [Returnal Rebalanced](https://www.nexusmods.com/returnal/mods/106) | GraphicFade | Rebalance: prices, drops, consumables, artifacts, parasites, malfunctions, co-op. | pak (11 MB) | - | 2026-11-23 | page | Priority RE |
@@ -164,7 +155,7 @@ Not worth a download: the cosmetic and localisation paks, ReShade presets, ini t
 | 108 | [CutContent Theia Boss Fight](https://www.nexusmods.com/returnal/mods/108) | 0vortex | TheiaFight. | UE4SS Lua (ours) | 4.0.0 | 2026-12-23 | ours | - |
 | 109 | [CutContent Test Maps House and Hospital](https://www.nexusmods.com/returnal/mods/109) | 0vortex | CutRooms. | UE4SS Lua (ours) | 4.0.0 | 2026-12-23 | ours | - |
 | 110 | [SpeedrunKit - modded category configurations for speedrundotcom](https://www.nexusmods.com/returnal/mods/110) | 0vortex | SpeedrunKit. | UE4SS Lua (ours) | 4.0.0 | 2026-12-23 | ours | - |
-| 111 | [a Str4ng3 MOD](https://www.nexusmods.com/returnal/mods/111) | Str4ng3us | Co-op rejoin anywhere with the loadout, Tower for two, loot and enemy settings, a mouse menu, an overlay, a rebuilt developer menu. | UE4SS Lua bundle with UE4SS's xinput1_3.dll and an installer | 2.5.2 (bundled) | 2026-12-24 | yes (main session, Lua only) | SRK, Blade, Main |
+| 111 | [a Str4ng3 MOD](https://www.nexusmods.com/returnal/mods/111) | Str4ng3us | Co-op rejoin anywhere with the loadout, Tower for two, loot and enemy settings, a mouse menu, an overlay, a rebuilt developer menu. | UE4SS Lua bundle with UE4SS's xinput1_3.dll and an installer | 2.5.2 (bundled) | 2026-12-24 | yes (main session; v5 diff by us) | SRK, Blade, Main |
 
 ## GitHub and other sources
 
@@ -205,6 +196,7 @@ Sent on 24 Dec 2026 to the session that owns each; the full text is `community-m
 - **Atropian Blade:** RE-161's values; No Dash Cooldown (97) and the dash paks (7, 8); the dash data fields (49, 50); the camera line trace (ChaddingtonDuck); `HealthComponent:Drain` and `FindAllOf("EnemyBase")` (Str4ng3us); kill events (53, 59).
 - **Follow-ups after the GitHub reading:** to the blade, the held-button, binding, aim-state and damage routes (Native Gyro, Masi-B, Str4ng3us) and the dash-melee-jump macro's timing; to SpeedrunKit, the in-game settings category (Native Gyro), the live save object, state signals (cinematics, menus, subtitles, enemy combat), native canvas text, the Tower OCR reader as a split template, and a caution about the save scummer's non-Steam loader.
 - **Priority reversing:** three questions: where the multiplayer enemy scaling lives (for SpeedrunKit), which asset holds the trait kill counts (for SpeedrunKit), and the dash's data and what blocks actions during the dash (for the blade); and a diff of 97, 7, 8 and 90 once downloaded.
+- **After the downloads:** to priority reversing, the six paks for a diff; to SpeedrunKit, the kill hook (`AdrenalineComponent:OnEnemyKilled`), the health calls, FOV, the eleven weapon classes, Str4ng3 v5's cheat calls and overlay details, and the risk that an armed cheat manager lets M change the mouse aim; to the blade, the kill hook and the health and damage calls.
 - **Main session:** in the community-mods session's report: the saves (38, 44, 77 already used; 87 and speedrun.com's pack as more test saves), the UE4SS config comparison, the VP9 converter as prior art, the suspend backup tools, Str4ng3's v5, and the lure repositories.
 
 ## How this was made
