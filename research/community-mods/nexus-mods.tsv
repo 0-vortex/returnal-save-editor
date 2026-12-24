@@ -1,0 +1,112 @@
+id	name	author	status	updated	type	ue4ss	read	useful_for	what	url
+1	Disable TAA and Chromatic Aberration	yakuzadeso	published	2023-02-17	ini	-	page	-	Turns off TAA and chromatic aberration in Engine.ini.	https://www.nexusmods.com/returnal/mods/1
+2	Performance boost for potato PC (hidden)	yakuzadeso	hidden	2023-03-05	ini	-	page	-	Performance preset for weak PCs: shadows, fog, post-processing off.	https://www.nexusmods.com/returnal/mods/2
+3	Disable Fog (removed)	yakuzadeso	removed	2023-02-15	ini	-	page	-	Fog off.	https://www.nexusmods.com/returnal/mods/3
+4	Toggle HUD	Akelaphobia	published	2023-02-20	ReShade ShaderToggler config	-	page	-	F1 to F4 hide groups of HUD shaders (all, all but the minimap, the crosshair).	https://www.nexusmods.com/returnal/mods/4
+5	EZ Auto Backup (Including Skip Intro option)	ai8772	published	2024-10-06	Windows tool (AutoHotkey exe)	-	page	-	Save backup manager made for Elden Ring, with an intro-skip option.	https://www.nexusmods.com/returnal/mods/5
+6	No Fog	yakuzadeso	published	2023-02-17	ini	-	page	-	Fog off.	https://www.nexusmods.com/returnal/mods/6
+7	Can jump while dashing	yakuzadeso	published	2023-02-19	pak (1 KB)	-	page	Blade, SRK	Lets you jump during the dash instead of after it.	https://www.nexusmods.com/returnal/mods/7
+8	Can shoot while dashing	yakuzadeso	published	2023-02-19	pak (2 KB)	-	page	Blade, SRK	Lets you start or keep shooting during the dash.	https://www.nexusmods.com/returnal/mods/8
+9	DLSSTweaks	emoose	published	2023-02-18	DLL (DLSSTweaks, generic)	-	page	-	Forces DLAA and picks DLSS presets.	https://www.nexusmods.com/returnal/mods/9
+10	HumbleQuickTweaks4graphics (hidden)	R457	hidden	2023-02-18	pak	-	page	-	Graphics tweaks, RT and non-RT versions.	https://www.nexusmods.com/returnal/mods/10
+11	Halved Prices	yakuzadeso	published	2023-02-19	pak	-	page	-	Shop prices halved (after a death).	https://www.nexusmods.com/returnal/mods/11
+12	Free Shops	yakuzadeso	published	2023-02-19	pak	-	page	-	Shops free.	https://www.nexusmods.com/returnal/mods/12
+13	No curses from chests	yakuzadeso	published	2023-02-19	pak	-	page	-	Chests never curse.	https://www.nexusmods.com/returnal/mods/13
+14	No curses from parasites (hidden)	yakuzadeso	hidden	2023-02-19	pak	-	page	-	Parasites never curse.	https://www.nexusmods.com/returnal/mods/14
+15	Double Obolites from chunks	yakuzadeso	published	2023-02-20	pak	-	page	-	Obolite chunks give double.	https://www.nexusmods.com/returnal/mods/15
+16	No curses from keys	yakuzadeso	published	2023-02-20	pak	-	page	-	Malignant keys never curse.	https://www.nexusmods.com/returnal/mods/16
+17	No curses from Obolite chunks	yakuzadeso	published	2023-02-20	pak	-	page	-	Malignant obolite chunks never curse.	https://www.nexusmods.com/returnal/mods/17
+18	No curses from items	yakuzadeso	published	2023-02-20	pak	-	page	-	Cursed items never curse.	https://www.nexusmods.com/returnal/mods/18
+19	Returnal_Remove_Vignette_Fog (removed)	Petter Wahlman	removed	2023-02-20	ini	-	page	-	Fog and vignette off.	https://www.nexusmods.com/returnal/mods/19
+20	Disable Vignette	yakuzadeso	published	2023-02-20	ini	-	page	-	Vignette off.	https://www.nexusmods.com/returnal/mods/20
+21	RemoteVignette (removed)	Petter Wahlman	removed	2023-02-20	ini	-	page	-	Fog and dust vignette off.	https://www.nexusmods.com/returnal/mods/21
+22	RemoveVignette	badeip	published	2023-02-20	ini	-	page	-	Fog and dust vignette off.	https://www.nexusmods.com/returnal/mods/22
+23	Cheaper Cthonos	yakuzadeso	published	2023-02-22	pak	-	page	-	Cthonos costs less ether.	https://www.nexusmods.com/returnal/mods/23
+24	Free Cthonos	yakuzadeso	published	2023-02-20	pak	-	page	-	Cthonos free.	https://www.nexusmods.com/returnal/mods/24
+25	Free Reconstructor	yakuzadeso	published	2023-02-20	pak	-	page	-	Reconstructor free.	https://www.nexusmods.com/returnal/mods/25
+26	Cheaper Reconstructor	yakuzadeso	published	2023-02-20	pak	-	page	-	Reconstructor costs 1 ether.	https://www.nexusmods.com/returnal/mods/26
+27	Better Chronosis (Multiplayer fix) (hidden)	yakuzadeso	hidden	2023-02-22	pak	-	page	Priority RE	Chronosis stays usable after a co-op disconnect (not after a suspend).	https://www.nexusmods.com/returnal/mods/27
+28	Player Tweaks	yakuzadeso	published	2023-02-23	pak	-	page	-	One resin gives max integrity; a revive heals the partner more.	https://www.nexusmods.com/returnal/mods/28
+29	Returnal save game 100 percent story done	X-Ray01	published	2023-02-21	save	-	page	Main	Story-complete save, some collectibles missing.	https://www.nexusmods.com/returnal/mods/29
+30	NANITE RESHADE	LorenzoK84	published	2023-02-22	ReShade preset	-	page	-	ReShade preset.	https://www.nexusmods.com/returnal/mods/30
+31	Cheaper Damaged Fabricator	yakuzadeso	published	2023-02-22	pak	-	page	-	Damaged fabricator cheaper.	https://www.nexusmods.com/returnal/mods/31
+32	Free Damaged Fabricator	yakuzadeso	published	2023-02-22	pak	-	page	-	Damaged fabricator free.	https://www.nexusmods.com/returnal/mods/32
+33	Cinematic Epic (Hidden Graphics Settings better than Epic) (hidden)	yakuzadeso	hidden	2023-02-24	ini	-	page	-	Unlocks the hidden Cinematic scalability level under the Epic setting.	https://www.nexusmods.com/returnal/mods/33
+34	sdfsdf (removed)	Pionist	removed	2023-02-25	pak	-	page	-	First upload of 35.	https://www.nexusmods.com/returnal/mods/34
+35	Hard Mode - Brutal Mode - Easy Mode	Pionist	published	2023-02-25	pak (2.6 MB)	-	page	-	Easy, Hard and Brutal presets: health, weapon damage, prices.	https://www.nexusmods.com/returnal/mods/35
+36	Cutscenes to Scale	Handbrake	published	2023-03-04	movies	-	page	Main	Cutscenes and tutorial videos re-encoded at lower resolutions (game files).	https://www.nexusmods.com/returnal/mods/36
+37	R457 Graphics and Fluidity Tweaks	R457	published	2023-03-22	pak	-	page	-	Graphics and stability tweaks for co-op.	https://www.nexusmods.com/returnal/mods/37
+38	A Fresh Save with Pre-Order Suits Unlocked	Thotep	published	2023-03-03	save	-	used	Main	Fresh save with the pre-order suits: PSN link spoofed in the save. Used by the editor (T10).	https://www.nexusmods.com/returnal/mods/38
+39	Returnal Simple and Clean Reshade	LordZannen	published	2023-03-03	ReShade preset	-	page	-	ReShade preset.	https://www.nexusmods.com/returnal/mods/39
+40	Selene the Selenite	eddy0566	published	2023-03-04	pak, cosmetic	-	-	-	Selene skin.	https://www.nexusmods.com/returnal/mods/40
+41	Selene tribal tattoos	eddy0566	published	2023-03-05	pak, cosmetic	-	-	-	Selene skin.	https://www.nexusmods.com/returnal/mods/41
+42	Subtle Reshade	dragoncosmico	published	2023-03-05	ReShade preset	-	page	-	ReShade preset.	https://www.nexusmods.com/returnal/mods/42
+43	Selene Black Ninja	eddy0566	published	2023-03-07	pak, cosmetic	-	-	-	Selene skin.	https://www.nexusmods.com/returnal/mods/43
+44	Pre-Order Suit Unlocker (wastebinned)	Thotep	wastebinned	2023-03-09	save-edit script (XVI32)	-	page	Main	Batch file and hex script that spoof the PSN link in an existing save; files removed.	https://www.nexusmods.com/returnal/mods/44
+45	Nude Mod (wastebinned)	I found it	wastebinned	2023-03-10	pak, cosmetic	-	-	-	Removed.	https://www.nexusmods.com/returnal/mods/45
+46	Metroid Other M Zero Suit Samus Mod	User619	published	2023-03-11	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/46
+47	Teleport Key	yakuzadeso	published	2023-03-27	UE4SS Lua	2.5.1	yes (us)	SRK	F1 calls the cheat manager's Teleport (to the crosshair).	https://www.nexusmods.com/returnal/mods/47
+48	Custom Tethering Settings - Can be toggled on and off in-game	yakuzadeso	published	2023-03-12	UE4SS Lua	2.5.2	yes (us)	SRK, Priority RE	F2/F3/F4 rewrite the distances in DA_PlayerTetheringSettings.	https://www.nexusmods.com/returnal/mods/48
+49	Better Dash - Fully customizable Modular and All in one versions (hidden)	yakuzadeso	hidden	2023-03-12	UE4SS Lua	2.5.1	page (hidden, no download)	Blade, Priority RE	Dash charges, duration, cooldowns, speed 3000, post-dash invulnerability 0.2, as data values.	https://www.nexusmods.com/returnal/mods/49
+50	Infinite Dash - Fully customizable Modular and All in one versions (hidden)	yakuzadeso	hidden	2023-03-12	UE4SS Lua	2.5.1	page (hidden, no download)	Blade	Dash with no cooldown and endless charges and duration.	https://www.nexusmods.com/returnal/mods/50
+51	Metroid Dread Samus Power Suit Mod	User619	published	2023-03-26	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/51
+52	A TRIBUTE TO STAR TREK	eddy0566 and user619	published	2023-03-27	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/52
+53	Spawn with Extra Lives and-or gain Extra Lives on X amount of kills - Fully Customizable	yakuzadeso	published	2023-04-04	UE4SS Lua	2.5.2	page	SRK, Blade	Extra lives: revive at zero health, more lives every X kills; E revives a co-op client.	https://www.nexusmods.com/returnal/mods/53
+54	Custom Starting Weapons - Fully Customizable	yakuzadeso	published	2023-04-05	UE4SS Lua	2.5.2	yes (main session)	SRK	Starting weapon through DefaultGun; in-game names mapped to classes.	https://www.nexusmods.com/returnal/mods/54
+55	Custom Health amount - Fully Customizable	yakuzadeso	published	2023-04-03	UE4SS Lua	2.5.1	page	SRK	Sets the player's health; the health bar can draw wrong.	https://www.nexusmods.com/returnal/mods/55
+56	Custom FOV - Hotkeys and fully customizable	yakuzadeso	published	2023-04-03	UE4SS Lua	2.5.1	page	SRK	FOV from the script or plus/minus hotkeys, past the menu's range.	https://www.nexusmods.com/returnal/mods/56
+57	Disable Debug Info	yakuzadeso	published	2023-04-05	UE4SS Lua	2.5.1	yes (main session)	SRK, Main	Turns off the debug keys that UE4SS's CheatManagerEnablerMod arms.	https://www.nexusmods.com/returnal/mods/57
+58	Custom Enemy Health and Damage Scaling for Multiplayer - Fully customizable	yakuzadeso	published	2026-05-25	UE4SS Lua	2.5.2	page	SRK, Priority RE	Multiplayer enemy health and damage scaling set from the script.	https://www.nexusmods.com/returnal/mods/58
+59	Heal and-or increase max health on X amount of kills - Fully customizable	yakuzadeso	published	2023-04-05	UE4SS Lua	2.5.2	page	SRK, Blade	Heal and/or raise max health every X kills.	https://www.nexusmods.com/returnal/mods/59
+60	Tower of Sisyphus in Multiplayer	yakuzadeso	published	2023-04-06	UE4SS Lua	2.5.2	yes (us)	SRK	F11/F12 teleport to and from the Tower by fixed coordinates; F5 puts a co-op client at the host.	https://www.nexusmods.com/returnal/mods/60
+61	Random Starting Weapons	yakuzadeso	published	2023-04-08	UE4SS Lua	2.5.1	page	SRK	Random starting weapon.	https://www.nexusmods.com/returnal/mods/61
+62	Lighting Adjust Returnal LUT Reshade. v3.3 (removed)	Jonathan	removed	2023-05-02	ReShade LUT	-	page	-	Removed.	https://www.nexusmods.com/returnal/mods/62
+63	Harley Quinn Classic Mod	User619	published	2023-04-27	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/63
+64	Quality of Life Changes (removed)	thunderlasso	removed	2023-05-05	pak	-	page	SRK	Removed. QoL bundle; one file was an "Obolite Timer Standalone".	https://www.nexusmods.com/returnal/mods/64
+65	No-Intro (Skip Startup - Splash Videos)	Gametism	published	2026-02-11	batch script / file replacement	-	page	Main	Skips the startup videos.	https://www.nexusmods.com/returnal/mods/65
+66	Obolite Improvements (removed)	thunderlasso	removed	2023-05-05	pak	-	page	-	Removed; became 67.	https://www.nexusmods.com/returnal/mods/66
+67	Improved Obolites	thunderlasso	published	2024-08-09	pak	-	page	Priority RE	Obolites collected from range once adrenaline level 1 was reached; longer expiry.	https://www.nexusmods.com/returnal/mods/67
+68	Double Proficiency	thunderlasso	published	2023-10-10	pak	-	page	SRK	Double (or 5x) proficiency from items.	https://www.nexusmods.com/returnal/mods/68
+69	Metroid Samus Power Suit Mod	User619	published	2023-05-07	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/69
+70	Mega Man X Dive X Ultimate Armor Mod	User619	published	2023-05-11	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/70
+71	Returnal Metroid Samus Power Suit Alt Mod	User619	published	2023-05-17	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/71
+72	Returnal Metroid Samus Power Suit Alt 2 Mod	User619	published	2023-05-21	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/72
+73	Returnal Metroid Samus Power Suit Alt 3 Mod	User619	published	2023-05-25	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/73
+74	Metroid Samus Power Suit Alt 4 Mod	User619	published	2023-05-30	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/74
+75	Mass Effect 3 EDI Mod	User619	published	2023-06-11	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/75
+76	Overwatch 2 Tracer Mod	User619	published	2023-06-15	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/76
+77	Returnal 100 percent Save file with all Scout Logs and Xenoglyph Ciphers	Sivesh92	published	2023-10-21	save	-	used	Main	100% save with all scout logs and ciphers. In the editor's saves.	https://www.nexusmods.com/returnal/mods/77
+78	Mass Effect 3 Tali Mod	User619	published	2023-11-24	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/78
+79	Anthro Dragon	DeathClawDC	published	2023-12-25	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/79
+80	Translucent Pre-Order Suit Visor	GhostyFace	published	2024-01-18	pak, cosmetic	-	-	-	Translucent visor on the pre-order suits.	https://www.nexusmods.com/returnal/mods/80
+81	RTN - SPF (removed)	xowny	removed	2024-08-28	ini	-	page	-	Removed; performance and stutter ini (a copy is on GamePressure).	https://www.nexusmods.com/returnal/mods/81
+82	Slow motion (removed)	WindSpirit	removed	2024-08-19	ini	-	page	-	Removed; slow motion from an engine setting.	https://www.nexusmods.com/returnal/mods/82
+83	Vibrant Returnal	fromsoftserve	published	2025-02-20	ReShade preset	-	page	-	ReShade preset.	https://www.nexusmods.com/returnal/mods/83
+84	Yorha 2B (multiplayer ready)	CodeBreakerUmbra	published	2025-04-29	pak, cosmetic	-	-	-	Character replacement with a co-op variant.	https://www.nexusmods.com/returnal/mods/84
+85	No-HUD-No-Effects	Gametism	published	2026-04-02	ReShade ShaderToggler config	-	page	-	Hotkeys hide the HUD, fog, rain, loot beams, tracers and trails.	https://www.nexusmods.com/returnal/mods/85
+86	Input Switch sound removed (Gyro aim beeping no more)	MechaChao	published	2025-05-23	audio pak	-	page	-	Silences the input-switch beep (one sound in UI_Global.bnk).	https://www.nexusmods.com/returnal/mods/86
+87	Surveys and Find Release achievements saves collection	Nemik42	published	2025-09-29	saves	-	page	Main	Survey-achievement saves for biomes 1-3 and 5-6, and a "Find Release" save.	https://www.nexusmods.com/returnal/mods/87
+88	Chronosis Coop Rejoin	greywater	published	2026-01-01	DLL (version.dll proxy, binary)	-	binary	Priority RE	Unlocks the red Chronosis; End opens the lobby from anywhere.	https://www.nexusmods.com/returnal/mods/88
+89	Returnal Suspend Manager	Avit Kori	published	2026-01-12	Windows tool (exe)	-	page	Main	Backs up and restores the suspend-cycle saves by file copy.	https://www.nexusmods.com/returnal/mods/89
+90	Weapon Traits Level Up Fast	djoole	published	2026-10-09	pak	-	page	SRK, Priority RE	Trait level-up kill counts 15/45/100 cut to 2x, 4x or 1/1/1.	https://www.nexusmods.com/returnal/mods/90
+91	Start Biome 1 with 15 proficiency	djoole	published	2026-04-04	pak (2 KB)	-	page	SRK	Biome 1 starts at proficiency 15, like biome 4.	https://www.nexusmods.com/returnal/mods/91
+92	Hael	Lilotty	published	2026-04-08	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/92
+93	fps boost	Hamoudimods	published	2026-05-09	ini	-	page	-	Performance config.	https://www.nexusmods.com/returnal/mods/93
+94	easy game	nwangzwnmejin	published	2026-05-26	pak	-	page	SRK, Blade	Weapon modifiers: fire rate, charge time, perfect-reload window, alt-fire.	https://www.nexusmods.com/returnal/mods/94
+95	Artifact Curse Parasite Mod	nwangzwnmejin	published	2026-05-26	pak	-	page	-	Artifacts 2x, curse and parasite downsides 0.5x, consumables last 10x longer.	https://www.nexusmods.com/returnal/mods/95
+96	Singleplayer enemy scaling for multiplayer	yakuzadeso	published	2026-05-25	pak	-	page	SRK, Priority RE	MultiplayerHealthScaling 1.4 and MultiplayerDamageScaling 1.2 set to 1.0.	https://www.nexusmods.com/returnal/mods/96
+97	No Dash Cooldown	JobesJoestar	published	2026-06-19	pak (3 KB)	-	page	Blade	No dash cooldown.	https://www.nexusmods.com/returnal/mods/97
+98	No Sword Cooldown	JobesJoestar	published	2026-06-19	pak	-	yes (Priority RE, RE-161)	Blade	No sword cooldown: 17 property values in eight packages.	https://www.nexusmods.com/returnal/mods/98
+99	Returnal Greek Language	X4Tz1S	published	2026-06-28	pak	-	-	-	Greek localisation.	https://www.nexusmods.com/returnal/mods/99
+100	keep items (not published)	hiraeth606	not_published	2026-07-06	none	-	-	-	Unpublished stub ("keeps items after time traveling"); no files.	https://www.nexusmods.com/returnal/mods/100
+101	Returnal Native Gyro and Flickstick	neolud	published	2026-09-28	DLL (open source C++)	-	yes (us, GitHub)	SRK, Blade, Main	Native gyro and flick stick, mixed mouse/pad input, and a settings menu inside the game.	https://www.nexusmods.com/returnal/mods/101
+102	Returnal on Streamline 2.14 - DLSS Multi-Frame Generation bridge	ZAEBALIBLYAT123	published	2026-10-17	DLL (open source C++)	-	page	-	Streamline 1.3.3 to 2.14 bridge for DLSS multi-frame generation.	https://www.nexusmods.com/returnal/mods/102
+103	(almost) Truly Dynamic HUD	ZAEBALIBLYAT123	published	2026-10-19	external tool (open source Python)	-	yes (us, GitHub)	SRK	Hides the HUD through ShaderToggler, driven by game state read from memory.	https://www.nexusmods.com/returnal/mods/103
+104	Returnal Stuttering Fix	xNestya	published	2026-10-26	DLL (version.dll, binary)	-	binary	Main	Stutter fix for DX12 memory, shaders, streaming and autosave hitches.	https://www.nexusmods.com/returnal/mods/104
+105	Returnal Rebalanced (removed)	GraphicFade	removed	2026-11-22	pak	-	page	-	Removed; became 106.	https://www.nexusmods.com/returnal/mods/105
+106	Returnal Rebalanced	GraphicFade	published	2026-11-23	pak (11 MB)	-	page	Priority RE	Rebalance: prices, drops, consumables, artifacts, parasites, malfunctions, co-op.	https://www.nexusmods.com/returnal/mods/106
+107	INI Tweaks for Performance Boosts	JSwift	published	2026-12-05	ini	-	yes (earlier)	-	Performance Engine.ini; read earlier in the project.	https://www.nexusmods.com/returnal/mods/107
+108	CutContent Theia Boss Fight	0vortex	published	2026-12-23	UE4SS Lua (ours)	4.0.0	ours	-	TheiaFight.	https://www.nexusmods.com/returnal/mods/108
+109	CutContent Test Maps House and Hospital	0vortex	published	2026-12-23	UE4SS Lua (ours)	4.0.0	ours	-	CutRooms.	https://www.nexusmods.com/returnal/mods/109
+110	SpeedrunKit - modded category configurations for speedrundotcom	0vortex	published	2026-12-23	UE4SS Lua (ours)	4.0.0	ours	-	SpeedrunKit.	https://www.nexusmods.com/returnal/mods/110
+111	a Str4ng3 MOD	Str4ng3us	published	2026-12-24	UE4SS Lua bundle with UE4SS's xinput1_3.dll and an installer	2.5.2 (bundled)	yes (main session, Lua only)	SRK, Blade, Main	Co-op rejoin anywhere with the loadout, Tower for two, loot and enemy settings, a mouse menu, an overlay, a rebuilt developer menu.	https://www.nexusmods.com/returnal/mods/111
