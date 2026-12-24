@@ -5,8 +5,8 @@ id	name	author	status	updated	type	ue4ss	read	useful_for	what	url
 4	Toggle HUD	Akelaphobia	published	2023-02-20	ReShade ShaderToggler config	-	page	-	F1 to F4 hide groups of HUD shaders (all, all but the minimap, the crosshair).	https://www.nexusmods.com/returnal/mods/4
 5	EZ Auto Backup (Including Skip Intro option)	ai8772	published	2024-10-06	Windows tool (AutoHotkey exe)	-	page	-	Save backup manager made for Elden Ring, with an intro-skip option.	https://www.nexusmods.com/returnal/mods/5
 6	No Fog	yakuzadeso	published	2023-02-17	ini	-	page	-	Fog off.	https://www.nexusmods.com/returnal/mods/6
-7	Can jump while dashing	yakuzadeso	published	2023-02-19	pak (1 KB)	-	pak with priority RE	Blade, SRK	Lets you jump during the dash instead of after it.	https://www.nexusmods.com/returnal/mods/7
-8	Can shoot while dashing	yakuzadeso	published	2023-02-19	pak (2 KB)	-	pak with priority RE	Blade, SRK	Lets you start or keep shooting during the dash.	https://www.nexusmods.com/returnal/mods/8
+7	Can jump while dashing	yakuzadeso	published	2023-02-19	pak (1 KB)	-	yes (priority RE, RE-P013)	Blade	Removes Player.Abilities.Jump from GA_Dash's blocked tags; a jump then ends the dash.	https://www.nexusmods.com/returnal/mods/7
+8	Can shoot while dashing	yakuzadeso	published	2023-02-19	pak (2 KB)	-	yes (priority RE, RE-P013)	Blade	Removes GE_FireWeaponOff from both dash settings assets, so you can shoot during the dash.	https://www.nexusmods.com/returnal/mods/8
 9	DLSSTweaks	emoose	published	2023-02-18	DLL (DLSSTweaks, generic)	-	page	-	Forces DLAA and picks DLSS presets.	https://www.nexusmods.com/returnal/mods/9
 10	HumbleQuickTweaks4graphics (hidden)	R457	hidden	2023-02-18	pak	-	page	-	Graphics tweaks, RT and non-RT versions.	https://www.nexusmods.com/returnal/mods/10
 11	Halved Prices	yakuzadeso	published	2023-02-19	pak	-	page	-	Shop prices halved (after a death).	https://www.nexusmods.com/returnal/mods/11
@@ -88,14 +88,14 @@ id	name	author	status	updated	type	ue4ss	read	useful_for	what	url
 87	Surveys and Find Release achievements saves collection	Nemik42	published	2025-09-29	saves	-	page	Main	Survey-achievement saves for biomes 1-3 and 5-6, and a "Find Release" save.	https://www.nexusmods.com/returnal/mods/87
 88	Chronosis Coop Rejoin	greywater	published	2026-01-01	DLL (version.dll proxy, binary)	-	binary	Priority RE	Unlocks the red Chronosis; End opens the lobby from anywhere.	https://www.nexusmods.com/returnal/mods/88
 89	Returnal Suspend Manager	Avit Kori	published	2026-01-12	Windows tool (exe)	-	page	Main	Backs up and restores the suspend-cycle saves by file copy.	https://www.nexusmods.com/returnal/mods/89
-90	Weapon Traits Level Up Fast	djoole	published	2026-10-09	pak	-	pak with priority RE	SRK	Trait level-up kill counts 15/45/100 cut to 2x, 4x or 1/1/1 (RE-P009).	https://www.nexusmods.com/returnal/mods/90
-91	Start Biome 1 with 15 proficiency	djoole	published	2026-04-04	pak (2 KB)	-	pak with priority RE	SRK	Biome 1 starts at proficiency 15, like biome 4.	https://www.nexusmods.com/returnal/mods/91
+90	Weapon Traits Level Up Fast	djoole	published	2026-10-09	pak	-	yes (priority RE, RE-P013)	SRK	KillsToUnlockTraitLevel 15/15/45/100 cut to 7/7/22/50 (or 4x, or 1) in BP_PlayerWeaponWithTraits (RE-P009).	https://www.nexusmods.com/returnal/mods/90
+91	Start Biome 1 with 15 proficiency	djoole	published	2026-04-04	pak (2 KB)	-	yes (priority RE, RE-P013)	SRK	DA_ProficiencySettings: biome 1 starts at proficiency 15 with no cap (RE-P014).	https://www.nexusmods.com/returnal/mods/91
 92	Hael	Lilotty	published	2026-04-08	pak, cosmetic	-	-	-	Character replacement.	https://www.nexusmods.com/returnal/mods/92
 93	fps boost	Hamoudimods	published	2026-05-09	ini	-	page	-	Performance config.	https://www.nexusmods.com/returnal/mods/93
-94	easy game	nwangzwnmejin	published	2026-05-26	pak	-	pak with priority RE	SRK, Blade	Weapon modifiers: fire rate, charge time, perfect-reload window, alt-fire.	https://www.nexusmods.com/returnal/mods/94
+94	easy game	nwangzwnmejin	published	2026-05-26	pak	-	yes (priority RE, RE-P013)	SRK, Blade	435 values in 30 packages: trait kills, recoil, spread, reload window, fire rates, alt-fire, 291 trait numbers.	https://www.nexusmods.com/returnal/mods/94
 95	Artifact Curse Parasite Mod	nwangzwnmejin	published	2026-05-26	pak	-	page	-	Artifacts 2x, curse and parasite downsides 0.5x, consumables last 10x longer.	https://www.nexusmods.com/returnal/mods/95
 96	Singleplayer enemy scaling for multiplayer	yakuzadeso	published	2026-05-25	pak	-	page	SRK	MultiplayerHealthScaling 1.4 and MultiplayerDamageScaling 1.25 (its page says 1.2) set to 1.0 (RE-P008).	https://www.nexusmods.com/returnal/mods/96
-97	No Dash Cooldown	JobesJoestar	published	2026-06-19	pak (3 KB)	-	pak with priority RE	Blade	No dash cooldown.	https://www.nexusmods.com/returnal/mods/97
+97	No Dash Cooldown	JobesJoestar	published	2026-06-19	pak (3 KB)	-	yes (priority RE, RE-P013)	Blade	Dash CoolDown 0, ChargeCount 999, and the shooting block removed (includes 8).	https://www.nexusmods.com/returnal/mods/97
 98	No Sword Cooldown	JobesJoestar	published	2026-06-19	pak	-	yes (Priority RE, RE-161)	Blade	No sword cooldown: 17 property values in eight packages.	https://www.nexusmods.com/returnal/mods/98
 99	Returnal Greek Language	X4Tz1S	published	2026-06-28	pak	-	-	-	Greek localisation.	https://www.nexusmods.com/returnal/mods/99
 100	keep items (not published)	hiraeth606	not_published	2026-07-06	none	-	-	-	Unpublished stub ("keeps items after time traveling"); no files.	https://www.nexusmods.com/returnal/mods/100
