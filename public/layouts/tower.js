@@ -2,6 +2,8 @@
 // room ratings and exclusions in this browser; each layout's map opens in its own tab (tower-map.html).
 // A phase's climbs share one skeleton of slots: some always hold the same room, the others draw from a pool. The climb
 // steps panel shows each slot's rooms, like the story list's route steps, and the table keeps only columns that vary.
+// The game's folders and templates aren't filters: the slots show what they change (the Climax room is the midpoint
+// template, the SuperWeapon_00 room is folder 00, the starter and reward rooms are phase 3's starter and variety).
 // Data: data/tower/list.js (research/rooms/scripts/build-viewer.py --tower).
 'use strict'
 
@@ -15,32 +17,18 @@ const COUNT_LABEL = Object.fromEntries(INDEX.counts.map((c) => [c.key, c.label])
 const PHASES = TOWER.phases
 const ALWAYS = new Set(['Bottom', 'StartMid', 'Boss', 'SpecialLevelBlocker', ''])
 const GAP = '-' // a slot this climb leaves off: phase 3's RoomAB starter forks there
-// The folders are two flag digits, not yet matched to the game's flags. 01 and 11 hold one short climb per template.
-const FOLDERS = [
-  { key: '', label: '00 + 10', title: 'Folders 00 and 10: every full-length climb' },
-  { key: '10', label: '10', title: 'Folder 10: the climbs without the SuperWeapon_00 room' },
-  { key: '00', label: '00', title: 'Folder 00: every climb has the SuperWeapon_00 room. Test profiles that had never entered the Tower loaded this folder.' },
-  { key: 'short', label: '01 + 11', title: 'Folders 01 and 11: one short climb per template, 3 each (11 rooms in phase 1, 5 in phase 2). Probably the trailer flag; not shown unless picked.' },
-]
-const TEMPLATE_SETS = [
-  { key: 'midpoint', id: '#tmid', label: 'Midpoint', p3only: false },
-  { key: 'variety', id: '#tvar', label: 'Variety', p3only: true },
-  { key: 'starter', id: '#tsta', label: 'Starter', p3only: true },
-]
+// The game's folders are two flag digits, not yet matched to its flags. Folders 01 and 11 hold one short climb per
+// template (11 rooms in phase 1, 5 in phase 2), probably for the trailer: they aren't listed.
 const isShort = (st) => st[1] === '1'
-const folderOk = (l, fo) => (fo === '' ? !l.short : fo === 'short' ? l.short : l.st === fo)
-
-const ROWS = TOWER.layouts
+const ROWS = TOWER.layouts.filter((l) => !isShort(TOWER.chunks[l.ch].st))
 ROWS.forEach((l, i) => {
   const ch = TOWER.chunks[l.ch]
   l.lx = l.i // the layout's index in its file
   l.i = i // its row
   l.chunk = ch.key
   l.st = ch.st
-  l.short = isShort(ch.st)
   l.v = ch.v
   l.t = ch.t
-  l.tm = Object.fromEntries(ch.t.split(' + ').map((x) => [x.slice(0, x.indexOf(' ')), x.slice(x.indexOf(' ') + 1)]))
   l.names = l.rt.map((id) => ROOMS[id].n)
   l.types = l.rt.map((id) => ROOMS[id].t)
   l.hay = [String(l.s), PHASE_LABEL[l.p], `folder ${l.st}`, l.v, l.t, ...l.names, ...l.names.map(nick), ...l.sd.map((id) => ROOMS[id].n)].join(' ').toLowerCase()
@@ -50,7 +38,7 @@ ROWS.forEach((l, i) => {
 ;(function alignSlots() {
   const groups = new Map()
   for (const l of ROWS) {
-    const g = `${l.p}/${l.short ? 'short' : 'full'}`
+    const g = l.p
     if (!groups.has(g)) groups.set(g, [])
     groups.get(g).push(l)
   }
@@ -82,9 +70,8 @@ const slotName = (l, i) => (l.slots[i] === null ? GAP : l.slots[i] === undefined
 
 let R = loadRatings()
 const DEFAULT_SORT = { key: 'rating', dir: 1 }
-const state = { phases: new Set(), folder: '', tm: {}, marks: '', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT }, limit: 300 }
+const state = { phases: new Set(), marks: '', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT }, limit: 300 }
 let tokens = []
-const oneP3 = () => state.phases.size === 1 && state.phases.has('p3')
 
 const num = (key) => (l) => l.k[KI[key]]
 const cnt = (key) => (l) => l.cr[CI[key]]
@@ -93,8 +80,6 @@ const COLS = [
   { key: 's', label: 'Seed', always: true, get: (l) => l.s, show: (l) => String(l.s), cls: 'seed', noFilter: true },
   { key: 'mark', label: 'Mark', always: true, text: true, noFilter: true, title: 'your mark: click to cycle pick, reject, none', get: (l) => markOf(l) },
   { key: 'phase', label: 'Phase', text: true, get: (l) => PHASE_LABEL[l.p] },
-  { key: 'folder', label: 'Folder', text: true, title: 'the game\'s folder: two flag digits, not matched to the game\'s flags yet', get: (l) => l.st },
-  { key: 't', label: 'Template', always: true, text: true, title: 'the variant\'s templates: midpoint, and in phase 3 the variety and the starter too', get: (l) => l.t },
   { key: 'rating', label: 'Rating', always: true, title: 'your rating of the climb: its slow rooms minus its fast ones, lower is better; ties: fewest enemy spawn points first', get: (l) => l.score, show: (l) => (l.score === 0 && !l.rated ? '–' : `${l.score > 0 ? '+' : ''}${l.score}`) },
   { key: 'enemies', label: 'Enemy spawns', title: 'enemy spawn points in the climb\'s rooms: the places enemies can appear, not how many do (waves are rolled in play)', get: cnt('enemies_min') },
   { key: 'climb', label: 'Metres up', title: 'height of the boss room over the start room. It only varies in phase 1, where the rooms chain door to door; in phases 2 and 3 every room hangs off the hub', get: num('climb') },
@@ -130,12 +115,10 @@ function rate() {
 }
 
 // ---- filtering and sorting
-/** skip: a filter to leave out ('phase', 'folder', a template set's key); skipStep: a slot's pick to leave out (-2: all). */
-function matches(l, { skip = '', skipStep = -1, keepExcluded = false, skipP3only = false } = {}) {
+/** skip: 'phase' to leave the phase pick out; skipStep: a slot's pick to leave out (-2: all of them). */
+function matches(l, { skip = '', skipStep = -1, keepExcluded = false } = {}) {
   if (!keepExcluded && l.score === null) return false // an excluded room on the climb
   if (skip !== 'phase' && state.phases.size && !state.phases.has(l.p)) return false
-  if (skip !== 'folder' && !folderOk(l, state.folder)) return false
-  for (const ts of TEMPLATE_SETS) if (skip !== ts.key && !(skipP3only && ts.p3only) && state.tm[ts.key] && l.tm[ts.key] !== state.tm[ts.key]) return false
   const mk = markOf(l)
   if (state.marks === 'picks' && mk !== 'pick') return false
   if (state.marks === 'norejects' && mk === 'reject') return false
@@ -159,9 +142,9 @@ function sortRows(rows) {
     return a.cr[en] - b.cr[en] || a.s - b.s
   })
 }
-// the layouts the phase and folder pick: a column is shown only if it varies among them
-const scopeKey = () => `${[...state.phases].sort().join(',')}|${state.folder}`
-const inScope = (l) => (!state.phases.size || state.phases.has(l.p)) && folderOk(l, state.folder)
+// the layouts the phase pick keeps: a column is shown only if it varies among them
+const scopeKey = () => [...state.phases].sort().join(',')
+const inScope = (l) => !state.phases.size || state.phases.has(l.p)
 let scopeCache = { key: null }
 function scope() {
   const key = scopeKey()
@@ -176,8 +159,6 @@ function scope() {
 function toParams() {
   const p = new URLSearchParams()
   if (state.phases.size) p.set('ph', [...state.phases].join(','))
-  if (state.folder) p.set('fo', state.folder)
-  for (const ts of TEMPLATE_SETS) if (state.tm[ts.key]) p.set(ts.key.slice(0, 3), state.tm[ts.key])
   if (state.marks) p.set('mk', state.marks)
   if (state.q) p.set('q', state.q)
   if (state.steps.size) p.set('steps', [...state.steps].sort((a, b) => a[0] - b[0]).map(([i, n]) => `${i + 1}:${n}`).join(','))
@@ -188,13 +169,6 @@ function toParams() {
 function fromParams(p) {
   const keys = new Set(PHASES.map((x) => x.key))
   state.phases = new Set((p.get('ph') || '').split(',').filter((x) => keys.has(x)))
-  const fo = p.get('fo') || ''
-  state.folder = ['01', '11'].includes(fo) ? 'short' : FOLDERS.some((f) => f.key === fo) ? fo : ''
-  state.tm = {}
-  for (const ts of TEMPLATE_SETS) {
-    const v = p.get(ts.key.slice(0, 3))
-    if (v && ROWS.some((l) => l.tm[ts.key] === v) && (!ts.p3only || oneP3())) state.tm[ts.key] = v
-  }
   state.marks = ['picks', 'norejects'].includes(p.get('mk')) ? p.get('mk') : ''
   state.q = p.get('q') || ''
   state.steps = new Map(state.phases.size === 1 ? (p.get('steps') || '').split(',').map((x) => [Number(x.slice(0, x.indexOf(':'))) - 1, x.slice(x.indexOf(':') + 1)]).filter(([i, n]) => i >= 0 && n) : [])
@@ -208,10 +182,9 @@ function saveParams() {
   history.replaceState(null, '', p ? `#${p}` : location.pathname + location.search)
   localStorage.setItem('srv-tower-list', p)
 }
-/** A new phase or folder: slot picks belong to one phase's skeleton, and the variety and starter to phase 3. */
+/** A new phase pick: slot picks belong to one phase's skeleton. */
 function newScope() {
   state.steps.clear()
-  for (const ts of TEMPLATE_SETS) if (ts.p3only && !oneP3()) delete state.tm[ts.key]
   state.limit = 300
 }
 
@@ -220,8 +193,6 @@ function render() {
   tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = sortRows(ROWS.filter((l) => matches(l)))
   renderPhases()
-  renderFolders()
-  renderTemplates()
   renderToggles()
   renderChips()
   renderTypes()
@@ -234,12 +205,10 @@ function render() {
   saveParams()
 }
 function renderPhases() {
-  // what each button would give: picking another phase drops the slot picks, and the variety and starter unless it's phase 3 alone
+  // what each button would give: picking another phase drops the slot picks
   const n = Object.fromEntries(PHASES.map((x) => [x.key, 0]))
-  for (const l of ROWS) if (matches(l, { skip: 'phase', skipStep: -2, skipP3only: l.p !== 'p3' })) n[l.p]++
-  let total = 0
-  for (const l of ROWS) if (matches(l, { skip: 'phase', skipStep: -2, skipP3only: true })) total++
-  const all = h('button', { class: state.phases.size ? '' : 'on', onclick: () => { state.phases.clear(); newScope(); render() } }, 'All ', h('span', { class: 'n' }, total))
+  for (const l of ROWS) if (matches(l, { skip: 'phase', skipStep: -2 })) n[l.p]++
+  const all = h('button', { class: state.phases.size ? '' : 'on', onclick: () => { state.phases.clear(); newScope(); render() } }, 'All ', h('span', { class: 'n' }, Object.values(n).reduce((a, b) => a + b, 0)))
   $('#biomes').replaceChildren(all, ...PHASES.map((x) => h('button', {
     class: state.phases.has(x.key) ? 'on' : '', title: `${x.name}. Click for this one alone; Shift- or Cmd-click to add or remove it.`,
     onclick: (e) => {
@@ -249,28 +218,6 @@ function renderPhases() {
       render()
     },
   }, x.name, ' ', h('span', { class: 'n' }, n[x.key]))))
-}
-function renderFolders() {
-  const n = Object.fromEntries(FOLDERS.map((f) => [f.key, 0]))
-  for (const l of ROWS) if (matches(l, { skip: 'folder', skipStep: -2 })) for (const f of FOLDERS) if (folderOk(l, f.key)) n[f.key]++
-  $('#folders').replaceChildren(h('span', { class: 'lab', title: 'The game\'s own folders, split by two flag digits not matched to the game\'s flags yet' }, 'Folder'),
-    ...FOLDERS.filter((f) => n[f.key] || state.folder === f.key).map((f) => h('button', { class: state.folder === f.key ? 'on' : '', title: f.title, onclick: () => { state.folder = f.key; newScope(); render() } },
-      f.label, ' ', h('span', { class: 'n' }, n[f.key].toLocaleString('en-GB')))))
-}
-function renderTemplates() {
-  for (const ts of TEMPLATE_SETS) {
-    const box = $(ts.id)
-    box.hidden = ts.p3only && !oneP3()
-    if (box.hidden) continue
-    const n = new Map()
-    for (const l of ROWS) if (l.tm[ts.key] && matches(l, { skip: ts.key })) n.set(l.tm[ts.key], (n.get(l.tm[ts.key]) || 0) + 1)
-    const opts = [...new Set(ROWS.filter((l) => l.tm[ts.key] && (!state.phases.size || state.phases.has(l.p))).map((l) => l.tm[ts.key]))]
-    const set = (v) => () => { if (v) state.tm[ts.key] = v; else delete state.tm[ts.key]; state.limit = 300; render() }
-    box.replaceChildren(h('span', { class: 'lab' }, ts.label),
-      h('button', { class: state.tm[ts.key] ? '' : 'on', onclick: set('') }, 'any'),
-      ...opts.map((v) => h('button', { class: state.tm[ts.key] === v ? 'on' : '', title: `${ts.label} template ${v}`, onclick: set(state.tm[ts.key] === v ? '' : v) },
-        v.replace(' Dominant', ''), ' ', h('span', { class: 'n' }, (n.get(v) || 0).toLocaleString('en-GB')))))
-  }
 }
 function renderToggles() {
   for (const b of document.querySelectorAll('#marks button')) b.classList.toggle('on', b.dataset.v === state.marks)
@@ -284,8 +231,8 @@ function renderChips() {
   }
   const ex = [...Object.entries(R.types).filter(([, v]) => v === 'x').map(([t]) => `type ${t}`), ...Object.entries(R.rooms).filter(([, v]) => v === 'x').map(([n]) => shortTT(n))]
   if (ex.length) chips.push(h('span', { class: 'chip static', title: 'Layouts with one of these on the climb are hidden. Change it on the room\'s card or its type.' }, 'Excluded: ', h('b', {}, ex.join(', '))))
-  const any = state.filters.length || state.q || state.marks || state.steps.size || Object.keys(state.tm).length
-  if (any) chips.push(h('button', { class: 'ghost', onclick: () => { state.filters = []; state.q = ''; state.marks = ''; state.steps.clear(); state.tm = {}; render() } }, 'Clear filters'))
+  const any = state.filters.length || state.q || state.marks || state.steps.size
+  if (any) chips.push(h('button', { class: 'ghost', onclick: () => { state.filters = []; state.q = ''; state.marks = ''; state.steps.clear(); render() } }, 'Clear filters'))
   $('#chips').replaceChildren(...chips)
 }
 
