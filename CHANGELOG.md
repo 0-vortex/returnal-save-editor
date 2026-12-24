@@ -5,6 +5,12 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.21.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.20.0...v1.21.0) (2026-12-24)
+
+### 🍕 Features
+
+* Tower list by the SuperWeapon room's orb ([2496266](https://github.com/0-vortex/returnal-save-editor/commit/24962663f0850255bdfb666e9f1eee63d528efd2))
+
 ## [1.20.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.19.0...v1.20.0) (2026-12-24)
 
 ### 🍕 Features
