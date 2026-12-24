@@ -207,3 +207,4 @@ td.more { text-align: center; }
 .towercard.r-fast { border-color: #4be38d; }
 .towercard.r-slow { border-color: #f0a35c; }
 .towercard.r-x { border-color: #ff6b6b; opacity: .6; }
+.towerpage header #saves .n { color: var(--dim); font-size: 11px; }

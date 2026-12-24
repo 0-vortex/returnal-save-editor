@@ -17,10 +17,18 @@ const COUNT_LABEL = Object.fromEntries(INDEX.counts.map((c) => [c.key, c.label])
 const PHASES = TOWER.phases
 const ALWAYS = new Set(['Bottom', 'StartMid', 'Boss', 'SpecialLevelBlocker', ''])
 const GAP = '-' // a slot this climb leaves off: phase 3's RoomAB starter forks there
-// The game's folders are two flag digits, not yet matched to its flags. Folders 01 and 11 hold one short climb per
-// template (11 rooms in phase 1, 5 in phase 2), probably for the trailer: they aren't listed.
+// A folder's two digits are profile flags (RE-P043, read in code). The first is the Tower's stage flag, which the
+// SuperWeapon room's orb sets when shot: the first visit's orb for phase 1 (TTPersistentStage1), the third visit's
+// for phases 2 and 3 (TTPersistentStage2). With it a phase loads folder 10, without it folder 00, which has the
+// SuperWeapon room at one slot. The orb can be left unshot (the user), so a save can stay on 00 in any phase. The second
+// digit, TT_Trailer_Run, only a developer loadout sets: its short climbs (folders 01 and 11) aren't listed.
 const isShort = (st) => st[1] === '1'
 const ROWS = TOWER.layouts.filter((l) => !isShort(TOWER.chunks[l.ch].st))
+const SAVES = [
+  { key: '', folder: '10', label: 'shot', title: 'The climbs a save loads once the SuperWeapon room\'s orb is shot: for phase 1 the first visit\'s orb, for phases 2 and 3 the third visit\'s. The room is gone then, a reward or health room in its slot (folder 10; RE-P043, read in the game\'s code).' },
+  { key: 'no', folder: '00', label: 'not shot', title: 'The climbs a save loads until that orb is shot: every one has the SuperWeapon room at one slot (folder 00). The room can be left without shooting its orb, so a save can stay on these (RE-P043, read in the game\'s code).' },
+]
+const saveOf = () => SAVES.find((x) => x.key === state.save) || SAVES[0]
 ROWS.forEach((l, i) => {
   const ch = TOWER.chunks[l.ch]
   l.lx = l.i // the layout's index in its file
@@ -70,7 +78,7 @@ const slotName = (l, i) => (l.slots[i] === null ? GAP : l.slots[i] === undefined
 
 let R = loadRatings()
 const DEFAULT_SORT = { key: 'rating', dir: 1 }
-const state = { phases: new Set(), marks: '', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT }, limit: 300 }
+const state = { phases: new Set(), save: '', marks: '', q: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT }, limit: 300 }
 let tokens = []
 
 const num = (key) => (l) => l.k[KI[key]]
@@ -115,10 +123,11 @@ function rate() {
 }
 
 // ---- filtering and sorting
-/** skip: 'phase' to leave the phase pick out; skipStep: a slot's pick to leave out (-2: all of them). */
+/** skip: 'phase' or 'save' to leave that pick out; skipStep: a slot's pick to leave out (-2: all of them). */
 function matches(l, { skip = '', skipStep = -1, keepExcluded = false } = {}) {
   if (!keepExcluded && l.score === null) return false // an excluded room on the climb
   if (skip !== 'phase' && state.phases.size && !state.phases.has(l.p)) return false
+  if (skip !== 'save' && l.st !== saveOf().folder) return false
   const mk = markOf(l)
   if (state.marks === 'picks' && mk !== 'pick') return false
   if (state.marks === 'norejects' && mk === 'reject') return false
@@ -142,9 +151,9 @@ function sortRows(rows) {
     return a.cr[en] - b.cr[en] || a.s - b.s
   })
 }
-// the layouts the phase pick keeps: a column is shown only if it varies among them
-const scopeKey = () => [...state.phases].sort().join(',')
-const inScope = (l) => !state.phases.size || state.phases.has(l.p)
+// the layouts the phase and save picks keep: a column is shown only if it varies among them
+const scopeKey = () => `${[...state.phases].sort().join(',')}|${state.save}`
+const inScope = (l) => (!state.phases.size || state.phases.has(l.p)) && l.st === saveOf().folder
 let scopeCache = { key: null }
 function scope() {
   const key = scopeKey()
@@ -159,6 +168,7 @@ function scope() {
 function toParams() {
   const p = new URLSearchParams()
   if (state.phases.size) p.set('ph', [...state.phases].join(','))
+  if (state.save) p.set('orb', state.save)
   if (state.marks) p.set('mk', state.marks)
   if (state.q) p.set('q', state.q)
   if (state.steps.size) p.set('steps', [...state.steps].sort((a, b) => a[0] - b[0]).map(([i, n]) => `${i + 1}:${n}`).join(','))
@@ -169,6 +179,7 @@ function toParams() {
 function fromParams(p) {
   const keys = new Set(PHASES.map((x) => x.key))
   state.phases = new Set((p.get('ph') || '').split(',').filter((x) => keys.has(x)))
+  state.save = SAVES.some((x) => x.key === p.get('orb')) ? p.get('orb') : ''
   state.marks = ['picks', 'norejects'].includes(p.get('mk')) ? p.get('mk') : ''
   state.q = p.get('q') || ''
   state.steps = new Map(state.phases.size === 1 ? (p.get('steps') || '').split(',').map((x) => [Number(x.slice(0, x.indexOf(':'))) - 1, x.slice(x.indexOf(':') + 1)]).filter(([i, n]) => i >= 0 && n) : [])
@@ -182,7 +193,7 @@ function saveParams() {
   history.replaceState(null, '', p ? `#${p}` : location.pathname + location.search)
   localStorage.setItem('srv-tower-list', p)
 }
-/** A new phase pick: slot picks belong to one phase's skeleton. */
+/** A new phase or save pick: slot picks belong to one phase's skeleton and one save's rooms. */
 function newScope() {
   state.steps.clear()
   state.limit = 300
@@ -193,6 +204,7 @@ function render() {
   tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean)
   const rows = sortRows(ROWS.filter((l) => matches(l)))
   renderPhases()
+  renderSaves()
   renderToggles()
   renderChips()
   renderTypes()
@@ -218,6 +230,12 @@ function renderPhases() {
       render()
     },
   }, x.name, ' ', h('span', { class: 'n' }, n[x.key]))))
+}
+function renderSaves() {
+  const n = Object.fromEntries(SAVES.map((x) => [x.key, 0]))
+  for (const l of ROWS) if (matches(l, { skip: 'save', skipStep: -2 })) { const sv = SAVES.find((x) => x.folder === l.st); if (sv) n[sv.key]++ }
+  $('#saves').replaceChildren(h('span', { class: 'lab', title: 'The SuperWeapon room\'s orb decides which climbs a save loads: phase 1 by the first visit\'s orb, phases 2 and 3 by the third visit\'s' }, 'SuperWeapon orb'), ...SAVES.map((x) => h('button', { class: state.save === x.key ? 'on' : '', title: x.title, onclick: () => { if (state.save !== x.key) { state.save = x.key; newScope(); render() } } },
+    x.label, ' ', h('span', { class: 'n' }, n[x.key].toLocaleString('en-GB')))))
 }
 function renderToggles() {
   for (const b of document.querySelectorAll('#marks button')) b.classList.toggle('on', b.dataset.v === state.marks)
