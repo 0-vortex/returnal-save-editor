@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { newId } from './format'
-import { SNAPSHOTS, idbAll, idbDelete, idbPut } from './idb'
-import { importEverything } from './everything'
+import { type Snapshot, deleteSnapshot, filesOf, loadSnapshots, saveSnapshot } from './history'
 import { type LoadedFile, PROFILE, SAVE_FILES, inspect, isSaveFile } from './save/files'
 import type { Save } from './save/gvas'
 import { exportData, usePersisted } from './store'
@@ -9,13 +8,7 @@ import { exportData, usePersisted } from './store'
 // The save the user uploaded, the edits made to it, and a history of the versions
 // uploaded and downloaded. Files are read in the browser and never sent anywhere.
 
-export interface Snapshot {
-  id: string
-  label: string
-  at: number
-  source: string
-  files: { name: string; bytes: Uint8Array }[]
-}
+export type { Snapshot } from './history'
 
 export type Note = { kind: 'ok' | 'err'; text: string } | null
 
@@ -27,6 +20,8 @@ interface Ctx {
   source: string | null
   /** when the current save was uploaded or opened */
   loadedAt: number
+  /** when a save was last uploaded on this page (0: none since it opened) */
+  uploadedAt: number
   /** versions uploaded and downloaded, newest first */
   snapshots: Snapshot[]
   baseline: Snapshot | null
@@ -54,48 +49,50 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [edited, setEdited] = useState<Save | null>(null)
   const [source, setSource] = useState<string | null>(null)
   const [loadedAt, setLoadedAt] = useState(0)
+  const [uploadedAt, setUploadedAt] = useState(0)
   const [snapshots, setSnapshots] = useState<Snapshot[]>([])
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<Note>(null)
   const [baselineId, setBaselineId] = usePersisted<string>('baseline', '')
+  // the History version the loaded files are, if they are one (an upload once recorded, or an open)
+  const [currentId, setCurrentId] = useState('')
+  const held = useRef<Snapshot[]>([])
+  held.current = snapshots
+  // set once the user uploads or opens a save, so the baseline opened on load doesn't replace it
+  const touched = useRef(false)
 
-  const refresh = useCallback(async () => {
-    const all = await idbAll<Snapshot>(SNAPSHOTS)
-    setSnapshots(all.sort((a, b) => b.at - a.at))
+  // History is read once; after that each write updates the list in place, so a version's bytes
+  // are never copied out of IndexedDB again, and versions that share a file share its bytes.
+  const record = useCallback(async (label: string, src: string, m: Map<string, Uint8Array>) => {
+    const s: Snapshot = { id: newId(), label, at: Date.now(), source: src, files: await filesOf(m, held.current) }
+    await saveSnapshot(s)
+    setSnapshots((l) => [s, ...l])
+    return s
   }, [])
 
-
-  const record = useCallback(
-    async (label: string, src: string, m: Map<string, Uint8Array>) => {
-      const s: Snapshot = { id: newId(), label, at: Date.now(), source: src, files: [...m].map(([name, bytes]) => ({ name, bytes })) }
-      await idbPut(SNAPSHOTS, s)
-      await refresh()
-      return s
-    },
-    [refresh],
-  )
-
-  const show = useCallback((m: Map<string, Uint8Array>, src: string) => {
+  const show = useCallback((m: Map<string, Uint8Array>, src: string, id = '') => {
     setFiles(ordered(m))
     setEdited(null)
     setSource(src)
     setLoadedAt(Date.now())
+    setCurrentId(id)
   }, [])
 
-  // First visit in a browser: start from the maintainer's record (src/content/default-state.json),
-  // with its History, experiment results and baseline, and the baseline open as the loaded save.
+  // On load: History, and the pinned baseline open as the loaded save.
   useEffect(() => {
+    let gone = false
     void (async () => {
-      if (!(await idbAll<Snapshot>(SNAPSHOTS)).length) {
-        const { default: text } = await import('~/content/default-state.json?raw')
-        await importEverything(text)
-      }
-      const all = await idbAll<Snapshot>(SNAPSHOTS)
-      setSnapshots(all.sort((x, y) => y.at - x.at))
+      const all = await loadSnapshots()
+      if (gone) return
+      setSnapshots(all)
       const pinned = (JSON.parse(exportData()) as { baseline?: string }).baseline
       const base = all.find((x) => x.id === pinned)
-      if (base) show(new Map(base.files.map((f) => [f.name, f.bytes])), base.label)
+      // a save the user uploaded or opened meanwhile is left as it is
+      if (base && !touched.current) show(new Map(base.files.map((x) => [x.name, x.bytes])), base.label, base.id)
     })().catch(() => undefined)
+    return () => {
+      gone = true
+    }
   }, [show])
 
   const upload = useCallback(
@@ -110,8 +107,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           else skipped.push(f.name)
         }
         if (!m.size) throw new Error(`None of those is a Returnal save file (${SAVE_FILES.join(', ')}).`)
+        touched.current = true
         show(m, 'upload')
+        setUploadedAt(Date.now())
         const s = await record('uploaded', [...m.keys()].join(', '), m)
+        setCurrentId(s.id)
         // the first upload is the baseline experiments start from, until another is chosen
         if (!baselineId) setBaselineId(s.id)
         setNote({ kind: 'ok', text: `Uploaded ${[...m.keys()].join(', ')}${skipped.length ? `; skipped ${skipped.join(', ')}` : ''}.` })
@@ -126,7 +126,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const open = useCallback(
     (s: Snapshot) => {
-      show(new Map(s.files.map((f) => [f.name, f.bytes])), `history: ${s.label}`)
+      touched.current = true
+      show(new Map(s.files.map((f) => [f.name, f.bytes])), `history: ${s.label}`, s.id)
       setNote({ kind: 'ok', text: `Opened “${s.label}”.` })
     },
     [show],
@@ -134,21 +135,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const removeSnapshot = useCallback(
     async (id: string) => {
-      await idbDelete(SNAPSHOTS, id)
+      await deleteSnapshot(id)
       if (id === baselineId) setBaselineId('')
-      await refresh()
+      if (id === currentId) setCurrentId('')
+      setSnapshots((l) => l.filter((s) => s.id !== id))
     },
-    [baselineId, setBaselineId, refresh],
+    [baselineId, setBaselineId, currentId],
   )
 
   const profile = files.find((f) => f.name === PROFILE) ?? null
 
   const pinBaseline = useCallback(async () => {
     if (!files.length) return
-    const s = await record('baseline', source ?? 'current save', new Map(files.map((f) => [f.name, f.bytes])))
-    setBaselineId(s.id)
+    // the loaded files are already a History version: pin that one instead of storing a copy
+    const id = currentId && snapshots.some((s) => s.id === currentId) ? currentId : (await record('baseline', source ?? 'current save', new Map(files.map((f) => [f.name, f.bytes])))).id
+    setBaselineId(id)
     setNote({ kind: 'ok', text: 'The current save is now the baseline experiments start from.' })
-  }, [files, source, record, setBaselineId])
+  }, [files, source, record, setBaselineId, currentId, snapshots])
 
   const edit = useCallback(
     (fn: (draft: Save) => void) => {
@@ -170,6 +173,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       edited,
       source,
       loadedAt,
+      uploadedAt,
       snapshots,
       baseline: snapshots.find((s) => s.id === baselineId) ?? null,
       busy,
@@ -183,7 +187,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       removeSnapshot,
       pinBaseline,
     }),
-    [files, profile, edited, source, loadedAt, snapshots, baselineId, busy, note, upload, open, edit, record, removeSnapshot, pinBaseline],
+    [files, profile, edited, source, loadedAt, uploadedAt, snapshots, baselineId, busy, note, upload, open, edit, record, removeSnapshot, pinBaseline],
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>

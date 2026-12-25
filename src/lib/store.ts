@@ -8,14 +8,27 @@ type Data = Record<string, unknown>
 let cache: Data | null = null
 const listeners = new Set<() => void>()
 
-function read(): Data {
-  if (cache) return cache
+/** What localStorage holds now; when storage is blocked, what this visit has. */
+function fresh(): Data {
   try {
-    cache = JSON.parse(window.localStorage.getItem(KEY) || '{}') as Data
+    return JSON.parse(window.localStorage.getItem(KEY) || '{}') as Data
   } catch {
-    cache = {}
+    return cache ?? {}
   }
+}
+
+function read(): Data {
+  cache ??= fresh()
   return cache
+}
+
+// Another tab wrote: take its record, so this tab neither shows nor writes back a stale copy.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return
+    cache = fresh()
+    listeners.forEach((l) => l())
+  })
 }
 
 function write(next: Data) {
@@ -45,7 +58,8 @@ export function usePersisted<T>(field: string, initial: T) {
 
   const set = useCallback(
     (v: T | ((prev: T) => T)) => {
-      const d = read()
+      // read again before writing: another tab may have changed other fields since
+      const d = fresh()
       const prev = (field in d ? d[field] : initial) as T
       const next = typeof v === 'function' ? (v as (p: T) => T)(prev) : v
       write({ ...d, [field]: next })
