@@ -149,15 +149,28 @@ function cardSvg(bands, kind, doors = [], w = 132, h = 96) {
   return out.join('')
 }
 
+// localStorage that never throws: with site data blocked (a private mode, 'block all cookies')
+// the pages keep working for the visit and just don't remember
+const storage = {
+  get(key) { try { return localStorage.getItem(key) } catch { return null } },
+  set(key, value) { try { localStorage.setItem(key, value) } catch { /* not remembered */ } },
+}
+const storedJson = (key) => { try { return JSON.parse(storage.get(key) || '{}') } catch { return {} } }
+
+// a data script being loaded is loaded once: a second request for it gets the same promise
+const loading = new Map()
 function loadScript(src, ready) {
-  return new Promise((resolve, reject) => {
-    if (ready()) return resolve(ready())
-    const el = document.createElement('script')
-    el.src = src
-    el.onload = () => (ready() ? resolve(ready()) : reject(new Error(`no data in ${src}`)))
-    el.onerror = () => reject(new Error(`could not load ${src}`))
-    document.head.append(el)
-  })
+  if (ready()) return Promise.resolve(ready())
+  if (!loading.has(src)) {
+    loading.set(src, new Promise((resolve, reject) => {
+      const el = document.createElement('script')
+      el.src = src
+      el.onload = () => (ready() ? resolve(ready()) : reject(new Error(`no data in ${src}`)))
+      el.onerror = () => reject(new Error(`could not load ${src}`))
+      document.head.append(el)
+    }).finally(() => loading.delete(src)))
+  }
+  return loading.get(src)
 }
 const versioned = (path) => (INDEX.v ? `${path}?v=${INDEX.v}` : path)
 const loadBiome = (slug) => loadScript(versioned(`data/${slug}.js`), () => SRV.biomes[slug])

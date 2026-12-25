@@ -81,16 +81,22 @@ function draw() {
   const height = climb.length * (CARD_H + GAP) + PAD * 2
   const yOf = (step) => PAD + (climb.length - 1 - step) * (CARD_H + GAP)
   const at = new Map(climb.map((i, k) => [i, { x: PAD + 44, y: yOf(k), step: k }]))
-  // a side room goes beside the climb room it links to, else the one nearest in height; several stack outwards
-  const lanes = new Map()
+  // a side room goes beside the room it links to (a climb room, or a side room already placed),
+  // else beside the climb room nearest in height: in the first lane right of its partner that is
+  // free at that height, so no two cards share a spot
+  const taken = new Map() // card top -> lanes' x in use there
+  const take = (x, y) => { if (!taken.has(y)) taken.set(y, new Set()); taken.get(y).add(x) }
+  for (const i of climb) take(at.get(i).x, at.get(i).y)
   for (const i of side.sort((a, b) => l.g[a][2] - l.g[b][2])) {
     const link = l.l.find(([a, b]) => (a === i && at.has(b) && b !== l.a) || (b === i && at.has(a) && a !== l.a))
     const partner = link ? (link[0] === i ? link[1] : link[0]) : climb.reduce((best, k) => (Math.abs(l.g[k][2] - l.g[i][2]) < Math.abs(l.g[best][2] - l.g[i][2]) ? k : best), climb[0])
-    const n = lanes.get(partner) || 0
-    lanes.set(partner, n + 1)
-    at.set(i, { x: PAD + 44 + LANE * (n + 1), y: at.get(partner).y, side: partner })
+    const p = at.get(partner)
+    let x = p.x + LANE
+    while (taken.get(p.y)?.has(x)) x += LANE
+    take(x, p.y)
+    at.set(i, { x, y: p.y, side: partner })
   }
-  const width = PAD * 2 + 44 + LANE * (1 + Math.max(0, ...lanes.values()))
+  const width = Math.max(...[...at.values()].map((q) => q.x)) + CARD_W + PAD
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
   svg.setAttribute('width', width)
   svg.setAttribute('height', height)
@@ -214,17 +220,42 @@ function renderAll() { renderMine(); renderRoom(); renderStats() }
 function fail(text) {
   $('#title').replaceChildren(h('span', { class: 'meta' }, text), ' ', h('a', { href: 'tower.html' }, 'Back to the list'))
   svg.replaceChildren()
+  for (const id of ['#mine', '#room', '#stats']) $(id).replaceChildren()
+  // nothing shown: a rating made in another tab must not redraw the old layout
+  state.layout = null
 }
+let opening = 0
 async function open() {
   const p = new URLSearchParams(location.hash.slice(1))
   const chunk = p.get('c') || '', index = Number(p.get('i'))
   if (!/^p[123]-\w+-\w+-\d+$/.test(chunk) || !Number.isInteger(index)) return fail('No Tower layout in this address.')
+  const mine = ++opening
+  const key = `tower/${chunk}`
+  // this tab keeps only the layout it shows (below): another one from the same file loads it again
+  if (SRV.biomes[key] && !SRV.biomes[key].layouts.some((x) => x.i === index)) {
+    delete SRV.biomes[key]
+    document.querySelectorAll('script[src*="data/tower/"]').forEach((el) => { if (el.src.includes(`/${chunk}.js`)) el.remove() })
+  }
+  let data
   try {
     $('#title').replaceChildren(h('span', { class: 'meta' }, 'Loading…'))
-    state.data = await loadScript(versioned(`data/tower/${chunk}.js`), () => SRV.biomes[`tower/${chunk}`])
-  } catch (err) { return fail(String(err.message || err)) }
-  const l = state.data.layouts.find((x) => x.i === index)
+    data = await loadScript(versioned(`data/tower/${chunk}.js`), () => SRV.biomes[key])
+  } catch (err) { return mine === opening && fail(String(err.message || err)) }
+  // the address changed while this file loaded: the newer open() draws its own layout, and this
+  // file's 3,000 layouts don't stay (the one on show, if it is from this file, does)
+  if (mine !== opening) {
+    if (SRV.biomes[key] === data) {
+      if (key === `tower/${state.chunk}`) SRV.biomes[key] = state.data
+      else delete SRV.biomes[key]
+    }
+    return
+  }
+  const l = data.layouts.find((x) => x.i === index)
   if (!l) return fail(`Layout #${index} isn't in file ${chunk}.`)
+  // a file holds up to 3,000 layouts (8.7 MB): keep its tables and this one, let the rest go
+  SRV.biomes[key] = state.data = { ...data, layouts: [l] }
+  for (const k of Object.keys(SRV.biomes)) if (k.startsWith('tower/') && k !== key) delete SRV.biomes[k]
+  document.querySelectorAll('script[src*="data/tower/"]').forEach((el) => { if (!el.src.includes(`/${chunk}.js`)) el.remove() })
   state.chunk = chunk
   state.layout = l
   state.room = -1

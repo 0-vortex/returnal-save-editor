@@ -6,7 +6,7 @@
 const LOCK_SAYS = { every: 'locks down on every first visit', arena: 'locks down when its arena starts', seen: 'locks down (seen in play; the code reading has it draw)', drawn: 'may lock down: the encounter drawn decides' }
 const LOCK_SHORT = { every: 'locks down', arena: 'arena lockdown', seen: 'locks down', drawn: 'may lock down' }
 
-const saved = JSON.parse(localStorage.getItem('srv-prefs') || '{}')
+const saved = storedJson('srv-prefs')
 const state = {
   slug: null, data: null, layout: null,
   layers: new Set(saved.layers || INDEX.groups.map((g) => g.key).filter((k) => k !== 'other')),
@@ -14,7 +14,7 @@ const state = {
   cards: saved.cards ?? true,
   view: { s: 1, tx: 0, ty: 0 },
 }
-const savePrefs = () => localStorage.setItem('srv-prefs', JSON.stringify({ layers: [...state.layers], rot: state.rot, labels: state.labels, legend: state.legend, side: state.side, cards: state.cards }))
+const savePrefs = () => storage.set('srv-prefs', JSON.stringify({ layers: [...state.layers], rot: state.rot, labels: state.labels, legend: state.legend, side: state.side, cards: state.cards }))
 
 const roomName = (l, i) => state.data.names[l.n[i]]
 const roomType = (l, i) => state.data.types[l.n[i]]

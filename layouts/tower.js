@@ -32,6 +32,7 @@ const saveOf = () => SAVES.find((x) => x.key === state.save) || SAVES[0]
 ROWS.forEach((l, i) => {
   const ch = TOWER.chunks[l.ch]
   l.lx = l.i // the layout's index in its file
+  l.key = layoutKey(ch.key, l.lx) // its key in the marks and notes
   l.i = i // its row
   l.chunk = ch.key
   l.st = ch.st
@@ -83,7 +84,7 @@ let tokens = []
 
 const num = (key) => (l) => l.k[KI[key]]
 const cnt = (key) => (l) => l.cr[CI[key]]
-const markOf = (l) => R.marks[layoutKey(l.chunk, l.lx)] || ''
+const markOf = (l) => R.marks[l.key] || ''
 const COLS = [
   { key: 's', label: 'Seed', always: true, get: (l) => l.s, show: (l) => String(l.s), cls: 'seed', noFilter: true },
   { key: 'mark', label: 'Mark', always: true, text: true, noFilter: true, title: 'your mark: click to cycle pick, reject, none', get: (l) => markOf(l) },
@@ -128,9 +129,11 @@ function matches(l, { skip = '', skipStep = -1, keepExcluded = false } = {}) {
   if (!keepExcluded && l.score === null) return false // an excluded room on the climb
   if (skip !== 'phase' && state.phases.size && !state.phases.has(l.p)) return false
   if (skip !== 'save' && l.st !== saveOf().folder) return false
-  const mk = markOf(l)
-  if (state.marks === 'picks' && mk !== 'pick') return false
-  if (state.marks === 'norejects' && mk === 'reject') return false
+  if (state.marks) {
+    const mk = markOf(l)
+    if (state.marks === 'picks' && mk !== 'pick') return false
+    if (state.marks === 'norejects' && mk === 'reject') return false
+  }
   if (skipStep !== -2) for (const [i, n] of state.steps) if (i !== skipStep && slotName(l, i) !== n) return false
   for (const f of state.filters) {
     const v = COL[f.key] && COL[f.key].get(l)
@@ -160,7 +163,13 @@ function scope() {
   if (scopeCache.key === key) return scopeCache
   const rows = ROWS.filter(inScope)
   const cols = rows.length ? COLS.filter((c) => c.always || rows.some((l) => c.get(l) !== c.get(rows[0]))) : COLS.filter((c) => c.always)
-  scopeCache = { key, rows, cols }
+  // the room types these climbs have, and their rooms: the type row's buttons, counted once per scope
+  const has = new Map(), rooms = new Map()
+  for (const l of rows) {
+    for (const t of new Set(l.types)) has.set(t, (has.get(t) || 0) + 1)
+    l.types.forEach((t, k) => { if (!rooms.has(t)) rooms.set(t, new Set()); rooms.get(t).add(l.names[k]) })
+  }
+  scopeCache = { key, rows, cols, has, rooms }
   return scopeCache
 }
 
@@ -170,7 +179,7 @@ function toParams() {
   if (state.phases.size) p.set('ph', [...state.phases].join(','))
   if (state.save) p.set('orb', state.save)
   if (state.marks) p.set('mk', state.marks)
-  if (state.q) p.set('q', state.q)
+  if (state.q.trim()) p.set('q', state.q.trim())
   if (state.steps.size) p.set('steps', [...state.steps].sort((a, b) => a[0] - b[0]).map(([i, n]) => `${i + 1}:${n}`).join(','))
   if (state.filters.length) p.set('f', state.filters.map((f) => `${f.key}:${f.op}:${f.v}`).join(','))
   if (state.sort.key !== DEFAULT_SORT.key || state.sort.dir !== DEFAULT_SORT.dir) p.set('sort', `${state.sort.dir < 0 ? '-' : ''}${state.sort.key}`)
@@ -182,7 +191,8 @@ function fromParams(p) {
   state.save = SAVES.some((x) => x.key === p.get('orb')) ? p.get('orb') : ''
   state.marks = ['picks', 'norejects'].includes(p.get('mk')) ? p.get('mk') : ''
   state.q = p.get('q') || ''
-  state.steps = new Map(state.phases.size === 1 ? (p.get('steps') || '').split(',').map((x) => [Number(x.slice(0, x.indexOf(':'))) - 1, x.slice(x.indexOf(':') + 1)]).filter(([i, n]) => i >= 0 && n) : [])
+  // only rooms this data knows (or the fork's gap): a typo, or a room a newer build dropped, is ignored
+  state.steps = new Map(state.phases.size === 1 ? (p.get('steps') || '').split(',').map((x) => [Number(x.slice(0, x.indexOf(':'))) - 1, x.slice(x.indexOf(':') + 1)]).filter(([i, n]) => Number.isInteger(i) && i >= 0 && (n === GAP || ROOM_ID.has(n))) : [])
   state.filters = (p.get('f') || '').split(',').map((x) => { const at = x.lastIndexOf(':'), at2 = x.lastIndexOf(':', at - 1); return [x.slice(0, at2), x.slice(at2 + 1, at), x.slice(at + 1)] })
     .filter(([k, op, v]) => COL[k] && OPS[op] && v !== '' && Number.isFinite(Number(v))).map(([key, op, v]) => ({ key, op, v: Number(v) }))
   const sk = (p.get('sort') || '').replace(/^-/, '')
@@ -191,7 +201,7 @@ function fromParams(p) {
 function saveParams() {
   const p = toParams().toString()
   history.replaceState(null, '', p ? `#${p}` : location.pathname + location.search)
-  localStorage.setItem('srv-tower-list', p)
+  storage.set('srv-tower-list', p)
 }
 /** A new phase or save pick: slot picks belong to one phase's skeleton and one save's rooms. */
 function newScope() {
@@ -239,7 +249,8 @@ function renderSaves() {
 }
 function renderToggles() {
   for (const b of document.querySelectorAll('#marks button')) b.classList.toggle('on', b.dataset.v === state.marks)
-  if ($('#q').value !== state.q) $('#q').value = state.q
+  // not while the box is being typed in, or a space would be lost after a pause
+  if (document.activeElement !== $('#q') && $('#q').value !== state.q) $('#q').value = state.q
 }
 function renderChips() {
   const chips = state.filters.map((f, k) => h('button', { class: 'chip', title: 'Remove this filter', onclick: () => { state.filters.splice(k, 1); render() } },
@@ -262,12 +273,7 @@ function ratingButtons(current, onpick, what) {
 function setRoom(name, v) { if (v) R.rooms[name] = v; else delete R.rooms[name]; saveRatings(R); rate(); render() }
 function setType(t, v) { if (v) R.types[t] = v; else delete R.types[t]; saveRatings(R); rate(); render() }
 function renderTypes() {
-  const rows = scope().rows
-  const has = new Map(), rooms = new Map()
-  for (const l of rows) {
-    for (const t of new Set(l.types)) has.set(t, (has.get(t) || 0) + 1)
-    l.types.forEach((t, k) => { if (!rooms.has(t)) rooms.set(t, new Set()); rooms.get(t).add(l.names[k]) })
-  }
+  const { rows, has, rooms } = scope()
   const types = [...has].filter(([t]) => !ALWAYS.has(t)).sort((a, b) => b[1] - a[1]).map(([t]) => t)
   $('#types').replaceChildren(h('span', { class: 'lab', title: 'Rate or exclude every room of a type at once. The share is how many of these climbs have one.' }, 'Room types'),
     ...types.map((t) => {
@@ -286,9 +292,9 @@ function roomSvg(id) {
   }
   return svgCache.get(id)
 }
-const prefs = () => JSON.parse(localStorage.getItem('srv-prefs') || '{}')
+const prefs = () => storedJson('srv-prefs')
 const cardsOn = () => prefs().cards ?? true
-const setCards = (on) => localStorage.setItem('srv-prefs', JSON.stringify({ ...prefs(), cards: on }))
+const setCards = (on) => storage.set('srv-prefs', JSON.stringify({ ...prefs(), cards: on }))
 function renderSteps() {
   const box = $('#steps')
   if (state.phases.size !== 1) {
@@ -297,14 +303,25 @@ function renderSteps() {
   }
   // the slots' rooms come from every layout these filters keep, excluded ones too, so an excluded room can be let back in
   const pool = ROWS.filter((l) => matches(l, { skipStep: -2, keepExcluded: true }))
+  // which slot picks each layout misses: none (-1), only one (its slot), or more (-2); a slot's
+  // options are the layouts that miss no pick but, at most, that slot's own
+  const picks = [...state.steps]
+  const missOf = new Map()
+  for (const l of pool) {
+    let miss = -1
+    for (const [i, n] of picks) if (slotName(l, i) !== n) miss = miss === -1 ? i : -2
+    missOf.set(l, miss)
+  }
   const slots = Math.max(0, ...pool.map((l) => l.slots.length))
   const cards = cardsOn()
   const cols = [], rows = [], shared = []
   for (let i = 0; i < slots; i++) {
     const opts = new Map() // room name -> [layouts left, layouts hidden by exclusions]
     for (const l of pool) {
+      const miss = missOf.get(l)
+      if (miss !== -1 && miss !== i) continue
       const n = slotName(l, i)
-      if (n === undefined || !matches(l, { skipStep: i, keepExcluded: true })) continue
+      if (n === undefined) continue
       const o = opts.get(n) || [0, 0]
       o[l.score === null ? 1 : 0]++
       opts.set(n, o)
@@ -316,7 +333,7 @@ function renderSteps() {
     const sorted = [...opts].sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1] || a[0].localeCompare(b[0]))
     const pick = (n) => () => { picked === n ? state.steps.delete(i) : state.steps.set(i, n); state.limit = 300; render() }
     const label = (n) => (n === GAP ? 'no room' : shortTT(n))
-    const title = (n) => (n === GAP ? 'No room on the climb here: the RoomAB starter forks, and the next slot\'s room is on one of its two branches' : `${named(n)} · ${ROOMS[ROOM_ID.get(n)].t}`)
+    const title = (n) => (n === GAP ? 'No room on the climb here: the RoomAB starter forks, and the next slot\'s room is on one of its two branches' : `${named(n)} · ${ROOMS[ROOM_ID.get(n)]?.t ?? ''}`)
     const countText = ([left, hid]) => `${left.toLocaleString('en-GB')} layout${left === 1 ? '' : 's'}${hid ? ` · ${hid.toLocaleString('en-GB')} hidden` : ''}`
     if (!cards) {
       cols.push(h('div', { class: `stepcol${same ? ' shared' : ''}` }, h('div', { class: 'stephead' }, `${i + 1}`),
@@ -383,7 +400,7 @@ function addFilter() {
   render()
 }
 function cycleMark(l) {
-  const k = layoutKey(l.chunk, l.lx)
+  const k = l.key
   const next = { '': 'pick', pick: 'reject', reject: '' }[R.marks[k] || '']
   if (next) R.marks[k] = next; else delete R.marks[k]
   saveRatings(R)
@@ -399,7 +416,7 @@ function openRow(e) {
 }
 function init() {
   injectSymbols()
-  const saved = localStorage.getItem('srv-tower-list')
+  const saved = storage.get('srv-tower-list')
   fromParams(location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : new URLSearchParams(saved || ''))
   if (location.hash.length <= 1 && saved === null) state.phases = new Set(['p1']) // a first visit opens on phase 1's climb
   rate()
@@ -410,7 +427,8 @@ function init() {
   $('#fval').addEventListener('keydown', (e) => { if (e.key === 'Enter') addFilter() })
   $('#copylink').addEventListener('click', (e) => copy(location.href, e.currentTarget))
   $('#copyratings').addEventListener('click', (e) => copy(ratingsText(R), e.currentTarget))
-  $('#importratings').addEventListener('click', () => { $('#importtext').value = ''; $('#importer').showModal() })
+  // the dialog keeps its last returnValue, and Esc doesn't set one: start each opening from nothing
+  $('#importratings').addEventListener('click', () => { $('#importtext').value = ''; $('#importer').returnValue = ''; $('#importer').showModal() })
   $('#importer').addEventListener('close', () => {
     if ($('#importer').returnValue !== 'go') return
     R = mergeRatings(R, parseRatings($('#importtext').value))
