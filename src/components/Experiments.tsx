@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { type CustomExperiment, EXPERIMENTS, type Experiment, type ExperimentLog, type ResultStatus, fromCustom, statusOf } from '~/content/experiments'
-import { download } from '~/lib/download'
+import { downloadFiles } from '~/lib/download'
 import { when } from '~/lib/format'
 import { diff } from '~/lib/save/diff'
 import { PROFILE, SAVE_FILES, type SaveFileName, encode } from '~/lib/save/files'
@@ -65,20 +65,21 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
   const wrote = w.snapshots.find((s) => s.id === entry.wrote)
   const wroteProfile = fileOf(wrote, PROFILE)
   const sinceWritten = useMemo(() => {
-    // only a save uploaded after the download can show what the game did
-    if (!wroteProfile || !w.profile?.save || !entry.at || w.loadedAt <= entry.at) return null
+    // only a save uploaded after the download can show what the game did: not the baseline the
+    // page opens with, and not a version opened from History
+    if (!wroteProfile || !w.profile?.save || !entry.at || w.uploadedAt <= entry.at) return null
     return diff(load(wroteProfile), w.profile.save)
-  }, [wroteProfile, w.profile, w.loadedAt, entry.at])
+  }, [wroteProfile, w.profile, w.uploadedAt, entry.at])
 
   const downloadAll = async () => {
     if (!built.bytes) return
     setMsg('')
     try {
       const files = filesFor(withCycle && hasCycle, base, built.bytes)
-      for (const [n, b] of files) download(n, b)
+      const got = downloadFiles(`returnal-${x.id}.zip`, files)
       const snap = await w.record(`downloaded ${x.id}`, 'experiment', files)
       update({ at: Date.now(), wrote: snap.id })
-      setMsg(`Downloaded ${[...files.keys()].join(', ')}. After playing, upload the save again to see what the game changed.`)
+      setMsg(`Downloaded ${files.size > 1 ? `${got} (${[...files.keys()].join(', ')})` : got}. After playing, upload the save again to see what the game changed.`)
     } catch (e) {
       setMsg((e as Error).message)
     }
@@ -150,7 +151,7 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
           <h4>What the game did with it</h4>
           {sinceWritten ? (
             <>
-              <p className="small">Downloaded {when(entry.at)}, compared with the save uploaded {when(w.loadedAt)}:</p>
+              <p className="small">Downloaded {when(entry.at)}, compared with the save uploaded {when(w.uploadedAt)}:</p>
               <ChangeList rows={sinceWritten} empty="Identical to what was downloaded." />
             </>
           ) : (
@@ -182,16 +183,27 @@ function Card({ x, base, baseSave, onRemove }: { x: Experiment; base: Snapshot; 
 export function Experiments() {
   const w = useWorkspace()
   const [custom, setCustom] = useCustomExperiments()
-  const customX = useMemo(() => custom.map(fromCustom), [custom])
+  // one Experiment object per unchanged custom entry, so adding one doesn't rebuild the others' cards
+  const made = useRef(new Map<string, Experiment>())
+  const customX = useMemo(
+    () =>
+      custom.map((c) => {
+        const k = JSON.stringify(c)
+        if (!made.current.has(k)) made.current.set(k, fromCustom(c))
+        return made.current.get(k)!
+      }),
+    [custom],
+  )
   const base = w.baseline
+  // keyed on the version, not the object: a version's bytes never change under its id
+  const baseBytes = fileOf(base ?? undefined, PROFILE)
   const baseSave = useMemo(() => {
-    const b = fileOf(base ?? undefined, PROFILE)
     try {
-      return b ? load(b) : null
+      return baseBytes ? load(baseBytes) : null
     } catch {
       return null
     }
-  }, [base])
+  }, [base?.id, baseBytes]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="band" id="experiments">

@@ -9,7 +9,7 @@ import { copyable, isStruct, keyOf, propAt, schemaField } from '~/lib/save/paths
 import { editor } from '~/lib/save/schema'
 import { useWorkspace } from '~/lib/workspace'
 import { ChangeList } from './ChangeList'
-import { useCustomExperiments } from './Experiments'
+import { useCustomExperiments, useExperimentLog } from './Experiments'
 import { FilesTable } from './FilesTable'
 
 // A finished save is the ground truth for how the game spells unlocks, flags,
@@ -54,6 +54,7 @@ function copyableFields(ref: Save): { path: string; prop: Prop }[] {
 export function Reference() {
   const w = useWorkspace()
   const [custom, setCustom] = useCustomExperiments()
+  const [log] = useExperimentLog()
   const [files, setFiles] = useState<LoadedFile[]>([])
   const [q, setQ] = useState('')
   const [err, setErr] = useState('')
@@ -89,7 +90,9 @@ export function Reference() {
   const add = (c: Omit<CustomExperiment, 'id' | 'at'>) => {
     const dupe = custom.find((x) => x.kind === c.kind && x.path === c.path && x.label === c.label)
     if (dupe) return setMade(`Already an experiment: ${dupe.id}.`)
-    const id = `R${Math.max(0, ...custom.map((x) => Number(x.id.slice(1)) || 0)) + 1}`
+    // never an id used before: a removed experiment's result stays in the log under its id
+    const used = [...custom.map((x) => x.id), ...Object.keys(log)].filter((k) => /^R\d+$/.test(k))
+    const id = `R${Math.max(0, ...used.map((k) => Number(k.slice(1)))) + 1}`
     setCustom((l) => [...l, { ...c, id, at: Date.now() }])
     setMade(`${id} added to Experiments.`)
   }

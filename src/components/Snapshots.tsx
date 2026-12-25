@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { download } from '~/lib/download'
+import { downloadFiles } from '~/lib/download'
 import { bytes, when } from '~/lib/format'
 import { diff } from '~/lib/save/diff'
 import { PROFILE } from '~/lib/save/files'
@@ -71,7 +71,7 @@ export function Snapshots() {
                       <button type="button" className="del" onClick={() => setOpen(open === s.id ? null : s.id)}>
                         {open === s.id ? 'Hide diff' : 'Diff with current'}
                       </button>
-                      <button type="button" className="del" onClick={() => s.files.forEach((f) => download(f.name, f.bytes))}>
+                      <button type="button" className="del" onClick={() => downloadFiles(`returnal-${s.label.replace(/[^\w.-]+/g, '-')}-${s.id}.zip`, new Map(s.files.map((f) => [f.name, f.bytes])))}>
                         Download
                       </button>
                       <button

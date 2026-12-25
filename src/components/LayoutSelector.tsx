@@ -32,9 +32,20 @@ export function LayoutSelector() {
     setCat(null)
     setMsg('')
     if (!cur) return
+    // a catalog that arrives after the save changed belongs to the old cycle: drop it
+    let stale = false
     loadCatalog(cur.generator, cur.flags)
-      .then((c) => (c ? setCat(c) : setMsg(`No shipped layouts are catalogued for ${cur.generator} story state ${cur.flags}.`)))
-      .catch((e: Error) => setMsg(`Could not load the layouts: ${e.message}`))
+      .then((c) => {
+        if (stale) return
+        if (c) setCat(c)
+        else setMsg(`No shipped layouts are catalogued for ${cur.generator} story state ${cur.flags}.`)
+      })
+      .catch((e: Error) => {
+        if (!stale) setMsg(`Could not load the layouts: ${e.message}`)
+      })
+    return () => {
+      stale = true
+    }
   }, [cur?.generator, cur?.flags]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const layouts = useMemo(() => (cat ? cat.layouts.map(toLayout) : []), [cat])
@@ -58,13 +69,15 @@ export function LayoutSelector() {
   }
 
   const choose = async (l: Layout) => {
-    if (!susres?.save || !cat) return
+    if (!susres?.save || !cat || !cur) return
+    if (cat.generator !== cur.generator || cat.flags !== cur.flags) return setMsg('The layouts are still loading for this cycle; try again in a moment.')
     try {
       const bytes = encode(withLayout(susres.save, cat, l))
       const files = new Map(w.files.map((f) => [f.name, f.bytes] as const))
       files.set('SaveProfile.susres.sav', bytes)
-      await w.record(`layout ${name(l)}`, 'layout selector', files)
+      // download first: a History write that fails must not cost the file
       download('SaveProfile.susres.sav', bytes)
+      await w.record(`layout ${name(l)}`, 'layout selector', files)
       setMsg(`Downloaded SaveProfile.susres.sav on layout ${name(l)}. It is also in History.`)
     } catch (e) {
       setMsg(`Could not write the suspend file: ${(e as Error).message}`)
@@ -211,8 +224,8 @@ function RoomVariants({ susres }: { susres: LoadedFile }) {
       const files = new Map(w.files.map((f) => [f.name, f.bytes] as const))
       files.set('SaveProfile.susres.sav', bytes)
       const label = changed.map((p) => `${p.room} ${short(p.room, choice[p.index]!)}`).join(', ')
-      await w.record(`variants ${label}`, 'layout selector', files)
       download('SaveProfile.susres.sav', bytes)
+      await w.record(`variants ${label}`, 'layout selector', files)
       setMsg(`Downloaded SaveProfile.susres.sav with ${label}. It is also in History.`)
     } catch (e) {
       setMsg(`Could not write the suspend file: ${(e as Error).message}`)
