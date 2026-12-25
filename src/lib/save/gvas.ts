@@ -202,6 +202,25 @@ function count(r: Reader, n: number, what: string): number {
   return Math.max(0, Math.min(n, left))
 }
 
+/** Reads n elements. A lenient read stops at the end of the file, or at an element that reads
+ *  nothing (a damaged struct), instead of adding empty elements up to a corrupt count. */
+function elements<T>(r: Reader, n: number, what: string, read: () => T): T[] {
+  const out: T[] = []
+  for (let i = 0; i < n; i++) {
+    const at = r.pos
+    if (r.lenient && at >= r.buf.length) {
+      r.repairs.push(`${what}: the file ends at element ${i} of ${n}`)
+      break
+    }
+    out.push(read())
+    if (r.lenient && r.pos === at) {
+      r.repairs.push(`${what}: element ${i} of ${n} reads nothing, the rest are left out`)
+      break
+    }
+  }
+  return out
+}
+
 function readStruct(r: Reader, struct: string): Value {
   const parts = NATIVE[struct]
   if (parts) {
@@ -271,32 +290,23 @@ function readValue(r: Reader, p: Prop, size: number): Value {
         it.sguid = r.hex(16)
         if (r.u8()) it.pguid = r.hex(16)
         p.itag = it
-        const out: Value[] = []
-        for (let i = 0; i < n && !(r.lenient && r.pos >= r.buf.length); i++) out.push(readStruct(r, it.struct))
-        return out
+        return elements(r, n, `${p.name} array`, () => readStruct(r, it.struct))
       }
-      const out: Value[] = []
-      for (let i = 0; i < n; i++) out.push(readScalar(r, p.inner!))
-      return out
+      return elements(r, n, `${p.name} array`, () => readScalar(r, p.inner!))
     }
     case 'SetProperty': {
       if (r.i32()) throw new Error('set with removals')
       const n = count(r, r.i32(), `${p.name} set`)
-      const out: Value[] = []
-      for (let i = 0; i < n; i++) {
-        out.push(p.inner === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.inner!))
-      }
-      return out
+      return elements(r, n, `${p.name} set`, () => (p.inner === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.inner!)))
     }
     case 'MapProperty': {
       if (r.i32()) throw new Error('map with removals')
       const n = count(r, r.i32(), `${p.name} map`)
-      const out: Value[] = []
-      for (let i = 0; i < n; i++) {
+      const out = elements(r, n, `${p.name} map`, (): Value => {
         const k = p.ktype === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.ktype!)
         const v = p.vtype === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.vtype!)
-        out.push([k, v])
-      }
+        return [k, v]
+      })
       return out
     }
     case 'TextProperty':
