@@ -3,7 +3,7 @@
 // defaults, so most fields are absent from a fresh save: the schema is what lets
 // us create them with the exact tag layout the game expects.
 
-import type { Prop, Value } from './gvas'
+import { type Prop, type Value, blankStruct } from './gvas'
 
 export interface Field {
   name: string
@@ -76,7 +76,8 @@ export class Editor {
         if (!f.struct) throw new Error(`struct type of ${f.name} unknown; cannot create it`)
         p.struct = f.struct
         p.sguid = ZERO_GUID
-        p.value = { props: [] }
+        // native structs (DateTime, Vector, Guid…) are stored as values, not as a field list
+        p.value = blankStruct(f.struct)
         break
       case 'Enum':
         p.enum = f.enum

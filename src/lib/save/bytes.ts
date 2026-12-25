@@ -144,6 +144,8 @@ export class Writer {
   u64(v: string | number | bigint): void { const at = this.room(8); this.dv.setBigUint64(at, BigInt(v), true) }
   f32(v: number): void { const at = this.room(4); this.dv.setFloat32(at, v, true) }
   f64(v: number): void { const at = this.room(8); this.dv.setFloat64(at, v, true) }
+  /** Writes over an int32 written earlier, such as a size known only after its body. */
+  setI32(at: number, v: number): void { this.dv.setInt32(at, v, true) }
 
   fstr(s: FStr): void {
     if (s === null) {

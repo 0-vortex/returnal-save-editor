@@ -182,6 +182,26 @@ export function readProps(r: Reader): Prop[] {
   }
 }
 
+/** A struct value with nothing set, in the shape readStruct gives that struct. */
+export function blankStruct(struct: string): Value {
+  const parts = NATIVE[struct]
+  if (parts) return parts.map((t) => (t === 'i64' ? '0' : 0))
+  if (struct === 'Guid') return { guid: '0'.repeat(32) }
+  if (struct === 'GameplayTagContainer') return { tags: [] }
+  if (struct === 'SoftObjectPath' || struct === 'SoftClassPath') return { path: null, sub: null }
+  return { props: [] }
+}
+
+/** An element count. Every element takes at least a byte, so a count past the bytes left is
+ *  corrupt: an error, or in lenient mode cut to what is left, so a loop can't run 2^31 times. */
+function count(r: Reader, n: number, what: string): number {
+  const left = r.buf.length - r.pos
+  if (n >= 0 && n <= left) return n
+  if (!r.lenient) throw new Error(`bad ${what} count ${n} at byte ${r.pos}`)
+  r.repairs.push(`${what} count ${n} at byte ${r.pos}: cut to ${Math.max(0, left)}`)
+  return Math.max(0, Math.min(n, left))
+}
+
 function readStruct(r: Reader, struct: string): Value {
   const parts = NATIVE[struct]
   if (parts) {
@@ -239,7 +259,9 @@ function readValue(r: Reader, p: Prop, size: number): Value {
     case 'StructProperty':
       return readStruct(r, p.struct!)
     case 'ArrayProperty': {
-      const n = r.i32()
+      const raw = r.i32()
+      if (p.inner === 'ByteProperty') return { bytes: r.hex(raw) }
+      const n = count(r, raw, `${p.name} array`)
       if (p.inner === 'StructProperty') {
         const it: InnerTag = { name: plain(r.fstr(), 'inner name'), type: plain(r.fstr(), 'inner type'), struct: '', sguid: '' }
         r.i32() // element bytes, recomputed on write
@@ -250,17 +272,16 @@ function readValue(r: Reader, p: Prop, size: number): Value {
         if (r.u8()) it.pguid = r.hex(16)
         p.itag = it
         const out: Value[] = []
-        for (let i = 0; i < n; i++) out.push(readStruct(r, it.struct))
+        for (let i = 0; i < n && !(r.lenient && r.pos >= r.buf.length); i++) out.push(readStruct(r, it.struct))
         return out
       }
-      if (p.inner === 'ByteProperty') return { bytes: r.hex(n) }
       const out: Value[] = []
       for (let i = 0; i < n; i++) out.push(readScalar(r, p.inner!))
       return out
     }
     case 'SetProperty': {
       if (r.i32()) throw new Error('set with removals')
-      const n = r.i32()
+      const n = count(r, r.i32(), `${p.name} set`)
       const out: Value[] = []
       for (let i = 0; i < n; i++) {
         out.push(p.inner === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.inner!))
@@ -269,7 +290,7 @@ function readValue(r: Reader, p: Prop, size: number): Value {
     }
     case 'MapProperty': {
       if (r.i32()) throw new Error('map with removals')
-      const n = r.i32()
+      const n = count(r, r.i32(), `${p.name} map`)
       const out: Value[] = []
       for (let i = 0; i < n; i++) {
         const k = p.ktype === 'StructProperty' ? readUntypedStruct(r, end) : readScalar(r, p.ktype!)
@@ -335,14 +356,13 @@ export function writeProps(w: Writer, props: Prop[]): void {
   w.fstr('None')
 }
 
+// A tag's size field counts only the value after the tag, so the value is written in place and its
+// size patched in afterwards: no buffer of its own per property.
 function writeProp(w: Writer, p: Prop): void {
-  const body = new Writer()
-  if (p.raw !== undefined) body.hex(p.raw)
-  else if (p.type !== 'BoolProperty') writeValue(body, p)
-  const b = body.result()
   w.fstr(p.name)
   w.fstr(p.type)
-  w.i32(b.length)
+  const sizeAt = w.length
+  w.i32(0)
   w.i32(p.index ?? 0)
   if (p.type === 'StructProperty') {
     w.fstr(p.struct!)
@@ -363,7 +383,10 @@ function writeProp(w: Writer, p: Prop): void {
   } else {
     w.u8(0)
   }
-  w.bytes(b)
+  const start = w.length
+  if (p.raw !== undefined) w.hex(p.raw)
+  else if (p.type !== 'BoolProperty') writeValue(w, p)
+  w.setI32(sizeAt, w.length - start)
 }
 
 function writeStruct(w: Writer, struct: string, v: Value): void {
@@ -437,13 +460,11 @@ function writeValue(w: Writer, p: Prop): void {
       if (p.inner === 'StructProperty') {
         const items = v as Value[]
         const it = p.itag!
-        const body = new Writer()
-        for (const e of items) writeStruct(body, it.struct, e)
-        const b = body.result()
         w.i32(items.length)
         w.fstr(it.name)
         w.fstr(it.type)
-        w.i32(b.length)
+        const sizeAt = w.length
+        w.i32(0)
         w.i32(it.index ?? 0)
         w.fstr(it.struct)
         w.hex(it.sguid)
@@ -453,7 +474,9 @@ function writeValue(w: Writer, p: Prop): void {
         } else {
           w.u8(0)
         }
-        w.bytes(b)
+        const start = w.length
+        for (const e of items) writeStruct(w, it.struct, e)
+        w.setI32(sizeAt, w.length - start)
         return
       }
       if (p.inner === 'ByteProperty') {
