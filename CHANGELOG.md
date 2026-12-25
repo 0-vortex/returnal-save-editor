@@ -5,6 +5,21 @@
 
 > All notable changes to this project will be documented in this file
 
+## [1.21.1](https://github.com/0-vortex/returnal-save-editor/compare/v1.21.0...v1.21.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* History stores each file once and starts empty ([d25e141](https://github.com/0-vortex/returnal-save-editor/commit/d25e14153de918035891788d8bef4601a47da320))
+* lenient reads stop at an element that reads nothing ([8d58c87](https://github.com/0-vortex/returnal-save-editor/commit/8d58c87729153e6dcefb1ee0fe9a55fa70d10376))
+* save writer patches sizes in place and bounds counts ([65e482c](https://github.com/0-vortex/returnal-save-editor/commit/65e482cc2ef8a33183360dc72d48bcde5de31962))
+* several files download as one zip ([601e6ed](https://github.com/0-vortex/returnal-save-editor/commit/601e6edbe2de55359d8915f30faf91e2fa498f74))
+* Stats, submissions and achievements are read-only; shares drop scores ([00acbd1](https://github.com/0-vortex/returnal-save-editor/commit/00acbd14e55c01664023de6efe633f560968ed34))
+* Tower map cards no longer overlap; faster layout lists ([b25f0ad](https://github.com/0-vortex/returnal-save-editor/commit/b25f0ad9ca3388b817330c4a080675fe1ccab435))
+
+### 🔥 Performance Improvements
+
+* load the web fonts after the first paint ([e25da1d](https://github.com/0-vortex/returnal-save-editor/commit/e25da1d425efe3eaacc30edeaf4958dd8dcea7ae))
+
 ## [1.21.0](https://github.com/0-vortex/returnal-save-editor/compare/v1.20.0...v1.21.0) (2026-12-24)
 
 ### 🍕 Features
