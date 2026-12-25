@@ -359,9 +359,12 @@ def main():
         lines = ['// Room nicknames for the layout viewer: fill in the names runners use ("AF_Tiny_02": "Pool").',
                  '// Rooms on a first-visit route, by biome. An empty name shows the room name only.',
                  'window.SRV_NICKNAMES = {']
+        listed = set()  # a room on two biomes' routes is listed once: in an object literal a later key wins
         for biome in BIOMES.values():
             lines.append(f'  // {biome[0]}')
-            lines += [f'  {json.dumps(n)}: "",' for n in sorted(route_rooms[biome[0]], key=str.lower)]
+            names = [n for n in sorted(route_rooms[biome[0]], key=str.lower) if n not in listed]
+            listed.update(names)
+            lines += [f'  {json.dumps(n)}: "",' for n in names]
         lines.append('};')
         nick.write_text('\n'.join(lines) + '\n')
     stamp(out)

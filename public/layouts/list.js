@@ -23,7 +23,9 @@ ROWS.forEach((l, i) => {
 })
 
 const DEFAULT_SORT = { key: 'score', dir: 1 }
-const state = { sets: new Set(), where: 'route', q: '', tower: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT } }
+const LIMIT = 300 // rows drawn at first; 'Show more' adds as many again
+const state = { sets: new Set(), where: 'route', q: '', tower: '', filters: [], steps: new Map(), sort: { ...DEFAULT_SORT }, limit: LIMIT }
+let shownFor = '' // the filters the row limit was counted for: new filters start from the first rows again
 let tokens = []
 
 const counts = (l) => (state.where === 'route' ? l.cr : l.cl)
@@ -128,12 +130,14 @@ function fromParams(p) {
 function saveParams() {
   const p = toParams().toString()
   history.replaceState(null, '', p ? `#${p}` : location.pathname + location.search)
-  localStorage.setItem('srv-list', p)
+  storage.set('srv-list', p)
 }
 
 // ---- rendering
 function render() {
   tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean)
+  const filters = toParams().toString()
+  if (filters !== shownFor) { shownFor = filters; state.limit = LIMIT }
   const rows = sortRows(ROWS.filter((l) => matches(l)))
   renderSets()
   renderToggles()
@@ -164,7 +168,9 @@ function renderToggles() {
   $('#towerseg').hidden = !citadel
   for (const b of document.querySelectorAll('#tower button')) b.classList.toggle('on', b.dataset.v === state.tower)
   for (const b of document.querySelectorAll('#where button')) b.classList.toggle('on', b.dataset.v === state.where)
-  if ($('#q').value !== state.q) $('#q').value = state.q
+  // not while the box is being typed in: the stored search is trimmed, and writing it back would
+  // eat the space after a pause
+  if (document.activeElement !== $('#q') && $('#q').value !== state.q) $('#q').value = state.q
 }
 function renderChips() {
   const chips = state.filters.map((f, k) => h('button', { class: 'chip', title: 'Remove this filter', onclick: () => { state.filters.splice(k, 1); render() } },
@@ -213,7 +219,9 @@ function renderSteps() {
         const btn = h('button', { class: `opt cardopt${picked === n ? ' on' : ''}`, title: title(n), onclick: pick(n) },
           h('span', { class: 'pic' }), h('span', { class: 'nm' }, short(n)), h('span', { class: 'n' }, `${c} layout${c === 1 ? '' : 's'}`))
         const th = bio.thumbs[id]
-        btn.querySelector('.pic').innerHTML = cardSvg(th ? bandsOf(th, false) : [], kindOf(bio.types[id], n, bio.lk[id]), [], 104, 72)
+        const ck = `${SETS[one].b}/${id}`
+        if (!cardCache.has(ck)) cardCache.set(ck, cardSvg(th ? bandsOf(th, false) : [], kindOf(bio.types[id], n, bio.lk[id]), [], 104, 72))
+        btn.querySelector('.pic').innerHTML = cardCache.get(ck)
         return btn
       }))))
     }
@@ -224,9 +232,11 @@ function renderSteps() {
     cards ? h('div', { class: 'steprows' }, rows) : h('div', { class: 'stepgrid' }, cols))
 }
 // the same Cards / Names switch as the map's route strip, kept with the map's settings
-const prefs = () => JSON.parse(localStorage.getItem('srv-prefs') || '{}')
+const prefs = () => storedJson('srv-prefs')
 const cardsOn = () => prefs().cards ?? true
-const setCards = (on) => localStorage.setItem('srv-prefs', JSON.stringify({ ...prefs(), cards: on }))
+const setCards = (on) => storage.set('srv-prefs', JSON.stringify({ ...prefs(), cards: on }))
+// a card's picture is drawn once per room
+const cardCache = new Map()
 function renderTable(rows) {
   const cols = COLS.filter((c) => !c.only || c.only(rows))
   $('#table thead').innerHTML = `<tr>${cols.map((c) => `<th class="${[c.text ? 'text' : '', state.sort.key === c.key ? 'sorted' : '', c.pic ? 'pic' : ''].join(' ')}" data-k="${c.key}" title="${esc(c.title)}">${c.pic ? picHtml(c.pic) : ''}<span>${esc(c.label)}</span>${state.sort.key === c.key ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>`
@@ -235,7 +245,8 @@ function renderTable(rows) {
   for (const l of rows) per.set(groupOf(l), (per.get(groupOf(l)) || 0) + 1)
   const out = []
   let last = -1
-  for (const l of rows) {
+  // the first rows only: a table of every layout is about 45,000 cells to build on each change
+  for (const l of rows.slice(0, state.limit)) {
     const g = groupOf(l)
     if (groups && g !== last) {
       out.push(`<tr class="group"><td colspan="${cols.length}">${esc(groupName(l))} <span>${per.get(g)} layout${per.get(g) === 1 ? '' : 's'}</span></td></tr>`)
@@ -249,7 +260,10 @@ function renderTable(rows) {
     }).join('')}</tr>`)
   }
   if (!rows.length) out.push(`<tr><td class="text empty" colspan="${cols.length}">No layout matches these filters.</td></tr>`)
+  if (rows.length > state.limit) out.push(`<tr><td class="text more" colspan="${cols.length}"><button id="more">Show ${Math.min(LIMIT, rows.length - state.limit)} more of ${(rows.length - state.limit).toLocaleString('en-GB')}</button></td></tr>`)
   $('#table tbody').innerHTML = out.join('')
+  const more = $('#more')
+  if (more) more.addEventListener('click', (e) => { e.stopPropagation(); state.limit += LIMIT; render() })
 }
 
 // ---- start
@@ -272,7 +286,7 @@ function init() {
   // links from before the list and the map were split (#b=…&s=…) open the map
   if (p.get('s')) return location.replace(`map.html${location.hash}`)
   injectSymbols()
-  fromParams(location.hash.length > 1 ? p : new URLSearchParams(localStorage.getItem('srv-list') || ''))
+  fromParams(location.hash.length > 1 ? p : new URLSearchParams(storage.get('srv-list') || ''))
   $('#fcol').replaceChildren(...COLS.filter((c) => !c.text && !c.noFilter).map((c) => h('option', { value: c.key }, c.label)))
   $('#fcol').value = 'maxhealth'
   for (const b of document.querySelectorAll('#where button')) b.addEventListener('click', () => { state.where = b.dataset.v; render() })

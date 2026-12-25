@@ -11,9 +11,9 @@ const shortTT = (n) => (NICK[n] ? NICK[n] : n.replace(/^TT_/, ''))
 
 function emptyRatings() { return { rooms: {}, types: {}, marks: {}, notes: {} } }
 function loadRatings() {
-  try { return { ...emptyRatings(), ...JSON.parse(localStorage.getItem(TOWER_KEY) || '{}') } } catch { return emptyRatings() }
+  try { return { ...emptyRatings(), ...JSON.parse(storage.get(TOWER_KEY) || '{}') } } catch { return emptyRatings() }
 }
-function saveRatings(r) { localStorage.setItem(TOWER_KEY, JSON.stringify(r)) }
+function saveRatings(r) { storage.set(TOWER_KEY, JSON.stringify(r)) }
 /** A room's rating: its own, else its type's. */
 const roomRating = (r, name, type) => r.rooms[name] || r.types[type] || ''
 const layoutKey = (chunk, index) => `${chunk}#${index}`
