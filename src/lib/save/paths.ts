@@ -16,9 +16,20 @@ const BLOCKED = [
   /^CachedServerConfig$/,
   /^CurrentMonitorID$/,
   /AccountId|Username|DisplayName/i,
+  /^(AchievementsCompletion|HiddenAchievementsCompletion|SeenTrophies)(\.|\[|$)/,
 ]
 
 export const copyable = (path: string): boolean => !BLOCKED.some((r) => r.test(path))
+
+/** Never edited on this site (the project's rule): statistics, challenge and Tower submissions,
+ *  and achievement records. */
+const PROTECTED = [
+  /^Stats(\.|\[|$)/,
+  /^SocialPlayerState\.(ChallengeSubmissions|TimelessTowerSubmission)(\.|\[|$)/,
+  /^(AchievementsCompletion|HiddenAchievementsCompletion|SeenTrophies)(\.|\[|$)/,
+]
+
+export const editable = (path: string): boolean => !PROTECTED.some((r) => r.test(path))
 
 /** Paths read by online features or the platform: worth testing offline. */
 export function riskOf(path: string): string | undefined {

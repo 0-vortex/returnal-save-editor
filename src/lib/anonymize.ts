@@ -1,12 +1,16 @@
 // Removes what identifies a player from a save before it is shared: the PSN link (account ids and
 // display name), other players' account ids (e.g. SocialPlayerState.CorpseReplyList[].LastModifiedAccountId),
-// the cached server config and the monitor id. Removed fields fall back to the game's defaults;
-// story flags, layouts, settings and progress are kept.
+// ghost replays and corpse server keys (a replay carries its owner's id), leaderboard submissions
+// and the Tower's best score (with the challenge, a rank or an exact score finds the player's name
+// on the board), the cached server config, the monitor id, and any field the reader could not
+// parse (it can't be checked). Removed fields fall back to the game's defaults; story flags,
+// layouts, settings and progress are kept.
 import type { Prop, Save, Value } from './save/gvas'
 import { isStruct } from './save/paths'
 
 const DROP_TOP = new Set(['psnlinkdata', 'cachedserverconfig', 'currentmonitorid'])
-const DROP_ANY = /accountid$|^displayname$|username|onlineid|userid|playername/i
+const DROP_ANY = /accountid$|^displayname$|username|onlineid|userid|playername|^ghostreplay$|^unsupportedreplay$|^payloadid$|^corpseid$/i
+const DROP_PATH = /^SocialPlayerState\.(ChallengeSubmissions|TimelessTowerSubmission)$|^TimeslessTowerData\.BestScore$/
 
 export function anonymize(save: Save): { save: Save; removed: string[] } {
   const s = structuredClone(save)
@@ -24,8 +28,13 @@ export function anonymize(save: Save): { save: Save; removed: string[] } {
   const walkProps = (props: Prop[], path: string, top: boolean): Prop[] =>
     props.filter((p) => {
       const here = path ? `${path}.${p.name}` : p.name
-      if ((top && DROP_TOP.has(p.name.toLowerCase())) || DROP_ANY.test(p.name)) {
+      const corpseKey = p.name.toLowerCase() === 'id' && /corpse/i.test(path)
+      if ((top && DROP_TOP.has(p.name.toLowerCase())) || DROP_ANY.test(p.name) || DROP_PATH.test(here) || corpseKey) {
         removed.push(here)
+        return false
+      }
+      if (p.raw !== undefined) {
+        removed.push(`${here} (unreadable)`)
         return false
       }
       walkValue(p.value, here)

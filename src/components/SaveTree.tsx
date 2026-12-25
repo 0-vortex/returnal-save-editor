@@ -1,6 +1,7 @@
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import type { Field } from '~/lib/save/editor'
 import type { Prop, Save, Value } from '~/lib/save/gvas'
+import { editable as isEditable } from '~/lib/save/paths'
 import { editor } from '~/lib/save/schema'
 import { fieldNote } from '~/content/fieldNotes'
 
@@ -82,8 +83,11 @@ function parse(type: string, text: string, prev: Value): Parsed {
     return n >= lo && n <= hi ? { ok: true, v: n } : { ok: false }
   }
   if (type === 'Int64Property' || type === 'UInt64Property') {
-    if (!/^-?\d+$/.test(t) || (type === 'UInt64Property' && t.startsWith('-'))) return { ok: false }
-    return { ok: true, v: BigInt(t).toString() }
+    if (!/^-?\d+$/.test(t)) return { ok: false }
+    // the writer would wrap a value past 64 bits without a word
+    const v = BigInt(t)
+    const [lo, hi] = type === 'Int64Property' ? [-(2n ** 63n), 2n ** 63n - 1n] : [0n, 2n ** 64n - 1n]
+    return v >= lo && v <= hi ? { ok: true, v: v.toString() } : { ok: false }
   }
   if (type === 'FloatProperty' || type === 'DoubleProperty') {
     const n = Number(t)
@@ -96,7 +100,9 @@ function parse(type: string, text: string, prev: Value): Parsed {
   // names, strings, enum names, object paths
   if (prev && typeof prev === 'object' && !Array.isArray(prev) && 'u16' in prev) return { ok: true, v: { u16: text } }
   if (text === '' && prev === null) return { ok: true, v: null }
-  if ([...text].some((c) => c.charCodeAt(0) > 255)) return { ok: true, v: { u16: text } }
+  // the engine writes a string with any character past ASCII as UTF-16, and reads such characters
+  // in an ANSI string as '?'
+  if ([...text].some((c) => c.charCodeAt(0) > 0x7f)) return { ok: true, v: { u16: text } }
   return { ok: true, v: text }
 }
 
@@ -213,6 +219,8 @@ interface RowProps {
   at: Locate
   owner?: string
   edit: EditFn
+  /** the dotted path of the list this row is in ('' at the top) */
+  path: string
 }
 
 const stop = (fn: () => void) => (e: MouseEvent) => {
@@ -226,7 +234,7 @@ function preview(props: Prop[]): string {
   return p ? String(p.value) : ''
 }
 
-function StructItems({ p, i, at, edit }: RowProps) {
+function StructItems({ p, i, at, edit, path }: RowProps) {
   const items = p.value as Value[]
   const struct = p.itag!.struct
   const itemAt = (j: number): Locate => (s) => ((at(s)[i]!.value as Value[])[j] as { props: Prop[] }).props
@@ -250,7 +258,7 @@ function StructItems({ p, i, at, edit }: RowProps) {
                 </span>
               }
             >
-              {() => <PropsView props={e.props} at={itemAt(j)} owner={struct} edit={edit} />}
+              {() => <PropsView props={e.props} at={itemAt(j)} owner={struct} edit={edit} path={`${path}[${j}]`} />}
             </Fold>
           ) : (
             <span className="pr">
@@ -300,7 +308,10 @@ function ScalarItems({ p, i, at, owner, edit }: RowProps) {
 }
 
 function PropRow(props: RowProps) {
-  const { p, i, at, owner, edit } = props
+  const { p, i, at, owner } = props
+  const here = props.path ? `${props.path}.${p.name}` : p.name
+  // statistics, challenge submissions and achievement records are never edited here
+  const edit = isEditable(here) ? props.edit : null
   const label = (
     <>
       <span className="pn">
@@ -340,7 +351,7 @@ function PropRow(props: RowProps) {
               </span>
             }
           >
-            {() => <PropsView props={v.props} at={(s) => (at(s)[i]!.value as { props: Prop[] }).props} owner={p.struct} edit={edit} />}
+            {() => <PropsView props={v.props} at={(s) => (at(s)[i]!.value as { props: Prop[] }).props} owner={p.struct} edit={edit} path={here} />}
           </Fold>
         </li>
       )
@@ -381,7 +392,7 @@ function PropRow(props: RowProps) {
             </span>
           }
         >
-          {() => (structs ? <StructItems {...props} edit={editable} /> : <ScalarItems {...props} edit={editable} />)}
+          {() => (structs ? <StructItems {...props} edit={editable} path={here} /> : <ScalarItems {...props} edit={editable} path={here} />)}
         </Fold>
       </li>
     )
@@ -444,10 +455,10 @@ function creatable(f: Field): boolean {
   return true
 }
 
-function AddField({ props, at, owner, edit }: { props: Prop[]; at: Locate; owner: string; edit: (fn: (draft: Save) => void) => void }) {
+function AddField({ props, at, owner, edit, path }: { props: Prop[]; at: Locate; owner: string; edit: (fn: (draft: Save) => void) => void; path: string }) {
   const [pick, setPick] = useState('')
   const have = new Set(props.map((p) => p.name.toLowerCase()))
-  const missing = (editor.fields(owner) ?? []).filter((f) => !have.has(f.name.toLowerCase()) && creatable(f))
+  const missing = (editor.fields(owner) ?? []).filter((f) => !have.has(f.name.toLowerCase()) && creatable(f) && isEditable(path ? `${path}.${f.name}` : f.name))
   if (!missing.length) return null
   return (
     <li className="addf">
@@ -475,13 +486,13 @@ function AddField({ props, at, owner, edit }: { props: Prop[]; at: Locate; owner
   )
 }
 
-export function PropsView({ props, at, owner, edit }: { props: Prop[]; at: Locate; owner?: string; edit: EditFn }) {
+export function PropsView({ props, at, owner, edit, path = '' }: { props: Prop[]; at: Locate; owner?: string; edit: EditFn; path?: string }) {
   return (
     <ul>
       {props.map((p, i) => (
-        <PropRow key={`${p.name}#${p.index ?? 0}`} p={p} i={i} at={at} owner={owner} edit={edit} />
+        <PropRow key={`${p.name}#${p.index ?? 0}`} p={p} i={i} at={at} owner={owner} edit={edit} path={path} />
       ))}
-      {edit && owner && editor.fields(owner) && <AddField props={props} at={at} owner={owner} edit={edit} />}
+      {edit && owner && editor.fields(owner) && <AddField props={props} at={at} owner={owner} edit={edit} path={path} />}
     </ul>
   )
 }
